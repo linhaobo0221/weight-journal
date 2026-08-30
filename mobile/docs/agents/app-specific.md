@@ -98,6 +98,7 @@
 - 已有 loading / empty / error 组件：无
 - 已有共通数字键盘：`mobile/shared/ui/NumericKeypad.tsx`，由目标体重、A03 晨重与 A05 晚重共用；按键使用 native driver 的缩放 / 透明度反馈，Android 额外使用系统 Ripple，Reduce Motion 下即时切换按压态；删除键使用 Figma 精确导出的 `mobile/assets/icons/backspace.svg`，不依赖平台字体字形；单小数位输入逻辑由 `mobile/shared/hooks/useSingleDecimalInput.ts` 统一维护
 - 已有共通返回头：`mobile/shared/ui/AppBackHeader.tsx`；返回箭头使用 Figma 精确导出的 `mobile/assets/icons/chevron-left.svg`，不得在各 feature 中使用字体字符近似绘制
+- 已有共通体重时段图标：`mobile/features/today/ui/WeightPeriodIcon.tsx`；A02 与 A04 的晨间体重统一显示 20 × 20 琥珀色太阳，晚间体重统一显示 20 × 20 紫色月亮。页面必须复用该组件，不得自行重复绘制；A06 紧凑记录继续使用 6 × 6 语义圆点，不替换为时段图标
 - A04 晨重完成态：`mobile/features/today/ui/TodayMorningCompletedOverview.tsx` 负责组合晨重摘要、可编辑记录卡和晚重任务区；它复用共通日进度与 Bottom Tab Bar，不创建第二份导航或业务事实源
 - A06 今日完成态：`mobile/features/today/ui/TodayCompletedOverview.tsx` 负责页面组合；`WeightComparisonSummary.tsx`、`CompletedWeightLog.tsx`、`TomorrowInsightCard.tsx` 分别对应正式 Figma 的对比摘要、紧凑记录与明日饮食卡。A06 继续复用共通日进度与 Bottom Tab Bar，不创建 A06 route，也不复制导航栏
 
@@ -115,6 +116,7 @@
 - 当前位图例外：`mobile/assets/images/*.png` 是 Expo / iOS / Android / Web 配置直接使用的 App Icon、Adaptive Icon、Splash 和 Favicon 交付资源，矢量源文件保存在 `mobile/assets/brand/`；`mobile/assets/expo.icon/Assets/grid.png` 仅供 Expo 图标工程使用，不作为 App 内 UI 资源
 - 允许的 icon 来源：正式 Figma 导出资源或项目明确批准的系统图标
 - Bottom Tabs 图标：`mobile/assets/icons/navigation/`，分别保存四个入口的 active / inactive Figma SVG
+- A02 / A04 时段图标：`mobile/assets/icons/period-morning.svg`、`mobile/assets/icons/period-evening.svg`，固定画布为 20 × 20；颜色分别对齐 `colors.morningAccent` 与 `colors.eveningAccent`。Figma `09 · Screens` 中的本地组件节点为 `221:36`、`221:39`，中日文画面均必须使用其组件实例
 - A06 语义圆点：`mobile/assets/icons/change-dot.svg`、`overnight-dot.svg`、`morning-record-dot.svg`、`evening-record-dot.svg` 均为正式 Figma 原始 SVG；不得改用 `View`、字体字符或 PNG 近似绘制
 - 多倍率位图规则：语义化文件名，按实际显示尺寸提供倍率资源
 - placeholder / fallback：未确定

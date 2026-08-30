@@ -96,9 +96,11 @@ export const styles = StyleSheet.create({
     fontSize: 22,
     lineHeight: 28,
   },
-  weightTypePlaceholder: {
+  weightTypeIconSlot: {
+    alignItems: 'center',
     borderRadius: 10,
     height: 32,
+    justifyContent: 'center',
     width: 36,
   },
 });

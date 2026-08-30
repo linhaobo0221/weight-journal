@@ -45,8 +45,10 @@ export const styles = StyleSheet.create({
     lineHeight: 16,
   },
   eveningBadge: {
+    alignItems: 'center',
     borderRadius: 10,
     height: 32,
+    justifyContent: 'center',
     width: 32,
   },
   eveningHeader: {
@@ -110,9 +112,11 @@ export const styles = StyleSheet.create({
     lineHeight: 32,
   },
   morningBadge: {
+    alignItems: 'center',
     backgroundColor: colors.morningSubtle,
     borderRadius: 10,
     height: 32,
+    justifyContent: 'center',
     width: 32,
   },
   recordCard: {

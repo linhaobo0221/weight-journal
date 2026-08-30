@@ -4,6 +4,7 @@ import {
   type DailyRecordCount,
   DailyRecordProgress,
 } from '@/features/today/ui/DailyRecordProgress';
+import { type WeightPeriod, WeightPeriodIcon } from '@/features/today/ui/WeightPeriodIcon';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
@@ -13,6 +14,7 @@ type WeightEntrySectionProps = {
   actionLabel: string;
   fonts: LocalizedFontFamilies;
   onPress: () => void;
+  period: WeightPeriod;
   recommendation: string;
   testID?: string;
   title: string;
@@ -24,6 +26,7 @@ function WeightEntrySection({
   actionLabel,
   fonts,
   onPress,
+  period,
   recommendation,
   testID,
   title,
@@ -35,11 +38,9 @@ function WeightEntrySection({
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={styles.weightTypePlaceholder}
-        />
+        <View style={styles.weightTypeIconSlot}>
+          <WeightPeriodIcon period={period} />
+        </View>
         <View style={styles.meta}>
           <ScriptAwareText fonts={fonts} style={styles.sectionTitle} weight="medium">
             {title}
@@ -129,6 +130,7 @@ export function TodayLogOverview({
         actionLabel={enterWeightLabel}
         fonts={fonts}
         onPress={onMorningWeightPress}
+        period="morning"
         recommendation={morningRecommendation}
         testID="today.morning-weight.enter"
         title={morningWeightLabel}
@@ -140,6 +142,7 @@ export function TodayLogOverview({
         actionLabel={enterWeightLabel}
         fonts={fonts}
         onPress={onEveningWeightPress}
+        period="evening"
         recommendation={eveningRecommendation}
         testID="today.evening-weight.enter"
         title={eveningWeightLabel}

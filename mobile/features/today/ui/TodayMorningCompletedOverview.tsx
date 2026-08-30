@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { DailyRecordProgress } from '@/features/today/ui/DailyRecordProgress';
+import { WeightPeriodIcon } from '@/features/today/ui/WeightPeriodIcon';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
@@ -109,11 +110,9 @@ export function TodayMorningCompletedOverview({
           testID="today.morning-weight.edit"
         >
           <View style={styles.recordHeader}>
-            <View
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              style={styles.morningBadge}
-            />
+            <View style={styles.morningBadge}>
+              <WeightPeriodIcon period="morning" />
+            </View>
             <View style={styles.recordMeta}>
               <ScriptAwareText fonts={fonts} style={styles.recordTitle} weight="medium">
                 {morningWeightLabel}
@@ -132,11 +131,9 @@ export function TodayMorningCompletedOverview({
         <View style={styles.eveningTaskCard}>
           <View style={styles.eveningHeader}>
             <View style={styles.eveningLabelGroup}>
-              <View
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-                style={styles.eveningBadge}
-              />
+              <View style={styles.eveningBadge}>
+                <WeightPeriodIcon period="evening" />
+              </View>
               <ScriptAwareText fonts={fonts} style={styles.eveningTitle} weight="medium">
                 {eveningWeightLabel}
               </ScriptAwareText>
