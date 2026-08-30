@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { useTargetWeight } from '@/features/target-weight/context/TargetWeightContext';
 import { routes } from '@/shared/constants/routes';
 
 export function useInitialSetupPage() {
   const router = useRouter();
+  const { targetWeight } = useTargetWeight();
   const [morningReminderEnabled, setMorningReminderEnabled] = useState(true);
   const [eveningReminderEnabled, setEveningReminderEnabled] = useState(true);
 
@@ -23,5 +25,6 @@ export function useInitialSetupPage() {
     morningReminderEnabled,
     setEveningReminderEnabled,
     setMorningReminderEnabled,
+    targetWeight,
   };
 }

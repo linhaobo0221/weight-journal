@@ -1,7 +1,8 @@
 import { Pressable, Text, View } from 'react-native';
 
+import { GoalWeightChip } from '@/features/target-weight/ui/GoalWeightChip';
 import { DailyRecordProgress } from '@/features/today/ui/DailyRecordProgress';
-import { WeightPeriodIcon } from '@/features/today/ui/WeightPeriodIcon';
+import { WeightPeriodBadge } from '@/features/today/ui/WeightPeriodBadge';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
@@ -24,6 +25,7 @@ type TodayMorningCompletedOverviewProps = {
   morningTimeLabel: string;
   morningWeightLabel: string;
   onEveningWeightPress: () => void;
+  onGoalPress: () => void;
   onMorningEditPress: () => void;
   progressLabel: string;
   todayLabel: string;
@@ -49,6 +51,7 @@ export function TodayMorningCompletedOverview({
   morningTimeLabel,
   morningWeightLabel,
   onEveningWeightPress,
+  onGoalPress,
   onMorningEditPress,
   progressLabel,
   todayLabel,
@@ -56,7 +59,6 @@ export function TodayMorningCompletedOverview({
   weightPlaceholder,
   weightUnit,
 }: TodayMorningCompletedOverviewProps) {
-  const goalText = `${goalLabel} ${goalValue}`;
   const weightText = `${weight} ${weightUnit}`;
   const comparisonText = `${comparisonLabel} ${comparisonValue}`;
   const recordTimeText = `${todayLabel} ${morningTimeLabel}`;
@@ -69,11 +71,7 @@ export function TodayMorningCompletedOverview({
         <ScriptAwareText fonts={fonts} style={styles.date}>
           {dateLabel}
         </ScriptAwareText>
-        <View style={styles.goalChip}>
-          <ScriptAwareText fonts={fonts} style={styles.goalChipText}>
-            {goalText}
-          </ScriptAwareText>
-        </View>
+        <GoalWeightChip fonts={fonts} label={goalLabel} onPress={onGoalPress} value={goalValue} />
       </View>
 
       <View style={styles.body}>
@@ -110,9 +108,7 @@ export function TodayMorningCompletedOverview({
           testID="today.morning-weight.edit"
         >
           <View style={styles.recordHeader}>
-            <View style={styles.morningBadge}>
-              <WeightPeriodIcon period="morning" />
-            </View>
+            <WeightPeriodBadge period="morning" />
             <View style={styles.recordMeta}>
               <ScriptAwareText fonts={fonts} style={styles.recordTitle} weight="medium">
                 {morningWeightLabel}
@@ -131,9 +127,7 @@ export function TodayMorningCompletedOverview({
         <View style={styles.eveningTaskCard}>
           <View style={styles.eveningHeader}>
             <View style={styles.eveningLabelGroup}>
-              <View style={styles.eveningBadge}>
-                <WeightPeriodIcon period="evening" />
-              </View>
+              <WeightPeriodBadge period="evening" />
               <ScriptAwareText fonts={fonts} style={styles.eveningTitle} weight="medium">
                 {eveningWeightLabel}
               </ScriptAwareText>

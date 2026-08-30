@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
@@ -9,12 +9,25 @@ type TomorrowInsightCardProps = {
   action: string;
   caption: string;
   fonts: LocalizedFontFamilies;
+  onPress: () => void;
   title: string;
 };
 
-export function TomorrowInsightCard({ action, caption, fonts, title }: TomorrowInsightCardProps) {
+export function TomorrowInsightCard({
+  action,
+  caption,
+  fonts,
+  onPress,
+  title,
+}: TomorrowInsightCardProps) {
   return (
-    <View style={styles.container}>
+    <Pressable
+      accessibilityLabel={`${caption}: ${title}. ${action}`}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.container, pressed && styles.containerPressed]}
+      testID="today.tomorrow-recommendation.open"
+    >
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -31,6 +44,6 @@ export function TomorrowInsightCard({ action, caption, fonts, title }: TomorrowI
           {action}
         </ScriptAwareText>
       </View>
-    </View>
+    </Pressable>
   );
 }

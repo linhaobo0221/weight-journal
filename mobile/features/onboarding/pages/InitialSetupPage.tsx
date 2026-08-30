@@ -18,6 +18,7 @@ export default function InitialSetupPage() {
     morningReminderEnabled,
     setEveningReminderEnabled,
     setMorningReminderEnabled,
+    targetWeight,
   } = useInitialSetupPage();
 
   return (
@@ -46,7 +47,7 @@ export default function InitialSetupPage() {
           onTargetWeightPress={handleTargetWeightPress}
           reminderPreferenceLabel={t('initialSetup.reminderPreference')}
           targetWeightLabel={t('initialSetup.targetWeight')}
-          targetWeightValue={t('initialSetup.targetWeightValue')}
+          targetWeightValue={`${targetWeight} ${t('targetWeight.unit')}`}
         />
       </ScrollView>
 

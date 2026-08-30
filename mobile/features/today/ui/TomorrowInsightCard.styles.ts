@@ -27,6 +27,9 @@ export const styles = StyleSheet.create({
     padding: 16,
     width: '100%',
   },
+  containerPressed: {
+    opacity: 0.7,
+  },
   content: {
     flex: 1,
     gap: 4,

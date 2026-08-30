@@ -20,20 +20,6 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
   },
-  goalChip: {
-    alignItems: 'center',
-    backgroundColor: colors.tabActiveBackground,
-    borderRadius: 999,
-    height: 30,
-    justifyContent: 'center',
-    paddingHorizontal: 10,
-    width: 118,
-  },
-  goalChipText: {
-    color: colors.brandText,
-    fontSize: 13,
-    lineHeight: 18,
-  },
   headline: {
     color: colors.textPrimary,
     fontSize: 24,

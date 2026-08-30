@@ -27,9 +27,13 @@ export default function TodayPage() {
     dateLabel,
     greetingKey,
     handleEveningWeightPress,
+    handleGoalWeightPress,
     handleMorningWeightPress,
+    handleTomorrowRecommendationPress,
+    targetWeight,
     timeZone,
   } = useTodayPage(locale);
+  const goalWeightValue = `${targetWeight} ${t('targetWeight.unit')}`;
   const activeMorningRecord =
     morningRecord && isSameCalendarDay(morningRecord.recordedAt, currentDate, timeZone)
       ? morningRecord
@@ -70,7 +74,7 @@ export default function TodayPage() {
             eveningWeight={activeEveningRecord.weight}
             fonts={fonts}
             goalLabel={t('today.goalChipLabel')}
-            goalValue={t('today.goalChipValue')}
+            goalValue={goalWeightValue}
             headline={t('today.recordsComplete')}
             morningRecordLabel={formatWeightRecordLabel(
               t('today.morningWeight'),
@@ -81,6 +85,8 @@ export default function TodayPage() {
             overnightFormula={t('today.overnightFormula')}
             overnightLabel={t('today.overnightChange')}
             overnightValue={FIGMA_PROTOTYPE_OVERNIGHT_VALUE}
+            onGoalPress={handleGoalWeightPress}
+            onTomorrowRecommendationPress={handleTomorrowRecommendationPress}
             progressLabel={t('today.recordsComplete')}
             sameDayFormula={t('today.sameDayFormula')}
             sameDayLabel={t('today.sameDayDifference')}
@@ -118,12 +124,13 @@ export default function TodayPage() {
             eveningWeightLabel={t('today.eveningWeight')}
             fonts={fonts}
             goalLabel={t('today.goalChipLabel')}
-            goalValue={t('today.goalChipValue')}
+            goalValue={goalWeightValue}
             headline={t('today.morningSavedHeadline')}
             morningSummaryLabel={t('today.todayMorningWeight')}
             morningTimeLabel={formatDeviceTime(activeMorningRecord.recordedAt, locale, timeZone)}
             morningWeightLabel={t('today.morningWeight')}
             onEveningWeightPress={handleEveningWeightPress}
+            onGoalPress={handleGoalWeightPress}
             onMorningEditPress={handleMorningWeightPress}
             progressLabel={t('today.recordsRemainingOne')}
             todayLabel={t('today.todayLabel')}

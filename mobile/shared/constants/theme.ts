@@ -14,6 +14,7 @@ export const colors = {
   divider: '#E5E1DB',
   progressTrack: '#EBE8E3',
   eveningAccent: '#645BA8',
+  eveningSubtle: '#F2EFFF',
   morningAccent: '#D19C45',
   numericForeground: '#292522',
   overnightSubtle: '#EFF8E8',

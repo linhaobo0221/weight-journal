@@ -98,7 +98,6 @@ export const styles = StyleSheet.create({
   },
   weightTypeIconSlot: {
     alignItems: 'center',
-    borderRadius: 10,
     height: 32,
     justifyContent: 'center',
     width: 36,

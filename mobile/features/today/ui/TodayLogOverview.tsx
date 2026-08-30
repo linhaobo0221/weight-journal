@@ -4,7 +4,8 @@ import {
   type DailyRecordCount,
   DailyRecordProgress,
 } from '@/features/today/ui/DailyRecordProgress';
-import { type WeightPeriod, WeightPeriodIcon } from '@/features/today/ui/WeightPeriodIcon';
+import { WeightPeriodBadge } from '@/features/today/ui/WeightPeriodBadge';
+import type { WeightPeriod } from '@/features/today/ui/WeightPeriodIcon';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
@@ -39,7 +40,7 @@ function WeightEntrySection({
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
         <View style={styles.weightTypeIconSlot}>
-          <WeightPeriodIcon period={period} />
+          <WeightPeriodBadge period={period} />
         </View>
         <View style={styles.meta}>
           <ScriptAwareText fonts={fonts} style={styles.sectionTitle} weight="medium">

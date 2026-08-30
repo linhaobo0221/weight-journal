@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { GoalWeightChip } from '@/features/target-weight/ui/GoalWeightChip';
 import { CompletedWeightLog } from '@/features/today/ui/CompletedWeightLog';
 import { DailyRecordProgress } from '@/features/today/ui/DailyRecordProgress';
 import { TomorrowInsightCard } from '@/features/today/ui/TomorrowInsightCard';
@@ -24,6 +25,8 @@ type TodayCompletedOverviewProps = {
   overnightFormula: string;
   overnightLabel: string;
   overnightValue: string;
+  onGoalPress: () => void;
+  onTomorrowRecommendationPress: () => void;
   progressLabel: string;
   sameDayFormula: string;
   sameDayLabel: string;
@@ -48,6 +51,8 @@ export function TodayCompletedOverview({
   overnightFormula,
   overnightLabel,
   overnightValue,
+  onGoalPress,
+  onTomorrowRecommendationPress,
   progressLabel,
   sameDayFormula,
   sameDayLabel,
@@ -56,19 +61,13 @@ export function TodayCompletedOverview({
   tomorrowCaption,
   tomorrowTitle,
 }: TodayCompletedOverviewProps) {
-  const goalText = `${goalLabel} ${goalValue}`;
-
   return (
     <View>
       <View style={styles.contextRow}>
         <ScriptAwareText fonts={fonts} style={styles.date}>
           {dateLabel}
         </ScriptAwareText>
-        <View style={styles.goalChip}>
-          <ScriptAwareText fonts={fonts} style={styles.goalChipText}>
-            {goalText}
-          </ScriptAwareText>
-        </View>
+        <GoalWeightChip fonts={fonts} label={goalLabel} onPress={onGoalPress} value={goalValue} />
       </View>
 
       <View style={styles.body}>
@@ -107,6 +106,7 @@ export function TodayCompletedOverview({
           action={tomorrowAction}
           caption={tomorrowCaption}
           fonts={fonts}
+          onPress={onTomorrowRecommendationPress}
           title={tomorrowTitle}
         />
       </View>

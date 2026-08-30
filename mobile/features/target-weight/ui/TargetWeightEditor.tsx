@@ -25,6 +25,8 @@ type TargetWeightEditorProps = {
 
 export function TargetWeightEditor({
   achievementDateLabel,
+  currentWeightLabel,
+  currentWeightValue,
   decimalAccessibilityLabel,
   deleteAccessibilityLabel,
   fonts,
@@ -37,9 +39,15 @@ export function TargetWeightEditor({
   unit,
   unsetLabel,
 }: TargetWeightEditorProps) {
+  const currentWeightText = `${currentWeightLabel}${currentWeightValue}`;
+
   return (
     <View style={styles.container}>
-      <View style={styles.chip} />
+      <View style={styles.chip}>
+        <ScriptAwareText fonts={fonts} style={styles.chipText}>
+          {currentWeightText}
+        </ScriptAwareText>
+      </View>
 
       <View style={styles.targetRow}>
         <Text style={styles.targetValue}>{targetWeight}</Text>

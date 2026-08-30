@@ -14,6 +14,7 @@ export const routes = {
   morningWeight: '/morning-weight' as Href,
   settings: '/(tabs)/settings' as Href,
   targetWeight: '/target-weight' as Href,
+  tomorrowRecommendation: '/tomorrow-recommendation' as Href,
   today: '/(tabs)/today' as Href,
   trends: '/(tabs)/trends' as Href,
 } as const;

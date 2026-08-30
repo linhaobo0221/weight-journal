@@ -44,13 +44,6 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
   },
-  eveningBadge: {
-    alignItems: 'center',
-    borderRadius: 10,
-    height: 32,
-    justifyContent: 'center',
-    width: 32,
-  },
   eveningHeader: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -91,33 +84,11 @@ export const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
   },
-  goalChip: {
-    alignItems: 'center',
-    backgroundColor: colors.tabActiveBackground,
-    borderRadius: 999,
-    height: 30,
-    justifyContent: 'center',
-    paddingHorizontal: 10,
-    width: 118,
-  },
-  goalChipText: {
-    color: colors.brandText,
-    fontSize: 13,
-    lineHeight: 18,
-  },
   headline: {
     color: colors.textPrimary,
     fontSize: 24,
     letterSpacing: -0.3,
     lineHeight: 32,
-  },
-  morningBadge: {
-    alignItems: 'center',
-    backgroundColor: colors.morningSubtle,
-    borderRadius: 10,
-    height: 32,
-    justifyContent: 'center',
-    width: 32,
   },
   recordCard: {
     backgroundColor: colors.surface,

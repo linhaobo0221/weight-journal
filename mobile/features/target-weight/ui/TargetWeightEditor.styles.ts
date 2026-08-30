@@ -43,6 +43,7 @@ export const styles = StyleSheet.create({
   chip: {
     alignItems: 'center',
     alignSelf: 'center',
+    backgroundColor: colors.tabActiveBackground,
     borderRadius: 999,
     flexDirection: 'row',
     gap: 6,
@@ -51,17 +52,10 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 10,
     width: 118,
   },
-  chipIconPlaceholder: {
-    height: 14,
-    width: 14,
-  },
   chipText: {
     color: colors.brandText,
     fontSize: 13,
     lineHeight: 18,
-  },
-  chipValue: {
-    fontFamily: dataFontFamilies.regular,
   },
   container: {
     alignItems: 'center',
