@@ -14,6 +14,7 @@ type TodayCompletedOverviewProps = {
   comparisonNote: string;
   comparisonNoteWeight: 'regular' | 'medium';
   dateLabel: string;
+  editLabel: string;
   eveningRecordLabel: string;
   eveningWeight: string;
   fonts: LocalizedFontFamilies;
@@ -25,7 +26,9 @@ type TodayCompletedOverviewProps = {
   overnightFormula: string;
   overnightLabel: string;
   overnightValue: string;
+  onEveningRecordPress: () => void;
   onGoalPress: () => void;
+  onMorningRecordPress: () => void;
   onTomorrowRecommendationPress: () => void;
   progressLabel: string;
   sameDayFormula: string;
@@ -40,6 +43,7 @@ export function TodayCompletedOverview({
   comparisonNote,
   comparisonNoteWeight,
   dateLabel,
+  editLabel,
   eveningRecordLabel,
   eveningWeight,
   fonts,
@@ -51,7 +55,9 @@ export function TodayCompletedOverview({
   overnightFormula,
   overnightLabel,
   overnightValue,
+  onEveningRecordPress,
   onGoalPress,
+  onMorningRecordPress,
   onTomorrowRecommendationPress,
   progressLabel,
   sameDayFormula,
@@ -95,11 +101,14 @@ export function TodayCompletedOverview({
         />
 
         <CompletedWeightLog
+          editLabel={editLabel}
           eveningLabel={eveningRecordLabel}
           eveningWeight={eveningWeight}
           fonts={fonts}
           morningLabel={morningRecordLabel}
           morningWeight={morningWeight}
+          onEveningPress={onEveningRecordPress}
+          onMorningPress={onMorningRecordPress}
         />
 
         <TomorrowInsightCard

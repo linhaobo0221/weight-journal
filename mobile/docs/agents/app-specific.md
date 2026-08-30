@@ -38,7 +38,7 @@
 
 - Expo Router route groups：`(tabs)` 已用于今天、趋势、历史、设置四个一级入口
 - Root Stack：负责 Tabs 外层全屏页面与路由级 Modal；`/target-weight` 是 A08 目标体重编辑页，可从 A01、A04、A06 的目标入口进入；`/morning-weight`、`/evening-weight` 分别是从今天页进入的 A03 晨重与 A05 晚重录入页；`/tomorrow-recommendation` 是从 A06 明日饮食卡进入的 A07 明日建议页。四个全屏页面均使用 push / 原生 back 语义，保留来源页实例与 iOS 返回手势、Android 系统返回；`mobile/app/morning-weight.tsx` 与 `mobile/app/evening-weight.tsx` 只负责把 Today Provider 对应时段的初始值与保存 callback 注入录入页，不承载其他业务
-- Tabs：今天、趋势、历史、设置
+- Tabs：今天、趋势、历史、设置；底部“趋势 / 推移”固定进入同一个 A09 route，A09 内部只在页面本地切换本周与本月状态，不创建第二个 Tab 或月趋势 route
 - 各 tab 对应 Stack：按出现的子流程建立，不预先创建空 Stack
 - 跨 tab 全屏页面：A03 / A05 体重录入、A07 明日建议与 A08 目标体重编辑由 Root Stack 承载，页面内不重复绘制 Bottom Tab Bar
 - 路由级 Modal：未确定
@@ -50,7 +50,7 @@
 
 - Token 代码事实源：`mobile/shared/constants/theme.ts`；只收录已由 `09 · Screens` 确认并进入代码的 Token
 - Figma Variables / Library：Figma 文件已录入；外部 Published Library 尚未建立
-- 颜色：首屏、A03 / A05、A04、A06 与 A07 已确认背景、正文、辅助文字、品牌、晨间弱背景、晚间弱背景、当日差额、隔夜变化、晚间标签、分割线、主操作和开关颜色，精确值见 `mobile/shared/constants/theme.ts`
+- 颜色：首屏、A03 / A05、A04、A06、A07 与 A09 已确认背景、正文、辅助文字、品牌、晨间弱背景、晚间弱背景、当日差额、隔夜变化、晚间标签、可编辑边框、图表、分割线、主操作和开关颜色，精确值见 `mobile/shared/constants/theme.ts`
 - spacing：未确定
 - radius：未确定
 - shadow / elevation：未确定
@@ -101,8 +101,9 @@
 - 已有共通体重时段徽章：`mobile/features/today/ui/WeightPeriodBadge.tsx` 统一组合 32 × 32、10 pt 圆角语义底色与 `WeightPeriodIcon.tsx` 的 20 × 20 SVG；晨间固定使用 `colors.morningSubtle` + 琥珀色太阳，晚间固定使用 `colors.eveningSubtle` + 紫色月亮。A02 与 A04 必须复用完整徽章，不得让页面容器单独补底色或自行重复绘制；A06 紧凑记录继续使用 6 × 6 语义圆点，不替换为时段徽章
 - 已有共通目标体重入口：`mobile/features/target-weight/ui/GoalWeightChip.tsx` 负责 A04 与 A06 的同一目标显示、点击反馈和 A08 入口；两个状态不得复制胶囊样式或使用静态目标文案
 - A04 晨重完成态：`mobile/features/today/ui/TodayMorningCompletedOverview.tsx` 负责组合晨重摘要、可编辑记录卡和晚重任务区；它复用共通日进度与 Bottom Tab Bar，不创建第二份导航或业务事实源
-- A06 今日完成态：`mobile/features/today/ui/TodayCompletedOverview.tsx` 负责页面组合；`WeightComparisonSummary.tsx`、`CompletedWeightLog.tsx`、`TomorrowInsightCard.tsx` 分别对应正式 Figma 的对比摘要、紧凑记录与明日饮食卡。A06 继续复用共通日进度与 Bottom Tab Bar，不创建 A06 route，也不复制导航栏
+- A06 今日完成态：`mobile/features/today/ui/TodayCompletedOverview.tsx` 负责页面组合；`WeightComparisonSummary.tsx`、`CompletedWeightLog.tsx`、`TomorrowInsightCard.tsx` 分别对应正式 Figma 的对比摘要、紧凑记录与明日饮食卡。两条紧凑记录必须保持 6 × 6 时段语义圆点，同时使用白色可编辑表面、品牌色“编辑 / 編集”与尾部箭头明确可操作；整行均为至少 44 pt 的按钮并提供双平台按压反馈，分别进入 A03 / A05 编辑当前记录。A06 继续复用共通日进度与 Bottom Tab Bar，不创建 A06 route，也不复制导航栏
 - A07 明日建议：`mobile/features/today/pages/TomorrowRecommendationPage.tsx` 负责正式 Figma 的静态摘要、三餐示例、补水与步行建议及免责声明；三餐重复行复用 `MealRecommendationRow.tsx`，页面不绘制 Bottom Tab Bar，也不得在未批准营养规则前加入动态推荐计算
+- A09 趋势：`mobile/features/trends/pages/TrendsPage.tsx` 负责组合标题、目标展示、周期控件、折线图、三项指标与趋势洞察；`TrendPeriodControl.tsx`、`TrendChartCard.tsx`、`TrendStatsRow.tsx`、`TrendInsightCard.tsx` 分别对应正式 Figma 子结构。周与月必须复用完全相同的组件树、尺寸、颜色、图例、指标卡和洞察卡，只切换周期文案与数据；不得恢复“年”入口、年度趋势、去年同期折线或同比表格。页面必须继续使用共通 `AppTabScene` 与唯一 `AppTabBar`
 
 仅在正式 Figma 和交互要求明确后建立基础组件，不把占位页提升为设计事实源。
 
@@ -119,7 +120,7 @@
 - 允许的 icon 来源：正式 Figma 导出资源或项目明确批准的系统图标
 - Bottom Tabs 图标：`mobile/assets/icons/navigation/`，分别保存四个入口的 active / inactive Figma SVG
 - A02 / A04 时段图标：`mobile/assets/icons/period-morning.svg`、`mobile/assets/icons/period-evening.svg`，固定画布为 20 × 20；颜色分别对齐 `colors.morningAccent` 与 `colors.eveningAccent`。Figma `09 · Screens` 中的完整 32 × 32 本地徽章组件为 `Badge / Period / Morning`（节点 `221:36`）与 `Badge / Period / Evening`（节点 `221:39`），中日文 A02 / A04 均必须使用其组件实例；底色分别绑定 `color/bg/morning-subtle` 与 `color/bg/evening-subtle`
-- A06 语义圆点：`mobile/assets/icons/change-dot.svg`、`overnight-dot.svg`、`morning-record-dot.svg`、`evening-record-dot.svg` 均为正式 Figma 原始 SVG；不得改用 `View`、字体字符或 PNG 近似绘制
+- A06 语义圆点：`mobile/assets/icons/change-dot.svg`、`overnight-dot.svg`、`morning-record-dot.svg`、`evening-record-dot.svg` 均为正式 Figma 原始 SVG；可编辑记录尾部箭头使用 `mobile/assets/icons/chevron-right-brand.svg`。上述资源不得改用 `View`、字体字符或 PNG 近似绘制
 - 多倍率位图规则：语义化文件名，按实际显示尺寸提供倍率资源
 - placeholder / fallback：未确定
 - 文件命名规则补充：使用小写 kebab-case，不保留 Figma 临时 hash 名
@@ -139,9 +140,11 @@
 - 今天页晨间、晚间体重入口始终显示可操作的“录入体重”，不按当前时间禁用
 - A03 / A05 按已批准 Figma 使用页面内存暂存输入；保存时先把对应时段体重与设备时间写入上述内存 Provider，再执行原生 back 返回同一个今天页实例。今天页始终是同一个 route：同日只有晨重时渲染 A04；同日晨重、晚重都存在时渲染 A06；不得新建 A04 / A06 route，不得使用 replace 模拟返回
 - A03 的晨重记录卡点击后再次 push A03，并以当前内存晨重作为编辑初始值；保存后更新同一条内存记录。A05 同样以已有晚重作为编辑初始值。正式 `09 · Screens` 尚未定义“只有晚重、没有晨重”的逆序半完成态；该状态不得伪造晨重或强制显示 A06，补充正式设计前不得自行创造页面
+- A06 的晨间体重与晚间体重行必须复用上述 A03 / A05 编辑链路与同一 Today Provider 记录；不得创建 A06 专用编辑页、复制记录、把体重放进 route params，或因“今日已完成”而禁用编辑
 - 在体重数据存储、隐私与完整页面状态契约单独批准前，当天记录流程不得落盘，不得把敏感数值写入 route params；App 进程重启或设备日历日切换后回到 A02 空状态
 - A02 / A04 / A06 共用 `mobile/features/today/ui/DailyRecordProgress.tsx` 表达每日两次记录进度：A02 为“今日记录还差 2 次”与 `0 / 2`，轨道填充严格为 0%，不得显示装饰性起始段；A04 为“今日记录还差 1 次”与 `1 / 2`、填充 50%；A06 不隐藏该组件，显示“今日记录已完成”与 `2 / 2`、填充 100%
 - A06 当日差额必须使用当前内存晚重减晨重并保留一位小数，同时显式显示正号、负号或零；隔夜变化需要昨晚记录，但历史事实源尚未批准，因此当前只展示正式 Figma 的 `−0.6 kg` 原型值，不得把它保存、分析或当作用户真实数据。A06 明日饮食卡允许 push 到 A07；A07 当前仅还原正式 Figma 的静态示例与免责声明，不得把 `+0.6 kg`、三餐或补水文案解释为用户真实分析，也不得增加未批准的营养计算、个性化规则、持久化或外部请求
+- A09 周 / 月选择只使用页面本地 state，离开进程不保存；本周范围与本月标题必须使用 `useCurrentDeviceTime.ts` 提供的设备日历时区计算，不申请定位权限。历史事实源尚未批准前，折线、均值、波动、完成率与洞察文案仅为正式 Figma 原型数据，不得写入存储、发送外部服务或解释为真实健康分析；历史数据模型批准后，周/月必须共同读取同一事实源
 - 禁止使用的状态或存储方案：不得用普通 KV、日志或 Analytics 保存体重记录
 
 ## 11. 平台配置 【MUST｜必须遵守】
@@ -165,14 +168,14 @@
 - 虚拟列表实现：数据量确认后选择 `FlatList` / `SectionList`
 - 图片加载、缓存和缩略图策略：核心功能无远程图片需求
 - Cache owner、容量和清理策略：未确定
-- 已知性能风险与验收场景：多年度趋势聚合、月份快速切换、长列表与图表联动
+- 已知性能风险与验收场景：周/月快速切换、长列表与图表联动；A09 当前折线路径必须在组件外静态定义并由 `react-native-svg` 原生矢量渲染，不得通过逐帧 React state 重算路径
 
 ## 13. 测试策略 【MUST｜必须遵守】
 
 - test runner：未选择；不得仅为占位页新增测试依赖
 - unit / Hook test：需覆盖日期归属、差额计算、单位和边界值
 - component test：工具未确定
-- integration test：需覆盖录入、编辑、历史与目标体重流程
+- integration test：需覆盖录入、A06 晨晚记录编辑、A09 周/月切换、历史与目标体重流程
 - E2E 工具：未确定
 - native module mock：未确定
 - 全局 setup / cleanup：未确定
@@ -214,6 +217,8 @@
 
 - Figma 文件：[轻衡 · 体重记录 App｜高保真原型 v1](https://www.figma.com/design/jjB1g4Dww7VZ9uFJAUp2nE)
 - 页面事实源：`09 · Screens`（node `4:10`）是完整页面、页面状态、内容层级、基础组件实例和页面级布局的唯一视觉事实源。
+- A06 最新节点：中文 `121:1099`、日文 `166:775`；两条紧凑记录已经包含明确的“编辑 / 編集”动作，不得按旧版静态灰色行实现
+- A09 最新节点：本周中文 `121:1288`、本月中文 `121:1385`、本周日文 `167:760`、本月日文 `167:837`；`121:1385` 与 `167:837` 虽沿用原月度画面节点 ID，现已是 A09 月状态，不再是年度同比 A10。四个状态只包含周/月分段并共享同一视觉结构
 - 正式 UI 实现前的强制读取顺序：
   1. 读取 `09 · Screens` 中本次要实现的完整目标画面及其关键状态。
   2. 在编写 JSX 或样式前，深入检查目标画面内关键子节点、重复实例、状态、尺寸、间距、颜色、字体、圆角、边框、阴影、变量和导出资源。

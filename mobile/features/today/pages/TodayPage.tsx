@@ -66,6 +66,7 @@ export default function TodayPage() {
             comparisonNote={t('today.overnightNote')}
             comparisonNoteWeight={locale === APP_LOCALES.CHINESE ? 'medium' : 'regular'}
             dateLabel={completionDateLabel}
+            editLabel={t('today.editRecord')}
             eveningRecordLabel={formatWeightRecordLabel(
               t('today.eveningWeight'),
               eveningTimeLabel,
@@ -85,7 +86,9 @@ export default function TodayPage() {
             overnightFormula={t('today.overnightFormula')}
             overnightLabel={t('today.overnightChange')}
             overnightValue={FIGMA_PROTOTYPE_OVERNIGHT_VALUE}
+            onEveningRecordPress={handleEveningWeightPress}
             onGoalPress={handleGoalWeightPress}
+            onMorningRecordPress={handleMorningWeightPress}
             onTomorrowRecommendationPress={handleTomorrowRecommendationPress}
             progressLabel={t('today.recordsComplete')}
             sameDayFormula={t('today.sameDayFormula')}

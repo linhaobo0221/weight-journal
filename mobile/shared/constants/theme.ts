@@ -12,6 +12,7 @@ export const colors = {
   changeSubtle: '#FFF0ED',
   decrease: '#4A8F79',
   divider: '#E5E1DB',
+  editableBorder: '#D8E0DC',
   progressTrack: '#EBE8E3',
   eveningAccent: '#645BA8',
   eveningSubtle: '#F2EFFF',
