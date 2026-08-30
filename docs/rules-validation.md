@@ -1,0 +1,88 @@
+# React Native Code Rules 验证记录
+
+## 目的
+
+使用真实 React Native / Expo App 验证 `react-native-code-rules` 是否足以指导专业项目开发，并记录清楚、含糊、缺失或过度严格的规则。
+
+## 基线
+
+- 规约版本：`v0.1.0`
+- 依赖包名：`@linhaobo0221/react-native-code-rules`
+- 安装来源：`https://github.com/LinHaobo0221/react-native-code-rules/archive/refs/tags/v0.1.0.tar.gz`
+- 规约语言：`zh-CN`
+- Expo：`57.0.18`
+- React Native：`0.86.3`
+- React：`19.2.3`
+
+## 初始化发现
+
+### V-001：Expo 官方模板目录与共通目录不同
+
+- 状态：已在使用方项目中解决，待评估是否更新共通规约。
+- 事实：Expo SDK 57 的默认模板生成 `mobile/src/app`，共通规约规定 `mobile/app`、`mobile/features` 与 `mobile/shared`。
+- 当前决定：本项目以共通规约为准，将路由和业务代码放在 `mobile/` 下的标准目录，不保留模板演示结构。
+- 后续验证：确认 Expo Router、typed routes、Metro、TypeScript alias、iOS 与 Android 构建均正常。
+- 对共通库的潜在改进：明确 `src/` 是否允许作为项目级批准的结构变体，或继续将根级目录作为唯一标准。
+
+### V-002：Expo 工具链传递依赖存在中等级审计告警
+
+- 状态：已评估，当前不自动修复，等待上游兼容更新。
+- 事实：`npm audit --omit=dev` 报告 11 个中等级告警，链路为 Expo 构建配置工具的 `xcode -> uuid <11.1.1`。
+- 当前影响判断：告警位于 Expo 的配置与原生工程工具链，不是本 App 主动引入的体重业务运行时代码；仍需持续跟踪，不能视为永久接受。
+- 当前决定：不执行 `npm audit fix --force`，因为 npm 给出的方案会把 `expo-splash-screen` 降级到 SDK 55 版本并破坏 Expo SDK 57 兼容性。
+- 后续验证：在 Expo SDK 或相关配置工具发布兼容修复后重新执行审计，并在发布构建前复核。
+- 对共通库的潜在改进：安全规约可补充“审计修复必须先验证框架兼容性，不得为了清零告警强制跨 SDK 降级”的例子。
+
+### V-003：npm GitHub shorthand 在 lockfile 中解析为 SSH
+
+- 状态：已解决，建议补充共通库的安装说明。
+- 事实：使用 `github:LinHaobo0221/react-native-code-rules#v0.1.0` 时，当前 npm 将 lockfile 的 resolved URL 写成 `git+ssh://git@github.com/...`。
+- 风险：公开仓库的使用者或 CI 如果没有 GitHub SSH Key，可能无法重现安装。
+- 当前决定：使用公开 Tag tarball 的 HTTPS URL，并将完整 URL 固定在 `package.json` 与 lockfile。
+- 对共通库的潜在改进：README 应优先给出 HTTPS Tag tarball 安装方式；发布到公共 npm 后切换为标准版本依赖。
+
+### V-004：公共规约包名与个人 GitHub scope 对齐
+
+- 状态：已解决。
+- 事实：规约库的正式包名为 `@linhaobo0221/react-native-code-rules`，不应继续使用项目品牌 scope `@qalink`。
+- 当前决定：应用依赖、lockfile、安装目录和两级 `AGENTS.md` 统一使用个人 scope；安装来源继续固定为公开 `v0.1.0` Tag 的 HTTPS tarball。
+- 验证方式：直接检查远端 Tag 压缩包内的 `package.json`，并使用全新 npm cache 重装，避免旧压缩包缓存造成误判。
+
+### V-005：使用方项目选择 Biome 作为代码质量工具
+
+- 状态：已解决。
+- 事实：共通规约要求 formatter、lint 和 typecheck，但不强制所有 App 使用同一个具体工具。
+- 当前决定：本项目固定使用 Biome `2.5.11` 负责 lint、格式化和 import 整理，移除 ESLint 与 `eslint-config-expo`。
+- 项目命令：`npm run lint`、`npm run format:check`、`npm run check`；CI 使用 `npm run ci`。
+- 编辑器集成：VS Code 打开仓库根目录，自动使用根 `node_modules` 中的 Biome binary 和根 `biome.json`。
+- 对共通库的验证：工具选择可以由 `app-specific.md` 明确定义，不需要把 Biome 提升为所有 React Native App 的共同依赖。
+
+### V-006：仓库级工具与 workspace 专属规约必须区分所有权
+
+- 状态：已解决。
+- 事实：Biome 若只安装在 `mobile/node_modules`，从仓库根目录打开 VS Code 时无法稳定自动发现，未来 Backend 也会产生重复安装和配置。
+- 当前决定：启用 npm workspaces，当前注册 `mobile`；Biome、`biome.json` 和唯一 lockfile 位于仓库根目录，React Native Code Rules 由 `mobile/package.json` 声明。
+- 依赖边界：各 workspace 独立声明运行时、专属开发依赖和适用规约；根目录只声明跨 workspace 工具。npm 可以物理 hoist 依赖，但业务代码和文档不能据此改变所有权或隐式 import。
+- 后续扩展：创建真实 `backend/package.json` 后再将 `backend` 加入 `workspaces`，直接复用根 Biome，无需再次安装。
+
+## 后续验证维度
+
+- [ ] Figma 节点读取与目录映射是否足够明确。
+- [ ] 四个一级入口和子流程是否能自然落入路由规约。
+- [ ] 体重差额、趋势和历史数据的状态边界是否清楚。
+- [ ] 本地持久化决策能否被安全与隐私规约完整约束。
+- [ ] 中文与日语字体、长文案和可访问性是否有足够指导。
+- [ ] 趋势图和长历史列表的性能规则是否可操作。
+- [ ] 测试规约是否能覆盖日期、时区、差额和竞态。
+- [ ] 发布前检查与 CI required checks 是否足够明确。
+
+## 记录格式
+
+每个新发现使用以下字段：
+
+- 编号
+- 场景
+- 规则结论
+- 问题类型：清楚 / 含糊 / 缺失 / 过度严格
+- 项目处理
+- 是否建议进入共通库

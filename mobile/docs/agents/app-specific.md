@@ -1,0 +1,235 @@
+# Weight Journal App 专属移动端规约
+
+## 1. 项目身份
+
+- 规约语言：`zh-CN`
+- App 名称：`Weight Journal`（工作名，正式品牌名未确定）
+- mobile workspace 路径：`mobile/`
+- package 名称：`weight-journal-mobile`
+- Expo SDK：`57.0.18`
+- React Native：`0.86.3`
+- React：`19.2.3`
+- package manager：npm `11.11.0` workspaces；当前 workspace 为 `mobile`，未来 Backend 建立后再加入
+- lint / formatter：仓库根目录 Biome `2.5.11`；版本精确固定，所有 workspace 共用，项目不使用 ESLint
+- 原生 workflow：Expo managed；若未来需要 prebuild，必须单独批准并记录原因
+
+## 2. 必读文档
+
+- 产品需求：`../../../docs/product-requirements.md`
+- 规约验证：`../../../docs/rules-validation.md`
+- 架构文档：尚未建立
+- API contract：当前无 API，未确定
+- 数据与存储策略：未确定，实施持久化前必须建立
+- 键盘布局指南：采用共通规约，项目补充未确定
+- 测试规范：本文件第 13 节；详细方案未确定
+- 发布规范：未确定
+
+## 3. 目录与路径别名
+
+- 是否完整采用共通 `mobile/` 标准结构：是，目录按需创建
+- 项目批准的额外目录：无
+- 路径别名：`@/*` 指向 `mobile/*`；`@/assets/*` 指向 `mobile/assets/*`
+- route 文件是否允许 `index.tsx`：允许
+- 页面 export 约定：页面默认导出，route 文件只做 re-export
+
+## 4. 路由与导航
+
+- Expo Router route groups：计划使用 `(tabs)`；正式实现前需与最终 Figma 再确认
+- Root Stack：负责 Tabs 外层全屏页面与路由级 Modal
+- Tabs：今天、趋势、历史、设置
+- 各 tab 对应 Stack：按出现的子流程建立，不预先创建空 Stack
+- 跨 tab 全屏页面：体重录入或编辑是否跨 Tab，未确定
+- 路由级 Modal：未确定
+- route 常量文件：首次建立多路由时创建 `shared/constants/routes.ts`
+- 默认 push / replace / modal 动画：未确定，以最终 Figma prototype 和平台语义为准
+- 手势与系统返回要求：保留 iOS 原生返回手势和 Android 系统返回
+
+## 5. Design Token
+
+- Token 代码事实源：尚未建立；正式 UI 实现前根据获批 Figma 建立
+- Figma Variables / Library：文件与节点尚未录入本仓库
+- 颜色：方向为明亮杏橙、深色正文、暖色浅背景；精确值未确定
+- spacing：未确定
+- radius：未确定
+- shadow / elevation：未确定
+- typography：未确定
+- z-index / layer：未确定
+- light / dark / brand mode：首版仅确认浅色设计；暗色模式未确定
+
+## 6. 字体与语言
+
+- 支持语言：简体中文 `zh-CN`、日语 `ja`
+- 已加载字体：无自定义字体
+- 各语言默认字体：系统字体，正式映射未确定
+- 英文 / 数字展示字体：未确定
+- 字重映射：未确定
+- fallback 策略：系统 CJK fallback，正式验收前确认
+- 动态字体与最大缩放策略：支持系统动态字体；关键数字和图表标签上限未确定
+
+## 7. 动效
+
+- motion token 事实源：未确定
+- navigation transition：遵守平台默认，最终以 Figma prototype 为准
+- Modal / Sheet：未确定
+- press feedback：必须存在，具体形式未确定
+- loading / skeleton：未确定
+- reduce motion：必须尊重系统设置，具体降级未确定
+- 禁止使用的实现：不得在业务页面散落 duration/easing，不使用逐帧 React state 动画
+
+## 8. Styling 与基础组件
+
+- 默认 styling system：React Native `StyleSheet.create`
+- 全局 theme 入口：未建立
+- 已有通用 Button：无
+- 已有通用 Input：无
+- 已有 Switch / Checkbox / Radio：无
+- 已有 Image / Avatar：无
+- 已有 Modal / Sheet：无
+- 已有 keyboard-aware 组件：无
+- 已有 loading / empty / error 组件：无
+
+仅在正式 Figma 和交互要求明确后建立基础组件，不把占位页提升为设计事实源。
+
+## 9. 图片、SVG 与图标
+
+- 资源目录：`mobile/assets/`
+- SVG 接入方式：未确定
+- 允许的 icon 来源：正式 Figma 导出资源或项目明确批准的系统图标
+- 多倍率位图规则：语义化文件名，按实际显示尺寸提供倍率资源
+- placeholder / fallback：未确定
+- 文件命名规则补充：使用小写 kebab-case，不保留 Figma 临时 hash 名
+
+## 10. 数据、API 与状态
+
+- API client：无，首版是否云同步未确定
+- response envelope：不适用
+- query / mutation Hook 约定：未确定
+- Auth 策略：当前无 Auth
+- token 保存：不适用
+- key-value 存储：未批准
+- 结构化离线数据：未批准；候选方案必须单独评审
+- 文件缓存：无
+- scoped event / state 方案：页面本地状态优先；跨页面方案未确定
+- 禁止使用的状态或存储方案：不得用普通 KV、日志或 Analytics 保存体重记录
+
+## 11. 平台配置
+
+- iOS 最低版本：跟随 Expo SDK 57 支持范围，发布前锁定
+- Android 最低版本 / API level：跟随 Expo SDK 57 支持范围，发布前锁定
+- edge-to-edge：跟随 Expo 57 默认配置，双端验收后记录
+- StatusBar / system navigation：首版使用深色 StatusBar 内容；最终随页面背景统一
+- safe area 基础壳层：`react-native-safe-area-context`
+- 权限处理：当前不申请系统权限
+- 平台已知差异与 fallback：未记录
+
+## 12. 性能与渲染
+
+- 目标设备与最低设备档位：未确定；至少覆盖当前主流 iOS 与中端 Android
+- 关键性能路径：启动、体重录入、历史列表切换、趋势图渲染
+- release profiling 构建方式：未确定
+- profiling 工具：React Native DevTools 与平台 profiler，细节未确定
+- 启动、帧率、内存或交互预算：未确定
+- 大列表典型与最大数据量：典型一年约 365 行；多年上限未确定
+- 虚拟列表实现：数据量确认后选择 `FlatList` / `SectionList`
+- 图片加载、缓存和缩略图策略：核心功能无远程图片需求
+- Cache owner、容量和清理策略：未确定
+- 已知性能风险与验收场景：多年度趋势聚合、月份快速切换、长列表与图表联动
+
+## 13. 测试策略
+
+- test runner：未选择；不得仅为占位页新增测试依赖
+- unit / Hook test：需覆盖日期归属、差额计算、单位和边界值
+- component test：工具未确定
+- integration test：需覆盖录入、编辑、历史与目标体重流程
+- E2E 工具：未确定
+- native module mock：未确定
+- 全局 setup / cleanup：未确定
+- 测试文件 include 规则：与被测文件相邻，`*.test.ts(x)`
+- 测试 ID 命名：`<feature>.<control>.<action-or-state>`
+- coverage 策略：优先保护业务 invariant，不设无依据的全局百分比
+- flaky test 处理：禁止重跑掩盖；记录并修复根因
+- iOS / Android 验收矩阵：发布前建立
+- CI required checks：当前未建立
+
+## 14. 安全与隐私
+
+- 数据分类与敏感字段清单：体重、目标体重、记录时间和趋势属于 Sensitive Personal Data
+- Auth / session contract：当前无 Auth
+- protected storage：当前无 secret
+- 普通 KV / database / file cache：未批准；体重数据保存前必须定义加密、备份、保留和删除策略
+- API base URL 与允许的 origin：无
+- 开发 HTTP 例外：无
+- deep link / universal link allowlist：无
+- WebView 策略：禁止，除非后续单独批准 origin 与限制
+- 权限清单与申请时机：当前无权限
+- logging / analytics / crash redaction：不得记录体重值、目标体重或完整健康记录
+- 第三方 SDK 数据范围与 consent：当前无第三方数据 SDK
+- logout / account switch / deletion 清理：无账号；删除与导出策略未确定
+- backup / device migration / biometric：未确定
+- OWASP MASVS 适用范围或其他安全基线：以共通规约为最低线，存储实现时做专项评审
+
+## 15. 依赖约束
+
+- 允许的 UI / animation / gesture package：仅当前 `package.json` 已声明内容；是否继续使用模板依赖需随正式 UI 评审
+- 允许的 native module：仅当前 Expo 模块
+- 新依赖审批方式：先说明需求、替代方案、Expo 兼容性、原生影响和回滚成本，再获得明确批准
+- workspace dependency 规则：所有 mobile 运行时依赖必须声明在 `mobile/package.json`
+- 仓库级工具规则：Biome 等跨 workspace 开发工具声明在根目录 `devDependencies`，不得在各 workspace 重复安装
+- Mobile 规约依赖：`@linhaobo0221/react-native-code-rules` 只声明在 `mobile/package.json` 的 `devDependencies`；npm 的物理 hoist 不改变其 workspace 所有权
+- Expo config plugin 规则：新增前必须说明 iOS、Android、EAS 与回滚影响
+
+## 16. Figma 工作流
+
+- Figma team / project：未记录
+- Design Library：未记录
+- 页面文件：已有设计稿，但可访问 Figma URL 与最终节点 ID 尚未写入项目
+- Dev Mode / Code Connect：未确定
+- 资源导出权限与目录：导出到 `mobile/assets/`，具体权限未确定
+- Token 对齐负责人或流程：以用户批准的 Figma 版本为准
+- 视觉验收设备：至少一台 iPhone 模拟器和一台 Android 模拟器；具体型号未确定
+
+## 17. 检查与交付命令
+
+以下命令从仓库根目录执行：
+
+```bash
+# Biome lint
+npm run lint
+
+# Biome formatter check
+npm run format:check
+
+# Biome lint、formatter 与 import 综合检查
+npm run check
+
+# typecheck
+npm run typecheck
+
+# Expo Doctor / config
+npm run expo:doctor
+npm run expo:config
+
+# iOS
+npm run ios
+
+# Android
+npm run android
+```
+
+- 自动修复命令：`npm run check:write`；只写入格式时使用 `npm run format`
+- CI 命令：`npm run ci`
+- 最低交付检查：Biome check、typecheck、Expo config，以及受影响页面的 iOS / Android 验收
+- CI required checks：未建立
+- 存量问题记录位置：`../../../docs/rules-validation.md`
+
+## 18. 项目专属禁止事项
+
+- 不把体重值、目标体重和记录时间发送到未批准的服务或 SDK。
+- 不在医学和营养规则未确认前生成确定性健康结论。
+- 不在历史与趋势模块分别创建两套体重事实源。
+- 不把“增加/减少”仅用红绿颜色表达，必须同时显示正负号或方向文案。
+- 不使用 Expo 模板演示 UI、颜色或资产作为正式设计依据。
+
+## 19. 已批准例外
+
+当前无已批准例外。

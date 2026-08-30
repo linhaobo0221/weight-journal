@@ -1,0 +1,28 @@
+{
+  "name": "weight-journal",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.11.0",
+  "workspaces": [
+    "mobile"
+  ],
+  "scripts": {
+    "start": "npm run start --workspace mobile",
+    "android": "npm run android --workspace mobile",
+    "ios": "npm run ios --workspace mobile",
+    "web": "npm run web --workspace mobile",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "check": "biome check .",
+    "check:write": "biome check --write .",
+    "ci": "biome ci .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "expo:doctor": "npm exec --workspace mobile -- expo-doctor",
+    "expo:config": "npm exec --workspace mobile -- expo config --type public"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.11"
+  }
+}
