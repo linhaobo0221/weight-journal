@@ -2,19 +2,26 @@ import { ScrollView } from 'react-native';
 
 import { useTodayRecord } from '@/features/today/context/TodayRecordContext';
 import { useTodayPage } from '@/features/today/hooks/useTodayPage';
+import { TodayCompletedOverview } from '@/features/today/ui/TodayCompletedOverview';
 import { TodayHeader } from '@/features/today/ui/TodayHeader';
 import { TodayLogOverview } from '@/features/today/ui/TodayLogOverview';
 import { TodayMorningCompletedOverview } from '@/features/today/ui/TodayMorningCompletedOverview';
+import { formatTodayCompletionDate } from '@/features/today/utils/formatTodayCompletionDate';
+import { formatWeightDifference } from '@/features/today/utils/formatWeightDifference';
+import { formatWeightRecordLabel } from '@/features/today/utils/formatWeightRecordLabel';
 import { isSameCalendarDay } from '@/features/today/utils/isSameCalendarDay';
+import { APP_LOCALES } from '@/shared/constants/translations';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { formatDeviceTime } from '@/shared/utils/formatDeviceTime';
 
 import { styles } from './TodayPage.styles';
 
+const FIGMA_PROTOTYPE_OVERNIGHT_VALUE = '−0.6 kg';
+
 export default function TodayPage() {
   const { fonts, locale, t } = useAppTranslation();
-  const { morningRecord } = useTodayRecord();
+  const { eveningRecord, morningRecord } = useTodayRecord();
   const {
     currentDate,
     dateLabel,
@@ -27,6 +34,68 @@ export default function TodayPage() {
     morningRecord && isSameCalendarDay(morningRecord.recordedAt, currentDate, timeZone)
       ? morningRecord
       : null;
+  const activeEveningRecord =
+    eveningRecord && isSameCalendarDay(eveningRecord.recordedAt, currentDate, timeZone)
+      ? eveningRecord
+      : null;
+
+  if (activeMorningRecord && activeEveningRecord) {
+    const completionDateLabel = formatTodayCompletionDate(
+      currentDate,
+      locale,
+      t('today.completionStatus'),
+      timeZone,
+    );
+    const morningTimeLabel = formatDeviceTime(activeMorningRecord.recordedAt, locale, timeZone);
+    const eveningTimeLabel = formatDeviceTime(activeEveningRecord.recordedAt, locale, timeZone);
+
+    return (
+      <AppTabScene>
+        <ScrollView
+          bounces={false}
+          contentContainerStyle={styles.content}
+          contentInsetAdjustmentBehavior="never"
+          showsVerticalScrollIndicator={false}
+          style={styles.scrollView}
+        >
+          <TodayCompletedOverview
+            comparisonNote={t('today.overnightNote')}
+            comparisonNoteWeight={locale === APP_LOCALES.CHINESE ? 'medium' : 'regular'}
+            dateLabel={completionDateLabel}
+            eveningRecordLabel={formatWeightRecordLabel(
+              t('today.eveningWeight'),
+              eveningTimeLabel,
+              locale,
+            )}
+            eveningWeight={activeEveningRecord.weight}
+            fonts={fonts}
+            goalLabel={t('today.goalChipLabel')}
+            goalValue={t('today.goalChipValue')}
+            headline={t('today.recordsComplete')}
+            morningRecordLabel={formatWeightRecordLabel(
+              t('today.morningWeight'),
+              morningTimeLabel,
+              locale,
+            )}
+            morningWeight={activeMorningRecord.weight}
+            overnightFormula={t('today.overnightFormula')}
+            overnightLabel={t('today.overnightChange')}
+            overnightValue={FIGMA_PROTOTYPE_OVERNIGHT_VALUE}
+            progressLabel={t('today.recordsComplete')}
+            sameDayFormula={t('today.sameDayFormula')}
+            sameDayLabel={t('today.sameDayDifference')}
+            sameDayValue={formatWeightDifference(
+              activeEveningRecord.weight,
+              activeMorningRecord.weight,
+            )}
+            tomorrowAction={t('today.tomorrowFoodAction')}
+            tomorrowCaption={t('today.tomorrowFoodCaption')}
+            tomorrowTitle={t('today.tomorrowFoodTitle')}
+          />
+        </ScrollView>
+      </AppTabScene>
+    );
+  }
 
   return (
     <AppTabScene>

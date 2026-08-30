@@ -37,7 +37,7 @@
 ## 4. 路由与导航 【MUST｜必须遵守】
 
 - Expo Router route groups：`(tabs)` 已用于今天、趋势、历史、设置四个一级入口
-- Root Stack：负责 Tabs 外层全屏页面与路由级 Modal；`/target-weight` 是从初始设置页进入的目标体重编辑页；`/morning-weight`、`/evening-weight` 分别是从今天页进入的 A03 晨重与 A05 晚重录入页。三者均使用 push / 原生 back 语义，保留来源页实例与 iOS 返回手势、Android 系统返回；`mobile/app/morning-weight.tsx` 只负责把 Today Provider 的晨重初始值与保存 callback 注入 A03，不承载其他业务
+- Root Stack：负责 Tabs 外层全屏页面与路由级 Modal；`/target-weight` 是从初始设置页进入的目标体重编辑页；`/morning-weight`、`/evening-weight` 分别是从今天页进入的 A03 晨重与 A05 晚重录入页。三者均使用 push / 原生 back 语义，保留来源页实例与 iOS 返回手势、Android 系统返回；`mobile/app/morning-weight.tsx` 与 `mobile/app/evening-weight.tsx` 只负责把 Today Provider 对应时段的初始值与保存 callback 注入录入页，不承载其他业务
 - Tabs：今天、趋势、历史、设置
 - 各 tab 对应 Stack：按出现的子流程建立，不预先创建空 Stack
 - 跨 tab 全屏页面：A03 / A05 体重录入由 Root Stack 承载，页面内不重复绘制 Bottom Tab Bar
@@ -50,7 +50,7 @@
 
 - Token 代码事实源：`mobile/shared/constants/theme.ts`；只收录已由 `09 · Screens` 确认并进入代码的 Token
 - Figma Variables / Library：Figma 文件已录入；外部 Published Library 尚未建立
-- 颜色：首屏、A03 / A05 与 A04 已确认背景、正文、辅助文字、品牌、晨间弱背景、减重差额、晚间标签、分割线、主操作和开关颜色，精确值见 `mobile/shared/constants/theme.ts`
+- 颜色：首屏、A03 / A05、A04 与 A06 已确认背景、正文、辅助文字、品牌、晨间弱背景、当日差额、隔夜变化、晚间标签、分割线、主操作和开关颜色，精确值见 `mobile/shared/constants/theme.ts`
 - spacing：未确定
 - radius：未确定
 - shadow / elevation：未确定
@@ -99,6 +99,7 @@
 - 已有共通数字键盘：`mobile/shared/ui/NumericKeypad.tsx`，由目标体重、A03 晨重与 A05 晚重共用；按键使用 native driver 的缩放 / 透明度反馈，Android 额外使用系统 Ripple，Reduce Motion 下即时切换按压态；删除键使用 Figma 精确导出的 `mobile/assets/icons/backspace.svg`，不依赖平台字体字形；单小数位输入逻辑由 `mobile/shared/hooks/useSingleDecimalInput.ts` 统一维护
 - 已有共通返回头：`mobile/shared/ui/AppBackHeader.tsx`；返回箭头使用 Figma 精确导出的 `mobile/assets/icons/chevron-left.svg`，不得在各 feature 中使用字体字符近似绘制
 - A04 晨重完成态：`mobile/features/today/ui/TodayMorningCompletedOverview.tsx` 负责组合晨重摘要、可编辑记录卡和晚重任务区；它复用共通日进度与 Bottom Tab Bar，不创建第二份导航或业务事实源
+- A06 今日完成态：`mobile/features/today/ui/TodayCompletedOverview.tsx` 负责页面组合；`WeightComparisonSummary.tsx`、`CompletedWeightLog.tsx`、`TomorrowInsightCard.tsx` 分别对应正式 Figma 的对比摘要、紧凑记录与明日饮食卡。A06 继续复用共通日进度与 Bottom Tab Bar，不创建 A06 route，也不复制导航栏
 
 仅在正式 Figma 和交互要求明确后建立基础组件，不把占位页提升为设计事实源。
 
@@ -114,6 +115,7 @@
 - 当前位图例外：`mobile/assets/images/*.png` 是 Expo / iOS / Android / Web 配置直接使用的 App Icon、Adaptive Icon、Splash 和 Favicon 交付资源，矢量源文件保存在 `mobile/assets/brand/`；`mobile/assets/expo.icon/Assets/grid.png` 仅供 Expo 图标工程使用，不作为 App 内 UI 资源
 - 允许的 icon 来源：正式 Figma 导出资源或项目明确批准的系统图标
 - Bottom Tabs 图标：`mobile/assets/icons/navigation/`，分别保存四个入口的 active / inactive Figma SVG
+- A06 语义圆点：`mobile/assets/icons/change-dot.svg`、`overnight-dot.svg`、`morning-record-dot.svg`、`evening-record-dot.svg` 均为正式 Figma 原始 SVG；不得改用 `View`、字体字符或 PNG 近似绘制
 - 多倍率位图规则：语义化文件名，按实际显示尺寸提供倍率资源
 - placeholder / fallback：未确定
 - 文件命名规则补充：使用小写 kebab-case，不保留 Figma 临时 hash 名
@@ -128,13 +130,14 @@
 - key-value 存储：未批准
 - 结构化离线数据：未批准；候选方案必须单独评审
 - 文件缓存：无
-- scoped event / state 方案：页面本地状态优先；A02 / A03 / A04 晨重流程使用 `mobile/features/today/context/TodayRecordContext.tsx` 的页面流程级内存 Provider，Provider 由 Root Layout 统一挂载；该 Context 只保存低频、最小的当天晨重记录，不得扩展为无边界全局 store
+- scoped event / state 方案：页面本地状态优先；A02–A06 当天记录流程使用 `mobile/features/today/context/TodayRecordContext.tsx` 的页面流程级内存 Provider，Provider 由 Root Layout 统一挂载；该 Context 只保存低频、最小的当天晨重与晚重记录，不得扩展为无边界全局 store
 - 今天页日期、星期、问候语及体重录入时间显式使用 `expo-localization` 提供的设备日历时区，不申请定位权限、不从界面语言或国家代码推断时区；共通设备时钟由 `mobile/shared/hooks/useCurrentDeviceTime.ts` 维护；问候语分段为 05:00–08:59 早上、09:00–11:59 上午、12:00–13:59 中午、14:00–17:59 下午、18:00–04:59 晚上；页面存续期间定时刷新，并在 App 回到前台时立即校时
 - 今天页晨间、晚间体重入口始终显示可操作的“录入体重”，不按当前时间禁用
-- A03 / A05 按已批准 Figma 使用页面内存暂存输入；A03 保存时先把晨重与设备时间写入上述内存 Provider，再执行原生 back 返回同一个今天页实例。今天页仍是 A02 route，但有当天晨重时必须渲染 A04 晨重完成状态并显示刚保存的数值与时间；不得新建 A04 route，不得使用 replace 模拟返回
-- A03 的晨重记录卡点击后再次 push A03，并以当前内存晨重作为编辑初始值；保存后更新同一条内存记录。A05 在 A06 契约实现前仍只返回今天页，不自行建立未批准的晚重完成状态
-- 在体重数据存储、隐私与完整页面状态契约单独批准前，晨重流程不得落盘，不得把敏感数值写入 route params；App 进程重启或设备日历日切换后回到 A02 空状态
+- A03 / A05 按已批准 Figma 使用页面内存暂存输入；保存时先把对应时段体重与设备时间写入上述内存 Provider，再执行原生 back 返回同一个今天页实例。今天页始终是同一个 route：同日只有晨重时渲染 A04；同日晨重、晚重都存在时渲染 A06；不得新建 A04 / A06 route，不得使用 replace 模拟返回
+- A03 的晨重记录卡点击后再次 push A03，并以当前内存晨重作为编辑初始值；保存后更新同一条内存记录。A05 同样以已有晚重作为编辑初始值。正式 `09 · Screens` 尚未定义“只有晚重、没有晨重”的逆序半完成态；该状态不得伪造晨重或强制显示 A06，补充正式设计前不得自行创造页面
+- 在体重数据存储、隐私与完整页面状态契约单独批准前，当天记录流程不得落盘，不得把敏感数值写入 route params；App 进程重启或设备日历日切换后回到 A02 空状态
 - A02 / A04 / A06 共用 `mobile/features/today/ui/DailyRecordProgress.tsx` 表达每日两次记录进度：A02 为“今日记录还差 2 次”与 `0 / 2`，轨道填充严格为 0%，不得显示装饰性起始段；A04 为“今日记录还差 1 次”与 `1 / 2`、填充 50%；A06 不隐藏该组件，显示“今日记录已完成”与 `2 / 2`、填充 100%
+- A06 当日差额必须使用当前内存晚重减晨重并保留一位小数，同时显式显示正号、负号或零；隔夜变化需要昨晚记录，但历史事实源尚未批准，因此当前只展示正式 Figma 的 `−0.6 kg` 原型值，不得把它保存、分析或当作用户真实数据。明日饮食卡当前同样只还原正式展示，不增加未批准的营养计算或跳转
 - 禁止使用的状态或存储方案：不得用普通 KV、日志或 Analytics 保存体重记录
 
 ## 11. 平台配置 【MUST｜必须遵守】

@@ -41,7 +41,9 @@ function WeightEntrySection({
           style={styles.weightTypePlaceholder}
         />
         <View style={styles.meta}>
-          <Text style={[styles.sectionTitle, { fontFamily: fonts.medium }]}>{title}</Text>
+          <ScriptAwareText fonts={fonts} style={styles.sectionTitle} weight="medium">
+            {title}
+          </ScriptAwareText>
           <ScriptAwareText fonts={fonts} style={styles.recommendation}>
             {recommendation}
           </ScriptAwareText>

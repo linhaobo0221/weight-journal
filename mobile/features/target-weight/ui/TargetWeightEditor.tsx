@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { NumericKeypad } from '@/shared/ui/NumericKeypad';
+import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './TargetWeightEditor.styles';
 
@@ -38,20 +39,16 @@ export function TargetWeightEditor({
 }: TargetWeightEditorProps) {
   return (
     <View style={styles.container}>
-      <View style={styles.chip}>
-        {/* <View style={styles.chipIconPlaceholder} />
-        <Text style={[styles.chipText, { fontFamily: fonts.regular }]}>
-          {currentWeightLabel}
-          <Text style={styles.chipValue}>{currentWeightValue}</Text>
-        </Text> */}
-      </View>
+      <View style={styles.chip} />
 
       <View style={styles.targetRow}>
         <Text style={styles.targetValue}>{targetWeight}</Text>
         <Text style={styles.targetUnit}>{unit}</Text>
       </View>
 
-      <Text style={[styles.helperText, { fontFamily: fonts.regular }]}>{helperText}</Text>
+      <ScriptAwareText fonts={fonts} style={styles.helperText}>
+        {helperText}
+      </ScriptAwareText>
 
       <NumericKeypad
         decimalAccessibilityLabel={decimalAccessibilityLabel}
@@ -69,11 +66,13 @@ export function TargetWeightEditor({
         style={({ pressed }) => [styles.achievementRow, pressed && styles.achievementRowPressed]}
         testID="target-weight.achievement-date.open"
       >
-        <Text style={[styles.achievementLabel, { fontFamily: fonts.medium }]}>
+        <ScriptAwareText fonts={fonts} style={styles.achievementLabel} weight="medium">
           {achievementDateLabel}
-        </Text>
+        </ScriptAwareText>
         <View style={styles.achievementValueGroup}>
-          <Text style={[styles.achievementValue, { fontFamily: fonts.regular }]}>{unsetLabel}</Text>
+          <ScriptAwareText fonts={fonts} style={styles.achievementValue}>
+            {unsetLabel}
+          </ScriptAwareText>
           <Text style={[styles.achievementChevron, { fontFamily: fonts.regular }]}>›</Text>
         </View>
       </Pressable>

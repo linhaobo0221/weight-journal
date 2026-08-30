@@ -13,26 +13,37 @@ export type TodayWeightRecord = {
 };
 
 type TodayRecordContextValue = {
+  eveningRecord: TodayWeightRecord | null;
   morningRecord: TodayWeightRecord | null;
+  saveEveningRecord: (record: TodayWeightRecord) => void;
   saveMorningRecord: (record: TodayWeightRecord) => void;
 };
 
 const TodayRecordContext = createContext<TodayRecordContextValue | null>(null);
 
-/** Owns the approved in-memory state shared by the A02/A03/A04 route flow. */
+function copyRecord(record: TodayWeightRecord): TodayWeightRecord {
+  return {
+    recordedAt: new Date(record.recordedAt.getTime()),
+    weight: record.weight,
+  };
+}
+
+/** Owns the approved in-memory state shared by the A02–A06 route flow. */
 export function TodayRecordProvider({ children }: PropsWithChildren) {
+  const [eveningRecord, setEveningRecord] = useState<TodayWeightRecord | null>(null);
   const [morningRecord, setMorningRecord] = useState<TodayWeightRecord | null>(null);
 
   const saveMorningRecord = useCallback((record: TodayWeightRecord) => {
-    setMorningRecord({
-      recordedAt: new Date(record.recordedAt.getTime()),
-      weight: record.weight,
-    });
+    setMorningRecord(copyRecord(record));
+  }, []);
+
+  const saveEveningRecord = useCallback((record: TodayWeightRecord) => {
+    setEveningRecord(copyRecord(record));
   }, []);
 
   const value = useMemo(
-    () => ({ morningRecord, saveMorningRecord }),
-    [morningRecord, saveMorningRecord],
+    () => ({ eveningRecord, morningRecord, saveEveningRecord, saveMorningRecord }),
+    [eveningRecord, morningRecord, saveEveningRecord, saveMorningRecord],
   );
 
   return <TodayRecordContext.Provider value={value}>{children}</TodayRecordContext.Provider>;
