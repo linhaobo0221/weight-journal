@@ -8,6 +8,7 @@ import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { styles } from './WeightComparisonSummary.styles';
 
 type WeightComparisonSummaryProps = {
+  allowNoteWrap?: boolean;
   fonts: LocalizedFontFamilies;
   note: string;
   noteWeight: 'regular' | 'medium';
@@ -20,6 +21,7 @@ type WeightComparisonSummaryProps = {
 };
 
 export function WeightComparisonSummary({
+  allowNoteWrap = false,
   fonts,
   note,
   noteWeight,
@@ -31,16 +33,11 @@ export function WeightComparisonSummary({
   sameDayValue,
 }: WeightComparisonSummaryProps) {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, allowNoteWrap && styles.containerWithWrappedNote]}>
       <View style={styles.metrics}>
         <View style={[styles.metric, styles.sameDayMetric]}>
           <View style={styles.metricHeader}>
-            <ChangeDot
-              accessibilityElementsHidden
-              height={6}
-              importantForAccessibility="no-hide-descendants"
-              width={6}
-            />
+            <ChangeDot aria-hidden height={6} width={6} />
             <ScriptAwareText fonts={fonts} style={styles.metricLabel}>
               {sameDayLabel}
             </ScriptAwareText>
@@ -53,12 +50,7 @@ export function WeightComparisonSummary({
 
         <View style={[styles.metric, styles.overnightMetric]}>
           <View style={styles.metricHeader}>
-            <OvernightDot
-              accessibilityElementsHidden
-              height={6}
-              importantForAccessibility="no-hide-descendants"
-              width={6}
-            />
+            <OvernightDot aria-hidden height={6} width={6} />
             <ScriptAwareText fonts={fonts} style={styles.metricLabel}>
               {overnightLabel}
             </ScriptAwareText>
@@ -70,7 +62,11 @@ export function WeightComparisonSummary({
         </View>
       </View>
 
-      <ScriptAwareText fonts={fonts} style={styles.note} weight={noteWeight}>
+      <ScriptAwareText
+        fonts={fonts}
+        style={[styles.note, allowNoteWrap && styles.wrappedNote]}
+        weight={noteWeight}
+      >
         {note}
       </ScriptAwareText>
     </View>

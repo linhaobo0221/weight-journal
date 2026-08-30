@@ -37,12 +37,19 @@
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": ["zh-CN", "ja"],
-            "android": ["zh-CN", "ja"]
+            "ios": [
+              "zh-CN",
+              "ja"
+            ],
+            "android": [
+              "zh-CN",
+              "ja"
+            ]
           }
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,

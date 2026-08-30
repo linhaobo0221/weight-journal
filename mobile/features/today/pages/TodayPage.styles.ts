@@ -4,7 +4,7 @@ import { colors } from '@/shared/constants/theme';
 
 export const styles = StyleSheet.create({
   content: {
-    paddingBottom: 24,
+    paddingBottom: 16,
   },
   scrollView: {
     backgroundColor: colors.background,

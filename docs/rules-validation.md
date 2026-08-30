@@ -65,6 +65,15 @@
 - 依赖边界：各 workspace 独立声明运行时、专属开发依赖和适用规约；根目录只声明跨 workspace 工具。npm 可以物理 hoist 依赖，但业务代码和文档不能据此改变所有权或隐式 import。
 - 后续扩展：创建真实 `backend/package.json` 后再将 `backend` 加入 `workspaces`，直接复用根 Biome，无需再次安装。
 
+### V-007：本地 SQLite 必须由单一 Repository 封装
+
+- 状态：已批准并进入实施。
+- 事实：产品要求首次引导、目标体重、提醒偏好与晨晚记录在 App 重启后恢复，并明确接受普通 SQLite，不要求应用层数据库加密。
+- 当前决定：使用 Expo SDK 57 官方 `expo-sqlite`；只有 `mobile/features/app-data/data/sqliteAppDataRepository.ts` 可以导入该依赖和编写 SQL，上层只调用 `appDataRepository.ts` 暴露的类型化接口。
+- 启动约束：字体、migration、设置和当前记录日完整快照全部就绪后才挂载业务路由，并在正确 route 提交后隐藏 Splash，避免 A01 / A02 / A04 / A06 闪烁。
+- 日期约束：记录日默认在设备本地时间 `00:00` 切换，可使用 `EXPO_PUBLIC_RECORDING_DAY_START_TIME=HH:mm` 调整测试；前台与回前台都必须重新核对记录日。
+- 安全边界：数据不上传、不写日志、不放 route params；备份、保留、删除与未来重新评审条件记录在 `docs/local-data-storage.md`。
+
 ## 后续验证维度
 
 - [ ] Figma 节点读取与目录映射是否足够明确。

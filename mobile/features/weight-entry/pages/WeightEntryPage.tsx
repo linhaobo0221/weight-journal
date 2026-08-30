@@ -1,3 +1,4 @@
+import type { Href } from 'expo-router';
 import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,6 +13,8 @@ import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { styles } from './WeightEntryPage.styles';
 
 type WeightEntryPageProps = {
+  fallbackRoute?: Href;
+  initialRecordedAt?: Date;
   initialWeight?: string;
   onSave?: (payload: WeightEntrySavePayload) => void;
   period: WeightEntryPeriod;
@@ -46,7 +49,13 @@ const COPY_KEYS_BY_PERIOD: Record<WeightEntryPeriod, PeriodCopyKeys> = {
   },
 };
 
-export default function WeightEntryPage({ initialWeight, onSave, period }: WeightEntryPageProps) {
+export default function WeightEntryPage({
+  fallbackRoute,
+  initialRecordedAt,
+  initialWeight,
+  onSave,
+  period,
+}: WeightEntryPageProps) {
   const { fonts, locale, t } = useAppTranslation();
   const {
     handleBackPress,
@@ -56,7 +65,12 @@ export default function WeightEntryPage({ initialWeight, onSave, period }: Weigh
     handleSavePress,
     timeLabel,
     weight,
-  } = useWeightEntryPage(period, locale, { initialWeight, onSave });
+  } = useWeightEntryPage(period, locale, {
+    fallbackRoute,
+    initialRecordedAt,
+    initialWeight,
+    onSave,
+  });
   const copyKeys = COPY_KEYS_BY_PERIOD[period];
   const testIDPrefix = period === 'morning' ? 'morning-weight' : 'evening-weight';
   const periodAndTimeLabel = `${t(copyKeys.period)}${t('weightEntry.periodSeparator')}${timeLabel}`;
@@ -72,9 +86,12 @@ export default function WeightEntryPage({ initialWeight, onSave, period }: Weigh
       />
 
       <ScrollView
+        alwaysBounceVertical={false}
         bounces={false}
         contentContainerStyle={styles.content}
         contentInsetAdjustmentBehavior="never"
+        directionalLockEnabled
+        overScrollMode="never"
         showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >

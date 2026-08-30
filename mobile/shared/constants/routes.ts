@@ -10,6 +10,9 @@ export const tabRouteNames = {
 export const routes = {
   eveningWeight: '/evening-weight' as Href,
   history: '/(tabs)/history' as Href,
+  historyDay: '/history-day' as Href,
+  historyEveningWeight: '/history-evening-weight' as Href,
+  historyMorningWeight: '/history-morning-weight' as Href,
   initialSetup: '/' as Href,
   morningWeight: '/morning-weight' as Href,
   settings: '/(tabs)/settings' as Href,

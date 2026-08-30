@@ -56,9 +56,12 @@ export default function TodayPage() {
     return (
       <AppTabScene>
         <ScrollView
+          alwaysBounceVertical={false}
           bounces={false}
           contentContainerStyle={styles.content}
           contentInsetAdjustmentBehavior="never"
+          directionalLockEnabled
+          overScrollMode="never"
           showsVerticalScrollIndicator={false}
           style={styles.scrollView}
         >
@@ -109,9 +112,12 @@ export default function TodayPage() {
   return (
     <AppTabScene>
       <ScrollView
+        alwaysBounceVertical={false}
         bounces={false}
         contentContainerStyle={styles.content}
         contentInsetAdjustmentBehavior="never"
+        directionalLockEnabled
+        overScrollMode="never"
         showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >

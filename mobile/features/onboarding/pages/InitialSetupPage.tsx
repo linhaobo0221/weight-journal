@@ -24,9 +24,12 @@ export default function InitialSetupPage() {
   return (
     <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
       <ScrollView
+        alwaysBounceVertical={false}
         bounces={false}
         contentContainerStyle={styles.content}
         contentInsetAdjustmentBehavior="never"
+        directionalLockEnabled
+        overScrollMode="never"
         showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >

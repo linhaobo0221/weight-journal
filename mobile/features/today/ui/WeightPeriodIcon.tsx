@@ -19,12 +19,5 @@ const periodIcons: Record<WeightPeriod, FunctionComponent<SvgProps>> = {
 export function WeightPeriodIcon({ period, size = 20 }: WeightPeriodIconProps) {
   const Icon = periodIcons[period];
 
-  return (
-    <Icon
-      accessibilityElementsHidden
-      height={size}
-      importantForAccessibility="no-hide-descendants"
-      width={size}
-    />
-  );
+  return <Icon aria-hidden height={size} width={size} />;
 }

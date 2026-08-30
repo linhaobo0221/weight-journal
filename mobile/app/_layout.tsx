@@ -13,6 +13,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { HistoryRecordProvider } from '@/features/history/context/HistoryRecordContext';
 import { TargetWeightProvider } from '@/features/target-weight/context/TargetWeightContext';
 import { TodayRecordProvider } from '@/features/today/context/TodayRecordContext';
 
@@ -47,10 +48,12 @@ export default function RootLayout() {
 
   return (
     <TargetWeightProvider>
-      <TodayRecordProvider>
-        <Stack screenOptions={{ headerShown: false }} />
-        <StatusBar style="dark" />
-      </TodayRecordProvider>
+      <HistoryRecordProvider>
+        <TodayRecordProvider>
+          <Stack screenOptions={{ headerShown: false }} />
+          <StatusBar style="dark" />
+        </TodayRecordProvider>
+      </HistoryRecordProvider>
     </TargetWeightProvider>
   );
 }

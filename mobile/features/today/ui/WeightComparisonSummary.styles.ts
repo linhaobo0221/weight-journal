@@ -13,6 +13,10 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 12,
   },
+  containerWithWrappedNote: {
+    height: 'auto',
+    minHeight: 136,
+  },
   formula: {
     color: colors.tabInactiveForeground,
     fontSize: 12,
@@ -63,6 +67,9 @@ export const styles = StyleSheet.create({
     lineHeight: 16,
     overflow: 'hidden',
     width: '100%',
+  },
+  wrappedNote: {
+    height: 'auto',
   },
   overnightMetric: {
     backgroundColor: colors.overnightSubtle,

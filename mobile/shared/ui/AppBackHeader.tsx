@@ -12,6 +12,7 @@ type AppBackHeaderProps = {
   onBackPress: () => void;
   testID?: string;
   title: string;
+  variant?: 'centered' | 'leading';
 };
 
 export function AppBackHeader({
@@ -20,23 +21,35 @@ export function AppBackHeader({
   onBackPress,
   testID,
   title,
+  variant = 'centered',
 }: AppBackHeaderProps) {
+  const isLeading = variant === 'leading';
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, isLeading && styles.containerLeading]}>
       <Pressable
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
         hitSlop={4}
         onPress={onBackPress}
-        style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
+        style={({ pressed }) => [
+          styles.backButton,
+          isLeading && styles.backButtonLeading,
+          pressed && styles.backButtonPressed,
+        ]}
         testID={testID}
       >
         <ChevronLeftIcon height={9} width={5} />
       </Pressable>
-      <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.title} weight="medium">
+      <ScriptAwareText
+        fonts={fonts}
+        numberOfLines={1}
+        style={[styles.title, isLeading && styles.titleLeading]}
+        weight={isLeading ? 'bold' : 'medium'}
+      >
         {title}
       </ScriptAwareText>
-      <View style={styles.rightSpacer} />
+      {isLeading ? null : <View style={styles.rightSpacer} />}
     </View>
   );
 }
