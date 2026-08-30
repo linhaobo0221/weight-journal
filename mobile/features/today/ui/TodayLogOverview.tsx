@@ -6,9 +6,8 @@ import { styles } from './TodayLogOverview.styles';
 
 type WeightEntrySectionProps = {
   actionLabel: string;
-  enabled: boolean;
   fonts: LocalizedFontFamilies;
-  onPress?: () => void;
+  onPress: () => void;
   recommendation: string;
   testID?: string;
   title: string;
@@ -17,7 +16,6 @@ type WeightEntrySectionProps = {
 
 function WeightEntrySection({
   actionLabel,
-  enabled,
   fonts,
   onPress,
   recommendation,
@@ -43,25 +41,17 @@ function WeightEntrySection({
 
       <View style={styles.valueRow}>
         <Text style={styles.weightPlaceholder}>{weightPlaceholder}</Text>
-        {enabled ? (
-          <Pressable
-            accessibilityLabel={actionLabel}
-            accessibilityRole="button"
-            onPress={onPress}
-            style={({ pressed }) => [styles.entryButton, pressed && styles.entryButtonPressed]}
-            testID={testID}
-          >
-            <Text style={[styles.entryButtonText, { fontFamily: fonts.regular }]}>
-              {actionLabel} ›
-            </Text>
-          </Pressable>
-        ) : (
-          <View style={styles.notRecordedPill}>
-            <Text style={[styles.notRecordedText, { fontFamily: fonts.regular }]}>
-              {actionLabel}
-            </Text>
-          </View>
-        )}
+        <Pressable
+          accessibilityLabel={actionLabel}
+          accessibilityRole="button"
+          onPress={onPress}
+          style={({ pressed }) => [styles.entryButton, pressed && styles.entryButtonPressed]}
+          testID={testID}
+        >
+          <Text style={[styles.entryButtonText, { fontFamily: fonts.regular }]}>
+            {actionLabel} ›
+          </Text>
+        </Pressable>
       </View>
 
       <View style={styles.divider} />
@@ -70,7 +60,6 @@ function WeightEntrySection({
 }
 
 type TodayLogOverviewProps = {
-  count: string;
   enterWeightLabel: string;
   eveningRecommendation: string;
   eveningWeightLabel: string;
@@ -81,14 +70,11 @@ type TodayLogOverviewProps = {
   goalRemainingValue: string;
   morningRecommendation: string;
   morningWeightLabel: string;
-  notRecordedLabel: string;
-  onMorningWeightPress: () => void;
-  remainingRecords: string;
+  onWeightPress: () => void;
   weightPlaceholder: string;
 };
 
 export function TodayLogOverview({
-  count,
   enterWeightLabel,
   eveningRecommendation,
   eveningWeightLabel,
@@ -99,30 +85,15 @@ export function TodayLogOverview({
   goalRemainingValue,
   morningRecommendation,
   morningWeightLabel,
-  notRecordedLabel,
-  onMorningWeightPress,
-  remainingRecords,
+  onWeightPress,
   weightPlaceholder,
 }: TodayLogOverviewProps) {
   return (
     <View style={styles.container}>
-      <View style={styles.tracker}>
-        <View style={styles.progressRow}>
-          <Text style={[styles.progressLabel, { fontFamily: fonts.medium }]}>
-            {remainingRecords}
-          </Text>
-          <Text style={[styles.progressValue, { fontFamily: fonts.medium }]}>{count}</Text>
-        </View>
-        <View style={styles.progressTrack}>
-          <View style={styles.progressFill} />
-        </View>
-      </View>
-
       <WeightEntrySection
         actionLabel={enterWeightLabel}
-        enabled
         fonts={fonts}
-        onPress={onMorningWeightPress}
+        onPress={onWeightPress}
         recommendation={morningRecommendation}
         testID="today.morning-weight.enter"
         title={morningWeightLabel}
@@ -130,10 +101,11 @@ export function TodayLogOverview({
       />
 
       <WeightEntrySection
-        actionLabel={notRecordedLabel}
-        enabled={false}
+        actionLabel={enterWeightLabel}
         fonts={fonts}
+        onPress={onWeightPress}
         recommendation={eveningRecommendation}
+        testID="today.evening-weight.enter"
         title={eveningWeightLabel}
         weightPlaceholder={weightPlaceholder}
       />

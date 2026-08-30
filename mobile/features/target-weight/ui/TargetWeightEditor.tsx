@@ -41,11 +41,11 @@ export function TargetWeightEditor({
   return (
     <View style={styles.container}>
       <View style={styles.chip}>
-        <View style={styles.chipIconPlaceholder} />
+        {/* <View style={styles.chipIconPlaceholder} />
         <Text style={[styles.chipText, { fontFamily: fonts.regular }]}>
           {currentWeightLabel}
           <Text style={styles.chipValue}>{currentWeightValue}</Text>
-        </Text>
+        </Text> */}
       </View>
 
       <View style={styles.targetRow}>
@@ -58,7 +58,6 @@ export function TargetWeightEditor({
       <NumericKeypad
         decimalAccessibilityLabel={decimalAccessibilityLabel}
         deleteAccessibilityLabel={deleteAccessibilityLabel}
-        fonts={fonts}
         onDecimalPress={onDecimalPress}
         onDeletePress={onDeletePress}
         onDigitPress={onDigitPress}

@@ -93,7 +93,7 @@
 - 已有 Modal / Sheet：无
 - 已有 keyboard-aware 组件：无
 - 已有 loading / empty / error 组件：无
-- 已有目标体重数字键盘：`mobile/features/target-weight/ui/NumericKeypad.tsx`，只服务目标体重 feature；输入暂存于页面内存，不落盘、不写 route params
+- 已有目标体重数字键盘：`mobile/features/target-weight/ui/NumericKeypad.tsx`，只服务目标体重 feature；按键使用 native driver 的缩放 / 透明度反馈，Android 额外使用系统 Ripple，Reduce Motion 下即时切换按压态；删除键使用 Figma 精确导出的 `mobile/assets/icons/backspace.svg`，不依赖平台字体字形；输入暂存于页面内存，不落盘、不写 route params
 
 仅在正式 Figma 和交互要求明确后建立基础组件，不把占位页提升为设计事实源。
 
@@ -104,6 +104,8 @@
 - 品牌文字：简体中文使用「轻衡」，日语使用「軽衡」；启动屏和 App Icon 不放品牌文字
 - Splash：`#FAFAF7` 背景中居中显示 96 pt 通用品牌符号，避免 React Native 完成语言检测前出现错误语种
 - SVG 接入方式：`react-native-svg` + `react-native-svg-transformer`；Metro 配置见 `mobile/metro.config.js`，类型声明见 `mobile/types/svg.d.ts`
+- 资源格式强制规则：图标、Logo、简单插画、线性图形及其他可由矢量忠实表达的 UI 资源必须优先使用 SVG，不得仅因导出或接入方便改用 PNG / JPEG / WebP
+- 位图例外：只有照片、复杂栅格内容、目标平台明确要求位图的系统资源，或 SVG 确实无法忠实导出、渲染或满足性能要求时，才允许使用其他图片格式；例外必须在本节或对应实现说明中记录格式与原因
 - 允许的 icon 来源：正式 Figma 导出资源或项目明确批准的系统图标
 - Bottom Tabs 图标：`mobile/assets/icons/navigation/`，分别保存四个入口的 active / inactive Figma SVG
 - 多倍率位图规则：语义化文件名，按实际显示尺寸提供倍率资源
@@ -121,6 +123,9 @@
 - 结构化离线数据：未批准；候选方案必须单独评审
 - 文件缓存：无
 - scoped event / state 方案：页面本地状态优先；跨页面方案未确定
+- 今天页日期、星期与问候语显式使用 `expo-localization` 提供的设备日历时区，不申请定位权限、不从界面语言或国家代码推断时区；问候语分段为 05:00–08:59 早上、09:00–11:59 上午、12:00–13:59 中午、14:00–17:59 下午、18:00–04:59 晚上；页面存续期间定时刷新，并在 App 回到前台时立即校时
+- 今天页晨间、晚间体重入口始终显示可操作的“录入体重”，不按当前时间禁用
+- A02 不显示独立的今日次数进度条；晨间与晚间记录区自身承担状态表达，与 A04 完成态的信息结构保持一致
 - 禁止使用的状态或存储方案：不得用普通 KV、日志或 Analytics 保存体重记录
 
 ## 11. 平台配置

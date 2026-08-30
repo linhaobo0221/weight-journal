@@ -43,7 +43,6 @@ export const styles = StyleSheet.create({
   chip: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: colors.tabActiveBackground,
     borderRadius: 999,
     flexDirection: 'row',
     gap: 6,

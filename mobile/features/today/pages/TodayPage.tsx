@@ -10,7 +10,7 @@ import { styles } from './TodayPage.styles';
 
 export default function TodayPage() {
   const { fonts, locale, t } = useAppTranslation();
-  const { dateLabel, handleMorningWeightPress } = useTodayPage(locale);
+  const { dateLabel, greetingKey, handleWeightPress } = useTodayPage(locale);
 
   return (
     <AppTabScene>
@@ -21,9 +21,8 @@ export default function TodayPage() {
         showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >
-        <TodayHeader date={dateLabel} fonts={fonts} greeting={t('today.greeting')} />
+        <TodayHeader date={dateLabel} fonts={fonts} greeting={t(greetingKey)} />
         <TodayLogOverview
-          count={t('today.recordCount')}
           enterWeightLabel={t('today.enterWeight')}
           eveningRecommendation={t('today.eveningRecommendation')}
           eveningWeightLabel={t('today.eveningWeight')}
@@ -34,9 +33,7 @@ export default function TodayPage() {
           goalRemainingValue={t('today.goalRemainingValue')}
           morningRecommendation={t('today.morningRecommendation')}
           morningWeightLabel={t('today.morningWeight')}
-          notRecordedLabel={t('today.notRecorded')}
-          onMorningWeightPress={handleMorningWeightPress}
-          remainingRecords={t('today.remainingRecords')}
+          onWeightPress={handleWeightPress}
           weightPlaceholder={t('today.weightPlaceholder')}
         />
       </ScrollView>

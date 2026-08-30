@@ -65,43 +65,6 @@ export const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  notRecordedPill: {
-    backgroundColor: colors.progressTrack,
-    borderRadius: 100,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  notRecordedText: {
-    color: colors.textSecondary,
-    fontSize: 12,
-    lineHeight: 16,
-  },
-  progressFill: {
-    backgroundColor: colors.brand,
-    height: 4,
-    width: 20,
-  },
-  progressLabel: {
-    color: colors.textPrimary,
-    fontSize: 15,
-    lineHeight: 22,
-  },
-  progressRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  progressTrack: {
-    backgroundColor: colors.progressTrack,
-    borderRadius: 100,
-    height: 4,
-    overflow: 'hidden',
-  },
-  progressValue: {
-    color: colors.brandText,
-    fontSize: 15,
-    lineHeight: 22,
-  },
   recommendation: {
     color: colors.textSecondary,
     fontSize: 12,
@@ -119,9 +82,6 @@ export const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontSize: 15,
     lineHeight: 22,
-  },
-  tracker: {
-    gap: 4,
   },
   valueRow: {
     alignItems: 'center',

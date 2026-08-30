@@ -1,6 +1,7 @@
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import type { LocalizedFontFamilies } from '@/shared/constants/theme';
+import { NumericKey } from '@/features/target-weight/ui/NumericKey';
+import { useReduceMotionEnabled } from '@/shared/hooks/useReduceMotionEnabled';
 
 import { styles } from './NumericKeypad.styles';
 
@@ -13,7 +14,6 @@ const DIGIT_ROWS = [
 type NumericKeypadProps = {
   decimalAccessibilityLabel: string;
   deleteAccessibilityLabel: string;
-  fonts: LocalizedFontFamilies;
   onDecimalPress: () => void;
   onDeletePress: () => void;
   onDigitPress: (digit: string) => void;
@@ -22,58 +22,52 @@ type NumericKeypadProps = {
 export function NumericKeypad({
   decimalAccessibilityLabel,
   deleteAccessibilityLabel,
-  fonts,
   onDecimalPress,
   onDeletePress,
   onDigitPress,
 }: NumericKeypadProps) {
+  const reduceMotionEnabled = useReduceMotionEnabled();
+
   return (
     <View style={styles.container}>
       {DIGIT_ROWS.map((row) => (
         <View key={row.join('')} style={styles.row}>
           {row.map((digit) => (
-            <Pressable
+            <NumericKey
               accessibilityLabel={digit}
-              accessibilityRole="button"
               key={digit}
+              label={digit}
               onPress={() => onDigitPress(digit)}
-              style={({ pressed }) => [styles.key, pressed && styles.keyPressed]}
+              reduceMotionEnabled={reduceMotionEnabled}
               testID={`target-weight.key.${digit}`}
-            >
-              <Text style={styles.keyLabel}>{digit}</Text>
-            </Pressable>
+            />
           ))}
         </View>
       ))}
 
       <View style={styles.row}>
-        <Pressable
+        <NumericKey
           accessibilityLabel={decimalAccessibilityLabel}
-          accessibilityRole="button"
+          label="."
           onPress={onDecimalPress}
-          style={({ pressed }) => [styles.key, pressed && styles.keyPressed]}
+          reduceMotionEnabled={reduceMotionEnabled}
           testID="target-weight.key.decimal"
-        >
-          <Text style={styles.keyLabel}>.</Text>
-        </Pressable>
-        <Pressable
+        />
+        <NumericKey
           accessibilityLabel="0"
-          accessibilityRole="button"
+          label="0"
           onPress={() => onDigitPress('0')}
-          style={({ pressed }) => [styles.key, pressed && styles.keyPressed]}
+          reduceMotionEnabled={reduceMotionEnabled}
           testID="target-weight.key.0"
-        >
-          <Text style={styles.keyLabel}>0</Text>
-        </Pressable>
-        <Pressable
+        />
+        <NumericKey
           accessibilityLabel={deleteAccessibilityLabel}
-          accessibilityRole="button"
+          label="⌫"
           onPress={onDeletePress}
-          style={({ pressed }) => [styles.key, styles.backspaceKey, pressed && styles.keyPressed]}
+          reduceMotionEnabled={reduceMotionEnabled}
           testID="target-weight.key.delete"
-        >
-          <Text style={[styles.backspaceLabel, { fontFamily: fonts.medium }]}>⌫</Text>
-        </Pressable>
+          variant="backspace"
+        />
       </View>
     </View>
   );
