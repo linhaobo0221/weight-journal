@@ -13,7 +13,7 @@ export const routes = {
   historyDay: '/history-day' as Href,
   historyEveningWeight: '/history-evening-weight' as Href,
   historyMorningWeight: '/history-morning-weight' as Href,
-  initialSetup: '/' as Href,
+  initialSetup: '/initial-setup' as Href,
   morningWeight: '/morning-weight' as Href,
   settings: '/(tabs)/settings' as Href,
   targetWeight: '/target-weight' as Href,

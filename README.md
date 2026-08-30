@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-项目处于工程初始化阶段。Expo Router 可运行骨架和共通规约接入已经完成，正式 UI、数据存储和饮食建议逻辑尚未实现。
+Expo Router 页面骨架、高保真核心流程与设备本地 SQLite 数据层正在持续实现；饮食建议规则和云同步尚未确认。
 
 ## 目录
 
@@ -40,6 +40,8 @@ npm run typecheck
 npm run expo:doctor
 npm run expo:config
 ```
+
+记录日默认在设备本地时间 `00:00` 切换。开发测试时可复制 `.env.example` 为 `.env.local`，把 `EXPO_PUBLIC_RECORDING_DAY_START_TIME` 改为其他 `HH:mm`；修改后需要完整 reload App。
 
 本仓库使用 npm workspaces。代码 lint、格式化和 import 整理由根目录 Biome 统一负责；项目不使用 ESLint。Mobile 与未来的 Backend 分别声明各自的运行时、专属开发依赖和适用规约。
 

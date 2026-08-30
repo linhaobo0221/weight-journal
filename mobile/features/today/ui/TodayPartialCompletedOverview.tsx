@@ -3,30 +3,33 @@ import { Pressable, Text, View } from 'react-native';
 import { GoalWeightChip } from '@/features/target-weight/ui/GoalWeightChip';
 import { DailyRecordProgress } from '@/features/today/ui/DailyRecordProgress';
 import { WeightPeriodBadge } from '@/features/today/ui/WeightPeriodBadge';
+import type { WeightEntryPeriod } from '@/features/weight-entry/types';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
-import { styles } from './TodayMorningCompletedOverview.styles';
+import { styles } from './TodayPartialCompletedOverview.styles';
 
-type TodayMorningCompletedOverviewProps = {
-  comparisonLabel: string;
-  comparisonValue: string;
+type TodayPartialCompletedOverviewProps = {
+  comparisonLabel?: string;
+  comparisonValue?: string;
+  completedPeriod: WeightEntryPeriod;
+  completedSummaryLabel: string;
+  completedTimeLabel: string;
+  completedWeightLabel: string;
   dateLabel: string;
   editLabel: string;
-  eveningActionLabel: string;
-  eveningHint: string;
-  eveningTimeRange: string;
-  eveningWeightLabel: string;
   fonts: LocalizedFontFamilies;
   goalLabel: string;
   goalValue: string;
   headline: string;
-  morningSummaryLabel: string;
-  morningTimeLabel: string;
-  morningWeightLabel: string;
-  onEveningWeightPress: () => void;
+  onCompletedEditPress: () => void;
   onGoalPress: () => void;
-  onMorningEditPress: () => void;
+  onPendingWeightPress: () => void;
+  pendingActionLabel: string;
+  pendingHint: string;
+  pendingPeriod: WeightEntryPeriod;
+  pendingTimeRange: string;
+  pendingWeightLabel: string;
   progressLabel: string;
   todayLabel: string;
   weight: string;
@@ -34,35 +37,39 @@ type TodayMorningCompletedOverviewProps = {
   weightUnit: string;
 };
 
-export function TodayMorningCompletedOverview({
+/** Shared one-record state. Morning-first remains the formal A04 visual state. */
+export function TodayPartialCompletedOverview({
   comparisonLabel,
   comparisonValue,
+  completedPeriod,
+  completedSummaryLabel,
+  completedTimeLabel,
+  completedWeightLabel,
   dateLabel,
   editLabel,
-  eveningActionLabel,
-  eveningHint,
-  eveningTimeRange,
-  eveningWeightLabel,
   fonts,
   goalLabel,
   goalValue,
   headline,
-  morningSummaryLabel,
-  morningTimeLabel,
-  morningWeightLabel,
-  onEveningWeightPress,
+  onCompletedEditPress,
   onGoalPress,
-  onMorningEditPress,
+  onPendingWeightPress,
+  pendingActionLabel,
+  pendingHint,
+  pendingPeriod,
+  pendingTimeRange,
+  pendingWeightLabel,
   progressLabel,
   todayLabel,
   weight,
   weightPlaceholder,
   weightUnit,
-}: TodayMorningCompletedOverviewProps) {
+}: TodayPartialCompletedOverviewProps) {
   const weightText = `${weight} ${weightUnit}`;
-  const comparisonText = `${comparisonLabel} ${comparisonValue}`;
-  const recordTimeText = `${todayLabel} ${morningTimeLabel}`;
-  const eveningActionText = `${eveningActionLabel} ›`;
+  const comparisonText =
+    comparisonLabel && comparisonValue ? `${comparisonLabel} ${comparisonValue}` : null;
+  const recordTimeText = `${todayLabel} ${completedTimeLabel}`;
+  const pendingActionText = `${pendingActionLabel} ›`;
   const editText = `${editLabel} ›`;
 
   return (
@@ -89,29 +96,31 @@ export function TodayMorningCompletedOverview({
         <View style={styles.summaryCard}>
           <View style={styles.summaryStats}>
             <ScriptAwareText fonts={fonts} style={styles.summaryLabel}>
-              {morningSummaryLabel}
+              {completedSummaryLabel}
             </ScriptAwareText>
             <Text style={styles.summaryWeight}>{weightText}</Text>
           </View>
-          <View style={styles.comparisonBadge}>
-            <ScriptAwareText fonts={fonts} style={styles.comparisonText}>
-              {comparisonText}
-            </ScriptAwareText>
-          </View>
+          {comparisonText ? (
+            <View style={styles.comparisonBadge}>
+              <ScriptAwareText fonts={fonts} style={styles.comparisonText}>
+                {comparisonText}
+              </ScriptAwareText>
+            </View>
+          ) : null}
         </View>
 
         <Pressable
-          accessibilityLabel={`${morningWeightLabel}, ${weightText}, ${editLabel}`}
+          accessibilityLabel={`${completedWeightLabel}, ${weightText}, ${editLabel}`}
           accessibilityRole="button"
-          onPress={onMorningEditPress}
+          onPress={onCompletedEditPress}
           style={({ pressed }) => [styles.recordCard, pressed && styles.recordCardPressed]}
-          testID="today.morning-weight.edit"
+          testID={`today.${completedPeriod}-weight.edit`}
         >
           <View style={styles.recordHeader}>
-            <WeightPeriodBadge period="morning" />
+            <WeightPeriodBadge period={completedPeriod} />
             <View style={styles.recordMeta}>
               <ScriptAwareText fonts={fonts} style={styles.recordTitle} weight="medium">
-                {morningWeightLabel}
+                {completedWeightLabel}
               </ScriptAwareText>
               <ScriptAwareText fonts={fonts} style={styles.recordTime}>
                 {recordTimeText}
@@ -127,13 +136,13 @@ export function TodayMorningCompletedOverview({
         <View style={styles.eveningTaskCard}>
           <View style={styles.eveningHeader}>
             <View style={styles.eveningLabelGroup}>
-              <WeightPeriodBadge period="evening" />
+              <WeightPeriodBadge period={pendingPeriod} />
               <ScriptAwareText fonts={fonts} style={styles.eveningTitle} weight="medium">
-                {eveningWeightLabel}
+                {pendingWeightLabel}
               </ScriptAwareText>
             </View>
             <ScriptAwareText fonts={fonts} style={styles.eveningTimeRange}>
-              {eveningTimeRange}
+              {pendingTimeRange}
             </ScriptAwareText>
           </View>
 
@@ -146,25 +155,25 @@ export function TodayMorningCompletedOverview({
               <Text style={styles.weightPlaceholderUnit}> {weightUnit}</Text>
             </Text>
             <Pressable
-              accessibilityLabel={eveningActionLabel}
+              accessibilityLabel={pendingActionLabel}
               accessibilityRole="button"
               hitSlop={8}
-              onPress={onEveningWeightPress}
+              onPress={onPendingWeightPress}
               style={({ pressed }) => [
                 styles.eveningAction,
                 pressed && styles.eveningActionPressed,
               ]}
-              testID="today.evening-weight.enter"
+              testID={`today.${pendingPeriod}-weight.enter`}
             >
               <ScriptAwareText fonts={fonts} style={styles.eveningActionText}>
-                {eveningActionText}
+                {pendingActionText}
               </ScriptAwareText>
             </Pressable>
           </View>
         </View>
 
         <ScriptAwareText fonts={fonts} style={styles.eveningHint}>
-          {eveningHint}
+          {pendingHint}
         </ScriptAwareText>
       </View>
     </View>

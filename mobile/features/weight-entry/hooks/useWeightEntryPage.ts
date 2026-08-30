@@ -1,5 +1,5 @@
 import { type Href, useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 
 import type { WeightEntryPeriod, WeightEntrySavePayload } from '@/features/weight-entry/types';
 import { routes } from '@/shared/constants/routes';
@@ -17,7 +17,7 @@ type UseWeightEntryPageOptions = {
   fallbackRoute?: Href;
   initialRecordedAt?: Date;
   initialWeight?: string;
-  onSave?: (payload: WeightEntrySavePayload) => void;
+  onSave?: (payload: WeightEntrySavePayload) => Promise<void> | void;
 };
 
 export function useWeightEntryPage(
@@ -26,6 +26,7 @@ export function useWeightEntryPage(
   options: UseWeightEntryPageOptions = {},
 ) {
   const router = useRouter();
+  const isSaving = useRef(false);
   const { currentDate, timeZone } = useCurrentDeviceTime();
   const { fallbackRoute = routes.today, initialRecordedAt, initialWeight, onSave } = options;
   const {
@@ -45,12 +46,23 @@ export function useWeightEntryPage(
     router.replace(fallbackRoute);
   }, [fallbackRoute, router]);
 
-  const handleSavePress = useCallback(() => {
-    onSave?.({
-      recordedAt: initialRecordedAt ? new Date(initialRecordedAt.getTime()) : new Date(),
-      weight,
-    });
-    navigateBack();
+  const handleSavePress = useCallback(async () => {
+    if (isSaving.current) {
+      return;
+    }
+
+    isSaving.current = true;
+
+    try {
+      await onSave?.({
+        recordedAt: initialRecordedAt ? new Date(initialRecordedAt.getTime()) : new Date(),
+        weight,
+      });
+      navigateBack();
+    } catch (error: unknown) {
+      isSaving.current = false;
+      throw error;
+    }
   }, [initialRecordedAt, navigateBack, onSave, weight]);
 
   return {

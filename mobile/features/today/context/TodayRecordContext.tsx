@@ -1,11 +1,6 @@
-import {
-  createContext,
-  type PropsWithChildren,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from 'react';
+import { useCallback, useMemo } from 'react';
+
+import { useReadyAppData } from '@/features/app-data/context/AppDataContext';
 
 export type TodayWeightRecord = {
   recordedAt: Date;
@@ -15,46 +10,34 @@ export type TodayWeightRecord = {
 type TodayRecordContextValue = {
   eveningRecord: TodayWeightRecord | null;
   morningRecord: TodayWeightRecord | null;
-  saveEveningRecord: (record: TodayWeightRecord) => void;
-  saveMorningRecord: (record: TodayWeightRecord) => void;
+  recordingDateKey: string;
+  saveEveningRecord: (record: TodayWeightRecord, recordingDateKey?: string) => Promise<void>;
+  saveMorningRecord: (record: TodayWeightRecord, recordingDateKey?: string) => Promise<void>;
 };
 
-const TodayRecordContext = createContext<TodayRecordContextValue | null>(null);
-
-function copyRecord(record: TodayWeightRecord): TodayWeightRecord {
-  return {
-    recordedAt: new Date(record.recordedAt.getTime()),
-    weight: record.weight,
-  };
-}
-
-/** Owns the approved in-memory state shared by the A02–A06 route flow. */
-export function TodayRecordProvider({ children }: PropsWithChildren) {
-  const [eveningRecord, setEveningRecord] = useState<TodayWeightRecord | null>(null);
-  const [morningRecord, setMorningRecord] = useState<TodayWeightRecord | null>(null);
-
-  const saveMorningRecord = useCallback((record: TodayWeightRecord) => {
-    setMorningRecord(copyRecord(record));
-  }, []);
-
-  const saveEveningRecord = useCallback((record: TodayWeightRecord) => {
-    setEveningRecord(copyRecord(record));
-  }, []);
-
-  const value = useMemo(
-    () => ({ eveningRecord, morningRecord, saveEveningRecord, saveMorningRecord }),
-    [eveningRecord, morningRecord, saveEveningRecord, saveMorningRecord],
+export function useTodayRecord(): TodayRecordContextValue {
+  const { dayRecords, saveWeightRecord } = useReadyAppData();
+  const saveMorningRecord = useCallback(
+    async (record: TodayWeightRecord, recordingDateKey = dayRecords.dateKey) => {
+      await saveWeightRecord({ dateKey: recordingDateKey, period: 'morning', record });
+    },
+    [dayRecords.dateKey, saveWeightRecord],
+  );
+  const saveEveningRecord = useCallback(
+    async (record: TodayWeightRecord, recordingDateKey = dayRecords.dateKey) => {
+      await saveWeightRecord({ dateKey: recordingDateKey, period: 'evening', record });
+    },
+    [dayRecords.dateKey, saveWeightRecord],
   );
 
-  return <TodayRecordContext.Provider value={value}>{children}</TodayRecordContext.Provider>;
-}
-
-export function useTodayRecord(): TodayRecordContextValue {
-  const value = useContext(TodayRecordContext);
-
-  if (!value) {
-    throw new Error('useTodayRecord must be used within TodayRecordProvider');
-  }
-
-  return value;
+  return useMemo(
+    () => ({
+      eveningRecord: dayRecords.eveningRecord,
+      morningRecord: dayRecords.morningRecord,
+      recordingDateKey: dayRecords.dateKey,
+      saveEveningRecord,
+      saveMorningRecord,
+    }),
+    [dayRecords, saveEveningRecord, saveMorningRecord],
+  );
 }

@@ -11,13 +11,12 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
 
+import { AppDataProvider, useAppData } from '@/features/app-data/context/AppDataContext';
 import { HistoryRecordProvider } from '@/features/history/context/HistoryRecordContext';
-import { TargetWeightProvider } from '@/features/target-weight/context/TargetWeightContext';
-import { TodayRecordProvider } from '@/features/today/context/TodayRecordContext';
+import { useNativeSplashController } from '@/features/startup/hooks/useNativeSplashController';
 
-void SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -32,28 +31,35 @@ export default function RootLayout() {
     NotoSansSC_700Bold,
   });
 
-  useEffect(() => {
-    if (fontsLoaded) {
-      void SplashScreen.hideAsync();
-    }
-  }, [fontsLoaded]);
-
   if (fontError) {
     throw fontError;
   }
 
-  if (!fontsLoaded) {
+  return (
+    <AppDataProvider>
+      <AppNavigator areFontsReady={fontsLoaded} />
+    </AppDataProvider>
+  );
+}
+
+function AppNavigator({ areFontsReady }: { areFontsReady: boolean }) {
+  const appData = useAppData();
+  const isAppReady = areFontsReady && appData.status === 'ready';
+
+  useNativeSplashController(isAppReady);
+
+  if (appData.status === 'error') {
+    throw appData.error;
+  }
+
+  if (!isAppReady) {
     return null;
   }
 
   return (
-    <TargetWeightProvider>
-      <HistoryRecordProvider>
-        <TodayRecordProvider>
-          <Stack screenOptions={{ headerShown: false }} />
-          <StatusBar style="dark" />
-        </TodayRecordProvider>
-      </HistoryRecordProvider>
-    </TargetWeightProvider>
+    <HistoryRecordProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+      <StatusBar style="dark" />
+    </HistoryRecordProvider>
   );
 }

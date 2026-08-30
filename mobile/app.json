@@ -37,14 +37,8 @@
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": [
-              "zh-CN",
-              "ja"
-            ],
-            "android": [
-              "zh-CN",
-              "ja"
-            ]
+            "ios": ["zh-CN", "ja"],
+            "android": ["zh-CN", "ja"]
           }
         }
       ],

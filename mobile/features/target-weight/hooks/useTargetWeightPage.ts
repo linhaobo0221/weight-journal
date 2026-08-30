@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 
 import { useTargetWeight } from '@/features/target-weight/context/TargetWeightContext';
 import { routes } from '@/shared/constants/routes';
@@ -8,6 +8,7 @@ import { useSingleDecimalInput } from '@/shared/hooks/useSingleDecimalInput';
 export function useTargetWeightPage() {
   const router = useRouter();
   const { saveTargetWeight, targetWeight: savedTargetWeight } = useTargetWeight();
+  const isSaving = useRef(false);
   const {
     displayValue: targetWeight,
     handleDecimalPress,
@@ -28,9 +29,20 @@ export function useTargetWeightPage() {
     // 达成日期页面会在对应 Figma 画面获批后接入。
   }, []);
 
-  const handleSavePress = useCallback(() => {
-    saveTargetWeight(targetWeight);
-    navigateBack();
+  const handleSavePress = useCallback(async () => {
+    if (isSaving.current) {
+      return;
+    }
+
+    isSaving.current = true;
+
+    try {
+      await saveTargetWeight(targetWeight);
+      navigateBack();
+    } catch (error: unknown) {
+      isSaving.current = false;
+      throw error;
+    }
   }, [navigateBack, saveTargetWeight, targetWeight]);
 
   return {

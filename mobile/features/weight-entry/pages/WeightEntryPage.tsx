@@ -16,7 +16,7 @@ type WeightEntryPageProps = {
   fallbackRoute?: Href;
   initialRecordedAt?: Date;
   initialWeight?: string;
-  onSave?: (payload: WeightEntrySavePayload) => void;
+  onSave?: (payload: WeightEntrySavePayload) => Promise<void> | void;
   period: WeightEntryPeriod;
 };
 

@@ -5,11 +5,10 @@ import { useTodayPage } from '@/features/today/hooks/useTodayPage';
 import { TodayCompletedOverview } from '@/features/today/ui/TodayCompletedOverview';
 import { TodayHeader } from '@/features/today/ui/TodayHeader';
 import { TodayLogOverview } from '@/features/today/ui/TodayLogOverview';
-import { TodayMorningCompletedOverview } from '@/features/today/ui/TodayMorningCompletedOverview';
+import { TodayPartialCompletedOverview } from '@/features/today/ui/TodayPartialCompletedOverview';
 import { formatTodayCompletionDate } from '@/features/today/utils/formatTodayCompletionDate';
 import { formatWeightDifference } from '@/features/today/utils/formatWeightDifference';
 import { formatWeightRecordLabel } from '@/features/today/utils/formatWeightRecordLabel';
-import { isSameCalendarDay } from '@/features/today/utils/isSameCalendarDay';
 import { APP_LOCALES } from '@/shared/constants/translations';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
@@ -34,14 +33,8 @@ export default function TodayPage() {
     timeZone,
   } = useTodayPage(locale);
   const goalWeightValue = `${targetWeight} ${t('targetWeight.unit')}`;
-  const activeMorningRecord =
-    morningRecord && isSameCalendarDay(morningRecord.recordedAt, currentDate, timeZone)
-      ? morningRecord
-      : null;
-  const activeEveningRecord =
-    eveningRecord && isSameCalendarDay(eveningRecord.recordedAt, currentDate, timeZone)
-      ? eveningRecord
-      : null;
+  const activeMorningRecord = morningRecord;
+  const activeEveningRecord = eveningRecord;
 
   if (activeMorningRecord && activeEveningRecord) {
     const completionDateLabel = formatTodayCompletionDate(
@@ -121,32 +114,70 @@ export default function TodayPage() {
         showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >
-        {activeMorningRecord ? (
-          <TodayMorningCompletedOverview
-            comparisonLabel={t('today.comparisonToYesterday')}
-            comparisonValue={t('today.comparisonToYesterdayValue')}
-            dateLabel={dateLabel}
-            editLabel={t('today.morningRecordEditable')}
-            eveningActionLabel={t('today.enterEveningWeight')}
-            eveningHint={t('today.eveningCompletionHint')}
-            eveningTimeRange={t('today.eveningTimeRange')}
-            eveningWeightLabel={t('today.eveningWeight')}
-            fonts={fonts}
-            goalLabel={t('today.goalChipLabel')}
-            goalValue={goalWeightValue}
-            headline={t('today.morningSavedHeadline')}
-            morningSummaryLabel={t('today.todayMorningWeight')}
-            morningTimeLabel={formatDeviceTime(activeMorningRecord.recordedAt, locale, timeZone)}
-            morningWeightLabel={t('today.morningWeight')}
-            onEveningWeightPress={handleEveningWeightPress}
-            onGoalPress={handleGoalWeightPress}
-            onMorningEditPress={handleMorningWeightPress}
-            progressLabel={t('today.recordsRemainingOne')}
-            todayLabel={t('today.todayLabel')}
-            weight={activeMorningRecord.weight}
-            weightPlaceholder={t('today.weightPlaceholder')}
-            weightUnit={t('today.weightUnit')}
-          />
+        {activeMorningRecord || activeEveningRecord ? (
+          activeMorningRecord ? (
+            <TodayPartialCompletedOverview
+              comparisonLabel={t('today.comparisonToYesterday')}
+              comparisonValue={t('today.comparisonToYesterdayValue')}
+              completedPeriod="morning"
+              completedSummaryLabel={t('today.todayMorningWeight')}
+              completedTimeLabel={formatDeviceTime(
+                activeMorningRecord.recordedAt,
+                locale,
+                timeZone,
+              )}
+              completedWeightLabel={t('today.morningWeight')}
+              dateLabel={dateLabel}
+              editLabel={t('today.morningRecordEditable')}
+              fonts={fonts}
+              goalLabel={t('today.goalChipLabel')}
+              goalValue={goalWeightValue}
+              headline={t('today.morningSavedHeadline')}
+              onCompletedEditPress={handleMorningWeightPress}
+              onGoalPress={handleGoalWeightPress}
+              onPendingWeightPress={handleEveningWeightPress}
+              pendingActionLabel={t('today.enterEveningWeight')}
+              pendingHint={t('today.eveningCompletionHint')}
+              pendingPeriod="evening"
+              pendingTimeRange={t('today.eveningTimeRange')}
+              pendingWeightLabel={t('today.eveningWeight')}
+              progressLabel={t('today.recordsRemainingOne')}
+              todayLabel={t('today.todayLabel')}
+              weight={activeMorningRecord.weight}
+              weightPlaceholder={t('today.weightPlaceholder')}
+              weightUnit={t('today.weightUnit')}
+            />
+          ) : activeEveningRecord ? (
+            <TodayPartialCompletedOverview
+              completedPeriod="evening"
+              completedSummaryLabel={t('today.todayEveningWeight')}
+              completedTimeLabel={formatDeviceTime(
+                activeEveningRecord.recordedAt,
+                locale,
+                timeZone,
+              )}
+              completedWeightLabel={t('today.eveningWeight')}
+              dateLabel={dateLabel}
+              editLabel={t('today.eveningRecordEditable')}
+              fonts={fonts}
+              goalLabel={t('today.goalChipLabel')}
+              goalValue={goalWeightValue}
+              headline={t('today.eveningSavedHeadline')}
+              onCompletedEditPress={handleEveningWeightPress}
+              onGoalPress={handleGoalWeightPress}
+              onPendingWeightPress={handleMorningWeightPress}
+              pendingActionLabel={t('today.enterMorningWeight')}
+              pendingHint={t('today.morningCompletionHint')}
+              pendingPeriod="morning"
+              pendingTimeRange={t('today.morningTimeRange')}
+              pendingWeightLabel={t('today.morningWeight')}
+              progressLabel={t('today.recordsRemainingOne')}
+              todayLabel={t('today.todayLabel')}
+              weight={activeEveningRecord.weight}
+              weightPlaceholder={t('today.weightPlaceholder')}
+              weightUnit={t('today.weightUnit')}
+            />
+          ) : null
         ) : (
           <>
             <TodayHeader date={dateLabel} fonts={fonts} greeting={t(greetingKey)} />
