@@ -34,13 +34,13 @@
 
 ## 4. 路由与导航
 
-- Expo Router route groups：计划使用 `(tabs)`；正式实现前需与最终 Figma 再确认
-- Root Stack：负责 Tabs 外层全屏页面与路由级 Modal
+- Expo Router route groups：`(tabs)` 已用于今天、趋势、历史、设置四个一级入口
+- Root Stack：负责 Tabs 外层全屏页面与路由级 Modal；`/target-weight` 是从初始设置页进入的目标体重编辑页，使用 push / 原生 back 语义，返回后保留初始设置页实例
 - Tabs：今天、趋势、历史、设置
 - 各 tab 对应 Stack：按出现的子流程建立，不预先创建空 Stack
 - 跨 tab 全屏页面：体重录入或编辑是否跨 Tab，未确定
 - 路由级 Modal：未确定
-- route 常量文件：首次建立多路由时创建 `shared/constants/routes.ts`
+- route 常量文件：`mobile/shared/constants/routes.ts`
 - 默认 push / replace / modal 动画：未确定，以最终 Figma prototype 和平台语义为准
 - 手势与系统返回要求：保留 iOS 原生返回手势和 Android 系统返回
 
@@ -59,7 +59,7 @@
 ## 6. 字体与语言
 
 - 支持语言：简体中文 `zh-CN`、日语 `ja`
-- 已加载字体：`mobile/app/_layout.tsx` 加载 Noto Sans SC、Noto Sans JP 的 Regular / Medium / Bold，以及 Inter Medium；字体完成前保持启动屏，不使用系统 CJK fallback 代替
+- 已加载字体：`mobile/app/_layout.tsx` 加载 Noto Sans SC、Noto Sans JP 的 Regular / Medium / Bold，以及 Inter Regular / Medium / Bold；字体完成前保持启动屏，不使用系统 CJK fallback 代替
 - 简体中文 UI 文本：`Noto Sans SC`
 - 日语 UI 文本：`Noto Sans JP`
 - 体重数值与图表数字：`Inter`；包括体重值、差额数值、百分比、图表坐标与数据标签、数字键盘中的数字
@@ -87,10 +87,13 @@
 - 已有通用 Button：`mobile/shared/ui/AppButton.tsx`，当前只包含 `09 · Screens` 已确认的主按钮形态
 - 已有通用 Input：无
 - 已有 Switch / Checkbox / Radio：`mobile/shared/ui/AppSwitch.tsx`，按 `09 · Screens` 精确实现 44 × 24 轨道、20 × 20 滑块和 44 × 44 点击区域；使用 React Native Animated 的 native driver，并分别匹配 iOS 弹簧与 Android timing 动画
+- 已有 Tabs：`mobile/app/(tabs)/_layout.tsx` 是唯一 Bottom Tabs 所有者，视觉组件为 `mobile/shared/ui/AppTabBar.tsx`；页面不得重复绘制 Tab Bar。按压后先提交非 interaction 的 native-driver 动画再切换路由；单一选中背景在 Tab 间平移，只有起点与终点的双层 SVG / 文本交叉淡入淡出，固定布局避免字体尺寸切换引发布局跳动；系统 Reduce Motion 开启时直接切换终态
+- 已有 Tab 页面壳层：`mobile/shared/ui/AppTabScene.tsx` 统一负责一级页面背景与顶部/横向 safe area，底部 safe area 由 `AppTabBar` 负责
 - 已有 Image / Avatar：无
 - 已有 Modal / Sheet：无
 - 已有 keyboard-aware 组件：无
 - 已有 loading / empty / error 组件：无
+- 已有目标体重数字键盘：`mobile/features/target-weight/ui/NumericKeypad.tsx`，只服务目标体重 feature；输入暂存于页面内存，不落盘、不写 route params
 
 仅在正式 Figma 和交互要求明确后建立基础组件，不把占位页提升为设计事实源。
 
@@ -102,6 +105,7 @@
 - Splash：`#FAFAF7` 背景中居中显示 96 pt 通用品牌符号，避免 React Native 完成语言检测前出现错误语种
 - SVG 接入方式：`react-native-svg` + `react-native-svg-transformer`；Metro 配置见 `mobile/metro.config.js`，类型声明见 `mobile/types/svg.d.ts`
 - 允许的 icon 来源：正式 Figma 导出资源或项目明确批准的系统图标
+- Bottom Tabs 图标：`mobile/assets/icons/navigation/`，分别保存四个入口的 active / inactive Figma SVG
 - 多倍率位图规则：语义化文件名，按实际显示尺寸提供倍率资源
 - placeholder / fallback：未确定
 - 文件命名规则补充：使用小写 kebab-case，不保留 Figma 临时 hash 名

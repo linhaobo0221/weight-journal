@@ -1,16 +1,20 @@
+import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { routes } from '@/shared/constants/routes';
+
 export function useInitialSetupPage() {
+  const router = useRouter();
   const [morningReminderEnabled, setMorningReminderEnabled] = useState(true);
   const [eveningReminderEnabled, setEveningReminderEnabled] = useState(true);
 
   const handleTargetWeightPress = useCallback(() => {
-    // 目标体重编辑流程会在对应画面实现时接入。
-  }, []);
+    router.push(routes.targetWeight);
+  }, [router]);
 
   const handleStartRecordingPress = useCallback(() => {
-    // 下一画面会在对应 Figma 画面实现时接入。
-  }, []);
+    router.replace(routes.today);
+  }, [router]);
 
   return {
     eveningReminderEnabled,

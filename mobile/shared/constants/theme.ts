@@ -2,12 +2,21 @@ import { APP_LOCALES, type AppLocale } from './translations';
 
 export const colors = {
   background: '#FAFAF7',
+  surface: '#FFFFFF',
+  surfaceMuted: '#F2F0ED',
   textPrimary: '#1A1A1A',
   textSecondary: '#8A8680',
   brand: '#5F7D6F',
   brandText: '#4A6154',
   divider: '#E5E1DB',
+  progressTrack: '#EBE8E3',
+  numericForeground: '#292522',
+  controlSubtle: '#EAECE6',
   action: '#F28C3A',
+  tabActiveBackground: '#FFF0DC',
+  tabActiveForeground: '#8F3A10',
+  tabInactiveForeground: '#736A61',
+  tabBorder: '#E9DED1',
   switchOn: '#B9501B',
   switchOff: '#F7F0E7',
   switchBorder: '#E9DED1',
@@ -28,7 +37,9 @@ const localizedFontFamilies = {
 } as const;
 
 export const dataFontFamilies = {
+  regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
+  bold: 'Inter_700Bold',
 } as const;
 
 export type LocalizedFontFamilies = (typeof localizedFontFamilies)[AppLocale];

@@ -1,0 +1,17 @@
+import type { Href } from 'expo-router';
+
+export const tabRouteNames = {
+  HISTORY: 'history',
+  SETTINGS: 'settings',
+  TODAY: 'today',
+  TRENDS: 'trends',
+} as const;
+
+export const routes = {
+  history: '/(tabs)/history' as Href,
+  initialSetup: '/' as Href,
+  settings: '/(tabs)/settings' as Href,
+  targetWeight: '/target-weight' as Href,
+  today: '/(tabs)/today' as Href,
+  trends: '/(tabs)/trends' as Href,
+} as const;

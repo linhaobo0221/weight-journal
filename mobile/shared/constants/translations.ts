@@ -21,6 +21,42 @@ export const translations = {
       startRecording: '开始记录',
       dataSafety: '数据安全：保存在本地设备中，可随时导出或清除',
     },
+    navigation: {
+      today: '今天',
+      trends: '趋势',
+      history: '历史',
+      settings: '设置',
+    },
+    targetWeight: {
+      title: '目标体重',
+      back: '返回',
+      currentWeightLabel: '当前 ',
+      currentWeightValue: '61.8 kg',
+      unit: 'kg',
+      helperText: '目标只用于长期趋势参照，保存后可随时修改',
+      achievementDate: '目标达成日期',
+      unset: '未设置',
+      save: '保存目标体重',
+      guidance: '建议循序渐进设定目标，避免不必要的短期压力',
+      decimalKey: '小数点',
+      deleteKey: '删除一位',
+    },
+    today: {
+      greeting: '早上好',
+      remainingRecords: '今日记录还差 2 次',
+      recordCount: '0 / 2',
+      morningWeight: '晨间体重',
+      morningRecommendation: '建议 06:00 – 10:00',
+      eveningWeight: '晚间体重',
+      eveningRecommendation: '建议 19:00 – 23:00',
+      weightPlaceholder: '--.- kg',
+      enterWeight: '录入体重',
+      notRecorded: '尚未记录',
+      goalProgressLabel: '已减重进度 ',
+      goalProgressValue: '39%',
+      goalRemainingLabel: '还差 ',
+      goalRemainingValue: '3.8 kg',
+    },
   },
   [APP_LOCALES.JAPANESE]: {
     initialSetup: {
@@ -36,10 +72,47 @@ export const translations = {
       startRecording: '記録を始める',
       dataSafety: 'データは端末内に保存。いつでも書き出し・削除できます',
     },
+    navigation: {
+      today: '今日',
+      trends: '推移',
+      history: '履歴',
+      settings: '設定',
+    },
+    targetWeight: {
+      title: '目標体重',
+      back: '戻る',
+      currentWeightLabel: '現在 ',
+      currentWeightValue: '61.8 kg',
+      unit: 'kg',
+      helperText: '目標は長期的な推移を見るための目安です。保存後もいつでも変更できます',
+      achievementDate: '目標達成日',
+      unset: '未設定',
+      save: '目標を保存',
+      guidance: '無理のない目標を設定し、短期間での過度な負担を避けましょう',
+      decimalKey: '小数点',
+      deleteKey: '1文字削除',
+    },
+    today: {
+      greeting: 'おはようございます',
+      remainingRecords: '今日の記録はあと2回',
+      recordCount: '0 / 2',
+      morningWeight: '朝の体重',
+      morningRecommendation: '推奨 06:00〜10:00',
+      eveningWeight: '夜の体重',
+      eveningRecommendation: '推奨 19:00〜23:00',
+      weightPlaceholder: '--.- kg',
+      enterWeight: '体重を記録',
+      notRecorded: '未記録',
+      goalProgressLabel: '目標までの進捗 ',
+      goalProgressValue: '39%',
+      goalRemainingLabel: 'あと ',
+      goalRemainingValue: '3.8 kg',
+    },
   },
 } as const;
 
-type InitialSetupTranslationKey =
-  keyof (typeof translations)[typeof DEFAULT_APP_LOCALE]['initialSetup'];
+type TranslationSchema = (typeof translations)[typeof DEFAULT_APP_LOCALE];
 
-export type TranslationKey = `initialSetup.${InitialSetupTranslationKey}`;
+export type TranslationKey = {
+  [Section in keyof TranslationSchema]: `${Section & string}.${keyof TranslationSchema[Section] & string}`;
+}[keyof TranslationSchema];
