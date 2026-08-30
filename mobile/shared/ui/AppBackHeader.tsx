@@ -1,36 +1,41 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import ChevronLeftIcon from '@/assets/icons/chevron-left.svg';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
+import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
-import { styles } from './TargetWeightHeader.styles';
+import { styles } from './AppBackHeader.styles';
 
-type TargetWeightHeaderProps = {
+type AppBackHeaderProps = {
   accessibilityLabel: string;
   fonts: LocalizedFontFamilies;
   onBackPress: () => void;
+  testID?: string;
   title: string;
 };
 
-export function TargetWeightHeader({
+export function AppBackHeader({
   accessibilityLabel,
   fonts,
   onBackPress,
+  testID,
   title,
-}: TargetWeightHeaderProps) {
+}: AppBackHeaderProps) {
   return (
     <View style={styles.container}>
       <Pressable
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
+        hitSlop={4}
         onPress={onBackPress}
         style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
-        testID="target-weight.back"
+        testID={testID}
       >
-        <Text style={styles.backGlyph}>‹</Text>
+        <ChevronLeftIcon height={9} width={5} />
       </Pressable>
-      <Text numberOfLines={1} style={[styles.title, { fontFamily: fonts.medium }]}>
+      <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.title} weight="medium">
         {title}
-      </Text>
+      </ScriptAwareText>
       <View style={styles.rightSpacer} />
     </View>
   );

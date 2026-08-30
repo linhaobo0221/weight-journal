@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
-import { NumericKey } from '@/features/target-weight/ui/NumericKey';
 import { useReduceMotionEnabled } from '@/shared/hooks/useReduceMotionEnabled';
+import { NumericKey } from '@/shared/ui/NumericKey';
 
 import { styles } from './NumericKeypad.styles';
 
@@ -17,6 +17,7 @@ type NumericKeypadProps = {
   onDecimalPress: () => void;
   onDeletePress: () => void;
   onDigitPress: (digit: string) => void;
+  testIDPrefix: string;
 };
 
 export function NumericKeypad({
@@ -25,6 +26,7 @@ export function NumericKeypad({
   onDecimalPress,
   onDeletePress,
   onDigitPress,
+  testIDPrefix,
 }: NumericKeypadProps) {
   const reduceMotionEnabled = useReduceMotionEnabled();
 
@@ -39,7 +41,7 @@ export function NumericKeypad({
               label={digit}
               onPress={() => onDigitPress(digit)}
               reduceMotionEnabled={reduceMotionEnabled}
-              testID={`target-weight.key.${digit}`}
+              testID={`${testIDPrefix}.${digit}`}
             />
           ))}
         </View>
@@ -51,21 +53,21 @@ export function NumericKeypad({
           label="."
           onPress={onDecimalPress}
           reduceMotionEnabled={reduceMotionEnabled}
-          testID="target-weight.key.decimal"
+          testID={`${testIDPrefix}.decimal`}
         />
         <NumericKey
           accessibilityLabel="0"
           label="0"
           onPress={() => onDigitPress('0')}
           reduceMotionEnabled={reduceMotionEnabled}
-          testID="target-weight.key.0"
+          testID={`${testIDPrefix}.0`}
         />
         <NumericKey
           accessibilityLabel={deleteAccessibilityLabel}
           label="⌫"
           onPress={onDeletePress}
           reduceMotionEnabled={reduceMotionEnabled}
-          testID="target-weight.key.delete"
+          testID={`${testIDPrefix}.delete`}
           variant="backspace"
         />
       </View>

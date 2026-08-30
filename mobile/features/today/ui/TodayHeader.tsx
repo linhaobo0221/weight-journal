@@ -1,6 +1,7 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
+import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './TodayHeader.styles';
 
@@ -13,8 +14,12 @@ type TodayHeaderProps = {
 export function TodayHeader({ date, fonts, greeting }: TodayHeaderProps) {
   return (
     <View style={styles.container}>
-      <Text style={[styles.date, { fontFamily: fonts.regular }]}>{date}</Text>
-      <Text style={[styles.greeting, { fontFamily: fonts.bold }]}>{greeting}</Text>
+      <ScriptAwareText fonts={fonts} style={styles.date}>
+        {date}
+      </ScriptAwareText>
+      <ScriptAwareText fonts={fonts} style={styles.greeting} weight="bold">
+        {greeting}
+      </ScriptAwareText>
     </View>
   );
 }

@@ -1,6 +1,11 @@
 import { Pressable, Text, View } from 'react-native';
 
+import {
+  type DailyRecordCount,
+  DailyRecordProgress,
+} from '@/features/today/ui/DailyRecordProgress';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
+import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './TodayLogOverview.styles';
 
@@ -12,6 +17,7 @@ type WeightEntrySectionProps = {
   testID?: string;
   title: string;
   weightPlaceholder: string;
+  weightUnit: string;
 };
 
 function WeightEntrySection({
@@ -22,7 +28,10 @@ function WeightEntrySection({
   testID,
   title,
   weightPlaceholder,
+  weightUnit,
 }: WeightEntrySectionProps) {
+  const entryButtonLabel = `${actionLabel} ›`;
+
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
@@ -33,14 +42,20 @@ function WeightEntrySection({
         />
         <View style={styles.meta}>
           <Text style={[styles.sectionTitle, { fontFamily: fonts.medium }]}>{title}</Text>
-          <Text style={[styles.recommendation, { fontFamily: fonts.regular }]}>
+          <ScriptAwareText fonts={fonts} style={styles.recommendation}>
             {recommendation}
-          </Text>
+          </ScriptAwareText>
         </View>
       </View>
 
       <View style={styles.valueRow}>
-        <Text style={styles.weightPlaceholder}>{weightPlaceholder}</Text>
+        <Text
+          accessibilityLabel={`${weightPlaceholder} ${weightUnit}`}
+          style={styles.weightPlaceholder}
+        >
+          {weightPlaceholder}
+          <Text style={styles.weightUnit}> {weightUnit}</Text>
+        </Text>
         <Pressable
           accessibilityLabel={actionLabel}
           accessibilityRole="button"
@@ -48,9 +63,9 @@ function WeightEntrySection({
           style={({ pressed }) => [styles.entryButton, pressed && styles.entryButtonPressed]}
           testID={testID}
         >
-          <Text style={[styles.entryButtonText, { fontFamily: fonts.regular }]}>
-            {actionLabel} ›
-          </Text>
+          <ScriptAwareText fonts={fonts} style={styles.entryButtonText}>
+            {entryButtonLabel}
+          </ScriptAwareText>
         </Pressable>
       </View>
 
@@ -60,6 +75,7 @@ function WeightEntrySection({
 }
 
 type TodayLogOverviewProps = {
+  completedRecordCount: DailyRecordCount;
   enterWeightLabel: string;
   eveningRecommendation: string;
   eveningWeightLabel: string;
@@ -70,11 +86,15 @@ type TodayLogOverviewProps = {
   goalRemainingValue: string;
   morningRecommendation: string;
   morningWeightLabel: string;
-  onWeightPress: () => void;
+  onEveningWeightPress: () => void;
+  onMorningWeightPress: () => void;
+  recordProgressLabel: string;
   weightPlaceholder: string;
+  weightUnit: string;
 };
 
 export function TodayLogOverview({
+  completedRecordCount,
   enterWeightLabel,
   eveningRecommendation,
   eveningWeightLabel,
@@ -85,41 +105,54 @@ export function TodayLogOverview({
   goalRemainingValue,
   morningRecommendation,
   morningWeightLabel,
-  onWeightPress,
+  onEveningWeightPress,
+  onMorningWeightPress,
+  recordProgressLabel,
   weightPlaceholder,
+  weightUnit,
 }: TodayLogOverviewProps) {
+  const goalProgressText = `${goalProgressLabel}${goalProgressValue}`;
+  const goalRemainingText = `${goalRemainingLabel}${goalRemainingValue}`;
+
   return (
     <View style={styles.container}>
+      <DailyRecordProgress
+        completedCount={completedRecordCount}
+        fonts={fonts}
+        label={recordProgressLabel}
+        testID="today.record-progress"
+      />
+
       <WeightEntrySection
         actionLabel={enterWeightLabel}
         fonts={fonts}
-        onPress={onWeightPress}
+        onPress={onMorningWeightPress}
         recommendation={morningRecommendation}
         testID="today.morning-weight.enter"
         title={morningWeightLabel}
         weightPlaceholder={weightPlaceholder}
+        weightUnit={weightUnit}
       />
 
       <WeightEntrySection
         actionLabel={enterWeightLabel}
         fonts={fonts}
-        onPress={onWeightPress}
+        onPress={onEveningWeightPress}
         recommendation={eveningRecommendation}
         testID="today.evening-weight.enter"
         title={eveningWeightLabel}
         weightPlaceholder={weightPlaceholder}
+        weightUnit={weightUnit}
       />
 
       <View style={styles.goalCard}>
         <View style={styles.goalHeader}>
-          <Text style={[styles.goalLabel, { fontFamily: fonts.regular }]}>
-            {goalProgressLabel}
-            <Text style={styles.dataCaption}>{goalProgressValue}</Text>
-          </Text>
-          <Text style={[styles.goalRemaining, { fontFamily: fonts.regular }]}>
-            {goalRemainingLabel}
-            <Text style={styles.dataCaption}>{goalRemainingValue}</Text>
-          </Text>
+          <ScriptAwareText fonts={fonts} style={styles.goalLabel}>
+            {goalProgressText}
+          </ScriptAwareText>
+          <ScriptAwareText fonts={fonts} style={styles.goalRemaining}>
+            {goalRemainingText}
+          </ScriptAwareText>
         </View>
         <View style={styles.goalProgressTrack}>
           <View style={styles.goalProgressFill} />

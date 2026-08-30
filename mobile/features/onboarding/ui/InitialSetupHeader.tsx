@@ -1,7 +1,8 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { BrandMark } from '@/shared/ui/BrandMark';
+import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './InitialSetupHeader.styles';
 
@@ -22,14 +23,23 @@ export function InitialSetupHeader({
     <View style={styles.container}>
       <View style={styles.brandRow}>
         <BrandMark />
-        <Text style={[styles.brandName, { fontFamily: fonts.bold }]}>{brandName}</Text>
+        <ScriptAwareText fonts={fonts} style={styles.brandName} weight="bold">
+          {brandName}
+        </ScriptAwareText>
       </View>
 
       <View style={styles.hero}>
-        <Text accessibilityRole="header" style={[styles.headline, { fontFamily: fonts.bold }]}>
+        <ScriptAwareText
+          accessibilityRole="header"
+          fonts={fonts}
+          style={styles.headline}
+          weight="bold"
+        >
           {headline}
-        </Text>
-        <Text style={[styles.description, { fontFamily: fonts.regular }]}>{description}</Text>
+        </ScriptAwareText>
+        <ScriptAwareText fonts={fonts} style={styles.description}>
+          {description}
+        </ScriptAwareText>
       </View>
     </View>
   );

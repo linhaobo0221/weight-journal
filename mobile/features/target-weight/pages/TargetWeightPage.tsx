@@ -4,8 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTargetWeightPage } from '@/features/target-weight/hooks/useTargetWeightPage';
 import { TargetWeightEditor } from '@/features/target-weight/ui/TargetWeightEditor';
 import { TargetWeightFooter } from '@/features/target-weight/ui/TargetWeightFooter';
-import { TargetWeightHeader } from '@/features/target-weight/ui/TargetWeightHeader';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
+import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 
 import { styles } from './TargetWeightPage.styles';
 
@@ -23,10 +23,11 @@ export default function TargetWeightPage() {
 
   return (
     <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
-      <TargetWeightHeader
+      <AppBackHeader
         accessibilityLabel={t('targetWeight.back')}
         fonts={fonts}
         onBackPress={handleBackPress}
+        testID="target-weight.back"
         title={t('targetWeight.title')}
       />
 

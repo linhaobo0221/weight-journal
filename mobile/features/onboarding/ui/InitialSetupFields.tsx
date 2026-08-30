@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import TargetIcon from '@/assets/icons/icon-target.svg';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { AppSwitch } from '@/shared/ui/AppSwitch';
+import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './InitialSetupFields.styles';
 
@@ -44,9 +45,9 @@ export function InitialSetupFields({
       >
         <View style={styles.targetLabelGroup}>
           <TargetIcon height={24} width={24} />
-          <Text style={[styles.targetLabel, { fontFamily: fonts.medium }]}>
+          <ScriptAwareText fonts={fonts} style={styles.targetLabel} weight="medium">
             {targetWeightLabel}
-          </Text>
+          </ScriptAwareText>
         </View>
         <View style={styles.targetValueGroup}>
           <Text style={styles.targetValue}>{targetWeightValue}</Text>
@@ -55,14 +56,14 @@ export function InitialSetupFields({
       </Pressable>
 
       <View style={styles.reminderSection}>
-        <Text style={[styles.reminderTitle, { fontFamily: fonts.regular }]}>
+        <ScriptAwareText fonts={fonts} style={styles.reminderTitle}>
           {reminderPreferenceLabel}
-        </Text>
+        </ScriptAwareText>
 
         <View style={styles.reminderRow}>
-          <Text style={[styles.reminderLabel, { fontFamily: fonts.regular }]}>
+          <ScriptAwareText fonts={fonts} style={styles.reminderLabel}>
             {morningReminderLabel}
-          </Text>
+          </ScriptAwareText>
           <AppSwitch
             accessibilityLabel={morningReminderLabel}
             onValueChange={onMorningReminderChange}
@@ -72,9 +73,9 @@ export function InitialSetupFields({
         </View>
 
         <View style={styles.reminderRow}>
-          <Text style={[styles.reminderLabel, { fontFamily: fonts.regular }]}>
+          <ScriptAwareText fonts={fonts} style={styles.reminderLabel}>
             {eveningReminderLabel}
-          </Text>
+          </ScriptAwareText>
           <AppSwitch
             accessibilityLabel={eveningReminderLabel}
             onValueChange={onEveningReminderChange}

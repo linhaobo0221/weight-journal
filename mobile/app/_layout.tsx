@@ -13,6 +13,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { TodayRecordProvider } from '@/features/today/context/TodayRecordContext';
+
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -43,9 +45,9 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <TodayRecordProvider>
       <Stack screenOptions={{ headerShown: false }} />
       <StatusBar style="dark" />
-    </>
+    </TodayRecordProvider>
   );
 }

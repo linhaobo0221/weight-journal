@@ -7,9 +7,6 @@ export const styles = StyleSheet.create({
     gap: 32,
     paddingHorizontal: 24,
   },
-  dataCaption: {
-    fontFamily: dataFontFamilies.regular,
-  },
   divider: {
     backgroundColor: colors.divider,
     height: 1,
@@ -93,6 +90,11 @@ export const styles = StyleSheet.create({
     fontFamily: dataFontFamilies.bold,
     fontSize: 36,
     lineHeight: 44,
+  },
+  weightUnit: {
+    fontFamily: dataFontFamilies.medium,
+    fontSize: 22,
+    lineHeight: 28,
   },
   weightTypePlaceholder: {
     borderRadius: 10,

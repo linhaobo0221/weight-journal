@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { NumericKeypad } from '@/features/target-weight/ui/NumericKeypad';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
+import { NumericKeypad } from '@/shared/ui/NumericKeypad';
 
 import { styles } from './TargetWeightEditor.styles';
 
@@ -24,8 +24,6 @@ type TargetWeightEditorProps = {
 
 export function TargetWeightEditor({
   achievementDateLabel,
-  currentWeightLabel,
-  currentWeightValue,
   decimalAccessibilityLabel,
   deleteAccessibilityLabel,
   fonts,
@@ -61,6 +59,7 @@ export function TargetWeightEditor({
         onDecimalPress={onDecimalPress}
         onDeletePress={onDeletePress}
         onDigitPress={onDigitPress}
+        testIDPrefix="target-weight.key"
       />
 
       <Pressable

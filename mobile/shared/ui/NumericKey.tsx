@@ -108,7 +108,7 @@ export function NumericKey({
         testID={testID}
       >
         {backspace ? (
-          <BackspaceIcon accessible={false} height={14} width={22} />
+          <BackspaceIcon height={14} width={22} />
         ) : (
           <Text style={styles.label}>{label}</Text>
         )}

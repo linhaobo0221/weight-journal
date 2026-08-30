@@ -1,7 +1,8 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { AppButton } from '@/shared/ui/AppButton';
+import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './InitialSetupFooter.styles';
 
@@ -16,12 +17,14 @@ export function InitialSetupFooter({ caption, fonts, label, onPress }: InitialSe
   return (
     <View style={styles.container}>
       <AppButton
-        fontFamily={fonts.medium}
+        fonts={fonts}
         label={label}
         onPress={onPress}
         testID="initial-setup.start-recording.submit"
       />
-      <Text style={[styles.caption, { fontFamily: fonts.regular }]}>{caption}</Text>
+      <ScriptAwareText fonts={fonts} style={styles.caption}>
+        {caption}
+      </ScriptAwareText>
     </View>
   );
 }

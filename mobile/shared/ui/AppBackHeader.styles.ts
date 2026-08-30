@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, dataFontFamilies } from '@/shared/constants/theme';
+import { colors } from '@/shared/constants/theme';
 
 export const styles = StyleSheet.create({
   backButton: {
@@ -12,12 +12,6 @@ export const styles = StyleSheet.create({
   },
   backButtonPressed: {
     opacity: 0.5,
-  },
-  backGlyph: {
-    color: colors.textPrimary,
-    fontFamily: dataFontFamilies.regular,
-    fontSize: 20,
-    lineHeight: 24,
   },
   container: {
     alignItems: 'center',
