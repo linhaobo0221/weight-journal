@@ -46,24 +46,28 @@
 
 ## 5. Design Token
 
-- Token 代码事实源：尚未建立；正式 UI 实现前根据获批 Figma 建立
-- Figma Variables / Library：文件与节点尚未录入本仓库
-- 颜色：方向为明亮杏橙、深色正文、暖色浅背景；精确值未确定
+- Token 代码事实源：`mobile/shared/constants/theme.ts`；只收录已由 `09 · Screens` 确认并进入代码的 Token
+- Figma Variables / Library：Figma 文件已录入；外部 Published Library 尚未建立
+- 颜色：首屏已确认背景、正文、辅助文字、品牌、分割线、主操作和开关颜色，精确值见 `mobile/shared/constants/theme.ts`
 - spacing：未确定
 - radius：未确定
 - shadow / elevation：未确定
-- typography：未确定
+- typography：首屏字号、行高和字距由对应组件的 `*.styles.ts` 保存；字体家族映射见 `mobile/shared/constants/theme.ts`
 - z-index / layer：未确定
 - light / dark / brand mode：首版仅确认浅色设计；暗色模式未确定
 
 ## 6. 字体与语言
 
 - 支持语言：简体中文 `zh-CN`、日语 `ja`
-- 已加载字体：无自定义字体
-- 各语言默认字体：系统字体，正式映射未确定
-- 英文 / 数字展示字体：未确定
-- 字重映射：未确定
-- fallback 策略：系统 CJK fallback，正式验收前确认
+- 已加载字体：`mobile/app/_layout.tsx` 加载 Noto Sans SC、Noto Sans JP 的 Regular / Medium / Bold，以及 Inter Medium；字体完成前保持启动屏，不使用系统 CJK fallback 代替
+- 简体中文 UI 文本：`Noto Sans SC`
+- 日语 UI 文本：`Noto Sans JP`
+- 体重数值与图表数字：`Inter`；包括体重值、差额数值、百分比、图表坐标与数据标签、数字键盘中的数字
+- 混排规则：日期、时间和普通文案中的数字默认跟随当前语言字体；只有承担数据展示或视觉强调职责的数字使用 `Inter`
+- 单位规则：与体重数值组成同一指标的 `kg` 使用 `Inter`；解释性文案中的单位跟随当前语言字体
+- 字重映射：中文与日文应使用对应 Noto Sans 字体家族中真实存在的 `Regular`、`Medium`、`Bold` 等字形；不得通过系统合成字重替代
+- fallback 策略：不得用 `Noto Sans SC` 作为日语正式字体，也不得把系统 CJK fallback 当作验收通过；缺字或字体加载失败必须视为字体配置错误
+- Figma 规则：中文画面使用 `Noto Sans SC`，日文画面使用 `Noto Sans JP`，体重数字与图表数字继续使用 `Inter`
 - 动态字体与最大缩放策略：支持系统动态字体；关键数字和图表标签上限未确定
 
 ## 7. 动效
@@ -79,10 +83,10 @@
 ## 8. Styling 与基础组件
 
 - 默认 styling system：React Native `StyleSheet.create`
-- 全局 theme 入口：未建立
-- 已有通用 Button：无
+- 全局 theme 入口：`mobile/shared/constants/theme.ts`
+- 已有通用 Button：`mobile/shared/ui/AppButton.tsx`，当前只包含 `09 · Screens` 已确认的主按钮形态
 - 已有通用 Input：无
-- 已有 Switch / Checkbox / Radio：无
+- 已有 Switch / Checkbox / Radio：`mobile/shared/ui/AppSwitch.tsx`，按 `09 · Screens` 精确实现 44 × 24 轨道、20 × 20 滑块和 44 × 44 点击区域；使用 React Native Animated 的 native driver，并分别匹配 iOS 弹簧与 Android timing 动画
 - 已有 Image / Avatar：无
 - 已有 Modal / Sheet：无
 - 已有 keyboard-aware 组件：无
@@ -93,7 +97,10 @@
 ## 9. 图片、SVG 与图标
 
 - 资源目录：`mobile/assets/`
-- SVG 接入方式：未确定
+- 品牌符号：`mobile/assets/brand/brand-mark.svg`；采用无文字的“两次记录轨迹 + 目标线”，中文、日文和其他系统语言共用
+- 品牌文字：简体中文使用「轻衡」，日语使用「軽衡」；启动屏和 App Icon 不放品牌文字
+- Splash：`#FAFAF7` 背景中居中显示 96 pt 通用品牌符号，避免 React Native 完成语言检测前出现错误语种
+- SVG 接入方式：`react-native-svg` + `react-native-svg-transformer`；Metro 配置见 `mobile/metro.config.js`，类型声明见 `mobile/types/svg.d.ts`
 - 允许的 icon 来源：正式 Figma 导出资源或项目明确批准的系统图标
 - 多倍率位图规则：语义化文件名，按实际显示尺寸提供倍率资源
 - placeholder / fallback：未确定
@@ -180,11 +187,18 @@
 
 ## 16. Figma 工作流
 
-- Figma team / project：未记录
-- Design Library：未记录
-- 页面文件：已有设计稿，但可访问 Figma URL 与最终节点 ID 尚未写入项目
+- Figma 文件：[轻衡 · 体重记录 App｜高保真原型 v1](https://www.figma.com/design/jjB1g4Dww7VZ9uFJAUp2nE)
+- 页面事实源：`09 · Screens`（node `4:10`）是完整页面、页面状态、内容层级、基础组件实例和页面级布局的唯一视觉事实源。
+- 正式 UI 实现前的强制读取顺序：
+  1. 读取 `09 · Screens` 中本次要实现的完整目标画面及其关键状态。
+  2. 在编写 JSX 或样式前，深入检查目标画面内关键子节点、重复实例、状态、尺寸、间距、颜色、字体、圆角、边框、阴影、变量和导出资源。
+  3. 再检查当前代码库是否已有结构一致的组件、Token 和资源；能够忠实表达最新画面时优先复用，否则按 `09 · Screens` 建立实现。
+- 复用与新增规则：共享组件可从 `09 · Screens` 中重复出现且保持一致的最新实例提炼；页面组合、文案、位置、滚动、固定区域和实例视觉均以目标画面为准。
+- 禁止仅根据整页截图或视觉近似，凭空新增未被 `09 · Screens` 支持的基础组件、variant、Design Token、颜色、字体、圆角、阴影或交互样式。
+- 如果 `09 · Screens` 自身缺少正式定义或不同画面之间存在无法判定的新冲突，必须记录设计缺口并请求确认；不得自行猜测后继续实现。
+- Design Library：当前未建立外部 Published Library；本地实现以 `09 · Screens` 中的最新实例为准
 - Dev Mode / Code Connect：未确定
-- 资源导出权限与目录：导出到 `mobile/assets/`，具体权限未确定
+- 资源导出权限与目录：Figma 导出资源保存到 `mobile/assets/`；首屏目标图标位于 `mobile/assets/icons/icon-target.svg`
 - Token 对齐负责人或流程：以用户批准的 Figma 版本为准
 - 视觉验收设备：至少一台 iPhone 模拟器和一台 Android 模拟器；具体型号未确定
 
@@ -229,6 +243,7 @@ npm run android
 - 不在历史与趋势模块分别创建两套体重事实源。
 - 不把“增加/减少”仅用红绿颜色表达，必须同时显示正负号或方向文案。
 - 不使用 Expo 模板演示 UI、颜色或资产作为正式设计依据。
+- 不绕过 `09 · Screens` 的目标画面，凭经验临时绘制或新增基础组件、variant、Token 与样式。
 
 ## 19. 已批准例外
 

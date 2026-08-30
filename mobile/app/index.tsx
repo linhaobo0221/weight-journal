@@ -1,1 +1,1 @@
-export { default } from '@/features/today/pages/TodayPage';
+export { default } from '@/features/onboarding/pages/InitialSetupPage';

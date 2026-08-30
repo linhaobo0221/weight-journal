@@ -1,0 +1,38 @@
+import { APP_LOCALES, type AppLocale } from './translations';
+
+export const colors = {
+  background: '#FAFAF7',
+  textPrimary: '#1A1A1A',
+  textSecondary: '#8A8680',
+  brand: '#5F7D6F',
+  brandText: '#4A6154',
+  divider: '#E5E1DB',
+  action: '#F28C3A',
+  switchOn: '#B9501B',
+  switchOff: '#F7F0E7',
+  switchBorder: '#E9DED1',
+  white: '#FFFFFF',
+} as const;
+
+const localizedFontFamilies = {
+  [APP_LOCALES.CHINESE]: {
+    regular: 'NotoSansSC_400Regular',
+    medium: 'NotoSansSC_500Medium',
+    bold: 'NotoSansSC_700Bold',
+  },
+  [APP_LOCALES.JAPANESE]: {
+    regular: 'NotoSansJP_400Regular',
+    medium: 'NotoSansJP_500Medium',
+    bold: 'NotoSansJP_700Bold',
+  },
+} as const;
+
+export const dataFontFamilies = {
+  medium: 'Inter_500Medium',
+} as const;
+
+export type LocalizedFontFamilies = (typeof localizedFontFamilies)[AppLocale];
+
+export function getLocalizedFontFamilies(locale: AppLocale): LocalizedFontFamilies {
+  return localizedFontFamilies[locale];
+}
