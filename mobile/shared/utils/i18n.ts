@@ -20,6 +20,12 @@ export function resolveAppLocale(languageCode: string | null | undefined): AppLo
     : DEFAULT_APP_LOCALE;
 }
 
-export function translate(locale: AppLocale, key: TranslationKey): string {
-  return i18n.t<string>(key, { locale });
+export type TranslationOptions = Record<string, number | string>;
+
+export function translate(
+  locale: AppLocale,
+  key: TranslationKey,
+  options: TranslationOptions = {},
+): string {
+  return i18n.t<string>(key, { ...options, locale });
 }

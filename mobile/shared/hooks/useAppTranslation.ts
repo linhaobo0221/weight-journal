@@ -3,9 +3,9 @@ import { useCallback } from 'react';
 
 import { getLocalizedFontFamilies, type LocalizedFontFamilies } from '@/shared/constants/theme';
 import type { AppLocale, TranslationKey } from '@/shared/constants/translations';
-import { resolveAppLocale, translate } from '@/shared/utils/i18n';
+import { resolveAppLocale, type TranslationOptions, translate } from '@/shared/utils/i18n';
 
-export type Translate = (key: TranslationKey) => string;
+export type Translate = (key: TranslationKey, options?: TranslationOptions) => string;
 
 type AppTranslation = {
   locale: AppLocale;
@@ -17,7 +17,10 @@ type AppTranslation = {
 export function useAppTranslation(): AppTranslation {
   const [primaryLocale] = useLocales();
   const locale = resolveAppLocale(primaryLocale.languageCode);
-  const t = useCallback((key: TranslationKey) => translate(locale, key), [locale]);
+  const t = useCallback(
+    (key: TranslationKey, options?: TranslationOptions) => translate(locale, key, options),
+    [locale],
+  );
 
   return {
     locale,

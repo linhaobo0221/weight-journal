@@ -30,6 +30,8 @@
 - 体重显示与录入单位偏好；允许值为 `kg`、`jin`、`lb`，默认 `kg`。
 - 按记录日与时段唯一标识的晨重、晚重、记录时间。
 
+趋势折线、均值、波动、完成率、对比差值、洞察分类和 SVG 坐标全部是上述事实的可重建派生值，不新增趋势表、不缓存到 SQLite，也不把 Figma 示例值写入数据库。
+
 体重记录唯一键为 `recording_date + period`。同一记录日同一时段再次保存必须更新原记录，不得插入重复事实。页面名称或 A02 / A04 / A06 状态不得落盘，这些状态必须由当天记录数量派生。
 
 体重记录与目标体重的存储事实单位固定为 `kg`。`jin` 采用中国大陆市斤 `1 斤 = 0.5 kg`，`lb` 使用 `1 lb = 0.45359237 kg`；页面输入在 Repository 写入前转换为 `kg`，页面查询结果只在展示边界转换为当前有效单位。切换单位不得批量更新、复制或舍弃既有体重事实。
@@ -77,3 +79,13 @@
 - 已发布 schema 不得通过删除数据库或清空用户数据来“升级”。
 - Repository 接口不得暴露 `SQLiteDatabase`、statement、row、transaction 或 SQLite 专属错误类型。
 - 新增字段或查询时，先扩展领域接口与 migration，再由页面专属 Hook 使用；禁止为赶页面进度在调用处临时写 SQL。
+
+## 9. 开发期数据库检查 【MUST｜必须遵守】
+
+- 当前数据库名固定为 `weight-journal.db`。Expo SQLite 默认目录在 iOS 为 App Data Container 的 `Documents/SQLite`，Android 为 App 私有目录 `files/SQLite`。
+- Development 模式下 `openDatabaseAsync` 会把当前连接注册到 Expo SQLite Database Inspector，可优先用 Expo DevTools 做临时只读检查；需要 DataGrip 的完整 SQL 浏览能力时再导出文件快照。
+- DataGrip、DB Browser for SQLite 等桌面工具只允许打开从 development build 沙盒复制出的只读快照，不得直接修改运行中 App 的数据库。业务写入仍必须全部经过 Repository，否则失效事件、验证规则和迁移约束都会被绕过。
+- 数据库启用 WAL；导出前优先停止 App，并将同目录可能存在的 `weight-journal.db-wal`、`weight-journal.db-shm` 与主文件一起复制到同一个快照目录，避免桌面工具看到尚未合并的旧状态。
+- iOS Simulator 可先执行 `xcrun simctl get_app_container booted <BUNDLE_ID> data` 获取容器路径，再复制 `<容器>/Documents/SQLite/weight-journal.db*`。真实 iPhone 使用 Xcode Devices and Simulators 下载 development build 的 App Container 后，在 `AppData/Documents/SQLite` 中取得快照。
+- Android development build 的实际路径为 `/data/user/0/<ANDROID_PACKAGE>/files/SQLite/`；停止 App 后可使用 `adb exec-out run-as <ANDROID_PACKAGE> cat files/SQLite/weight-journal.db > weight-journal.db` 导出主文件，并在存在时用同样方式导出 `-wal` 与 `-shm`。非 debuggable release build 不保证允许 `run-as`，不得为了查看数据库降低正式包安全配置。
+- Bundle ID 与 Android package 尚未最终确定，因此文档只保留占位符；确定后必须同步更新本节命令示例。

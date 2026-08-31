@@ -106,6 +106,14 @@
 - 数据与隐私边界：不获取 Push Token、不调用 Expo Push Service、不接入远程 Push；payload 只包含固定内部类型与 `morning | evening`，禁止体重、目标、日期、提醒时间、设备或用户标识。SQLite 继续作为提醒开关与 `HH:mm` 的事实源，系统排程是可重建的派生状态。
 - 原生影响：`expo-notifications` config plugin 配置从正式品牌 SVG 导出的 Android 单色通知图标、品牌色和默认 channel；Android Adaptive Icon 同步使用正式品牌符号，不得恢复旧蓝色 `A`。原生应用名通过 Expo `locales` 固定为中文「轻衡」、日文「軽衡」、其他语言 `Weight Journal`，因此主屏、通知来源与权限弹窗只应在自有 build 中验收，Expo Go 显示宿主名不构成缺陷。依赖、名称、图标或 config 变化后必须重建 iOS / Android development build，热更新不能完成验收。首版不申请 Android `SCHEDULE_EXACT_ALARM` 特殊访问权，使用 Expo 在无 exact-alarm 能力时提供的系统 inexact fallback；若未来要求绝对准点，必须单独评审额外授权流程、Android 14 默认拒绝与商店政策。
 
+### V-012：趋势展示必须是 SQLite 事实的可重建派生状态
+
+- 状态：已批准并进入实施。
+- 事实：A09 正式 Figma 只定义周/月共通视觉，原折线路径、均值、波动、完成率与洞察均为原型示例；产品方要求改用真实本地记录，同时要求 UI 只负责 UI、目标体重来自 SQLite，并保持 Figma 高还原度。
+- 当前决定：不新增通用图表依赖，继续使用既有 `react-native-svg`。趋势页一次读取上月第一日至当前记录日的有限范围和独立 settings 快照；日期范围、统计、洞察与 SVG 几何分别由 feature 纯函数生成，页面只组合 ViewModel。周/月切换不重新查询数据库，体重或目标写入成功后由 Repository 失效事件触发范围/设置 Hook 自行重查。
+- 指标规则：周均/月均与波动只使用晨重；完成率使用截至当前记录日的晨晚实际数除以日数 × 2；周/月比较采用上一周期相同可比日期。比较双方至少三条晨重且覆盖一半日期后才生成方向洞察，`0.2 kg` 与 `1.0 kg` 是稳定、缓慢和明显变化的 kg 事实阈值，并使用当前晨重线性斜率拦截方向冲突。
+- 工具边界：开发者可将沙盒中的 `weight-journal.db` 及 WAL companion files 复制为只读快照后用 DataGrip 检查；桌面工具不得直接写入运行中数据库或替代 Repository。双端目录与导出限制记录在 `docs/local-data-storage.md`。
+
 ## 后续验证维度
 
 - [ ] Figma 节点读取与目录映射是否足够明确。

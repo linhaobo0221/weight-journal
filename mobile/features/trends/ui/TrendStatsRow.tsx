@@ -1,15 +1,10 @@
 import { View } from 'react-native';
 
+import type { TrendStat } from '@/features/trends/types';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './TrendStatsRow.styles';
-
-export type TrendStat = {
-  emphasized: boolean;
-  label: string;
-  value: string;
-};
 
 type TrendStatsRowProps = {
   fonts: LocalizedFontFamilies;
