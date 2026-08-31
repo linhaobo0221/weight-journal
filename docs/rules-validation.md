@@ -82,6 +82,14 @@
 - 当前决定：Repository 保存 `kg | jin | lb` 偏好，体重事实统一按 `kg` 保存；`mobile/shared/utils/weightUnits.ts` 使用原始系统 `languageCode` 决定可用单位，再独立使用 App locale 决定文案与字体。中文提供 `kg / jin / lb`，日语及其他系统语言提供 `kg / lb`，非中文读取既有 `jin` 时有效单位回退 `kg`。
 - Figma 边界：A11-3 节点 `256:186` 继续作为两张单位卡的视觉事实源；产品方明确批准中文运行时增加同构第三张“斤”卡，无需写回 Figma，并在 App 专属规约第 19 节记录例外。
 
+### V-009：时间转盘的连续动画不得进入 React 高频状态路径
+
+- 状态：已批准并进入实施。
+- 事实：A11-1 / A11-2 Figma 节点 `256:110` 与 `256:148` 使用 200 pt 双列转盘，产品方明确要求滚动流畅并优先呈现转盘效果。
+- 当前决定：不新增 Picker 依赖；使用 React Native `Animated.FlatList`、固定 40 pt item、`getItemLayout`、原生惯性与 `snapToInterval`。滚动位移、透明度、缩放与 3D `rotateX` 由 native driver 处理，React 只在 drag / momentum 停稳后提交最终小时或分钟；循环值通过重复周期与无动画同值回中实现，不在 `onScroll` 中逐帧 `setState`。每个数字 item 只允许一个 `Animated.Text`，以同一文字层的透明度和 transform 表达远近与选中态；禁止叠加两层相同数字交叉淡入，因为相邻位置过渡时会形成可见重影。
+- 可访问性：时、分列暴露 `adjustable` role、当前值和增减动作；系统 Reduce Motion 开启时移除 3D 变换，但保留原生滚动、吸附与选择能力。
+- 数据边界：选中时间通过统一 Repository 保存为 SQLite `app_settings` 中的 `HH:mm` 设置，保存后发布无业务值的 settings 失效事件；页面不直接编写 SQL、不使用 Context，不申请通知权限或伪造系统通知。
+
 ## 后续验证维度
 
 - [ ] Figma 节点读取与目录映射是否足够明确。

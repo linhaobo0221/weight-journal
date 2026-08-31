@@ -150,7 +150,9 @@ export default function SettingsPage() {
           <SettingsRow
             fonts={fonts}
             label={t('settings.morningReminder')}
-            value={`07:00 · ${t(
+            onPress={() => router.push(routes.morningReminderTime)}
+            testID="settings.morning-reminder-time.open"
+            value={`${settingsQuery.data.morningReminderTime} · ${t(
               settingsQuery.data.morningReminderEnabled ? 'settings.enabled' : 'settings.disabled',
             )}`}
           />
@@ -158,7 +160,9 @@ export default function SettingsPage() {
           <SettingsRow
             fonts={fonts}
             label={t('settings.eveningReminder')}
-            value={`21:30 · ${t(
+            onPress={() => router.push(routes.eveningReminderTime)}
+            testID="settings.evening-reminder-time.open"
+            value={`${settingsQuery.data.eveningReminderTime} · ${t(
               settingsQuery.data.eveningReminderEnabled ? 'settings.enabled' : 'settings.disabled',
             )}`}
           />

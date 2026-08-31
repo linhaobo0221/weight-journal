@@ -2,6 +2,7 @@ import type {
   AppDataChange,
   AppDateRange,
   AppDayRecords,
+  AppReminderPeriod,
   AppSettings,
   AppTodaySnapshot,
   AppWeightRecord,
@@ -21,6 +22,7 @@ export type AppDataRepository = {
   loadDayRecords: (recordingDateKey: string) => Promise<AppDayRecords>;
   loadSettings: () => Promise<AppSettings>;
   loadTodaySnapshot: (recordingDateKey: string) => Promise<AppTodaySnapshot>;
+  saveReminderTime: (period: AppReminderPeriod, reminderTime: string) => Promise<string>;
   saveTargetWeight: (targetWeight: string) => Promise<string>;
   saveWeightUnit: (weightUnit: AppSettings['weightUnit']) => Promise<AppSettings['weightUnit']>;
   saveWeightRecord: (input: SaveWeightRecordInput) => Promise<AppWeightRecord>;
@@ -48,6 +50,12 @@ export const appDataRepository: AppDataRepository = {
   loadDayRecords: (recordingDateKey) => persistence.loadDayRecords(recordingDateKey),
   loadSettings: () => persistence.loadSettings(),
   loadTodaySnapshot: (recordingDateKey) => persistence.loadTodaySnapshot(recordingDateKey),
+
+  async saveReminderTime(period, reminderTime) {
+    const savedReminderTime = await persistence.saveReminderTime(period, reminderTime);
+    publish({ type: 'settings' });
+    return savedReminderTime;
+  },
 
   async saveTargetWeight(targetWeight) {
     const savedTargetWeight = await persistence.saveTargetWeight(targetWeight);

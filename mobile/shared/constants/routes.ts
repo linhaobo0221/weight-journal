@@ -8,6 +8,7 @@ export const tabRouteNames = {
 } as const;
 
 export const routes = {
+  eveningReminderTime: '/evening-reminder-time' as Href,
   eveningWeight: (dateKey: string) =>
     ({ params: { dateKey }, pathname: '/evening-weight' }) as Href,
   history: '/(tabs)/history' as Href,
@@ -17,6 +18,7 @@ export const routes = {
   historyMorningWeight: (dateKey: string) =>
     ({ params: { dateKey }, pathname: '/history-morning-weight' }) as Href,
   initialSetup: '/initial-setup' as Href,
+  morningReminderTime: '/morning-reminder-time' as Href,
   morningWeight: (dateKey: string) =>
     ({ params: { dateKey }, pathname: '/morning-weight' }) as Href,
   settings: '/(tabs)/settings' as Href,

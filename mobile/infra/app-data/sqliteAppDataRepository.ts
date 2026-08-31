@@ -3,6 +3,7 @@ import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 import type {
   AppDateRange,
   AppDayRecords,
+  AppReminderPeriod,
   AppSettings,
   AppWeightPeriod,
   AppWeightRecord,
@@ -11,6 +12,7 @@ import type {
   SaveWeightRecordInput,
 } from './appDataTypes';
 import { getPreviousRecordingDateKey, isRecordingDateKey } from './recordingDay';
+import { DEFAULT_REMINDER_TIMES, normalizeReminderTime } from './reminderTime';
 
 const DATABASE_NAME = 'weight-journal.db';
 const SCHEMA_VERSION = 1;
@@ -19,7 +21,9 @@ const DEFAULT_WEIGHT_UNIT: AppWeightUnit = 'kg';
 
 const SETTING_KEYS = {
   eveningReminderEnabled: 'evening_reminder_enabled',
+  eveningReminderTime: 'evening_reminder_time',
   morningReminderEnabled: 'morning_reminder_enabled',
+  morningReminderTime: 'morning_reminder_time',
   onboardingCompleted: 'onboarding_completed',
   targetWeight: 'target_weight',
   weightUnit: 'weight_unit',
@@ -157,10 +161,18 @@ function readBooleanSetting(
 function createSettings(rows: readonly SettingRow[]): AppSettings {
   const settings = new Map(rows.map((row) => [row.key, row.value]));
   const storedTargetWeight = settings.get(SETTING_KEYS.targetWeight);
+  const storedEveningReminderTime = settings.get(SETTING_KEYS.eveningReminderTime);
+  const storedMorningReminderTime = settings.get(SETTING_KEYS.morningReminderTime);
 
   return {
     eveningReminderEnabled: readBooleanSetting(settings, SETTING_KEYS.eveningReminderEnabled, true),
+    eveningReminderTime: storedEveningReminderTime
+      ? normalizeReminderTime(storedEveningReminderTime)
+      : DEFAULT_REMINDER_TIMES.evening,
     morningReminderEnabled: readBooleanSetting(settings, SETTING_KEYS.morningReminderEnabled, true),
+    morningReminderTime: storedMorningReminderTime
+      ? normalizeReminderTime(storedMorningReminderTime)
+      : DEFAULT_REMINDER_TIMES.morning,
     onboardingCompleted: readBooleanSetting(settings, SETTING_KEYS.onboardingCompleted, false),
     targetWeight: storedTargetWeight ? normalizeWeight(storedTargetWeight) : DEFAULT_TARGET_WEIGHT,
     weightUnit: settings.has(SETTING_KEYS.weightUnit)
@@ -171,10 +183,12 @@ function createSettings(rows: readonly SettingRow[]): AppSettings {
 
 async function readSettings(database: SQLiteDatabase): Promise<AppSettings> {
   const rows = await database.getAllAsync<SettingRow>(
-    'SELECT key, value FROM app_settings WHERE key IN (?, ?, ?, ?, ?)',
+    'SELECT key, value FROM app_settings WHERE key IN (?, ?, ?, ?, ?, ?, ?)',
     [
       SETTING_KEYS.eveningReminderEnabled,
+      SETTING_KEYS.eveningReminderTime,
       SETTING_KEYS.morningReminderEnabled,
+      SETTING_KEYS.morningReminderTime,
       SETTING_KEYS.onboardingCompleted,
       SETTING_KEYS.targetWeight,
       SETTING_KEYS.weightUnit,
@@ -373,6 +387,21 @@ export function createSqliteAppDataRepository() {
           previousEveningRecord: previousDayRecords?.eveningRecord ?? null,
           settings,
         };
+      });
+    },
+
+    saveReminderTime(period: AppReminderPeriod, reminderTime: string) {
+      if (period !== 'morning' && period !== 'evening') {
+        throw new Error('Invalid reminder period');
+      }
+
+      const normalizedReminderTime = normalizeReminderTime(reminderTime);
+      const settingKey =
+        period === 'morning' ? SETTING_KEYS.morningReminderTime : SETTING_KEYS.eveningReminderTime;
+
+      return runSerially(async () => {
+        await writeSetting(await getDatabase(), settingKey, normalizedReminderTime);
+        return normalizedReminderTime;
       });
     },
 
