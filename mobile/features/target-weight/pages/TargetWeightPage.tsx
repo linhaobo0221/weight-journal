@@ -4,13 +4,49 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTargetWeightPage } from '@/features/target-weight/hooks/useTargetWeightPage';
 import { TargetWeightEditor } from '@/features/target-weight/ui/TargetWeightEditor';
 import { TargetWeightFooter } from '@/features/target-weight/ui/TargetWeightFooter';
+import type { AppSettings } from '@/infra/app-data/appDataTypes';
+import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
+import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
+import {
+  formatWeightWithUnit,
+  getEffectiveWeightUnit,
+  getWeightUnitSymbol,
+} from '@/shared/utils/weightUnits';
 
 import { styles } from './TargetWeightPage.styles';
 
 export default function TargetWeightPage() {
-  const { fonts, t } = useAppTranslation();
+  const settingsQuery = useAppSettingsQuery();
+
+  if (settingsQuery.error) {
+    throw settingsQuery.error;
+  }
+
+  if (!settingsQuery.data) {
+    return <AppDataLoadingView variant="screen" />;
+  }
+
+  return (
+    <TargetWeightEditorPage
+      initialTargetWeight={settingsQuery.data.targetWeight}
+      storedWeightUnit={settingsQuery.data.weightUnit}
+    />
+  );
+}
+
+type TargetWeightEditorPageProps = {
+  initialTargetWeight: string;
+  storedWeightUnit: AppSettings['weightUnit'];
+};
+
+function TargetWeightEditorPage({
+  initialTargetWeight,
+  storedWeightUnit,
+}: TargetWeightEditorPageProps) {
+  const { fonts, systemLanguageCode, t } = useAppTranslation();
+  const weightUnit = getEffectiveWeightUnit(storedWeightUnit, systemLanguageCode);
   const {
     handleAchievementDatePress,
     handleBackPress,
@@ -19,7 +55,7 @@ export default function TargetWeightPage() {
     handleDigitPress,
     handleSavePress,
     targetWeight,
-  } = useTargetWeightPage();
+  } = useTargetWeightPage(initialTargetWeight, weightUnit);
 
   return (
     <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
@@ -44,7 +80,7 @@ export default function TargetWeightPage() {
         <TargetWeightEditor
           achievementDateLabel={t('targetWeight.achievementDate')}
           currentWeightLabel={t('targetWeight.currentWeightLabel')}
-          currentWeightValue={t('targetWeight.currentWeightValue')}
+          currentWeightValue={formatWeightWithUnit(61.8, weightUnit)}
           decimalAccessibilityLabel={t('targetWeight.decimalKey')}
           deleteAccessibilityLabel={t('targetWeight.deleteKey')}
           fonts={fonts}
@@ -54,7 +90,7 @@ export default function TargetWeightPage() {
           onDeletePress={handleDeletePress}
           onDigitPress={handleDigitPress}
           targetWeight={targetWeight}
-          unit={t('targetWeight.unit')}
+          unit={getWeightUnitSymbol(weightUnit)}
           unsetLabel={t('targetWeight.unset')}
         />
       </ScrollView>

@@ -1,7 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 
-import { useTargetWeight } from '@/features/target-weight/context/TargetWeightContext';
 import { routes } from '@/shared/constants/routes';
 import type { AppLocale } from '@/shared/constants/translations';
 import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
@@ -9,20 +8,19 @@ import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
 import { formatTodayDate } from '../utils/formatTodayDate';
 import { getTodayGreetingKey } from '../utils/getTodayGreetingKey';
 
-export function useTodayPage(locale: AppLocale) {
+export function useTodayPage(locale: AppLocale, recordingDateKey: string, targetWeight: string) {
   const router = useRouter();
-  const { targetWeight } = useTargetWeight();
   const { currentDate, timeZone } = useCurrentDeviceTime();
   const dateLabel = formatTodayDate(currentDate, locale, timeZone);
   const greetingKey = getTodayGreetingKey(currentDate, timeZone);
 
   const handleMorningWeightPress = useCallback(() => {
-    router.push(routes.morningWeight);
-  }, [router]);
+    router.push(routes.morningWeight(recordingDateKey));
+  }, [recordingDateKey, router]);
 
   const handleEveningWeightPress = useCallback(() => {
-    router.push(routes.eveningWeight);
-  }, [router]);
+    router.push(routes.eveningWeight(recordingDateKey));
+  }, [recordingDateKey, router]);
 
   const handleGoalWeightPress = useCallback(() => {
     router.push(routes.targetWeight);

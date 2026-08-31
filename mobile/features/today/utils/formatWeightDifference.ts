@@ -1,13 +1,17 @@
-export function formatWeightDifference(laterWeight: string, earlierWeight: string): string {
+import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
+import { formatWeightDelta } from '@/shared/utils/weightUnits';
+
+export function formatWeightDifference(
+  laterWeight: string,
+  earlierWeight: string,
+  weightUnit: AppWeightUnit = 'kg',
+): string {
   const laterValue = Number(laterWeight);
   const earlierValue = Number(earlierWeight);
 
   if (!Number.isFinite(laterValue) || !Number.isFinite(earlierValue)) {
-    return '0.0 kg';
+    return formatWeightDelta(0, weightUnit);
   }
 
-  const difference = laterValue - earlierValue;
-  const sign = difference > 0 ? '+' : difference < 0 ? '−' : '';
-
-  return `${sign}${Math.abs(difference).toFixed(1)} kg`;
+  return formatWeightDelta(laterValue - earlierValue, weightUnit);
 }

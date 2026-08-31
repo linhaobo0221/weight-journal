@@ -1,0 +1,64 @@
+import type { Href } from 'expo-router';
+import { useCallback } from 'react';
+
+import type { WeightEntryPeriod, WeightEntrySavePayload } from '@/features/weight-entry/types';
+import { appDataRepository } from '@/infra/app-data/appDataRepository';
+import { useAppDayRecordsQuery } from '@/shared/hooks/app-data/useAppDayRecordsQuery';
+import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
+import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
+import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
+import { getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
+
+import EveningWeightPage from './EveningWeightPage';
+import MorningWeightPage from './MorningWeightPage';
+
+type PersistedWeightEntryPageProps = {
+  dateKey: string;
+  fallbackRoute: Href;
+  period: WeightEntryPeriod;
+};
+
+/** Loads and saves one period directly through the Repository for the route's date identifier. */
+export default function PersistedWeightEntryPage({
+  dateKey,
+  fallbackRoute,
+  period,
+}: PersistedWeightEntryPageProps) {
+  const dayQuery = useAppDayRecordsQuery(dateKey);
+  const settingsQuery = useAppSettingsQuery();
+  const { systemLanguageCode } = useAppTranslation();
+  const handleSave = useCallback(
+    async (record: WeightEntrySavePayload) => {
+      await appDataRepository.saveWeightRecord({ dateKey, period, record });
+    },
+    [dateKey, period],
+  );
+
+  if (dayQuery.error) {
+    throw dayQuery.error;
+  }
+
+  if (settingsQuery.error) {
+    throw settingsQuery.error;
+  }
+
+  if (!dayQuery.data || dayQuery.data.dateKey !== dateKey || !settingsQuery.data) {
+    return <AppDataLoadingView variant="screen" />;
+  }
+
+  const existingRecord =
+    period === 'morning' ? dayQuery.data.morningRecord : dayQuery.data.eveningRecord;
+  const pageProps = {
+    fallbackRoute,
+    initialRecordedAt: existingRecord?.recordedAt,
+    initialWeight: existingRecord?.weight,
+    onSave: handleSave,
+    weightUnit: getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode),
+  };
+
+  return period === 'morning' ? (
+    <MorningWeightPage {...pageProps} />
+  ) : (
+    <EveningWeightPage {...pageProps} />
+  );
+}

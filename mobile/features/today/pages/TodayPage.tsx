@@ -1,7 +1,7 @@
 import { ScrollView } from 'react-native';
 
-import { useTodayRecord } from '@/features/today/context/TodayRecordContext';
 import { useTodayPage } from '@/features/today/hooks/useTodayPage';
+import { useTodaySnapshotQuery } from '@/features/today/hooks/useTodaySnapshotQuery';
 import { TodayCompletedOverview } from '@/features/today/ui/TodayCompletedOverview';
 import { TodayHeader } from '@/features/today/ui/TodayHeader';
 import { TodayLogOverview } from '@/features/today/ui/TodayLogOverview';
@@ -11,16 +11,24 @@ import { formatWeightDifference } from '@/features/today/utils/formatWeightDiffe
 import { formatWeightRecordLabel } from '@/features/today/utils/formatWeightRecordLabel';
 import { APP_LOCALES } from '@/shared/constants/translations';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
+import { useRecordingDateKey } from '@/shared/hooks/useRecordingDateKey';
+import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { formatDeviceTime } from '@/shared/utils/formatDeviceTime';
+import {
+  formatEmbeddedKilogramText,
+  formatWeightValue,
+  formatWeightWithUnit,
+  getEffectiveWeightUnit,
+  getWeightUnitSymbol,
+} from '@/shared/utils/weightUnits';
 
 import { styles } from './TodayPage.styles';
 
-const FIGMA_PROTOTYPE_OVERNIGHT_VALUE = '−0.6 kg';
-
 export default function TodayPage() {
-  const { fonts, locale, t } = useAppTranslation();
-  const { eveningRecord, morningRecord } = useTodayRecord();
+  const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
+  const { dateKey: recordingDateKey } = useRecordingDateKey();
+  const todayQuery = useTodaySnapshotQuery(recordingDateKey);
   const {
     currentDate,
     dateLabel,
@@ -31,8 +39,24 @@ export default function TodayPage() {
     handleTomorrowRecommendationPress,
     targetWeight,
     timeZone,
-  } = useTodayPage(locale);
-  const goalWeightValue = `${targetWeight} ${t('targetWeight.unit')}`;
+  } = useTodayPage(locale, recordingDateKey, todayQuery.data?.settings.targetWeight ?? '');
+
+  if (todayQuery.error) {
+    throw todayQuery.error;
+  }
+
+  if (!todayQuery.data || todayQuery.data.dayRecords.dateKey !== recordingDateKey) {
+    return <AppDataLoadingView variant="tab" />;
+  }
+
+  const { eveningRecord, morningRecord } = todayQuery.data.dayRecords;
+  const { previousEveningRecord } = todayQuery.data;
+  const weightUnit = getEffectiveWeightUnit(
+    todayQuery.data.settings.weightUnit,
+    systemLanguageCode,
+  );
+  const weightUnitSymbol = getWeightUnitSymbol(weightUnit);
+  const goalWeightValue = formatWeightWithUnit(targetWeight, weightUnit);
   const activeMorningRecord = morningRecord;
   const activeEveningRecord = eveningRecord;
 
@@ -68,7 +92,7 @@ export default function TodayPage() {
               eveningTimeLabel,
               locale,
             )}
-            eveningWeight={activeEveningRecord.weight}
+            eveningWeight={formatWeightWithUnit(activeEveningRecord.weight, weightUnit)}
             fonts={fonts}
             goalLabel={t('today.goalChipLabel')}
             goalValue={goalWeightValue}
@@ -78,10 +102,18 @@ export default function TodayPage() {
               morningTimeLabel,
               locale,
             )}
-            morningWeight={activeMorningRecord.weight}
+            morningWeight={formatWeightWithUnit(activeMorningRecord.weight, weightUnit)}
             overnightFormula={t('today.overnightFormula')}
             overnightLabel={t('today.overnightChange')}
-            overnightValue={FIGMA_PROTOTYPE_OVERNIGHT_VALUE}
+            overnightValue={
+              previousEveningRecord
+                ? formatWeightDifference(
+                    activeMorningRecord.weight,
+                    previousEveningRecord.weight,
+                    weightUnit,
+                  )
+                : '—'
+            }
             onEveningRecordPress={handleEveningWeightPress}
             onGoalPress={handleGoalWeightPress}
             onMorningRecordPress={handleMorningWeightPress}
@@ -92,6 +124,7 @@ export default function TodayPage() {
             sameDayValue={formatWeightDifference(
               activeEveningRecord.weight,
               activeMorningRecord.weight,
+              weightUnit,
             )}
             tomorrowAction={t('today.tomorrowFoodAction')}
             tomorrowCaption={t('today.tomorrowFoodCaption')}
@@ -118,7 +151,15 @@ export default function TodayPage() {
           activeMorningRecord ? (
             <TodayPartialCompletedOverview
               comparisonLabel={t('today.comparisonToYesterday')}
-              comparisonValue={t('today.comparisonToYesterdayValue')}
+              comparisonValue={
+                previousEveningRecord
+                  ? formatWeightDifference(
+                      activeMorningRecord.weight,
+                      previousEveningRecord.weight,
+                      weightUnit,
+                    )
+                  : '—'
+              }
               completedPeriod="morning"
               completedSummaryLabel={t('today.todayMorningWeight')}
               completedTimeLabel={formatDeviceTime(
@@ -143,9 +184,9 @@ export default function TodayPage() {
               pendingWeightLabel={t('today.eveningWeight')}
               progressLabel={t('today.recordsRemainingOne')}
               todayLabel={t('today.todayLabel')}
-              weight={activeMorningRecord.weight}
+              weight={formatWeightValue(activeMorningRecord.weight, weightUnit)}
               weightPlaceholder={t('today.weightPlaceholder')}
-              weightUnit={t('today.weightUnit')}
+              weightUnit={weightUnitSymbol}
             />
           ) : activeEveningRecord ? (
             <TodayPartialCompletedOverview
@@ -173,9 +214,9 @@ export default function TodayPage() {
               pendingWeightLabel={t('today.morningWeight')}
               progressLabel={t('today.recordsRemainingOne')}
               todayLabel={t('today.todayLabel')}
-              weight={activeEveningRecord.weight}
+              weight={formatWeightValue(activeEveningRecord.weight, weightUnit)}
               weightPlaceholder={t('today.weightPlaceholder')}
-              weightUnit={t('today.weightUnit')}
+              weightUnit={weightUnitSymbol}
             />
           ) : null
         ) : (
@@ -190,14 +231,17 @@ export default function TodayPage() {
               goalProgressLabel={t('today.goalProgressLabel')}
               goalProgressValue={t('today.goalProgressValue')}
               goalRemainingLabel={t('today.goalRemainingLabel')}
-              goalRemainingValue={t('today.goalRemainingValue')}
+              goalRemainingValue={formatEmbeddedKilogramText(
+                t('today.goalRemainingValue'),
+                weightUnit,
+              )}
               morningRecommendation={t('today.morningRecommendation')}
               morningWeightLabel={t('today.morningWeight')}
               onEveningWeightPress={handleEveningWeightPress}
               onMorningWeightPress={handleMorningWeightPress}
               recordProgressLabel={t('today.recordsRemainingTwo')}
               weightPlaceholder={t('today.weightPlaceholder')}
-              weightUnit={t('today.weightUnit')}
+              weightUnit={weightUnitSymbol}
             />
           </>
         )}

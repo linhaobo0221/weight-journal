@@ -1,24 +1,21 @@
-import { Redirect } from 'expo-router';
-
-import { useHistoryRecord } from '@/features/history/context/HistoryRecordContext';
-import EveningWeightPage from '@/features/weight-entry/pages/EveningWeightPage';
+import { Redirect, useLocalSearchParams } from 'expo-router';
+import PersistedWeightEntryPage from '@/features/weight-entry/pages/PersistedWeightEntryPage';
 import { routes } from '@/shared/constants/routes';
+import { getRouteRecordingDateKey } from '@/shared/utils/getRouteRecordingDateKey';
 
 export default function HistoryEveningWeightRoute() {
-  const { selectedRecord, updateSelectedWeight } = useHistoryRecord();
+  const params = useLocalSearchParams<{ dateKey?: string | string[] }>();
+  const dateKey = getRouteRecordingDateKey(params.dateKey);
 
-  if (!selectedRecord) {
+  if (!dateKey) {
     return <Redirect href={routes.history} />;
   }
 
-  const { eveningRecord } = selectedRecord;
-
   return (
-    <EveningWeightPage
-      fallbackRoute={routes.historyDay}
-      initialRecordedAt={eveningRecord?.recordedAt}
-      initialWeight={eveningRecord?.weight}
-      onSave={(record) => updateSelectedWeight('evening', record)}
+    <PersistedWeightEntryPage
+      dateKey={dateKey}
+      fallbackRoute={routes.historyDay(dateKey)}
+      period="evening"
     />
   );
 }

@@ -1,5 +1,5 @@
 import type { FunctionComponent } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { SvgProps } from 'react-native-svg';
 import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
 import EveningRecordDot from '@/assets/icons/evening-record-dot.svg';
@@ -39,7 +39,7 @@ function CompletedWeightLogRow({
   testID,
   weight,
 }: CompletedWeightLogRowProps) {
-  const weightText = `${weight} kg`;
+  const weightText = weight;
 
   return (
     <Pressable
@@ -62,7 +62,9 @@ function CompletedWeightLogRow({
         </ScriptAwareText>
       </View>
       <View style={styles.action}>
-        <Text style={styles.weight}>{weightText}</Text>
+        <ScriptAwareText fonts={fonts} style={styles.weight} weight="medium">
+          {weightText}
+        </ScriptAwareText>
         <ScriptAwareText fonts={fonts} style={styles.editLabel}>
           {editLabel}
         </ScriptAwareText>

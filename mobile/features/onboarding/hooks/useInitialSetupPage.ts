@@ -1,20 +1,18 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 
-import { useReadyAppData } from '@/features/app-data/context/AppDataContext';
-import { useTargetWeight } from '@/features/target-weight/context/TargetWeightContext';
+import { appDataRepository } from '@/infra/app-data/appDataRepository';
+import type { AppSettings } from '@/infra/app-data/appDataTypes';
 import { routes } from '@/shared/constants/routes';
 
-export function useInitialSetupPage() {
+export function useInitialSetupPage(initialSettings: AppSettings) {
   const router = useRouter();
-  const { completeOnboarding, settings } = useReadyAppData();
-  const { targetWeight } = useTargetWeight();
   const isSubmitting = useRef(false);
   const [morningReminderEnabled, setMorningReminderEnabled] = useState(
-    settings.morningReminderEnabled,
+    initialSettings.morningReminderEnabled,
   );
   const [eveningReminderEnabled, setEveningReminderEnabled] = useState(
-    settings.eveningReminderEnabled,
+    initialSettings.eveningReminderEnabled,
   );
 
   const handleTargetWeightPress = useCallback(() => {
@@ -29,13 +27,16 @@ export function useInitialSetupPage() {
     isSubmitting.current = true;
 
     try {
-      await completeOnboarding({ eveningReminderEnabled, morningReminderEnabled });
+      await appDataRepository.completeOnboarding({
+        eveningReminderEnabled,
+        morningReminderEnabled,
+      });
       router.replace(routes.today);
     } catch (error: unknown) {
       isSubmitting.current = false;
       throw error;
     }
-  }, [completeOnboarding, eveningReminderEnabled, morningReminderEnabled, router]);
+  }, [eveningReminderEnabled, morningReminderEnabled, router]);
 
   return {
     eveningReminderEnabled,
@@ -44,6 +45,6 @@ export function useInitialSetupPage() {
     morningReminderEnabled,
     setEveningReminderEnabled,
     setMorningReminderEnabled,
-    targetWeight,
+    targetWeight: initialSettings.targetWeight,
   };
 }

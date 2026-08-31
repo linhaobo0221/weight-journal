@@ -1,10 +1,19 @@
 import { Redirect } from 'expo-router';
-
-import { useReadyAppData } from '@/features/app-data/context/AppDataContext';
 import { routes } from '@/shared/constants/routes';
+import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 
 export default function StartupRoute() {
-  const { settings } = useReadyAppData();
+  const settingsQuery = useAppSettingsQuery();
 
-  return <Redirect href={settings.onboardingCompleted ? routes.today : routes.initialSetup} />;
+  if (settingsQuery.error) {
+    throw settingsQuery.error;
+  }
+
+  if (!settingsQuery.data) {
+    return null;
+  }
+
+  return (
+    <Redirect href={settingsQuery.data.onboardingCompleted ? routes.today : routes.initialSetup} />
+  );
 }

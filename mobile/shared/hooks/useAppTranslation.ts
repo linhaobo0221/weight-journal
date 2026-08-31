@@ -10,6 +10,7 @@ export type Translate = (key: TranslationKey) => string;
 type AppTranslation = {
   locale: AppLocale;
   fonts: LocalizedFontFamilies;
+  systemLanguageCode: string | null;
   t: Translate;
 };
 
@@ -21,6 +22,7 @@ export function useAppTranslation(): AppTranslation {
   return {
     locale,
     fonts: getLocalizedFontFamilies(locale),
+    systemLanguageCode: primaryLocale?.languageCode ?? null,
     t,
   };
 }

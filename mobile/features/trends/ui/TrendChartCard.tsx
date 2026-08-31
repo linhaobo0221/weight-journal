@@ -17,6 +17,7 @@ const MONTH_EVENING_PATH =
   'M37 98C59 91 76 82 95 86C116 91 134 71 152 69C174 66 192 56 212 60C235 63 253 45 272 42C288 38 299 31 306 26';
 
 type TrendChartCardProps = {
+  axisLabels: readonly [string, string, string];
   comparisonLabel: string;
   eveningLegend: string;
   fonts: LocalizedFontFamilies;
@@ -51,6 +52,7 @@ function LegendItem({ color, fonts, label }: LegendItemProps) {
 }
 
 export function TrendChartCard({
+  axisLabels,
   comparisonLabel,
   eveningLegend,
   fonts,
@@ -100,7 +102,7 @@ export function TrendChartCard({
             x={8}
             y={34}
           >
-            63
+            {axisLabels[0]}
           </SvgText>
           <SvgText
             fill={colors.textSecondary}
@@ -109,7 +111,7 @@ export function TrendChartCard({
             x={8}
             y={84}
           >
-            62
+            {axisLabels[1]}
           </SvgText>
           <SvgText
             fill={colors.textSecondary}
@@ -118,7 +120,7 @@ export function TrendChartCard({
             x={8}
             y={134}
           >
-            61
+            {axisLabels[2]}
           </SvgText>
           <Path
             d={eveningPath}

@@ -2,24 +2,40 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
-import { useTargetWeight } from '@/features/target-weight/context/TargetWeightContext';
 import { routes } from '@/shared/constants/routes';
 import { colors, type LocalizedFontFamilies } from '@/shared/constants/theme';
+import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
+import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import {
+  formatWeightWithUnit,
+  getEffectiveWeightUnit,
+  getWeightUnitSymbol,
+} from '@/shared/utils/weightUnits';
 
 import { styles } from './SettingsPage.styles';
 
 type SettingsRowProps = {
+  accessibilityLabel?: string;
   fonts: LocalizedFontFamilies;
   label: string;
+  onPress?: () => void;
+  testID?: string;
   value: string;
 };
 
-function SettingsRow({ fonts, label, value }: SettingsRowProps) {
-  return (
-    <View style={styles.settingRow}>
+function SettingsRow({
+  accessibilityLabel,
+  fonts,
+  label,
+  onPress,
+  testID,
+  value,
+}: SettingsRowProps) {
+  const contents = (
+    <>
       <ScriptAwareText fonts={fonts} style={styles.settingLabel} weight="medium">
         {label}
       </ScriptAwareText>
@@ -29,16 +45,47 @@ function SettingsRow({ fonts, label, value }: SettingsRowProps) {
         </ScriptAwareText>
         <ChevronRightBrandIcon aria-hidden height={9} width={5} />
       </View>
-    </View>
+    </>
   );
+
+  if (onPress) {
+    return (
+      <Pressable
+        accessibilityLabel={accessibilityLabel ?? `${label}, ${value}`}
+        accessibilityRole="button"
+        android_ripple={{ color: colors.controlSubtle }}
+        onPress={onPress}
+        style={({ pressed }) => [styles.settingRow, pressed && styles.settingRowPressed]}
+        testID={testID}
+      >
+        {contents}
+      </Pressable>
+    );
+  }
+
+  return <View style={styles.settingRow}>{contents}</View>;
 }
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { targetWeight } = useTargetWeight();
-  const { fonts, t } = useAppTranslation();
+  const settingsQuery = useAppSettingsQuery();
+  const { fonts, systemLanguageCode, t } = useAppTranslation();
+
+  if (settingsQuery.error) {
+    throw settingsQuery.error;
+  }
+
+  if (!settingsQuery.data) {
+    return <AppDataLoadingView variant="tab" />;
+  }
+
+  const { targetWeight } = settingsQuery.data;
+  const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode);
   const currentWeight = 61.8;
-  const remainingWeight = Math.max(0, currentWeight - Number(targetWeight)).toFixed(1);
+  const remainingWeight = Math.max(0, currentWeight - Number(targetWeight));
+  const currentWeightText = formatWeightWithUnit(currentWeight, weightUnit);
+  const targetWeightText = formatWeightWithUnit(targetWeight, weightUnit);
+  const remainingWeightText = formatWeightWithUnit(remainingWeight, weightUnit);
 
   return (
     <AppTabScene>
@@ -57,7 +104,7 @@ export default function SettingsPage() {
         </ScriptAwareText>
 
         <Pressable
-          accessibilityLabel={`${t('targetWeight.title')}, ${targetWeight} kg, ${t('settings.edit')}`}
+          accessibilityLabel={`${t('targetWeight.title')}, ${targetWeightText}, ${t('settings.edit')}`}
           accessibilityRole="button"
           android_ripple={{ color: colors.controlSubtle }}
           onPress={() => router.push(routes.targetWeight)}
@@ -77,10 +124,10 @@ export default function SettingsPage() {
           </View>
           <View style={styles.goalValues}>
             <ScriptAwareText fonts={fonts} style={styles.goalValue} weight="medium">
-              {`${t('settings.currentWeight')} ${currentWeight.toFixed(1)} kg`}
+              {`${t('settings.currentWeight')} ${currentWeightText}`}
             </ScriptAwareText>
             <ScriptAwareText fonts={fonts} style={styles.goalValue} weight="medium">
-              {`${t('settings.targetWeight')} ${targetWeight} kg`}
+              {`${t('settings.targetWeight')} ${targetWeightText}`}
             </ScriptAwareText>
           </View>
           <View style={styles.progressTrack}>
@@ -91,7 +138,7 @@ export default function SettingsPage() {
               {`${t('settings.completed')} 39%`}
             </ScriptAwareText>
             <ScriptAwareText fonts={fonts} style={styles.goalMeta}>
-              {`${t('settings.remaining')} ${remainingWeight} kg`}
+              {`${t('settings.remaining')} ${remainingWeightText}`}
             </ScriptAwareText>
           </View>
         </Pressable>
@@ -103,16 +150,26 @@ export default function SettingsPage() {
           <SettingsRow
             fonts={fonts}
             label={t('settings.morningReminder')}
-            value={`07:00 · ${t('settings.enabled')}`}
+            value={`07:00 · ${t(
+              settingsQuery.data.morningReminderEnabled ? 'settings.enabled' : 'settings.disabled',
+            )}`}
           />
           <View style={styles.divider} />
           <SettingsRow
             fonts={fonts}
             label={t('settings.eveningReminder')}
-            value={`21:30 · ${t('settings.enabled')}`}
+            value={`21:30 · ${t(
+              settingsQuery.data.eveningReminderEnabled ? 'settings.enabled' : 'settings.disabled',
+            )}`}
           />
           <View style={styles.divider} />
-          <SettingsRow fonts={fonts} label={t('settings.weightUnit')} value="kg" />
+          <SettingsRow
+            fonts={fonts}
+            label={t('settings.weightUnit')}
+            onPress={() => router.push(routes.weightUnit)}
+            testID="settings.weight-unit.open"
+            value={getWeightUnitSymbol(weightUnit)}
+          />
         </View>
 
         <View style={styles.privacyCard}>

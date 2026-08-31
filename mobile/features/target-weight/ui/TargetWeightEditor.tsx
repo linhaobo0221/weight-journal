@@ -51,7 +51,9 @@ export function TargetWeightEditor({
 
       <View style={styles.targetRow}>
         <Text style={styles.targetValue}>{targetWeight}</Text>
-        <Text style={styles.targetUnit}>{unit}</Text>
+        <ScriptAwareText fonts={fonts} style={styles.targetUnit} weight="medium">
+          {unit}
+        </ScriptAwareText>
       </View>
 
       <ScriptAwareText fonts={fonts} style={styles.helperText}>

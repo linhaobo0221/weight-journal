@@ -1,13 +1,13 @@
 import type {
-  AppBootstrapSnapshot,
   AppDataChange,
   AppDateRange,
   AppDayRecords,
   AppSettings,
+  AppTodaySnapshot,
   AppWeightRecord,
   CompleteOnboardingInput,
   SaveWeightRecordInput,
-} from '../types';
+} from './appDataTypes';
 import { createSqliteAppDataRepository } from './sqliteAppDataRepository';
 
 /**
@@ -16,12 +16,13 @@ import { createSqliteAppDataRepository } from './sqliteAppDataRepository';
  * SQLite-specific handles, rows, statements, and errors must never escape this boundary.
  */
 export type AppDataRepository = {
-  bootstrap: (recordingDateKey: string) => Promise<AppBootstrapSnapshot>;
   completeOnboarding: (input: CompleteOnboardingInput) => Promise<void>;
   loadDateRangeRecords: (range: AppDateRange) => Promise<readonly AppDayRecords[]>;
   loadDayRecords: (recordingDateKey: string) => Promise<AppDayRecords>;
   loadSettings: () => Promise<AppSettings>;
+  loadTodaySnapshot: (recordingDateKey: string) => Promise<AppTodaySnapshot>;
   saveTargetWeight: (targetWeight: string) => Promise<string>;
+  saveWeightUnit: (weightUnit: AppSettings['weightUnit']) => Promise<AppSettings['weightUnit']>;
   saveWeightRecord: (input: SaveWeightRecordInput) => Promise<AppWeightRecord>;
   subscribe: (listener: (change: AppDataChange) => void) => () => void;
 };
@@ -38,8 +39,6 @@ function publish(change: AppDataChange): void {
 }
 
 export const appDataRepository: AppDataRepository = {
-  bootstrap: (recordingDateKey) => persistence.bootstrap(recordingDateKey),
-
   async completeOnboarding(input) {
     await persistence.completeOnboarding(input);
     publish({ type: 'settings' });
@@ -48,11 +47,18 @@ export const appDataRepository: AppDataRepository = {
   loadDateRangeRecords: (range) => persistence.loadDateRangeRecords(range),
   loadDayRecords: (recordingDateKey) => persistence.loadDayRecords(recordingDateKey),
   loadSettings: () => persistence.loadSettings(),
+  loadTodaySnapshot: (recordingDateKey) => persistence.loadTodaySnapshot(recordingDateKey),
 
   async saveTargetWeight(targetWeight) {
     const savedTargetWeight = await persistence.saveTargetWeight(targetWeight);
     publish({ type: 'settings' });
     return savedTargetWeight;
+  },
+
+  async saveWeightUnit(weightUnit) {
+    const savedWeightUnit = await persistence.saveWeightUnit(weightUnit);
+    publish({ type: 'settings' });
+    return savedWeightUnit;
   },
 
   async saveWeightRecord(input) {
@@ -63,6 +69,8 @@ export const appDataRepository: AppDataRepository = {
 
   subscribe(listener) {
     listeners.add(listener);
-    return () => listeners.delete(listener);
+    return () => {
+      listeners.delete(listener);
+    };
   },
 };

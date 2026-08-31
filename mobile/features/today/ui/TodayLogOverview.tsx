@@ -58,7 +58,9 @@ function WeightEntrySection({
           style={styles.weightPlaceholder}
         >
           {weightPlaceholder}
-          <Text style={styles.weightUnit}> {weightUnit}</Text>
+          <ScriptAwareText fonts={fonts} style={styles.weightUnit} weight="medium">
+            {` ${weightUnit}`}
+          </ScriptAwareText>
         </Text>
         <Pressable
           accessibilityLabel={actionLabel}

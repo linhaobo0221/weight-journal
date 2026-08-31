@@ -1,20 +1,21 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useRef } from 'react';
 
-import { useTargetWeight } from '@/features/target-weight/context/TargetWeightContext';
+import { appDataRepository } from '@/infra/app-data/appDataRepository';
+import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import { routes } from '@/shared/constants/routes';
 import { useSingleDecimalInput } from '@/shared/hooks/useSingleDecimalInput';
+import { convertDisplayWeightToKilograms, formatWeightValue } from '@/shared/utils/weightUnits';
 
-export function useTargetWeightPage() {
+export function useTargetWeightPage(initialTargetWeight: string, weightUnit: AppWeightUnit) {
   const router = useRouter();
-  const { saveTargetWeight, targetWeight: savedTargetWeight } = useTargetWeight();
   const isSaving = useRef(false);
   const {
     displayValue: targetWeight,
     handleDecimalPress,
     handleDeletePress,
     handleDigitPress,
-  } = useSingleDecimalInput(savedTargetWeight);
+  } = useSingleDecimalInput(formatWeightValue(initialTargetWeight, weightUnit));
 
   const navigateBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -37,13 +38,15 @@ export function useTargetWeightPage() {
     isSaving.current = true;
 
     try {
-      await saveTargetWeight(targetWeight);
+      await appDataRepository.saveTargetWeight(
+        convertDisplayWeightToKilograms(targetWeight, weightUnit),
+      );
       navigateBack();
     } catch (error: unknown) {
       isSaving.current = false;
       throw error;
     }
-  }, [navigateBack, saveTargetWeight, targetWeight]);
+  }, [navigateBack, targetWeight, weightUnit]);
 
   return {
     handleAchievementDatePress,

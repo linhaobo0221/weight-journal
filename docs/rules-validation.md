@@ -69,10 +69,18 @@
 
 - 状态：已批准并进入实施。
 - 事实：产品要求首次引导、目标体重、提醒偏好与晨晚记录在 App 重启后恢复，并明确接受普通 SQLite，不要求应用层数据库加密。
-- 当前决定：使用 Expo SDK 57 官方 `expo-sqlite`；只有 `mobile/features/app-data/data/sqliteAppDataRepository.ts` 可以导入该依赖和编写 SQL，上层只调用 `appDataRepository.ts` 暴露的类型化接口。
-- 启动约束：字体、migration、设置和当前记录日完整快照全部就绪后才挂载业务路由，并在正确 route 提交后隐藏 Splash，避免 A01 / A02 / A04 / A06 闪烁。
+- 当前决定：使用 Expo SDK 57 官方 `expo-sqlite`；`app-data` 被确认为跨 feature 的项目级 infrastructure，不是产品 feature。只有 `mobile/infra/app-data/sqliteAppDataRepository.ts` 可以导入该依赖和编写 SQL，上层只调用同目录 `appDataRepository.ts` 暴露的类型化接口；跨 feature 查询 Hook 位于 `mobile/shared/hooks/app-data/`。
+- 启动约束：字体与入口设置查询完成后才决定正确 route；目标页面首个完整快照到达前使用与 Splash 连续的数据中性占位，避免 A01 / A02 / A04 / A06 错误状态闪烁。
 - 日期约束：记录日默认在设备本地时间 `00:00` 切换，可使用 `EXPO_PUBLIC_RECORDING_DAY_START_TIME=HH:mm` 调整测试；前台与回前台都必须重新核对记录日。
-- 安全边界：数据不上传、不写日志、不放 route params；备份、保留、删除与未来重新评审条件记录在 `docs/local-data-storage.md`。
+- 安全边界：体重、目标体重与记录时间不上传、不写日志、不放 route params；只允许把经过校验的 `dateKey` 作为 Repository 查询标识。备份、保留、删除与未来重新评审条件记录在 `docs/local-data-storage.md`。
+- 状态边界：已验证无需以 React Context 传递数据库数据或方法；各页面通过专属 Hook 查询同一 Repository，写入后使用无业务值的失效事件触发相关页面重查。历史 A12–A15 同样读取 SQLite，不保留第二套内存样例事实源。
+
+### V-008：本地化界面与可用体重单位必须分开判定
+
+- 状态：已批准并进入实施。
+- 事实：App 仅提供简体中文与日语文案，其他系统语言回退简体中文；但中国市斤只适用于中文系统语言，不能因为英文等语言回退中文界面就自动暴露“斤”。
+- 当前决定：Repository 保存 `kg | jin | lb` 偏好，体重事实统一按 `kg` 保存；`mobile/shared/utils/weightUnits.ts` 使用原始系统 `languageCode` 决定可用单位，再独立使用 App locale 决定文案与字体。中文提供 `kg / jin / lb`，日语及其他系统语言提供 `kg / lb`，非中文读取既有 `jin` 时有效单位回退 `kg`。
+- Figma 边界：A11-3 节点 `256:186` 继续作为两张单位卡的视觉事实源；产品方明确批准中文运行时增加同构第三张“斤”卡，无需写回 Figma，并在 App 专属规约第 19 节记录例外。
 
 ## 后续验证维度
 

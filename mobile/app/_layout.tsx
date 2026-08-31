@@ -12,8 +12,6 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
-import { AppDataProvider, useAppData } from '@/features/app-data/context/AppDataContext';
-import { HistoryRecordProvider } from '@/features/history/context/HistoryRecordContext';
 import { useNativeSplashController } from '@/features/startup/hooks/useNativeSplashController';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -35,31 +33,20 @@ export default function RootLayout() {
     throw fontError;
   }
 
-  return (
-    <AppDataProvider>
-      <AppNavigator areFontsReady={fontsLoaded} />
-    </AppDataProvider>
-  );
+  return <AppNavigator areFontsReady={fontsLoaded} />;
 }
 
 function AppNavigator({ areFontsReady }: { areFontsReady: boolean }) {
-  const appData = useAppData();
-  const isAppReady = areFontsReady && appData.status === 'ready';
+  useNativeSplashController(areFontsReady);
 
-  useNativeSplashController(isAppReady);
-
-  if (appData.status === 'error') {
-    throw appData.error;
-  }
-
-  if (!isAppReady) {
+  if (!areFontsReady) {
     return null;
   }
 
   return (
-    <HistoryRecordProvider>
+    <>
       <Stack screenOptions={{ headerShown: false }} />
       <StatusBar style="dark" />
-    </HistoryRecordProvider>
+    </>
   );
 }

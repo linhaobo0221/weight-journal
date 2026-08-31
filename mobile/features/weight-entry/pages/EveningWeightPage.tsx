@@ -2,12 +2,14 @@ import type { Href } from 'expo-router';
 
 import WeightEntryPage from '@/features/weight-entry/pages/WeightEntryPage';
 import type { WeightEntrySavePayload } from '@/features/weight-entry/types';
+import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 
 type EveningWeightPageProps = {
   fallbackRoute?: Href;
   initialRecordedAt?: Date;
   initialWeight?: string;
   onSave?: (payload: WeightEntrySavePayload) => Promise<void> | void;
+  weightUnit: AppWeightUnit;
 };
 
 export default function EveningWeightPage({
@@ -15,6 +17,7 @@ export default function EveningWeightPage({
   initialRecordedAt,
   initialWeight,
   onSave,
+  weightUnit,
 }: EveningWeightPageProps) {
   return (
     <WeightEntryPage
@@ -23,6 +26,7 @@ export default function EveningWeightPage({
       initialWeight={initialWeight}
       onSave={onSave}
       period="evening"
+      weightUnit={weightUnit}
     />
   );
 }

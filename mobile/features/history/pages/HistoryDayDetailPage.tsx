@@ -2,46 +2,64 @@ import { Redirect, useRouter } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useHistoryRecord } from '@/features/history/context/HistoryRecordContext';
+import { useHistoryDayDetail } from '@/features/history/hooks/useHistoryDayDetail';
 import { HistoryWeightLogCard } from '@/features/history/ui/HistoryWeightLogCard';
-import {
-  formatHistoryDetailTitle,
-  getPreviousHistoryDateKey,
-} from '@/features/history/utils/historyDates';
+import { formatHistoryDetailTitle } from '@/features/history/utils/historyDates';
 import { WeightComparisonSummary } from '@/features/today/ui/WeightComparisonSummary';
 import { formatWeightDifference } from '@/features/today/utils/formatWeightDifference';
 import { routes } from '@/shared/constants/routes';
 import { APP_LOCALES } from '@/shared/constants/translations';
+import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
+import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { formatDeviceTime } from '@/shared/utils/formatDeviceTime';
+import { formatEmbeddedKilogramText, getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
 
 import { styles } from './HistoryDayDetailPage.styles';
 
-export default function HistoryDayDetailPage() {
-  const router = useRouter();
-  const { fonts, locale, t } = useAppTranslation();
-  const { timeZone } = useCurrentDeviceTime();
-  const { records, selectedRecord } = useHistoryRecord();
+type HistoryDayDetailPageProps = {
+  dateKey: string;
+};
 
-  if (!selectedRecord) {
+export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPageProps) {
+  const router = useRouter();
+  const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
+  const { timeZone } = useCurrentDeviceTime();
+  const historyQuery = useHistoryDayDetail(dateKey);
+  const settingsQuery = useAppSettingsQuery();
+
+  if (historyQuery.error) {
+    throw historyQuery.error;
+  }
+
+  if (settingsQuery.error) {
+    throw settingsQuery.error;
+  }
+
+  if ((historyQuery.isLoading && !historyQuery.record) || !settingsQuery.data) {
+    return <AppDataLoadingView variant="screen" />;
+  }
+
+  if (!historyQuery.record) {
     return <Redirect href={routes.history} />;
   }
 
-  const { dateKey, eveningRecord, morningRecord } = selectedRecord;
-  const previousDateKey = getPreviousHistoryDateKey(dateKey);
-  const previousEveningRecord = records.find(
-    (record) => record.dateKey === previousDateKey,
-  )?.eveningRecord;
+  const { eveningRecord, morningRecord } = historyQuery.record;
+  const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode);
   const sameDayValue =
     morningRecord && eveningRecord
-      ? formatWeightDifference(eveningRecord.weight, morningRecord.weight)
+      ? formatWeightDifference(eveningRecord.weight, morningRecord.weight, weightUnit)
       : '—';
   const overnightValue =
-    morningRecord && previousEveningRecord
-      ? formatWeightDifference(morningRecord.weight, previousEveningRecord.weight)
+    morningRecord && historyQuery.previousEveningRecord
+      ? formatWeightDifference(
+          morningRecord.weight,
+          historyQuery.previousEveningRecord.weight,
+          weightUnit,
+        )
       : '—';
   const navigateBack = () => {
     if (router.canGoBack()) {
@@ -88,12 +106,13 @@ export default function HistoryDayDetailPage() {
         {morningRecord ? (
           <HistoryWeightLogCard
             fonts={fonts}
-            helper={t('historyDetail.morningHelper')}
+            helper={formatEmbeddedKilogramText(t('historyDetail.morningHelper'), weightUnit)}
             period="morning"
             status={t('historyDetail.recorded')}
             timeLabel={formatDeviceTime(morningRecord.recordedAt, locale, timeZone)}
             title={t('today.morningWeight')}
             weight={morningRecord.weight}
+            weightUnit={weightUnit}
           />
         ) : null}
         {eveningRecord ? (
@@ -105,6 +124,7 @@ export default function HistoryDayDetailPage() {
             timeLabel={formatDeviceTime(eveningRecord.recordedAt, locale, timeZone)}
             title={t('today.eveningWeight')}
             weight={eveningRecord.weight}
+            weightUnit={weightUnit}
           />
         ) : null}
 
@@ -120,7 +140,7 @@ export default function HistoryDayDetailPage() {
         <View style={styles.actions}>
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push(routes.historyMorningWeight)}
+            onPress={() => router.push(routes.historyMorningWeight(dateKey))}
             style={({ pressed }) => [styles.actionButton, pressed && styles.actionPressed]}
             testID={`history-detail.morning-weight.${morningRecord ? 'edit' : 'add'}`}
           >
@@ -130,7 +150,7 @@ export default function HistoryDayDetailPage() {
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push(routes.historyEveningWeight)}
+            onPress={() => router.push(routes.historyEveningWeight(dateKey))}
             style={({ pressed }) => [styles.actionButton, pressed && styles.actionPressed]}
             testID={`history-detail.evening-weight.${eveningRecord ? 'edit' : 'add'}`}
           >

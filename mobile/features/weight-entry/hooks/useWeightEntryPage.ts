@@ -2,11 +2,13 @@ import { type Href, useRouter } from 'expo-router';
 import { useCallback, useRef } from 'react';
 
 import type { WeightEntryPeriod, WeightEntrySavePayload } from '@/features/weight-entry/types';
+import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import { routes } from '@/shared/constants/routes';
 import type { AppLocale } from '@/shared/constants/translations';
 import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
 import { useSingleDecimalInput } from '@/shared/hooks/useSingleDecimalInput';
 import { formatDeviceTime } from '@/shared/utils/formatDeviceTime';
+import { convertDisplayWeightToKilograms, formatWeightValue } from '@/shared/utils/weightUnits';
 
 const INITIAL_WEIGHT_BY_PERIOD = {
   evening: '62.4',
@@ -23,6 +25,7 @@ type UseWeightEntryPageOptions = {
 export function useWeightEntryPage(
   period: WeightEntryPeriod,
   locale: AppLocale,
+  weightUnit: AppWeightUnit,
   options: UseWeightEntryPageOptions = {},
 ) {
   const router = useRouter();
@@ -34,7 +37,9 @@ export function useWeightEntryPage(
     handleDecimalPress,
     handleDeletePress,
     handleDigitPress,
-  } = useSingleDecimalInput(initialWeight ?? INITIAL_WEIGHT_BY_PERIOD[period]);
+  } = useSingleDecimalInput(
+    formatWeightValue(initialWeight ?? INITIAL_WEIGHT_BY_PERIOD[period], weightUnit),
+  );
   const timeLabel = formatDeviceTime(initialRecordedAt ?? currentDate, locale, timeZone);
 
   const navigateBack = useCallback(() => {
@@ -56,14 +61,14 @@ export function useWeightEntryPage(
     try {
       await onSave?.({
         recordedAt: initialRecordedAt ? new Date(initialRecordedAt.getTime()) : new Date(),
-        weight,
+        weight: convertDisplayWeightToKilograms(weight, weightUnit),
       });
       navigateBack();
     } catch (error: unknown) {
       isSaving.current = false;
       throw error;
     }
-  }, [initialRecordedAt, navigateBack, onSave, weight]);
+  }, [initialRecordedAt, navigateBack, onSave, weight, weightUnit]);
 
   return {
     handleBackPress: navigateBack,

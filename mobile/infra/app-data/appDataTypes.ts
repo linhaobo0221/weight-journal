@@ -1,4 +1,8 @@
+/** Cross-feature domain values exposed by the project-level app-data infrastructure. */
 export type AppWeightPeriod = 'evening' | 'morning';
+
+/** Persisted display/input preference. All stored weight facts remain kilograms. */
+export type AppWeightUnit = 'jin' | 'kg' | 'lb';
 
 export type AppWeightRecord = {
   recordedAt: Date;
@@ -16,10 +20,12 @@ export type AppSettings = {
   morningReminderEnabled: boolean;
   onboardingCompleted: boolean;
   targetWeight: string;
+  weightUnit: AppWeightUnit;
 };
 
-export type AppBootstrapSnapshot = {
+export type AppTodaySnapshot = {
   dayRecords: AppDayRecords;
+  previousEveningRecord: AppWeightRecord | null;
   settings: AppSettings;
 };
 

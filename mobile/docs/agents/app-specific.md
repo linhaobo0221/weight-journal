@@ -28,17 +28,18 @@
 
 ## 3. 目录与路径别名 【MUST｜必须遵守】
 
-- 是否完整采用共通 `mobile/` 标准结构：是，目录按需创建
-- 项目批准的额外目录：无
+- 是否完整采用共通 `mobile/` 标准结构：基本采用；在标准结构外增加下述已批准的项目级基础设施目录
+- 项目批准的额外目录：`mobile/infra/`。它只承载跨 feature、项目级运行时基础设施；当前 `mobile/infra/app-data/` 保存 Repository contract、SQLite 实现、跨 feature 数据类型与记录日纯规则。`infra` 不得依赖 `features/*`、页面或 UI，也不得成为第二套 shared 杂物目录
+- 数据依赖方向：`app / feature → shared query Hook → infra/app-data`；feature 可直接调用 Repository mutation，但不得直接依赖 SQLite implementation。跨 feature 的 Repository 查询适配 Hook 固定放在 `mobile/shared/hooks/app-data/`；只服务单一页面语义的 Hook 仍放对应 feature，例如 `mobile/features/today/hooks/useTodaySnapshotQuery.ts`
 - 路径别名：`@/*` 指向 `mobile/*`；`@/assets/*` 指向 `mobile/assets/*`
 - route 文件是否允许 `index.tsx`：允许
-- 页面 export 约定：页面默认导出，route 文件默认只做 re-export；当两个 feature 需要通过 Root Provider 连接已批准的 typed callback 时，route 可以作为极薄 composition bridge，但不得持有页面 state、业务计算、样式或页面内容
+- 页面 export 约定：页面默认导出，route 文件默认只做 re-export；需要校验 `dateKey` 等路由标识或组合页面级数据边界时，route 可以作为极薄 composition bridge，但不得持有页面 state、业务计算、样式、SQL 或页面内容，也不得以 Root Provider 转发 Repository 数据和方法
 
 ## 4. 路由与导航 【MUST｜必须遵守】
 
 - Expo Router route groups：`(tabs)` 已用于今天、趋势、历史、设置四个一级入口
-- Root Stack：负责 Tabs 外层全屏页面与路由级 Modal；`/target-weight` 是 A08 目标体重编辑页，可从 A01、A04、A06 与 A11 的目标入口进入；`/morning-weight`、`/evening-weight` 分别是从今天页进入的 A03 晨重与 A05 晚重录入页；`/tomorrow-recommendation` 是从 A06 明日饮食卡进入的 A07 明日建议页；`/history-day` 是从 A12 月历或月列表进入的 A15 单日详情，`/history-morning-weight` 与 `/history-evening-weight` 是从 A15 进入的历史记录编辑桥接 route。上述全屏页面均使用 push / 原生 back 语义，保留来源页实例与 iOS 返回手势、Android 系统返回；route bridge 只注入对应 Provider 的初始值与 typed callback，不承载页面 state、业务计算、样式或页面内容
-- 启动入口：`/` 只负责依据已完成 bootstrap 的本地状态重定向；A01 使用 `/initial-setup`。业务 Stack 在字体、数据库 migration、设置与当前记录日完整快照就绪前不得挂载；正确目标 route 提交并等待一帧后才隐藏原生 Splash
+- Root Stack：负责 Tabs 外层全屏页面与路由级 Modal；`/target-weight` 是 A08 目标体重编辑页，可从 A01、A04、A06 与 A11 的目标入口进入；`/weight-unit` 是从 A11 进入的 A11-3 体重单位页；`/morning-weight`、`/evening-weight` 分别是从今天页进入的 A03 晨重与 A05 晚重录入页；`/tomorrow-recommendation` 是从 A06 明日饮食卡进入的 A07 明日建议页；`/history-day` 是从 A12 月历或月列表进入的 A15 单日详情，`/history-morning-weight` 与 `/history-evening-weight` 是从 A15 进入的历史记录编辑 route。上述全屏页面均使用 push / 原生 back 语义，保留来源页实例与 iOS 返回手势、Android 系统返回；体重录入与历史 route 只允许携带经过校验的 `dateKey` 查询标识，页面随后通过自己的 Hook 查询 Repository，route 不注入数据或 callback
+- 启动入口：`/` 只查询引导完成设置并决定重定向，A01 使用 `/initial-setup`。字体未完成前保持原生 Splash；目标 route 提交后，页面必须在自己的首个完整 SQLite 快照到达前显示与 Splash 同背景、同无文字品牌符号的数据中性占位，不得先渲染 A01、A02、A04 或 A06 的猜测状态
 - Tabs：今天、趋势、历史、设置；底部“趋势 / 推移”固定进入同一个 A09 route，A09 内部只在页面本地切换本周与本月状态，不创建第二个 Tab 或月趋势 route
 - 各 tab 对应 Stack：按出现的子流程建立，不预先创建空 Stack
 - 跨 tab 全屏页面：A03 / A05 体重录入、A07 明日建议、A08 目标体重编辑与 A15 单日详情由 Root Stack 承载，页面内不重复绘制 Bottom Tab Bar
@@ -68,7 +69,7 @@
 - 拉丁与数字字体：所有拉丁字母和阿拉伯数字统一使用 `Inter`，不因其位于日期、时间、普通文案、按钮或说明文字中而改用 CJK 字体；体重值、差额、百分比、图表坐标、数据标签和数字键盘同样遵守
 - 混排标点规则：小数点、冒号、百分号、正负号、斜线和区间横线等与拉丁/数字数据直接组成一个 Token 的符号跟随 `Inter`；中文或日文句读、全角括号、中点及日文波浪线跟随当前语言的 Noto Sans，图标和箭头优先使用 SVG 而不是字体字符
 - 实现规则：相同字号、字重的中日文混排统一使用 `mobile/shared/ui/ScriptAwareText.tsx` 自动分段；当数值与单位存在不同字号或字重时必须显式拆分嵌套文本，不得依赖系统 fallback、整段单一字体或按空格做运行时猜测
-- 单位规则：`kg` 等拉丁单位统一使用 `Inter`；大号体重中的单位必须降低视觉层级。A02 空体重采用数值占位 `36/44 Inter Bold`、单位 `22/28 Inter Medium`，间隔由 22 pt 单位文本前置空格承担；A03 / A05 编辑值采用数值 `48/56 Inter Bold`、单位 `22/28 Inter Medium`、8 pt 间距。其他紧凑指标按正式 Figma 的字号层级实现，但字体家族不得改变
+- 单位规则：`kg`、`lb` 等拉丁单位统一使用 `Inter`；中文 `斤` 使用 `Noto Sans SC`。大号体重中的单位必须降低视觉层级。A02 空体重采用数值占位 `36/44 Inter Bold`、单位 `22/28 Medium`，间隔由 22 pt 单位文本前置空格承担；A03 / A05 编辑值采用数值 `48/56 Inter Bold`、单位 `22/28 Medium`、8 pt 间距。其他紧凑指标按正式 Figma 的字号层级实现，但字体家族不得改变
 - 字重映射：中文与日文应使用对应 Noto Sans 字体家族中真实存在的 `Regular`、`Medium`、`Bold` 等字形；不得通过系统合成字重替代
 - fallback 策略：不得用 `Noto Sans SC` 作为日语正式字体，也不得把系统 CJK fallback 当作验收通过；缺字或字体加载失败必须视为字体配置错误
 - Figma 规则：中文画面的汉字使用 `Noto Sans SC`，日文画面的汉字、平假名和片假名使用 `Noto Sans JP`；所有拉丁字母、阿拉伯数字及其数据符号使用 `Inter`。Figma 与 App 必须使用相同的分段、字号和字重，不允许只在一侧修正
@@ -80,7 +81,7 @@
 - navigation transition：遵守平台默认，最终以 Figma prototype 为准
 - Modal / Sheet：未确定
 - press feedback：必须存在，具体形式未确定
-- loading / skeleton：冷启动由原生 Splash 覆盖；运行中记录日切换必须保留旧的完整快照直到新快照原子就绪，不显示逐条恢复的中间态
+- loading / skeleton：冷启动 route 判定由原生 Splash 覆盖；目标页面首查使用 `AppDataLoadingView` 的数据中性品牌占位。运行中刷新保留旧的完整快照直到新快照原子就绪；记录日变化时若旧快照不属于新 `dateKey`，继续显示中性占位，不显示逐条恢复或错误页面状态
 - A12 日历 / 列表切换：统一由 `mobile/features/history/hooks/useHistoryViewSwipe.ts` 承载，不得在页面散落动画参数。下方内容在横向手势中按位移的 0.24 倍跟手；未达到阈值时使用 `stiffness 220 / damping 22 / mass 0.9` 的 spring 回到原位；完成切换时旧内容以 150ms cubic-in 滑出，新内容从反方向以 220ms cubic-out 滑入。分段控件点击必须复用同一切换函数；标题与分段控件固定，不参与内容位移。连续 transform 使用 React Native Animated native driver，并设置为 non-interaction，禁止逐帧 React state 更新
 - reduce motion：必须尊重系统设置。A12 在系统 Reduce Motion 开启时关闭跟手、spring 与滑入滑出，保留横向手势和分段点击的即时状态切换；不得以动画缺失为由禁用交互
 - 禁止使用的实现：不得在业务页面散落 duration/easing，不使用逐帧 React state 动画
@@ -97,7 +98,7 @@
 - 已有 Image / Avatar：无
 - 已有 Modal / Sheet：无
 - 已有 keyboard-aware 组件：无
-- 已有 loading / empty / error 组件：无
+- 已有 loading / empty / error 组件：`mobile/shared/ui/AppDataLoadingView.tsx` 是数据库首查的共通中性占位；错误继续向上抛给路由错误边界，不得吞错后伪造空数据
 - 已有共通数字键盘：`mobile/shared/ui/NumericKeypad.tsx`，由目标体重、A03 晨重与 A05 晚重共用；按键使用 native driver 的缩放 / 透明度反馈，Android 额外使用系统 Ripple，Reduce Motion 下即时切换按压态；删除键使用 Figma 精确导出的 `mobile/assets/icons/backspace.svg`，不依赖平台字体字形；单小数位输入逻辑由 `mobile/shared/hooks/useSingleDecimalInput.ts` 统一维护
 - 已有共通返回头：`mobile/shared/ui/AppBackHeader.tsx`；返回箭头使用 Figma 精确导出的 `mobile/assets/icons/chevron-left.svg`，不得在各 feature 中使用字体字符近似绘制
 - 已有共通体重时段徽章：`mobile/features/today/ui/WeightPeriodBadge.tsx` 统一组合 32 × 32、10 pt 圆角语义底色与 `WeightPeriodIcon.tsx` 的 20 × 20 SVG；晨间固定使用 `colors.morningSubtle` + 琥珀色太阳，晚间固定使用 `colors.eveningSubtle` + 紫色月亮。A02 与 A04 必须复用完整徽章，不得让页面容器单独补底色或自行重复绘制；A06 紧凑记录继续使用 6 × 6 语义圆点，不替换为时段徽章
@@ -106,7 +107,7 @@
 - A06 今日完成态：`mobile/features/today/ui/TodayCompletedOverview.tsx` 负责页面组合；`WeightComparisonSummary.tsx`、`CompletedWeightLog.tsx`、`TomorrowInsightCard.tsx` 分别对应正式 Figma 的对比摘要、紧凑记录与明日饮食卡。两条紧凑记录必须保持 6 × 6 时段语义圆点，同时使用白色可编辑表面、品牌色“编辑 / 編集”与尾部箭头明确可操作；整行均为至少 44 pt 的按钮并提供双平台按压反馈，分别进入 A03 / A05 编辑当前记录。A06 继续复用共通日进度与 Bottom Tab Bar，不创建 A06 route，也不复制导航栏
 - A07 明日建议：`mobile/features/today/pages/TomorrowRecommendationPage.tsx` 负责正式 Figma 的静态摘要、三餐示例、补水与步行建议及免责声明；三餐重复行复用 `MealRecommendationRow.tsx`，页面不绘制 Bottom Tab Bar，也不得在未批准营养规则前加入动态推荐计算
 - A09 趋势：`mobile/features/trends/pages/TrendsPage.tsx` 负责组合标题、目标展示、周期控件、折线图、三项指标与趋势洞察；`TrendPeriodControl.tsx`、`TrendChartCard.tsx`、`TrendStatsRow.tsx`、`TrendInsightCard.tsx` 分别对应正式 Figma 子结构。周与月必须复用完全相同的组件树、尺寸、颜色、图例、指标卡和洞察卡，只切换周期文案与数据；不得恢复“年”入口、年度趋势、去年同期折线或同比表格。页面必须继续使用共通 `AppTabScene` 与唯一 `AppTabBar`
-- A11 设置：`mobile/features/settings/pages/SettingsPage.tsx` 负责设置首页；页面继续使用共通 `AppTabScene` 与唯一 `AppTabBar`。目标体重卡必须读取 `TargetWeightContext` 并 push A08，保存后原生返回 A11 且即时显示新值；提醒、单位、导出与删除在对应业务规则和页面获批前仅为正式 Figma 展示态，不得伪造持久化、系统权限或删除行为
+- A11 设置：`mobile/features/settings/pages/SettingsPage.tsx` 负责设置首页；页面继续使用共通 `AppTabScene` 与唯一 `AppTabBar`。目标体重卡必须通过页面自己的设置查询 Hook 读取统一 Repository 并 push A08；A08 写入成功发布失效事件，A11 自行重查后即时显示新值。体重单位行 push `/weight-unit`，由 `mobile/features/settings/pages/WeightUnitPage.tsx` 与 `WeightUnitOptionCard.tsx` 复用正式 A11-3 视觉；选择后先等待 Repository 保存成功再原生返回 A11。不得使用 Context 转发设置或保存方法；提醒、导出与删除在对应业务规则和页面获批前仍只作正式 Figma 展示，不得伪造持久化、系统权限或删除行为
 - A12 历史：`mobile/features/history/pages/HistoryPage.tsx` 是唯一历史 Tab 页面，默认进入设备当前月份的日历视图，可在日历与月列表之间切换；不得恢复 A13 周列表或在列表中加入周/月切换。`HistoryCalendar.tsx` 使用同趋势语义色的 SVG 圆点表达晨重、晚重与双记录；日期的 36 × 36 内容框必须同时包含 18 pt 日期文字与 4 pt 记录点，二者固定 2 pt 间距，选中边框不得只包住数字或把记录点推到框外。选中日期下方只显示当天数据。`HistoryRecordRow.tsx` 统一承载选中日记录卡和月列表行；有记录的卡片或行使用 SVG 引导箭头并进入 A15，无记录行显示破折号且在空详情设计获批前不得伪造箭头或可操作状态。月列表固定使用 `FlatList`，页面继续复用 `AppTabScene` 与唯一 `AppTabBar`
 - A15 单日详情：`mobile/features/history/pages/HistoryDayDetailPage.tsx` 组合共通 `WeightComparisonSummary.tsx`、`WeightPeriodBadge.tsx` 与历史记录卡；底部必须始终并列显示晨重与晚重两个操作入口，不得因某个时段缺失而隐藏。已有记录显示“编辑”并保留原记录时间，缺失记录显示“记录”并按新记录使用设备当前时间；两者分别 push 对应历史录入 route、复用 A03 / A05 输入页，保存后写入当前所选日期并原生 back 到同一个 A15。删除文字在删除规则与确认交互批准前只作视觉展示，不得执行数据删除
 
@@ -135,26 +136,27 @@
 
 - API client：无，首版是否云同步未确定
 - response envelope：不适用
-- query / mutation Hook 约定：未确定
+- query / mutation Hook 约定：每个页面通过与其范围一致的 Hook 调用 `mobile/infra/app-data/appDataRepository.ts`。跨 feature 查询 Hook 位于 `mobile/shared/hooks/app-data/`；今天页专属快照 Hook 位于 `mobile/features/today/hooks/useTodaySnapshotQuery.ts`。今天页查一个原子当日快照，历史查可见月份，A15 查选中日及前一日，设置、趋势、A01 与 A08 查设置。Hook 必须围栏过期异步结果，首查暴露中性占位，刷新时保留上一份完整快照；写入直接等待 Repository mutation，成功后由 Repository 发布只含 scope / `dateKey` 的失效事件，相关页面自行重查
 - Auth 策略：当前无 Auth
 - token 保存：不适用
 - key-value 存储：不使用普通 KV 保存业务数据；少量设置同样由统一 SQLite Repository 保存
 - 结构化离线数据：已批准使用 Expo SDK 57 官方 `expo-sqlite`，完整策略见 `../../../docs/local-data-storage.md`
 - 文件缓存：无
-- scoped event / state 方案：页面本地状态优先；Root 只挂载一个 `mobile/features/app-data/context/AppDataContext.tsx` 作为低频、最小的本地数据协调层，负责 bootstrap、设置、目标体重与当前记录日的原子晨晚快照。`TargetWeightContext.tsx` 与 `TodayRecordContext.tsx` 只保留兼容性的 typed selector facade，不建立第二份可独立变化的状态。A12–A15 暂时继续使用独立的有界原型 Context；接入真实历史时必须复用同一 Repository，不得建立第二套体重数据库事实源
+- scoped event / state 方案：页面交互状态保留在页面本地；数据库事实不得放进 React Context，也不得使用 Context 转发 Repository 方法。统一依赖链固定为 `Page → shared / feature-specific query Hook → infra/app-data typed Repository → SQLite implementation`。Root 不持有业务数据；Repository 的轻量失效事件只触发相关页面重查，不携带体重、目标值或记录时间，也不得演变为第二份全局缓存或状态仓库。`app-data` 本身不是产品 feature，禁止恢复 `mobile/features/app-data/`
 - 今天页日期、星期、问候语及体重录入时间显式使用 `expo-localization` 提供的设备日历时区，不申请定位权限、不从界面语言或国家代码推断时区；共通设备时钟由 `mobile/shared/hooks/useCurrentDeviceTime.ts` 维护；问候语分段为 05:00–08:59 早上、09:00–11:59 上午、12:00–13:59 中午、14:00–17:59 下午、18:00–04:59 晚上；页面存续期间定时刷新，并在 App 回到前台时立即校时
 - 今天页晨间、晚间体重入口始终显示可操作的“录入体重”，不按当前时间禁用
-- A03 / A05 按已批准 Figma 使用页面本地暂存输入；保存时先等待统一 Repository 写入对应记录日与时段，再原子更新 Context，并执行原生 back 返回同一个今天页实例。今天页始终是同一个 route：同记录日只有一条记录时渲染半完成态，晨晚都有时渲染 A06；不得新建 A04 / A06 route，不得使用 replace 模拟返回
+- A03 / A05 按已批准 Figma 使用页面本地暂存输入；保存时先等待统一 Repository 写入 route 锁定的记录日与时段，再执行原生 back 返回同一个今天页实例。写入成功事件使今天页自己的当日快照 Hook 重查；同记录日只有一条记录时渲染半完成态，晨晚都有时渲染 A06。不得新建 A04 / A06 route，不得使用 Context 同步数据库事实或用 replace 模拟返回
 - A03 的晨重记录卡点击后再次 push A03，并以当前晨重作为编辑初始值；保存后更新同一记录日同一时段的记录。A05 同样以已有晚重作为编辑初始值。只有晚重的逆序半完成态复用 A04 的既有组件层级与视觉语言，互换晨晚语义内容：显示真实晚重的编辑卡，并保留晨重补录入口；不得伪造晨重或强制显示 A06
-- A06 的晨间体重与晚间体重行必须复用上述 A03 / A05 编辑链路与同一 Today Provider 记录；不得创建 A06 专用编辑页、复制记录、把体重放进 route params，或因“今日已完成”而禁用编辑
+- A06 的晨间体重与晚间体重行必须复用上述 A03 / A05 编辑链路与同一 Repository 记录；不得创建 A06 专用编辑页、复制记录、把体重或记录时间放进 route params，或因“今日已完成”而禁用编辑。允许传递的 `dateKey` 仅作为重新查询 SQLite 的标识
 - A01 完成状态、目标体重、提醒偏好与体重记录必须按 `../../../docs/local-data-storage.md` 落盘；不得把体重值写入 route params。App 重启必须由当前记录日的完整持久化快照直接判定 A02 / 半完成态 / A06，不得先显示错误状态。记录日默认按设备本地时间 `00:00` 切换，可通过 `EXPO_PUBLIC_RECORDING_DAY_START_TIME=HH:mm` 调整；前台跨界与回前台均须自动切换
+- 体重单位偏好由统一 Repository 的 `weightUnit` 设置保存，合法值仅为 `kg | jin | lb`，默认 `kg`。系统语言为中文时可选 `kg / jin / lb`，日语时可选 `kg / lb`，其他系统语言虽然 UI 回退简体中文也只可选 `kg / lb`；若既有 `jin` 偏好在非中文系统语言下被读取，当前有效单位回退 `kg`，不得显示日文“斤”。`jin` 固定按 `1 斤 = 0.5 kg`，`lb` 固定按 `1 lb = 0.45359237 kg`；SQLite 中目标与记录事实始终保存规范化 `kg`，转换统一由 `mobile/shared/utils/weightUnits.ts` 负责，切换单位不得改写历史记录
 - A02 / A04 / A06 共用 `mobile/features/today/ui/DailyRecordProgress.tsx` 表达每日两次记录进度：A02 为“今日记录还差 2 次”与 `0 / 2`，轨道填充严格为 0%，不得显示装饰性起始段；A04 为“今日记录还差 1 次”与 `1 / 2`、填充 50%；A06 不隐藏该组件，显示“今日记录已完成”与 `2 / 2`、填充 100%
-- A06 当日差额必须使用当前内存晚重减晨重并保留一位小数，同时显式显示正号、负号或零；隔夜变化需要昨晚记录，但历史事实源尚未批准，因此当前只展示正式 Figma 的 `−0.6 kg` 原型值，不得把它保存、分析或当作用户真实数据。A06 明日饮食卡允许 push 到 A07；A07 当前仅还原正式 Figma 的静态示例与免责声明，不得把 `+0.6 kg`、三餐或补水文案解释为用户真实分析，也不得增加未批准的营养计算、个性化规则、持久化或外部请求
-- A09 周 / 月选择只使用页面本地 state，离开进程不保存；本周范围与本月标题必须使用 `useCurrentDeviceTime.ts` 提供的设备日历时区计算，不申请定位权限。历史事实源尚未批准前，折线、均值、波动、完成率与洞察文案仅为正式 Figma 原型数据，不得写入存储、发送外部服务或解释为真实健康分析；历史数据模型批准后，周/月必须共同读取同一事实源
+- A06 当日差额必须使用当前晚重减晨重并保留一位小数，同时显式显示正号、负号或零；隔夜变化使用同一 Repository 返回的前一记录日晚重与当前晨重计算，缺少任一记录时显示 `—`，不得用 Figma 示例值伪造用户数据。A06 明日饮食卡允许 push 到 A07；A07 当前仅还原正式 Figma 的静态示例与免责声明，不得把 `+0.6 kg`、三餐或补水文案解释为用户真实分析，也不得增加未批准的营养计算、个性化规则、持久化或外部请求
+- A09 周 / 月选择只使用页面本地 state，离开进程不保存；本周范围与本月标题必须使用 `useCurrentDeviceTime.ts` 提供的设备日历时区计算，不申请定位权限。SQLite 历史事实源已经统一，但折线、均值、波动、完成率与洞察的数据派生规则尚未单独批准，因此当前仍是正式 Figma 原型数据，不得写入存储、发送外部服务或解释为真实健康分析；接入真实趋势时，周/月必须通过各自范围查询读取同一 Repository
 - A12 默认以 `useCurrentDeviceTime.ts` 的设备日历时区确定当前年月，不申请定位权限；日历固定渲染完整 6 × 7 月网格。日期点由当天是否存在晨重、晚重直接派生：仅晨重一个品牌色点，仅晚重一个灰色点，两者都有则并列两个点。选择无记录日期只显示明确空状态；选择有记录日期只显示该日记录，不显示“最近记录”
-- A12 月列表必须生成所选月份的每一个日历日，从当月最后一天严格倒序到 1 日，共 28–31 行；有记录日显示晨重、晚重与差额，缺失时段或无记录日显示 `—`。月份标题与四列表头固定在列表外，只有行区域垂直滚动；不得只渲染有记录日，不提供周列表、A13 route 或周/月分段。点击有记录的日历记录卡或月列表整行时，先在 `HistoryRecordContext` 选择日期，再 push A15；体重、记录时间和完整日期不得作为 route params。任一方向的明确横向划动都在日历与列表两态之间切换，并按第 7 节的共通 A12 动效跟手、回弹和滑入滑出；横向手势必须优先于行按压并抑制本次 press，绝不能因左右滑动误入 A15，同时不得截获纵向列表滚动
-- A15 晨重与晚重操作入口必须始终同时存在。已有时段以当前历史记录的数值和原 `recordedAt` 初始化共通录入页；缺失时段允许补录，以共通录入页默认值与设备当前时间初始化。保存只新增或更新所选日期对应时段的进程内记录，并原生 back 到 A15；已有记录必须保留原记录时间。若所选日期事实源不存在，Root route 必须安全返回 A12，不得生成伪记录
-- 禁止使用的状态或存储方案：不得用普通 KV、route params、日志或 Analytics 保存体重记录；除 `mobile/features/app-data/data/sqliteAppDataRepository.ts` 外，任何文件不得导入 `expo-sqlite` 或编写 SQL
+- A12 月列表必须生成所选月份的每一个日历日，从当月最后一天严格倒序到 1 日，共 28–31 行；有记录日显示统一 Repository 返回的晨重、晚重与差额，缺失时段或无记录日显示 `—`。月份标题与四列表头固定在列表外，只有行区域垂直滚动；不得只渲染有记录日，不提供周列表、A13 route 或周/月分段。点击有记录的日历记录卡或月列表整行时，只把经过校验的 `dateKey` 作为查询标识 push A15；体重与记录时间不得作为 route params。任一方向的明确横向划动都在日历与列表两态之间切换，并按第 7 节的共通 A12 动效跟手、回弹和滑入滑出；横向手势必须优先于行按压并抑制本次 press，绝不能因左右滑动误入 A15，同时不得截获纵向列表滚动
+- A15 晨重与晚重操作入口必须始终同时存在。A15 通过自己的 Hook 按 `dateKey` 查询所选日和前一日；已有时段以 Repository 返回的数值和原 `recordedAt` 初始化共通录入页，缺失时段允许补录，以共通录入页默认值与设备当前时间初始化。保存新增或更新 SQLite 中所选日期对应时段并原生 back 到 A15；已有记录必须保留原记录时间。若所选日期事实源不存在，Root route 必须安全返回 A12，不得生成伪记录
+- 禁止使用的状态或存储方案：不得用普通 KV、route params、日志或 Analytics 保存体重记录；除 `mobile/infra/app-data/sqliteAppDataRepository.ts` 外，任何文件不得导入 `expo-sqlite` 或编写 SQL
 
 ## 11. 平台配置 【MUST｜必须遵守】
 
@@ -173,7 +175,7 @@
 - release profiling 构建方式：未确定
 - profiling 工具：React Native DevTools 与平台 profiler，细节未确定
 - 启动、帧率、内存或交互预算：未确定
-- 大列表典型与最大数据量：A12 月列表当前单次最多 31 行；未来跨月历史规模与上限未确定
+- 大列表典型与最大数据量：A12 月列表单次最多 31 行；按每天晨晚两条估算，5 年约 3650 条 SQLite 记录。页面仍只查询自身所需的单日、单月或明确日期范围，不因总量较小而把全库放入 Context 或全局内存
 - 虚拟列表实现：A12 月列表固定使用 `FlatList`，不得改为在 `ScrollView` 中 map 全月记录；未来跨月分组再评审 `SectionList`
 - 页面滚动边界：A01–A06、A08、A09、A11 与 A12 日历在默认字体和 iPhone 14 及以上尺寸内容可容纳时必须静止，ScrollView 显式关闭无内容回弹与 Android overscroll；A12 整月列表、A07 长内容、A15 / 未来动态详情、小尺寸设备及辅助功能大字体导致的真实溢出允许且必须保持可滚动，不得通过裁切内容达成“无滚动”
 - 图片加载、缓存和缩略图策略：核心功能无远程图片需求
@@ -183,7 +185,7 @@
 ## 13. 测试策略 【MUST｜必须遵守】
 
 - test runner：未选择；不得仅为占位页新增测试依赖
-- unit / Hook test：需覆盖记录日切换时间解析、切换前后日期归属、差额计算、单位和边界值
+- unit / Hook test：需覆盖记录日切换时间解析、切换前后日期归属、差额计算，以及 `kg / jin / lb` 双向转换、正负差额、中文/日文/其他系统语言可用选项、非中文读取既有 `jin` 时回退 `kg` 等边界值
 - component test：工具未确定
 - integration test：需覆盖录入、A06 晨晚记录编辑、A09 周/月切换、A11 目标体重编辑、A12 月历/月列表、A12 到 A15，以及 A15 已有时段编辑、缺失时段补录与保存返回流程；A12 回归必须验证选中边框包含日期和记录点、整月 28–31 行从月末到 1 日、固定表头、纵向滚动可达 1 日、短横滑 spring 回弹、完成横滑与分段点击使用相同滑入滑出、Reduce Motion 即时切换，以及任一横滑不触发详情
 - E2E 工具：未确定
@@ -230,6 +232,7 @@
 - A06 最新节点：中文 `121:1099`、日文 `166:775`；两条紧凑记录已经包含明确的“编辑 / 編集”动作，不得按旧版静态灰色行实现
 - A09 最新节点：本周中文 `121:1288`、本月中文 `121:1385`、本周日文 `167:760`、本月日文 `167:837`；`121:1385` 与 `167:837` 虽沿用原月度画面节点 ID，现已是 A09 月状态，不再是年度同比 A10。四个状态只包含周/月分段并共享同一视觉结构
 - A11 最新节点：中文 `121:1479`、日文 `167:911`
+- A11-3 体重单位节点：中文 `256:186`；节点中的 `kg / lb` 卡片、返回头和保存区是视觉事实源。经产品方明确批准，中文系统语言的 App 在运行时增加第三张同构 `斤` 卡片而不写回 Figma；日文及其他系统语言仍保持节点中的两张卡片
 - A12 最新节点：月历中文 `121:1563`、日文 `167:975`；选中日源节点中文 `121:1664`、日文 `167:1070` 已更新为包含日期与记录点的 36 × 36 完整选中框，文字和点固定 2 pt 间距。原 A14 月列表中文 `121:1855`、日文 `167:1223` 已更新并重命名为 A12 列表状态；行 viewport 中文 `248:50`、日文 `248:51` 固定表达从月末到 1 日的独立纵向滚动区域。原 A13 周列表中文 `121:1730`、日文 `167:1122` 已从 `09 · Screens` 删除，不得作为实现或验收来源
 - A15 最新节点：中文 `121:1977`、日文 `167:1317`；晨间与晚间图标必须分别使用本地徽章组件 `221:36` 与 `221:39`
 - 正式 UI 实现前的强制读取顺序：
@@ -290,4 +293,4 @@ npm run android
 
 ## 19. 已批准例外 【MUST｜必须遵守】
 
-当前无已批准例外。
+- A11-3 中文运行时允许在 Figma `256:186` 的 `kg / lb` 两张单位卡之间增加同构 `斤` 选项；这是系统语言驱动的产品规则，不要求修改 Figma。除选项数量与文案外，卡片尺寸、间距、选中态、字体、返回头与保存区仍必须遵守该节点。

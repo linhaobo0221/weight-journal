@@ -7,26 +7,47 @@ import { TrendInsightCard } from '@/features/trends/ui/TrendInsightCard';
 import { TrendPeriodControl } from '@/features/trends/ui/TrendPeriodControl';
 import { type TrendStat, TrendStatsRow } from '@/features/trends/ui/TrendStatsRow';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
+import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import {
+  formatEmbeddedKilogramText,
+  formatWeightAxisValue,
+  formatWeightWithUnit,
+  getEffectiveWeightUnit,
+} from '@/shared/utils/weightUnits';
 
 import { styles } from './TrendsPage.styles';
 
 export default function TrendsPage() {
-  const { fonts, locale, t } = useAppTranslation();
-  const { handlePeriodChange, period, periodLabel, targetWeight } = useTrendsPage(locale);
+  const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
+  const { handlePeriodChange, period, periodLabel, settingsQuery } = useTrendsPage(locale);
+
+  if (settingsQuery.error) {
+    throw settingsQuery.error;
+  }
+
+  if (!settingsQuery.data) {
+    return <AppDataLoadingView variant="tab" />;
+  }
+
+  const { targetWeight } = settingsQuery.data;
+  const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode);
   const isWeek = period === TREND_PERIODS.WEEK;
-  const goalText = `${t('trends.goalLabel')} ${targetWeight} ${t('targetWeight.unit')}`;
+  const goalText = `${t('trends.goalLabel')} ${formatWeightWithUnit(targetWeight, weightUnit)}`;
   const stats: readonly TrendStat[] = [
     {
       emphasized: true,
       label: isWeek ? t('trends.weeklyAverageLabel') : t('trends.monthlyAverageLabel'),
-      value: t('trends.averageValue'),
+      value: formatEmbeddedKilogramText(t('trends.averageValue'), weightUnit),
     },
     {
       emphasized: false,
       label: t('trends.fluctuationLabel'),
-      value: isWeek ? t('trends.weeklyFluctuationValue') : t('trends.monthlyFluctuationValue'),
+      value: formatEmbeddedKilogramText(
+        isWeek ? t('trends.weeklyFluctuationValue') : t('trends.monthlyFluctuationValue'),
+        weightUnit,
+      ),
     },
     {
       emphasized: true,
@@ -68,7 +89,15 @@ export default function TrendsPage() {
           />
 
           <TrendChartCard
-            comparisonLabel={isWeek ? t('trends.weeklyComparison') : t('trends.monthlyComparison')}
+            axisLabels={[
+              formatWeightAxisValue(63, weightUnit),
+              formatWeightAxisValue(62, weightUnit),
+              formatWeightAxisValue(61, weightUnit),
+            ]}
+            comparisonLabel={formatEmbeddedKilogramText(
+              isWeek ? t('trends.weeklyComparison') : t('trends.monthlyComparison'),
+              weightUnit,
+            )}
             eveningLegend={t('trends.eveningLegend')}
             fonts={fonts}
             morningLegend={t('trends.morningLegend')}
@@ -82,7 +111,10 @@ export default function TrendsPage() {
           <TrendStatsRow fonts={fonts} stats={stats} />
 
           <TrendInsightCard
-            body={isWeek ? t('trends.weeklyInsightBody') : t('trends.monthlyInsightBody')}
+            body={formatEmbeddedKilogramText(
+              isWeek ? t('trends.weeklyInsightBody') : t('trends.monthlyInsightBody'),
+              weightUnit,
+            )}
             fonts={fonts}
             title={isWeek ? t('trends.weeklyInsightTitle') : t('trends.monthlyInsightTitle')}
           />

@@ -1,16 +1,16 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { useTargetWeight } from '@/features/target-weight/context/TargetWeightContext';
 import { TREND_PERIODS, type TrendPeriod } from '@/features/trends/types';
 import {
   formatCurrentMonth,
   formatCurrentWeekRange,
 } from '@/features/trends/utils/formatTrendPeriod';
 import type { AppLocale } from '@/shared/constants/translations';
+import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
 
 export function useTrendsPage(locale: AppLocale) {
-  const { targetWeight } = useTargetWeight();
+  const settingsQuery = useAppSettingsQuery();
   const { currentDate, timeZone } = useCurrentDeviceTime();
   const [period, setPeriod] = useState<TrendPeriod>(TREND_PERIODS.WEEK);
 
@@ -30,6 +30,6 @@ export function useTrendsPage(locale: AppLocale) {
     handlePeriodChange,
     period,
     periodLabel,
-    targetWeight,
+    settingsQuery,
   };
 }

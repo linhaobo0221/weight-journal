@@ -6,19 +6,23 @@ import type {
   AppSettings,
   AppWeightPeriod,
   AppWeightRecord,
+  AppWeightUnit,
+  CompleteOnboardingInput,
   SaveWeightRecordInput,
-} from '../types';
-import type { AppDataPersistence } from './appDataRepository';
+} from './appDataTypes';
+import { getPreviousRecordingDateKey, isRecordingDateKey } from './recordingDay';
 
 const DATABASE_NAME = 'weight-journal.db';
 const SCHEMA_VERSION = 1;
 const DEFAULT_TARGET_WEIGHT = '58.0';
+const DEFAULT_WEIGHT_UNIT: AppWeightUnit = 'kg';
 
 const SETTING_KEYS = {
   eveningReminderEnabled: 'evening_reminder_enabled',
   morningReminderEnabled: 'morning_reminder_enabled',
   onboardingCompleted: 'onboarding_completed',
   targetWeight: 'target_weight',
+  weightUnit: 'weight_unit',
 } as const;
 
 const CREATE_SCHEMA_VERSION_ONE_SQL = `
@@ -70,22 +74,7 @@ type WeightRecordRow = {
 };
 
 function assertRecordingDateKey(dateKey: string): void {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(dateKey);
-
-  if (!match) {
-    throw new Error('Invalid recording date key');
-  }
-
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(Date.UTC(year, month - 1, day));
-
-  if (
-    date.getUTCFullYear() !== year ||
-    date.getUTCMonth() !== month - 1 ||
-    date.getUTCDate() !== day
-  ) {
+  if (!isRecordingDateKey(dateKey)) {
     throw new Error('Invalid recording date key');
   }
 }
@@ -93,7 +82,7 @@ function assertRecordingDateKey(dateKey: string): void {
 function normalizeWeight(weight: string): string {
   const trimmedWeight = weight.trim();
 
-  if (!/^\d{1,3}(?:\.\d?)?$/u.test(trimmedWeight)) {
+  if (!/^\d{1,3}(?:\.\d{1,4})?$/u.test(trimmedWeight)) {
     throw new Error('Invalid weight value');
   }
 
@@ -103,7 +92,16 @@ function normalizeWeight(weight: string): string {
     throw new Error('Invalid weight value');
   }
 
-  return numericWeight.toFixed(1);
+  const normalizedWeight = numericWeight.toFixed(4).replace(/0+$/u, '').replace(/\.$/u, '');
+  return normalizedWeight.includes('.') ? normalizedWeight : `${normalizedWeight}.0`;
+}
+
+function normalizeWeightUnit(weightUnit: string): AppWeightUnit {
+  if (weightUnit === 'jin' || weightUnit === 'kg' || weightUnit === 'lb') {
+    return weightUnit;
+  }
+
+  throw new Error('Invalid weight unit');
 }
 
 function copyWeightRecord(record: AppWeightRecord): AppWeightRecord {
@@ -165,17 +163,21 @@ function createSettings(rows: readonly SettingRow[]): AppSettings {
     morningReminderEnabled: readBooleanSetting(settings, SETTING_KEYS.morningReminderEnabled, true),
     onboardingCompleted: readBooleanSetting(settings, SETTING_KEYS.onboardingCompleted, false),
     targetWeight: storedTargetWeight ? normalizeWeight(storedTargetWeight) : DEFAULT_TARGET_WEIGHT,
+    weightUnit: settings.has(SETTING_KEYS.weightUnit)
+      ? normalizeWeightUnit(settings.get(SETTING_KEYS.weightUnit) ?? '')
+      : DEFAULT_WEIGHT_UNIT,
   };
 }
 
 async function readSettings(database: SQLiteDatabase): Promise<AppSettings> {
   const rows = await database.getAllAsync<SettingRow>(
-    'SELECT key, value FROM app_settings WHERE key IN (?, ?, ?, ?)',
+    'SELECT key, value FROM app_settings WHERE key IN (?, ?, ?, ?, ?)',
     [
       SETTING_KEYS.eveningReminderEnabled,
       SETTING_KEYS.morningReminderEnabled,
       SETTING_KEYS.onboardingCompleted,
       SETTING_KEYS.targetWeight,
+      SETTING_KEYS.weightUnit,
     ],
   );
 
@@ -289,7 +291,7 @@ async function openAndMigrateDatabase(): Promise<SQLiteDatabase> {
   }
 }
 
-export function createSqliteAppDataRepository(): AppDataPersistence {
+export function createSqliteAppDataRepository() {
   let databasePromise: Promise<SQLiteDatabase> | null = null;
   let operationTail: Promise<void> = Promise.resolve();
 
@@ -314,19 +316,7 @@ export function createSqliteAppDataRepository(): AppDataPersistence {
   };
 
   return {
-    bootstrap(recordingDateKey) {
-      assertRecordingDateKey(recordingDateKey);
-
-      return runSerially(async () => {
-        const database = await getDatabase();
-        const settings = await readSettings(database);
-        const dayRecords = await readDayRecords(database, recordingDateKey);
-
-        return { dayRecords, settings };
-      });
-    },
-
-    completeOnboarding(input) {
+    completeOnboarding(input: CompleteOnboardingInput) {
       return runSerially(async () => {
         const database = await getDatabase();
 
@@ -346,7 +336,7 @@ export function createSqliteAppDataRepository(): AppDataPersistence {
       });
     },
 
-    loadDateRangeRecords(range) {
+    loadDateRangeRecords(range: AppDateRange) {
       assertRecordingDateKey(range.startDateKey);
       assertRecordingDateKey(range.endDateKey);
 
@@ -354,12 +344,10 @@ export function createSqliteAppDataRepository(): AppDataPersistence {
         throw new Error('Invalid recording date range');
       }
 
-      return runSerially(async () =>
-        readDateRangeRecords(await getDatabase(), range),
-      );
+      return runSerially(async () => readDateRangeRecords(await getDatabase(), range));
     },
 
-    loadDayRecords(recordingDateKey) {
+    loadDayRecords(recordingDateKey: string) {
       assertRecordingDateKey(recordingDateKey);
       return runSerially(async () => readDayRecords(await getDatabase(), recordingDateKey));
     },
@@ -368,12 +356,41 @@ export function createSqliteAppDataRepository(): AppDataPersistence {
       return runSerially(async () => readSettings(await getDatabase()));
     },
 
-    saveTargetWeight(targetWeight) {
+    loadTodaySnapshot(recordingDateKey: string) {
+      assertRecordingDateKey(recordingDateKey);
+
+      return runSerially(async () => {
+        const database = await getDatabase();
+        const settings = await readSettings(database);
+        const dayRecords = await readDayRecords(database, recordingDateKey);
+        const previousDateKey = getPreviousRecordingDateKey(recordingDateKey);
+        const previousDayRecords = previousDateKey
+          ? await readDayRecords(database, previousDateKey)
+          : null;
+
+        return {
+          dayRecords,
+          previousEveningRecord: previousDayRecords?.eveningRecord ?? null,
+          settings,
+        };
+      });
+    },
+
+    saveTargetWeight(targetWeight: string) {
       const normalizedWeight = normalizeWeight(targetWeight);
 
       return runSerially(async () => {
         await writeSetting(await getDatabase(), SETTING_KEYS.targetWeight, normalizedWeight);
         return normalizedWeight;
+      });
+    },
+
+    saveWeightUnit(weightUnit: AppWeightUnit) {
+      const normalizedWeightUnit = normalizeWeightUnit(weightUnit);
+
+      return runSerially(async () => {
+        await writeSetting(await getDatabase(), SETTING_KEYS.weightUnit, normalizedWeightUnit);
+        return normalizedWeightUnit;
       });
     },
 

@@ -6,9 +6,11 @@ import { useWeightEntryPage } from '@/features/weight-entry/hooks/useWeightEntry
 import type { WeightEntryPeriod, WeightEntrySavePayload } from '@/features/weight-entry/types';
 import { WeightEntryEditor } from '@/features/weight-entry/ui/WeightEntryEditor';
 import { WeightEntryFooter } from '@/features/weight-entry/ui/WeightEntryFooter';
+import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import type { TranslationKey } from '@/shared/constants/translations';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
+import { getWeightUnitSymbol } from '@/shared/utils/weightUnits';
 
 import { styles } from './WeightEntryPage.styles';
 
@@ -18,6 +20,7 @@ type WeightEntryPageProps = {
   initialWeight?: string;
   onSave?: (payload: WeightEntrySavePayload) => Promise<void> | void;
   period: WeightEntryPeriod;
+  weightUnit: AppWeightUnit;
 };
 
 type PeriodCopyKeys = {
@@ -55,6 +58,7 @@ export default function WeightEntryPage({
   initialWeight,
   onSave,
   period,
+  weightUnit,
 }: WeightEntryPageProps) {
   const { fonts, locale, t } = useAppTranslation();
   const {
@@ -65,7 +69,7 @@ export default function WeightEntryPage({
     handleSavePress,
     timeLabel,
     weight,
-  } = useWeightEntryPage(period, locale, {
+  } = useWeightEntryPage(period, locale, weightUnit, {
     fallbackRoute,
     initialRecordedAt,
     initialWeight,
@@ -74,6 +78,7 @@ export default function WeightEntryPage({
   const copyKeys = COPY_KEYS_BY_PERIOD[period];
   const testIDPrefix = period === 'morning' ? 'morning-weight' : 'evening-weight';
   const periodAndTimeLabel = `${t(copyKeys.period)}${t('weightEntry.periodSeparator')}${timeLabel}`;
+  const weightUnitSymbol = getWeightUnitSymbol(weightUnit);
 
   return (
     <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
@@ -106,13 +111,13 @@ export default function WeightEntryPage({
           period={period}
           periodAndTimeLabel={periodAndTimeLabel}
           testIDPrefix={testIDPrefix}
-          unit={t('weightEntry.unit')}
+          unit={weightUnitSymbol}
           weight={weight}
         />
       </ScrollView>
 
       <WeightEntryFooter
-        captionMetric={copyKeys.captionMetric ? t(copyKeys.captionMetric) : undefined}
+        captionMetric={copyKeys.captionMetric ? `0.1 ${weightUnitSymbol}` : undefined}
         captionPrefix={t(copyKeys.caption)}
         captionSuffix={copyKeys.captionSuffix ? t(copyKeys.captionSuffix) : undefined}
         fonts={fonts}

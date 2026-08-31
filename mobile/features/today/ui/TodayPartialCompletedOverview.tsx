@@ -98,7 +98,9 @@ export function TodayPartialCompletedOverview({
             <ScriptAwareText fonts={fonts} style={styles.summaryLabel}>
               {completedSummaryLabel}
             </ScriptAwareText>
-            <Text style={styles.summaryWeight}>{weightText}</Text>
+            <ScriptAwareText fonts={fonts} style={styles.summaryWeight} weight="bold">
+              {weightText}
+            </ScriptAwareText>
           </View>
           {comparisonText ? (
             <View style={styles.comparisonBadge}>
@@ -127,7 +129,9 @@ export function TodayPartialCompletedOverview({
               </ScriptAwareText>
             </View>
           </View>
-          <Text style={styles.recordWeight}>{weightText}</Text>
+          <ScriptAwareText fonts={fonts} style={styles.recordWeight} weight="bold">
+            {weightText}
+          </ScriptAwareText>
           <ScriptAwareText fonts={fonts} style={styles.recordEditLabel}>
             {editText}
           </ScriptAwareText>
@@ -152,7 +156,9 @@ export function TodayPartialCompletedOverview({
               style={styles.weightPlaceholder}
             >
               {weightPlaceholder}
-              <Text style={styles.weightPlaceholderUnit}> {weightUnit}</Text>
+              <ScriptAwareText fonts={fonts} style={styles.weightPlaceholderUnit} weight="medium">
+                {` ${weightUnit}`}
+              </ScriptAwareText>
             </Text>
             <Pressable
               accessibilityLabel={pendingActionLabel}

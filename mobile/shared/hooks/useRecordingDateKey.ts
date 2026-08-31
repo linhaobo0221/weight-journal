@@ -2,10 +2,7 @@ import { useCalendars } from 'expo-localization';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import {
-  getMillisecondsUntilNextMinute,
-  getRecordingDateKey,
-} from '@/features/app-data/utils/recordingDay';
+import { getMillisecondsUntilNextMinute, getRecordingDateKey } from '@/infra/app-data/recordingDay';
 
 type RecordingDate = {
   dateKey: string;

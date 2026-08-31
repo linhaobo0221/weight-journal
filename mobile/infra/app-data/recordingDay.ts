@@ -1,3 +1,4 @@
+/** Pure logical-day rules shared by the Repository and UI-facing date Hook. */
 const DEFAULT_RECORDING_DAY_START_TIME = '00:00';
 
 type RecordingDayStart = {
@@ -66,6 +67,38 @@ function getZonedDateTimeParts(date: Date, timeZone?: string | null): ZonedDateT
 
 function createDateKey(year: number, month: number, day: number): string {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+export function isRecordingDateKey(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
+
+  if (!match) {
+    return false;
+  }
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
+}
+
+export function getPreviousRecordingDateKey(dateKey: string): string | null {
+  if (!isRecordingDateKey(dateKey)) {
+    return null;
+  }
+
+  const [year, month, day] = dateKey.split('-').map(Number);
+  const previousDate = new Date(Date.UTC(year, month - 1, day - 1));
+
+  return createDateKey(
+    previousDate.getUTCFullYear(),
+    previousDate.getUTCMonth() + 1,
+    previousDate.getUTCDate(),
+  );
 }
 
 export function getRecordingDateKey(

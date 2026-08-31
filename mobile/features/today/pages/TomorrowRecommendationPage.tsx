@@ -7,9 +7,12 @@ import {
   type MealRecommendationTone,
 } from '@/features/today/ui/MealRecommendationRow';
 import type { TranslationKey } from '@/shared/constants/translations';
+import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
+import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import { formatEmbeddedKilogramText, getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
 
 import { styles } from './TomorrowRecommendationPage.styles';
 
@@ -42,8 +45,19 @@ const MEALS: MealCopy[] = [
 ];
 
 export default function TomorrowRecommendationPage() {
-  const { fonts, t } = useAppTranslation();
+  const { fonts, systemLanguageCode, t } = useAppTranslation();
   const { handleBackPress } = useTomorrowRecommendationPage();
+  const settingsQuery = useAppSettingsQuery();
+
+  if (settingsQuery.error) {
+    throw settingsQuery.error;
+  }
+
+  if (!settingsQuery.data) {
+    return <AppDataLoadingView variant="screen" />;
+  }
+
+  const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode);
 
   return (
     <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
@@ -67,7 +81,7 @@ export default function TomorrowRecommendationPage() {
       >
         <View style={styles.summaryCard}>
           <ScriptAwareText fonts={fonts} style={styles.summaryMeta}>
-            {t('tomorrowRecommendation.summaryMeta')}
+            {formatEmbeddedKilogramText(t('tomorrowRecommendation.summaryMeta'), weightUnit)}
           </ScriptAwareText>
           <ScriptAwareText fonts={fonts} style={styles.summaryTitle} weight="bold">
             {t('tomorrowRecommendation.summaryTitle')}

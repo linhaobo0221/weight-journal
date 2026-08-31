@@ -1,22 +1,17 @@
-import { useCallback, useRef } from 'react';
-
-import { useTodayRecord } from '@/features/today/context/TodayRecordContext';
-import MorningWeightPage from '@/features/weight-entry/pages/MorningWeightPage';
-import type { WeightEntrySavePayload } from '@/features/weight-entry/types';
+import { Redirect, useLocalSearchParams } from 'expo-router';
+import PersistedWeightEntryPage from '@/features/weight-entry/pages/PersistedWeightEntryPage';
+import { routes } from '@/shared/constants/routes';
+import { getRouteRecordingDateKey } from '@/shared/utils/getRouteRecordingDateKey';
 
 export default function MorningWeightRoute() {
-  const { morningRecord, recordingDateKey, saveMorningRecord } = useTodayRecord();
-  const entrySnapshot = useRef({ morningRecord, recordingDateKey }).current;
-  const handleSave = useCallback(
-    (record: WeightEntrySavePayload) => saveMorningRecord(record, entrySnapshot.recordingDateKey),
-    [entrySnapshot.recordingDateKey, saveMorningRecord],
-  );
+  const params = useLocalSearchParams<{ dateKey?: string | string[] }>();
+  const dateKey = getRouteRecordingDateKey(params.dateKey);
+
+  if (!dateKey) {
+    return <Redirect href={routes.today} />;
+  }
 
   return (
-    <MorningWeightPage
-      initialRecordedAt={entrySnapshot.morningRecord?.recordedAt}
-      initialWeight={entrySnapshot.morningRecord?.weight}
-      onSave={handleSave}
-    />
+    <PersistedWeightEntryPage dateKey={dateKey} fallbackRoute={routes.today} period="morning" />
   );
 }

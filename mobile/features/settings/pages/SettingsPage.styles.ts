@@ -134,6 +134,9 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
   },
+  settingRowPressed: {
+    opacity: 0.72,
+  },
   settingValue: {
     color: colors.brand,
     fontSize: 13,

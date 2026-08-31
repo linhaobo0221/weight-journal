@@ -3,11 +3,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Animated, FlatList, ScrollView, View } from 'react-native';
 
 import SearchIcon from '@/assets/icons/search.svg';
-import {
-  type HistoryDayRecord,
-  useHistoryRecord,
-} from '@/features/history/context/HistoryRecordContext';
+import { useHistoryMonthRecords } from '@/features/history/hooks/useHistoryMonthRecords';
 import { useHistoryViewSwipe } from '@/features/history/hooks/useHistoryViewSwipe';
+import type { HistoryDayRecord } from '@/features/history/types';
 import { HistoryCalendar } from '@/features/history/ui/HistoryCalendar';
 import { HistoryMonthHeader } from '@/features/history/ui/HistoryMonthHeader';
 import { HistoryMonthTableHeader } from '@/features/history/ui/HistoryMonthTableHeader';
@@ -15,6 +13,7 @@ import { HistoryRecordRow } from '@/features/history/ui/HistoryRecordRow';
 import { type HistoryView, HistoryViewControl } from '@/features/history/ui/HistoryViewControl';
 import {
   type CalendarMonth,
+  createHistoryDateKey,
   formatHistoryMonth,
   getCalendarMonthDateKeysDescending,
   getHistoryDateParts,
@@ -23,10 +22,13 @@ import {
 } from '@/features/history/utils/historyDates';
 import { routes } from '@/shared/constants/routes';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
+import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
+import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import { getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
 
 import { styles } from './HistoryPage.styles';
 
@@ -75,23 +77,37 @@ function HistoryPageHeader({
 
 export default function HistoryPage() {
   const router = useRouter();
-  const { fonts, locale, t } = useAppTranslation();
+  const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
   const { currentDate, timeZone } = useCurrentDeviceTime();
-  const { records, selectDate, selectedDateKey, selectedRecord } = useHistoryRecord();
-  const currentParts = getHistoryDateParts(currentDate, timeZone);
+  const {
+    day: currentDay,
+    month: currentMonth,
+    year: currentYear,
+  } = getHistoryDateParts(currentDate, timeZone);
   const [view, setView] = useState<HistoryView>('calendar');
   const [visibleMonth, setVisibleMonth] = useState<CalendarMonth>(() => ({
-    month: currentParts.month,
-    year: currentParts.year,
+    month: currentMonth,
+    year: currentYear,
   }));
+  const [selectedDateKey, setSelectedDateKey] = useState<string | null>(() =>
+    createHistoryDateKey({ day: currentDay, month: currentMonth, year: currentYear }),
+  );
+  const historyQuery = useHistoryMonthRecords(visibleMonth);
+  const settingsQuery = useAppSettingsQuery();
 
   useEffect(() => {
-    setVisibleMonth({ month: currentParts.month, year: currentParts.year });
-  }, [currentParts.month, currentParts.year]);
+    setVisibleMonth({ month: currentMonth, year: currentYear });
+    setSelectedDateKey(
+      createHistoryDateKey({ day: currentDay, month: currentMonth, year: currentYear }),
+    );
+  }, [currentDay, currentMonth, currentYear]);
 
   const visibleRecords = useMemo(
-    () => records.filter((record) => isDateKeyInCalendarMonth(record.dateKey, visibleMonth)),
-    [records, visibleMonth],
+    () =>
+      historyQuery.records.filter((record) =>
+        isDateKeyInCalendarMonth(record.dateKey, visibleMonth),
+      ),
+    [historyQuery.records, visibleMonth],
   );
   const monthListItems = useMemo(() => {
     const recordByDate = new Map(visibleRecords.map((record) => [record.dateKey, record]));
@@ -105,7 +121,9 @@ export default function HistoryPage() {
     selectedDateKey && isDateKeyInCalendarMonth(selectedDateKey, visibleMonth)
       ? selectedDateKey
       : null;
-  const activeSelectedRecord = selectedRecord && activeSelectedDateKey ? selectedRecord : null;
+  const activeSelectedRecord = activeSelectedDateKey
+    ? (visibleRecords.find((record) => record.dateKey === activeSelectedDateKey) ?? null)
+    : null;
   const monthLabel = formatHistoryMonth(visibleMonth, locale);
   const { handleViewChange, isSwitching, panHandlers, shouldSuppressPress, translateX } =
     useHistoryViewSwipe({
@@ -118,8 +136,7 @@ export default function HistoryPage() {
       return;
     }
 
-    selectDate(record.dateKey);
-    router.push(routes.historyDay);
+    router.push(routes.historyDay(record.dateKey));
   };
   const showPreviousMonth = () => setVisibleMonth((month) => shiftCalendarMonth(month, -1));
   const showNextMonth = () => setVisibleMonth((month) => shiftCalendarMonth(month, 1));
@@ -135,6 +152,20 @@ export default function HistoryPage() {
       view={view}
     />
   );
+
+  if (historyQuery.error) {
+    throw historyQuery.error;
+  }
+
+  if (settingsQuery.error) {
+    throw settingsQuery.error;
+  }
+
+  if (!historyQuery.hasLoadedSnapshot || !settingsQuery.data) {
+    return <AppDataLoadingView variant="tab" />;
+  }
+
+  const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode);
 
   if (view === 'list') {
     return (
@@ -188,6 +219,7 @@ export default function HistoryPage() {
                       record={record}
                       striped={index % 2 === 1}
                       variant="list"
+                      weightUnit={weightUnit}
                     />
                   </View>
                 );
@@ -232,7 +264,7 @@ export default function HistoryPage() {
                 nextMonthAccessibilityLabel={t('history.nextMonth')}
                 onNextMonth={showNextMonth}
                 onPreviousMonth={showPreviousMonth}
-                onSelectDate={selectDate}
+                onSelectDate={setSelectedDateKey}
                 previousMonthAccessibilityLabel={t('history.previousMonth')}
                 records={visibleRecords}
                 selectedDateKey={activeSelectedDateKey}
@@ -252,6 +284,7 @@ export default function HistoryPage() {
                   onPress={() => openRecord(activeSelectedRecord)}
                   record={activeSelectedRecord}
                   variant="selected"
+                  weightUnit={weightUnit}
                 />
               ) : (
                 <View style={styles.emptyCard}>

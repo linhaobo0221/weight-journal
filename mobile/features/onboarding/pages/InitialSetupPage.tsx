@@ -5,12 +5,18 @@ import { useInitialSetupPage } from '@/features/onboarding/hooks/useInitialSetup
 import { InitialSetupFields } from '@/features/onboarding/ui/InitialSetupFields';
 import { InitialSetupFooter } from '@/features/onboarding/ui/InitialSetupFooter';
 import { InitialSetupHeader } from '@/features/onboarding/ui/InitialSetupHeader';
+import type { AppSettings } from '@/infra/app-data/appDataTypes';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
+import { formatWeightWithUnit, getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
 
 import { styles } from './InitialSetupPage.styles';
 
-export default function InitialSetupPage() {
-  const { fonts, t } = useAppTranslation();
+type InitialSetupPageProps = {
+  initialSettings: AppSettings;
+};
+
+export default function InitialSetupPage({ initialSettings }: InitialSetupPageProps) {
+  const { fonts, systemLanguageCode, t } = useAppTranslation();
   const {
     eveningReminderEnabled,
     handleStartRecordingPress,
@@ -19,7 +25,8 @@ export default function InitialSetupPage() {
     setEveningReminderEnabled,
     setMorningReminderEnabled,
     targetWeight,
-  } = useInitialSetupPage();
+  } = useInitialSetupPage(initialSettings);
+  const weightUnit = getEffectiveWeightUnit(initialSettings.weightUnit, systemLanguageCode);
 
   return (
     <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
@@ -50,7 +57,7 @@ export default function InitialSetupPage() {
           onTargetWeightPress={handleTargetWeightPress}
           reminderPreferenceLabel={t('initialSetup.reminderPreference')}
           targetWeightLabel={t('initialSetup.targetWeight')}
-          targetWeightValue={`${targetWeight} ${t('targetWeight.unit')}`}
+          targetWeightValue={formatWeightWithUnit(targetWeight, weightUnit)}
         />
       </ScrollView>
 

@@ -1,17 +1,23 @@
 import { Pressable, Text, View } from 'react-native';
 
 import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
-import type { HistoryDayRecord } from '@/features/history/context/HistoryRecordContext';
+import type { HistoryDayRecord } from '@/features/history/types';
 import {
   formatHistoryDatePrimary,
   formatHistoryDateWeekday,
   formatHistoryListDate,
 } from '@/features/history/utils/historyDates';
 import { formatWeightDifference } from '@/features/today/utils/formatWeightDifference';
+import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { colors } from '@/shared/constants/theme';
 import type { AppLocale } from '@/shared/constants/translations';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import {
+  formatWeightValue,
+  formatWeightWithUnit,
+  getWeightUnitSymbol,
+} from '@/shared/utils/weightUnits';
 
 import { styles } from './HistoryRecordRow.styles';
 
@@ -24,6 +30,7 @@ type HistoryRecordRowBaseProps = {
   locale: AppLocale;
   morningLabel: string;
   striped?: boolean;
+  weightUnit: AppWeightUnit;
 };
 
 type HistoryRecordRowProps = HistoryRecordRowBaseProps &
@@ -41,25 +48,40 @@ type HistoryRecordRowProps = HistoryRecordRowBaseProps &
       }
   );
 
-function getDifference(record: HistoryDayRecord | null): string {
+function getDifference(record: HistoryDayRecord | null, weightUnit: AppWeightUnit): string {
   if (!record?.morningRecord || !record.eveningRecord) {
     return '—';
   }
 
-  return formatWeightDifference(record.eveningRecord.weight, record.morningRecord.weight).replace(
-    ' kg',
-    '',
-  );
+  return formatWeightDifference(
+    record.eveningRecord.weight,
+    record.morningRecord.weight,
+    weightUnit,
+  ).replace(` ${getWeightUnitSymbol(weightUnit)}`, '');
 }
 
-function getWeight(record: HistoryDayRecord | null, period: 'morning' | 'evening'): string {
+function getWeight(
+  record: HistoryDayRecord | null,
+  period: 'morning' | 'evening',
+  weightUnit: AppWeightUnit,
+): string {
   const weightRecord = period === 'morning' ? record?.morningRecord : record?.eveningRecord;
-  return weightRecord ? `${weightRecord.weight} kg` : '—';
+  return weightRecord ? formatWeightWithUnit(weightRecord.weight, weightUnit) : '—';
 }
 
 export function HistoryRecordRow(props: HistoryRecordRowProps) {
-  const { accessibilityAction, fonts, isFirst, isLast, locale, record, striped, variant } = props;
-  const difference = getDifference(record);
+  const {
+    accessibilityAction,
+    fonts,
+    isFirst,
+    isLast,
+    locale,
+    record,
+    striped,
+    variant,
+    weightUnit,
+  } = props;
+  const difference = getDifference(record, weightUnit);
   const differenceStyle = difference.startsWith('+')
     ? styles.differenceIncrease
     : difference.startsWith('−')
@@ -88,10 +110,18 @@ export function HistoryRecordRow(props: HistoryRecordRowProps) {
         </View>
         <View style={styles.selectedMetrics}>
           <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.selectedMetric}>
-            {`${props.morningLabel} ${record.morningRecord?.weight ?? '—'}`}
+            {`${props.morningLabel} ${
+              record.morningRecord
+                ? formatWeightValue(record.morningRecord.weight, weightUnit)
+                : '—'
+            }`}
           </ScriptAwareText>
           <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.selectedMetric}>
-            {`${props.eveningLabel} ${record.eveningRecord?.weight ?? '—'}`}
+            {`${props.eveningLabel} ${
+              record.eveningRecord
+                ? formatWeightValue(record.eveningRecord.weight, weightUnit)
+                : '—'
+            }`}
           </ScriptAwareText>
         </View>
         <View style={[styles.differenceChip, differenceStyle]}>
@@ -107,12 +137,12 @@ export function HistoryRecordRow(props: HistoryRecordRowProps) {
       <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.listDate}>
         {formatHistoryListDate(dateKey, locale)}
       </ScriptAwareText>
-      <Text numberOfLines={1} style={styles.listWeight}>
-        {getWeight(record, 'morning')}
-      </Text>
-      <Text numberOfLines={1} style={styles.listWeight}>
-        {getWeight(record, 'evening')}
-      </Text>
+      <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.listWeight}>
+        {getWeight(record, 'morning', weightUnit)}
+      </ScriptAwareText>
+      <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.listWeight}>
+        {getWeight(record, 'evening', weightUnit)}
+      </ScriptAwareText>
       <Text numberOfLines={1} style={[differenceStyle, styles.listDifference]}>
         {difference}
       </Text>

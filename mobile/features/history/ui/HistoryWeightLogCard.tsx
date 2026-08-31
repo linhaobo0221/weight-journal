@@ -1,9 +1,11 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { WeightPeriodBadge } from '@/features/today/ui/WeightPeriodBadge';
 import type { WeightEntryPeriod } from '@/features/weight-entry/types';
+import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import { formatWeightWithUnit } from '@/shared/utils/weightUnits';
 
 import { styles } from './HistoryWeightLogCard.styles';
 
@@ -15,6 +17,7 @@ type HistoryWeightLogCardProps = {
   timeLabel: string;
   title: string;
   weight: string;
+  weightUnit: AppWeightUnit;
 };
 
 export function HistoryWeightLogCard({
@@ -25,6 +28,7 @@ export function HistoryWeightLogCard({
   timeLabel,
   title,
   weight,
+  weightUnit,
 }: HistoryWeightLogCardProps) {
   return (
     <View style={styles.container}>
@@ -39,9 +43,13 @@ export function HistoryWeightLogCard({
           </ScriptAwareText>
         </View>
       </View>
-      <Text style={[styles.weight, period === 'morning' && styles.morningWeight]}>
-        {`${weight} kg`}
-      </Text>
+      <ScriptAwareText
+        fonts={fonts}
+        style={[styles.weight, period === 'morning' && styles.morningWeight]}
+        weight="bold"
+      >
+        {formatWeightWithUnit(weight, weightUnit)}
+      </ScriptAwareText>
       <ScriptAwareText fonts={fonts} style={styles.helper}>
         {helper}
       </ScriptAwareText>

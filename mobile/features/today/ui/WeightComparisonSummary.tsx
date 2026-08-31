@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import ChangeDot from '@/assets/icons/change-dot.svg';
 import OvernightDot from '@/assets/icons/overnight-dot.svg';
@@ -42,7 +42,13 @@ export function WeightComparisonSummary({
               {sameDayLabel}
             </ScriptAwareText>
           </View>
-          <Text style={[styles.metricValue, styles.sameDayValue]}>{sameDayValue}</Text>
+          <ScriptAwareText
+            fonts={fonts}
+            style={[styles.metricValue, styles.sameDayValue]}
+            weight="medium"
+          >
+            {sameDayValue}
+          </ScriptAwareText>
           <ScriptAwareText fonts={fonts} style={styles.formula} weight="medium">
             {sameDayFormula}
           </ScriptAwareText>
@@ -55,7 +61,13 @@ export function WeightComparisonSummary({
               {overnightLabel}
             </ScriptAwareText>
           </View>
-          <Text style={[styles.metricValue, styles.overnightValue]}>{overnightValue}</Text>
+          <ScriptAwareText
+            fonts={fonts}
+            style={[styles.metricValue, styles.overnightValue]}
+            weight="medium"
+          >
+            {overnightValue}
+          </ScriptAwareText>
           <ScriptAwareText fonts={fonts} style={styles.formula} weight="medium">
             {overnightFormula}
           </ScriptAwareText>

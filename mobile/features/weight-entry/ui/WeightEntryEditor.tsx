@@ -55,7 +55,9 @@ export function WeightEntryEditor({
         testID={`${testIDPrefix}.value`}
       >
         <Text style={styles.value}>{weight}</Text>
-        <Text style={styles.unit}>{unit}</Text>
+        <ScriptAwareText fonts={fonts} style={styles.unit} weight="medium">
+          {unit}
+        </ScriptAwareText>
       </View>
 
       <ScriptAwareText fonts={fonts} style={styles.helperText}>
