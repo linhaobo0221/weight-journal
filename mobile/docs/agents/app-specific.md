@@ -101,7 +101,7 @@
 - 已有 Tab 页面壳层：`mobile/shared/ui/AppTabScene.tsx` 统一负责一级页面背景与顶部/横向 safe area，底部 safe area 由 `AppTabBar` 负责
 - 已有 Image / Avatar：无
 - 已有 Modal / Sheet：无
-- 已有 keyboard-aware 组件：Root 统一使用 `react-native-keyboard-controller` 的 `KeyboardProvider(preload=false)`；表单滚动复用 `mobile/shared/ui/KeyboardAwareFormScrollView.tsx`，固定底部操作区复用 `mobile/shared/ui/KeyboardStickyFooter.tsx`，dismiss mode 与 offset 只在 `mobile/shared/utils/keyboard.ts` 维护。业务页面不得再叠加 Core `KeyboardAvoidingView`、keyboard listener、固定大 spacer 或页面专属键盘高度
+- 已有 keyboard-aware 组件：Root 统一使用 `react-native-keyboard-controller` 的 `KeyboardProvider(preload=false)`；表单滚动复用 `mobile/shared/ui/KeyboardAwareFormScrollView.tsx`，固定底部操作区复用 `mobile/shared/ui/KeyboardStickyFooter.tsx`，dismiss mode 与 offset 只在 `mobile/shared/utils/keyboard.ts` 维护。使用粘性 footer 的页面 `SafeAreaView` 不包含 bottom edge，由 footer 在键盘关闭时补足 bottom inset、打开时同步移除，保证操作区背景贴住键盘。业务页面不得再叠加 Core `KeyboardAvoidingView`、keyboard listener、固定大 spacer 或页面专属键盘高度
 - 已有 loading / empty / error 组件：`mobile/shared/ui/AppDataLoadingView.tsx` 是数据库首查的共通中性占位；错误继续向上抛给路由错误边界，不得吞错后伪造空数据
 - 已有共通数字键盘：`mobile/shared/ui/NumericKeypad.tsx`，由目标体重、A03 晨重与 A05 晚重共用；按键使用 native driver 的缩放 / 透明度反馈，Android 额外使用系统 Ripple，Reduce Motion 下即时切换按压态；删除键使用 Figma 精确导出的 `mobile/assets/icons/backspace.svg`，不依赖平台字体字形；单小数位输入逻辑由 `mobile/shared/hooks/useSingleDecimalInput.ts` 统一维护
 - 已有共通返回头：`mobile/shared/ui/AppBackHeader.tsx`；返回箭头使用 Figma 精确导出的 `mobile/assets/icons/chevron-left.svg`，不得在各 feature 中使用字体字符近似绘制

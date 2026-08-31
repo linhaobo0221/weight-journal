@@ -53,7 +53,7 @@ export default function RestoreBackupPage() {
   const operationErrorKey = getOperationErrorKey(page.errorCode);
 
   return (
-    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
+    <SafeAreaView edges={['top', 'right', 'left']} style={styles.safeArea}>
       <AppBackHeader
         accessibilityLabel={t('restoreBackup.back')}
         fonts={fonts}
