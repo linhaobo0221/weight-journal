@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { NumericKeypad } from '@/shared/ui/NumericKeypad';
@@ -7,14 +7,12 @@ import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { styles } from './TargetWeightEditor.styles';
 
 type TargetWeightEditorProps = {
-  achievementDateLabel: string;
   currentWeightLabel: string;
   currentWeightValue: string;
   decimalAccessibilityLabel: string;
   deleteAccessibilityLabel: string;
   fonts: LocalizedFontFamilies;
   helperText: string;
-  onAchievementDatePress: () => void;
   onDecimalPress: () => void;
   onDeletePress: () => void;
   onDigitPress: (digit: string) => void;
@@ -24,14 +22,12 @@ type TargetWeightEditorProps = {
 };
 
 export function TargetWeightEditor({
-  achievementDateLabel,
   currentWeightLabel,
   currentWeightValue,
   decimalAccessibilityLabel,
   deleteAccessibilityLabel,
   fonts,
   helperText,
-  onAchievementDatePress,
   onDecimalPress,
   onDeletePress,
   onDigitPress,
@@ -77,24 +73,6 @@ export function TargetWeightEditor({
         onDigitPress={onDigitPress}
         testIDPrefix="target-weight.key"
       />
-
-      <Pressable
-        accessibilityLabel={`${achievementDateLabel}: ${unsetLabel}`}
-        accessibilityRole="button"
-        onPress={onAchievementDatePress}
-        style={({ pressed }) => [styles.achievementRow, pressed && styles.achievementRowPressed]}
-        testID="target-weight.achievement-date.open"
-      >
-        <ScriptAwareText fonts={fonts} style={styles.achievementLabel} weight="medium">
-          {achievementDateLabel}
-        </ScriptAwareText>
-        <View style={styles.achievementValueGroup}>
-          <ScriptAwareText fonts={fonts} style={styles.achievementValue}>
-            {unsetLabel}
-          </ScriptAwareText>
-          <Text style={[styles.achievementChevron, { fontFamily: fonts.regular }]}>›</Text>
-        </View>
-      </Pressable>
     </View>
   );
 }

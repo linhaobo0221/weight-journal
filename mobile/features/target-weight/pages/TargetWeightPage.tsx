@@ -54,7 +54,6 @@ function TargetWeightEditorPage({
   const weightUnit = getEffectiveWeightUnit(storedWeightUnit, systemLanguageCode);
   const {
     canSave,
-    handleAchievementDatePress,
     handleBackPress,
     handleDecimalPress,
     handleDeletePress,
@@ -84,7 +83,6 @@ function TargetWeightEditorPage({
         style={styles.scrollView}
       >
         <TargetWeightEditor
-          achievementDateLabel={t('targetWeight.achievementDate')}
           currentWeightLabel={t('targetWeight.currentWeightLabel')}
           currentWeightValue={
             currentWeight === null
@@ -95,7 +93,6 @@ function TargetWeightEditorPage({
           deleteAccessibilityLabel={t('targetWeight.deleteKey')}
           fonts={fonts}
           helperText={t('targetWeight.helperText')}
-          onAchievementDatePress={handleAchievementDatePress}
           onDecimalPress={handleDecimalPress}
           onDeletePress={handleDeletePress}
           onDigitPress={handleDigitPress}

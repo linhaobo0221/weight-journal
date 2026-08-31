@@ -34,10 +34,6 @@ export function useTargetWeightPage(initialTargetWeight: string | null, weightUn
     router.replace(routes.initialSetup);
   }, [router]);
 
-  const handleAchievementDatePress = useCallback(() => {
-    // 达成日期页面会在对应 Figma 画面获批后接入。
-  }, []);
-
   const handleSavePress = useCallback(async () => {
     if (isSaving.current || !isValidTargetWeightInput(targetWeight)) {
       return;
@@ -58,7 +54,6 @@ export function useTargetWeightPage(initialTargetWeight: string | null, weightUn
 
   return {
     canSave,
-    handleAchievementDatePress,
     handleBackPress: navigateBack,
     handleDecimalPress,
     handleDeletePress,
