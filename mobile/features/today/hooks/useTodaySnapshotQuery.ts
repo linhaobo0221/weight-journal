@@ -11,7 +11,8 @@ import {
 export function useTodaySnapshotQuery(dateKey: string): RepositoryQueryResult<AppTodaySnapshot> {
   const load = useCallback(() => appDataRepository.loadTodaySnapshot(dateKey), [dateKey]);
   const shouldReload = useCallback(
-    (change: AppDataChange) => change.type === 'settings' || change.type === 'weight-record',
+    (change: AppDataChange) =>
+      change.type === 'all' || change.type === 'settings' || change.type === 'weight-record',
     [],
   );
 

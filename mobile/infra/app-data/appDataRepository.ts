@@ -1,4 +1,5 @@
 import type {
+  AppBackupSnapshot,
   AppDataChange,
   AppDateRange,
   AppDayRecords,
@@ -22,12 +23,14 @@ import { createSqliteAppDataRepository } from './sqliteAppDataRepository';
 export type AppDataRepository = {
   completeOnboarding: (input: CompleteOnboardingInput) => Promise<void>;
   deleteDayRecords: (recordingDateKey: string) => Promise<void>;
+  loadBackupSnapshot: () => Promise<AppBackupSnapshot>;
   loadDateRangeRecords: (range: AppDateRange) => Promise<readonly AppDayRecords[]>;
   loadDayRecords: (recordingDateKey: string) => Promise<AppDayRecords>;
   loadGoalProgressSnapshot: () => Promise<AppGoalProgressSnapshot>;
   loadLatestWeightRecord: () => Promise<AppWeightRecord | null>;
   loadSettings: () => Promise<AppSettings>;
   loadTodaySnapshot: (recordingDateKey: string) => Promise<AppTodaySnapshot>;
+  restoreBackupSnapshot: (snapshot: AppBackupSnapshot) => Promise<void>;
   saveReminderPreference: (
     period: AppReminderPeriod,
     input: SaveReminderPreferenceInput,
@@ -60,12 +63,18 @@ export const appDataRepository: AppDataRepository = {
     publish({ dateKey: recordingDateKey, type: 'weight-record' });
   },
 
+  loadBackupSnapshot: () => persistence.loadBackupSnapshot(),
   loadDateRangeRecords: (range) => persistence.loadDateRangeRecords(range),
   loadDayRecords: (recordingDateKey) => persistence.loadDayRecords(recordingDateKey),
   loadGoalProgressSnapshot: () => persistence.loadGoalProgressSnapshot(),
   loadLatestWeightRecord: () => persistence.loadLatestWeightRecord(),
   loadSettings: () => persistence.loadSettings(),
   loadTodaySnapshot: (recordingDateKey) => persistence.loadTodaySnapshot(recordingDateKey),
+
+  async restoreBackupSnapshot(snapshot) {
+    await persistence.restoreBackupSnapshot(snapshot);
+    publish({ type: 'all' });
+  },
 
   async saveReminderPreference(period, input) {
     const savedReminderPreference = await persistence.saveReminderPreference(period, input);

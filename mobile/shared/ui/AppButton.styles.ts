@@ -14,6 +14,9 @@ export const styles = StyleSheet.create({
   buttonDisabled: {
     opacity: 0.48,
   },
+  buttonDanger: {
+    backgroundColor: colors.changeAccent,
+  },
   buttonPressed: {
     opacity: 0.82,
   },

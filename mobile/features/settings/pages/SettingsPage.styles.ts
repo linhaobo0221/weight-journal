@@ -94,6 +94,9 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
   },
+  privacyCardPressed: {
+    opacity: 0.72,
+  },
   privacyValue: {
     color: colors.textSecondary,
     fontSize: 13,

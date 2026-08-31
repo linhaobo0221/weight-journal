@@ -11,9 +11,17 @@ type AppButtonProps = {
   label: string;
   onPress: () => void;
   testID?: string;
+  tone?: 'danger' | 'primary';
 };
 
-export function AppButton({ disabled = false, fonts, label, onPress, testID }: AppButtonProps) {
+export function AppButton({
+  disabled = false,
+  fonts,
+  label,
+  onPress,
+  testID,
+  tone = 'primary',
+}: AppButtonProps) {
   return (
     <Pressable
       accessibilityLabel={label}
@@ -23,6 +31,7 @@ export function AppButton({ disabled = false, fonts, label, onPress, testID }: A
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        tone === 'danger' && styles.buttonDanger,
         disabled && styles.buttonDisabled,
         pressed && !disabled && styles.buttonPressed,
       ]}

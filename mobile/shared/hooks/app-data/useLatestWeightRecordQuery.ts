@@ -5,7 +5,8 @@ import type { AppDataChange, AppWeightRecord } from '@/infra/app-data/appDataTyp
 
 import { type RepositoryQueryResult, useRepositoryQuery } from './useRepositoryQuery';
 
-const shouldReloadLatestWeight = (change: AppDataChange) => change.type === 'weight-record';
+const shouldReloadLatestWeight = (change: AppDataChange) =>
+  change.type === 'all' || change.type === 'weight-record';
 
 /** Reads the latest logical morning/evening weight fact for the calling screen. */
 export function useLatestWeightRecordQuery(): RepositoryQueryResult<AppWeightRecord | null> {

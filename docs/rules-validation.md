@@ -152,6 +152,24 @@
 - 进度边界：目标进度起点仍从现存记录中最早的 `recorded_at` 动态派生。删除原首条记录后下一条现存记录自然成为起点；全部记录删除后回到不可计算状态，不新增起点字段、删除标记或进度缓存。
 - Figma 边界：这是产品方批准的交互补充，不要求在本次修改中写回节点 `121:1977` / `167:1317`。
 
+### V-018：无服务器备份需要同时定义密码学、图片完整性与恢复事务边界
+
+- 状态：已批准并进入实施。
+- 事实：产品方不希望为当前小数据量引入服务器或账号，希望把全部本地数据隐藏在一张包含 App Icon 的图片中；用户输入口令生成并保存到系统相册，恢复时选择原图并重新输入口令。产品方明确不要求图片经过微信 / LINE 压缩后仍能恢复，并要求导出页清楚说明哪些操作允许、哪些会破坏备份。
+- 当前决定：备份保存版本化的 SQLite 无关逻辑快照，使用 Argon2id（19 MiB、2 iterations、parallelism 1、随机 16-byte salt）派生 256-bit key，以 AES-256-GCM（随机 12-byte nonce、16-byte tag、认证 header）加密；该参数满足 OWASP 当前 Argon2id 最低推荐，并基于 Expo Go / Hermes 的移动端耗时实测选定。密文嵌入固定 1024 × 1365 RGBA PNG 的 RGB LSB。加密文档内同时保存屏蔽已用 LSB 后整张载体的 SHA-256，使密文区和其余像素都受校验。修改文件名或相册位置可继续恢复；裁剪、标注、滤镜、截图、格式转换、重采样与普通社交图片压缩必须失败。
+- 口令与隐私边界：口令至少 12、最多 128 个 Unicode 字符，导出要求二次输入；口令、派生 key、明文快照和体重值不得落盘或写日志。所有生成、加密、解密与校验在本机完成，不接入网络、Analytics 或 Crash reporting。生成图只在 App cache 临时保存供预览，用户点击保存时才申请相册 write-only 权限；恢复使用系统图片选择器，不申请相册全库读取。
+- 恢复边界：先限制文件与格式并完成口令、AES-GCM、文档 schema 和整图摘要校验，再展示记录数、日期范围、备份时间及覆盖警告。用户确认后才由统一 Repository 在一个 SQLite 事务内替换 settings 与 weight records，成功发布无业务值的全局失效事件并核对提醒排程；失败不得混合新旧记录或伪造成功。
+- 依赖与原生影响：产品方已同意增加 Expo SDK 57 兼容的 `expo-crypto`、`expo-file-system`、`expo-asset`、`expo-image-picker`、`expo-media-library`，以及固定版本的纯 JS `@noble/hashes@2.4.0` 与 `fast-png@8.0.0`。ImagePicker 禁用 camera / microphone，MediaLibrary 不声明 Android 13 的 granular read permission；iOS 选择 / 保存用途文案提供中文和日文本地化。正式权限文案和 manifest 必须由重建后的 development build 验收，Expo Go 只能验证 JavaScript 与其已内置模块行为。
+- Figma 边界：本流程无正式 Figma 节点；产品方批准直接复用当前 App 的浅色页面壳、品牌色、圆角、输入和按钮层级实现，并将该例外记录在 App 专属规约第 19 节。
+
+### V-019：备份 UI 与加密实现必须由单一公开模块隔离并由 UT 保护
+
+- 状态：已批准并进入实施。
+- 事实：产品方明确要求加密 / 解密集中为一个模块，UI 只能使用模块公开方法，并要求用单元测试保护该高风险边界。原实现虽然已有 service，但页面、Hook 和 UI 仍直接导入 `data/backupTypes.ts` / `backupPassphrase.ts`，密码学编解码也以多个自由函数暴露，边界不够明确。
+- 当前决定：`mobile/features/data-backup/backupImageModule.ts` 成为页面、Hook 与 UI 的唯一公开入口，统一暴露生成、验证、恢复、选择、保存、清理、口令校验、错误判定以及所需公开类型；上层不得再导入 `data/*`。`data/encryptedBackupImageModule.ts` 成为逻辑快照与加密 PNG 的唯一双向编解码模块，只暴露 `encrypt` / `decrypt`，文档、KDF / AES、载体和 PNG codec 作为内部 helper。
+- 测试工具：根目录使用固定 `vitest@4.1.11`，Node 环境只把 `expo-crypto` 映射到测试专用 WebCrypto AES-GCM 适配层；真实 Argon2id、认证 header、文档解析、PNG LSB 与载体摘要仍执行生产实现。该工具只属于开发依赖，不进入 Expo bundle，也不改变 iOS / Android 原生构建。
+- 回归覆盖：相邻 unit test 固定覆盖完整往返、错误口令、密文位翻转、嵌入区外像素变化、非备份尺寸 / 格式，以及口令 Unicode 长度边界和 NFC 规范化。`npm run ci` 将 unit test 与 Biome、typecheck 串联，防止公开边界或密码学 invariant 在重构时静默退化。
+
 ## 后续验证维度
 
 - [ ] Figma 节点读取与目录映射是否足够明确。

@@ -22,9 +22,10 @@ export function useAppDateRangeRecordsQuery(
   }, [endDateKey, startDateKey]);
   const shouldReload = useCallback(
     (change: AppDataChange) =>
-      change.type === 'weight-record' &&
-      change.dateKey >= startDateKey &&
-      change.dateKey <= endDateKey,
+      change.type === 'all' ||
+      (change.type === 'weight-record' &&
+        change.dateKey >= startDateKey &&
+        change.dateKey <= endDateKey),
     [endDateKey, startDateKey],
   );
 

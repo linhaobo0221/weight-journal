@@ -8,7 +8,7 @@ import {
 } from '@/shared/hooks/app-data/useRepositoryQuery';
 
 const shouldReloadSettingsSnapshot = (change: AppDataChange) =>
-  change.type === 'settings' || change.type === 'weight-record';
+  change.type === 'all' || change.type === 'settings' || change.type === 'weight-record';
 
 /** Reads settings and the two weight facts required by the A11 goal-progress card. */
 export function useSettingsSnapshotQuery(): RepositoryQueryResult<AppGoalProgressSnapshot> {

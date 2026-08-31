@@ -228,7 +228,14 @@ export default function SettingsPage() {
           />
         </View>
 
-        <View style={styles.privacyCard}>
+        <Pressable
+          accessibilityLabel={`${t('settings.dataPrivacy')}, ${t('settings.exportDelete')}`}
+          accessibilityRole="button"
+          android_ripple={{ color: colors.controlSubtle }}
+          onPress={() => router.push(routes.dataPrivacy)}
+          style={({ pressed }) => [styles.privacyCard, pressed && styles.privacyCardPressed]}
+          testID="settings.data-privacy.open"
+        >
           <ScriptAwareText fonts={fonts} style={styles.settingLabel} weight="medium">
             {t('settings.dataPrivacy')}
           </ScriptAwareText>
@@ -238,7 +245,7 @@ export default function SettingsPage() {
             </ScriptAwareText>
             <ChevronRightBrandIcon height={9} width={5} />
           </View>
-        </View>
+        </Pressable>
 
         <View style={styles.controlCard}>
           <ScriptAwareText fonts={fonts} style={styles.controlTitle} weight="medium">

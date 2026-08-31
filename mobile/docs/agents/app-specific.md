@@ -111,10 +111,11 @@
 - A06 今日完成态：`mobile/features/today/ui/TodayCompletedOverview.tsx` 负责页面组合；`WeightComparisonSummary.tsx`、`CompletedWeightLog.tsx`、`TomorrowInsightCard.tsx` 分别对应正式 Figma 的对比摘要、紧凑记录与明日饮食卡。两条紧凑记录必须保持 6 × 6 时段语义圆点，同时使用白色可编辑表面、品牌色“编辑 / 編集”与尾部箭头明确可操作；整行均为至少 44 pt 的按钮并提供双平台按压反馈，分别进入 A03 / A05 编辑当前记录。A06 继续复用共通日进度与 Bottom Tab Bar，不创建 A06 route，也不复制导航栏
 - A07 明日建议：`mobile/features/today/pages/TomorrowRecommendationPage.tsx` 负责正式 Figma 的静态摘要、三餐示例、补水与步行建议及免责声明；三餐重复行复用 `MealRecommendationRow.tsx`，页面不绘制 Bottom Tab Bar，也不得在未批准营养规则前加入动态推荐计算
 - A09 趋势：`mobile/features/trends/pages/TrendsPage.tsx` 只负责组合标题、目标展示、周期控件、折线图、三项指标与趋势洞察；`TrendPeriodControl.tsx`、`TrendChartCard.tsx`、`TrendStatsRow.tsx`、`TrendInsightCard.tsx` 分别对应正式 Figma 子结构。周与月必须复用完全相同的组件树、尺寸、颜色、图例、指标卡和洞察卡，只切换周期 ViewModel；不得恢复“年”入口、年度趋势、去年同期折线或同比表格。页面必须继续使用共通 `AppTabScene` 与唯一 `AppTabBar`
-- A11 设置：`mobile/features/settings/pages/SettingsPage.tsx` 负责设置首页；页面继续使用共通 `AppTabScene` 与唯一 `AppTabBar`。目标体重卡必须通过 `useSettingsSnapshotQuery.ts` 从统一 Repository 原子读取设置、首次体重与最近体重，并与 A02 共用 `mobile/shared/utils/calculateGoalWeightProgress.ts`；不得显示 `61.8 kg`、`39%` 或固定宽度进度条。设置或体重写入成功后的失效事件均使 A11 自行重查；目标卡 push A08。晨间与晚间提醒行分别由 `ReminderSettingRow.tsx` 组合“整块时间入口”和独立 `AppSwitch`：点击文字 / 时间区域分别 push `/morning-reminder-time` 与 `/evening-reminder-time`，点击开关通过 `reminderService` 同步系统本地通知与 SQLite 偏好，操作未完成时禁用该开关，关闭不得清除原时间。两个时间页继续由同一 `ReminderTimePage.tsx`、`useReminderTimePage.ts` 和 `TimeWheelPicker.tsx` 组合 A11-1 / A11-2；停稳后显示选中时间，保存时通过同一服务更新已启用排程与 SQLite 后再原生返回；关闭状态保存时间只更新偏好、不申请权限。体重单位行 push `/weight-unit`，由 `WeightUnitPage.tsx` 与 `WeightUnitOptionCard.tsx` 复用正式 A11-3 视觉；选择后同样先保存再返回。不得使用 Context 转发设置、Repository 或通知方法；A11 数据与隐私中的导出和整库删除在对应业务规则与页面获批前仍只作正式 Figma 展示
+- A11 设置：`mobile/features/settings/pages/SettingsPage.tsx` 负责设置首页；页面继续使用共通 `AppTabScene` 与唯一 `AppTabBar`。目标体重卡必须通过 `useSettingsSnapshotQuery.ts` 从统一 Repository 原子读取设置、首次体重与最近体重，并与 A02 共用 `mobile/shared/utils/calculateGoalWeightProgress.ts`；不得显示 `61.8 kg`、`39%` 或固定宽度进度条。设置或体重写入成功后的失效事件均使 A11 自行重查；目标卡 push A08。晨间与晚间提醒行分别由 `ReminderSettingRow.tsx` 组合“整块时间入口”和独立 `AppSwitch`：点击文字 / 时间区域分别 push `/morning-reminder-time` 与 `/evening-reminder-time`，点击开关通过 `reminderService` 同步系统本地通知与 SQLite 偏好，操作未完成时禁用该开关，关闭不得清除原时间。两个时间页继续由同一 `ReminderTimePage.tsx`、`useReminderTimePage.ts` 和 `TimeWheelPicker.tsx` 组合 A11-1 / A11-2；停稳后显示选中时间，保存时通过同一服务更新已启用排程与 SQLite 后再原生返回；关闭状态保存时间只更新偏好、不申请权限。体重单位行 push `/weight-unit`，由 `WeightUnitPage.tsx` 与 `WeightUnitOptionCard.tsx` 复用正式 A11-3 视觉；选择后同样先保存再返回。不得使用 Context 转发设置、Repository 或通知方法。数据与隐私行 push `/data-privacy`；该页只提供已批准的加密 PNG 创建与恢复入口，整库删除仍不得伪造行为
 - A01 首次引导：目标体重、晨间提醒时间、晚间提醒时间与体重单位均为可进入的独立设置入口；提醒行必须把大面积时间入口与独立 `AppSwitch` 分开，避免进入设置时误切开关。时间页与单位页必须复用 A11 的既有 route、页面和 Repository 接口，原生 back 后回到同一个 A01 实例并由设置查询显示最新值；不得复制 A11-1 / A11-2 / A11-3 页面。A01 的提醒开关保持本地暂存，调整开关或进入时间页时不得提前申请通知权限；只有点击“开始记录”且至少一个开关开启时，才由 `reminderService` 一次完成授权、排程与首次引导提交
 - A12 历史：`mobile/features/history/pages/HistoryPage.tsx` 是唯一历史 Tab 页面，默认进入设备当前月份的日历视图，可在日历与月列表之间切换；不得恢复 A13 周列表或在列表中加入周/月切换。`HistoryCalendar.tsx` 使用同趋势语义色的 SVG 圆点表达晨重、晚重与双记录；日期的 36 × 36 内容框必须同时包含 18 pt 日期文字与 4 pt 记录点，二者固定 2 pt 间距，选中边框不得只包住数字或把记录点推到框外。选中日期下方只显示当天数据。`HistoryRecordRow.tsx` 统一承载选中日记录卡和月列表行；有记录的卡片或行使用 SVG 引导箭头并进入 A15，无记录行显示破折号且在空详情设计获批前不得伪造箭头或可操作状态。月列表固定使用 `FlatList`，页面继续复用 `AppTabScene` 与唯一 `AppTabBar`
 - A15 单日详情：`mobile/features/history/pages/HistoryDayDetailPage.tsx` 组合共通 `WeightComparisonSummary.tsx`、`WeightPeriodBadge.tsx` 与历史记录卡；底部必须始终并列显示晨重与晚重两个操作入口，不得因某个时段缺失而隐藏。已有记录显示“编辑”并保留原记录时间，缺失记录显示“记录”并按新记录使用设备当前时间；两者分别 push 对应历史录入 route、复用 A03 / A05 输入页，保存后写入当前所选日期并原生 back 到同一个 A15。晨晚体重数值统一使用 `colors.textPrimary`，时段只由各自徽章与标题表达，不得把品牌绿色解释为晨重好坏。点击“删除当天记录”必须先显示 `HistoryDeleteDialog.tsx` 的 App 内浅色二次确认，不得使用系统 Alert；确认后通过 Repository 一次删除所选日期的晨晚记录，成功后原生返回 A12；取消不写入，失败留在 A15 并复用同一弹层提示，删除未完成期间禁止重复提交
+- 数据与隐私：`mobile/features/data-backup/pages/DataPrivacyPage.tsx` 组合创建和恢复入口；`ExportBackupPage.tsx` 必须先显示口令、二次确认、原图保管规则，再生成包含正式 App Icon 的备份 PNG 预览，保存按钮才申请相册写入权限；`RestoreBackupPage.tsx` 必须经系统图片选择器选图、口令与整图校验、摘要预览和覆盖警告后才允许整库恢复。两页共用 `BackupPassphraseField.tsx` 与 `BackupSummaryCard.tsx`。页面、Hook 与 UI 只能从 feature 根部 `backupImageModule.ts` 导入并调用其公开方法或引用其公开类型 / 常量；`data/encryptedBackupImageModule.ts` 是唯一加密 / 解密编解码边界，只暴露 `encrypt` / `decrypt`，上层不得接触密码学、文件 API、图片选择器、相册 API、SQL、数据库 row 或 `data/*` 实现文件
 
 仅在正式 Figma 和交互要求明确后建立基础组件，不把占位页提升为设计事实源。
 
@@ -146,7 +147,7 @@
 - token 保存：不适用
 - key-value 存储：不使用普通 KV 保存业务数据；少量设置同样由统一 SQLite Repository 保存
 - 结构化离线数据：已批准使用 Expo SDK 57 官方 `expo-sqlite`，完整策略见 `../../../docs/local-data-storage.md`
-- 文件缓存：无
+- 文件缓存：加密备份生成后允许在 App cache 保存一份临时 PNG 供当前导出页预览；生成新备份或页面卸载时尽力删除旧文件。不得缓存口令、派生 key、明文快照或恢复图片副本
 - scoped event / state 方案：页面交互状态保留在页面本地；数据库事实不得放进 React Context，也不得使用 Context 转发 Repository 方法。统一依赖链固定为 `Page → shared / feature-specific query Hook → infra/app-data typed Repository → SQLite implementation`。Root 不持有业务数据；Repository 的轻量失效事件只触发相关页面重查，不携带体重、目标值或记录时间，也不得演变为第二份全局缓存或状态仓库。`app-data` 本身不是产品 feature，禁止恢复 `mobile/features/app-data/`
 - 今天页日期、星期、问候语及体重录入时间显式使用 `expo-localization` 提供的设备日历时区，不申请定位权限、不从界面语言或国家代码推断时区；共通设备时钟由 `mobile/shared/hooks/useCurrentDeviceTime.ts` 维护；问候语分段为 05:00–08:59 早上、09:00–11:59 上午、12:00–13:59 中午、14:00–17:59 下午、18:00–04:59 晚上；页面存续期间定时刷新，并在 App 回到前台时立即校时
 - 今天页晨间、晚间体重入口始终显示可操作的“录入体重”，不按当前时间禁用
@@ -174,7 +175,7 @@
 - edge-to-edge：跟随 Expo 57 默认配置，双端验收后记录
 - StatusBar / system navigation：首版使用深色 StatusBar 内容；最终随页面背景统一
 - safe area 基础壳层：`react-native-safe-area-context`
-- 权限处理：唯一需要用户决定的运行时授权是通知 alert / sound，不申请 badge、定位、相册、健康或其他用户授权。A01 只在点击“开始记录”且有启用提醒时申请；A11 只在用户主动开启提醒时申请。拒绝、撤销、尚未确认或平台不可用时，已完成引导用户的对应开关必须为关闭、取消排程并保留时间；UI 显示说明并允许进入系统设置，启动与回前台核对不得主动弹框
+- 权限处理：用户可见运行时授权包括通知 alert / sound，以及导出页用户点击“保存到系统相册”时的相册 write-only 授权；使用系统图片选择器恢复原图不得预先申请广泛相册读取权限。不申请 badge、定位、健康或其他授权。A01 只在点击“开始记录”且有启用提醒时申请通知；A11 只在用户主动开启提醒时申请通知。拒绝相册写入只报告保存失败并保留当前预览，不影响 SQLite；启动、进入数据页、生成图片和选择恢复图片均不得提前弹出相册写入授权
 - 平台已知差异与 fallback：iOS 使用系统通知授权与每日 calendar trigger，并由系统自动显示当前 App Icon；Android 先建立 `weight-record-reminders` channel，再按系统版本申请 `POST_NOTIFICATIONS` 并使用每日 trigger，通知状态栏 / 卡片使用 `notification-icon.png` 的品牌单色蒙版并由系统按 `#5F7D6F` 着色。`expo-notifications` 会在 Android manifest 声明无弹框的 `RECEIVE_BOOT_COMPLETED`，只用于设备重启后恢复本地排程。首版不申请 Android `SCHEDULE_EXACT_ALARM` 特殊访问权：Expo 在无 exact-alarm 能力时降级为系统 inexact alarm，省电策略下可能由系统小幅延后；不得为追求绝对准点擅自增加特殊权限。两端显示本地化原生应用名、已批准标题 / 正文与默认声音，不设置 badge；Web 视为不可用并保持提醒关闭
 
 ## 12. 性能与渲染 【MUST｜必须遵守】
@@ -193,46 +194,49 @@
 
 ## 13. 测试策略 【MUST｜必须遵守】
 
-- test runner：未选择；不得仅为占位页新增测试依赖
+- test runner：根目录固定使用 `vitest@4.1.11`，配置为 `vitest.config.mts` 的 Node 环境；执行 `npm test`，watch 使用 `npm run test:watch`。Vitest 是仓库级开发工具，不进入 Mobile 运行时依赖或 Expo bundle
 - unit / Hook test：需覆盖记录日切换时间解析、切换前后日期归属、提醒时间 `HH:mm` 解析 / 格式化 / 非法值、本地通知中日文文案、权限状态映射、固定时段 identifier 与 payload 校验、差额计算，以及 `kg / jin / lb` 双向转换、正负差额、中文/日文/其他系统语言可用选项、非中文读取既有 `jin` 时回退 `kg`；A02 / A11 共用目标进度还必须覆盖减重、增重、回退、偏离起点、到达 / 越过目标、起点等于目标、缺少任一事实、百分比四舍五入，以及设置或体重写入后 A11 快照重查；A09 还必须覆盖周一首日 2/14 为 14%、跨月/跨年周仍固定 14 次、闰年二月按 58 次与平年二月按 56 次、上月天数不足 31 日、缺失晨晚记录、单点波动为 `—`、13/14 四舍五入为 93%、可比数据不足、稳定/缓慢/明显/方向冲突分类、断线路径与空图表等边界值
 - component test：工具未确定
 - integration test：需覆盖录入、A06 晨晚记录编辑、A09 周/月点击与横滑切换、短横滑回弹、滑出 / 滑入及 Reduce Motion、A11 目标体重编辑、A01 / A11 晨晚提醒启停、授权允许 / 拒绝 / 撤销、关闭后保留时间、启用态改时替换排程、关闭态改时不申请权限、重启 / 回前台排程核对、通知点击进入 A03 / A05、时间 / 单位入口、A11-1 / A11-2 时间转盘停稳提交、循环边界、Reduce Motion、保存持久化与原生返回、A12 月历/月列表、A12 到 A15，以及 A15 已有时段编辑、缺失时段补录、保存返回、删除取消、确认删除当天晨晚记录、删除失败留页与删除首条记录后目标进度重算；A12 回归必须验证选中边框包含日期和记录点、整月 28–31 行从月末到 1 日、固定表头、纵向滚动可达 1 日、短横滑 spring 回弹、完成横滑与分段点击使用相同滑入滑出、Reduce Motion 即时切换，以及任一横滑不触发详情
 - E2E 工具：未确定
-- native module mock：本地通知自动化测试必须在 service / adapter 边界 mock `expo-notifications`，不得让页面测试直接 mock 原生 API
-- 全局 setup / cleanup：未确定
+- native module mock：本地通知自动化测试必须在 service / adapter 边界 mock `expo-notifications`，不得让页面测试直接 mock 原生 API。加密图片 unit 通过 `mobile/test/mocks/expoCrypto.ts` 将 `expo-crypto` 映射为 Node WebCrypto 的真实 AES-GCM 语义；不得 mock `encryptedBackupImageModule` 自身的编解码、KDF、认证或完整性判断
+- 图片备份测试补充：unit 必须覆盖快照序列化 / 非法值、口令边界、PNG 嵌入往返、错误口令、密文位翻转、嵌入区外像素变化、尺寸 / 格式变化、记录上限与事务恢复失败回滚；integration 必须覆盖未保存口令、生成预览、仅点击保存才申请 write-only 权限、拒绝权限仍保留预览、选择取消、验证摘要、覆盖确认、恢复后全局重查、提醒核对警告及新旧数据不混合。测试在公开 `backupImageModule` / media adapter 边界 mock Expo Crypto、FileSystem、ImagePicker 与 MediaLibrary，不得让页面直接 mock 原生 API
+- 全局 setup / cleanup：当前无全局 setup；Vitest 每个 test 自动 reset / restore mock，测试自行清理临时字节、timer、listener 与文件
 - 测试文件 include 规则：与被测文件相邻，`*.test.ts(x)`
 - 测试 ID 命名：`<feature>.<control>.<action-or-state>`
 - coverage 策略：优先保护业务 invariant，不设无依据的全局百分比
 - flaky test 处理：禁止重跑掩盖；记录并修复根因
 - iOS / Android 验收矩阵：发布前建立
-- CI required checks：当前未建立
+- CI required checks：`npm run ci` 依次执行 Biome CI、Vitest unit 与 TypeScript typecheck
 
 ## 14. 安全与隐私 【MUST｜必须遵守】
 
 - 数据分类与敏感字段清单：产品方已明确将体重、目标体重、记录时间和趋势按普通本地个人数据处理，不作为 secret；若增加账号、云同步、共享、医疗用途或合规要求，必须重新评审并提高保护等级
 - Auth / session contract：当前无 Auth
 - protected storage：当前无 secret
-- 普通 KV / database / file cache：已批准普通 SQLite，不增加应用层加密；备份、保留、删除与模块边界见 `../../../docs/local-data-storage.md`
+- 普通 KV / database / file cache：运行中数据库继续使用普通 SQLite；只有用户主动生成的可携带 PNG 备份使用口令加密，临时 PNG 只存在 App cache。详细格式、清理、保留、恢复与模块边界见 `../../../docs/local-data-storage.md`
 - API base URL 与允许的 origin：无
 - 开发 HTTP 例外：无
 - deep link / universal link allowlist：无
 - WebView 策略：禁止，除非后续单独批准 origin 与限制
-- 权限清单与申请时机：用户可见授权只有 iOS 通知 alert / sound 与 Android `POST_NOTIFICATIONS`；A01 在用户点击“开始记录”且至少一个提醒开启时申请，A11 在用户主动开启某提醒时申请。Android library manifest 另含无用户弹框的 `RECEIVE_BOOT_COMPLETED`，只允许用于重启后恢复已批准排程。启动、回前台、关闭提醒和关闭状态修改时间均不得弹出权限框
-- logging / analytics / crash redaction：不得记录体重值、目标体重或完整健康记录
+- 权限清单与申请时机：用户可见授权包括 iOS 通知 alert / sound、Android `POST_NOTIFICATIONS`，以及点击保存备份图片时的相册 write-only 授权。图片恢复使用系统选择器，不主动申请相册全库读取权限。Android library manifest 另含无用户弹框的 `RECEIVE_BOOT_COMPLETED` 和 Expo 图片模块所需的兼容声明；不得扩大为后台读取或上传。启动、回前台、进入数据页、生成图片、关闭提醒和关闭状态修改时间均不得弹出无关权限框
+- logging / analytics / crash redaction：不得记录体重值、目标体重、完整健康记录、备份明文、口令、salt、nonce、派生 key 或密文
 - 第三方 SDK 数据范围与 consent：`expo-notifications` 仅用于设备本地排程，不获取 Push Token、不调用 Expo Push Service 或业务服务；通知 payload 只能包含固定类型标记与晨 / 晚时段，不含体重、目标、日期、时间、设备或用户标识
-- logout / account switch / deletion 清理：无账号；A15 已批准按所选记录日删除全部晨晚记录，设置页整库删除与导出策略仍未确定
-- backup / device migration / biometric：SQLite 跟随操作系统 App 沙盒与设备备份策略；首版无自建迁移或生物识别门控
+- logout / account switch / deletion 清理：无账号；A15 已批准按所选记录日删除全部晨晚记录，设置页整库删除策略仍未确定。恢复备份是经摘要与覆盖警告确认后的事务性整库替换
+- backup / device migration / biometric：SQLite 跟随操作系统 App 沙盒与设备备份策略；用户可主动用加密 PNG 迁移逻辑数据，首版无自动云同步或生物识别门控
 - OWASP MASVS 适用范围或其他安全基线：以共通规约为最低线，存储实现时做专项评审
 
 ## 15. 依赖约束 【MUST｜必须遵守】
 
 - 允许的 UI / animation / gesture package：仅当前 `package.json` 已声明内容；是否继续使用模板依赖需随正式 UI 评审
-- 允许的 native module：当前 `package.json` 中的 Expo 模块，以及已明确批准用于本地结构化数据的 `expo-sqlite` 和用于纯设备端每日提醒的 `expo-notifications`；不得据此引入远程 Push、Push Token 或通知服务端
+- 允许的 native module：当前 `package.json` 中的 Expo 模块；其中 `expo-sqlite` 用于本地结构化数据，`expo-notifications` 用于纯设备端每日提醒，`expo-crypto`、`expo-file-system`、`expo-asset`、`expo-image-picker` 与 `expo-media-library` 只用于已批准的本机加密图片备份流程。不得据此引入远程 Push、后台媒体扫描、数据上传或通知服务端
+- 允许的图片备份纯 JS package：固定使用 `@noble/hashes@2.4.0` 提供 Argon2id / SHA-256 与 `fast-png@8.0.0` 提供无原生依赖的 PNG 像素 codec；不得在未重新评审格式兼容性前升级、替换 KDF / cipher 或改变载体像素规则
 - 新依赖审批方式：先说明需求、替代方案、Expo 兼容性、原生影响和回滚成本，再获得明确批准
 - workspace dependency 规则：所有 mobile 运行时依赖必须声明在 `mobile/package.json`
-- 仓库级工具规则：Biome 等跨 workspace 开发工具声明在根目录 `devDependencies`，不得在各 workspace 重复安装
+- 仓库级工具规则：Biome 与 Vitest 等跨 workspace 开发工具声明在根目录 `devDependencies`，不得在各 workspace 重复安装；Mobile 测试可以导入 Vitest API，业务运行时代码不得依赖它
 - Mobile 规约依赖：`@linhaobo0221/react-native-code-rules` 只声明在 `mobile/package.json` 的 `devDependencies`；npm 的物理 hoist 不改变其 workspace 所有权
 - Expo config plugin 规则：`expo-notifications` plugin 已批准，使用 Android 单色通知图标、品牌色与默认 channel；该变更影响 iOS / Android 原生构建与 EAS cache，安装或修改后必须重建 development / production binary。回滚时同时移除 plugin、运行时依赖、adapter / service 与原生 build，不得只删除页面调用
+- Expo config plugin 规则：`expo-image-picker` 与 `expo-media-library` plugin 已批准；前者禁用 camera / microphone 权限，只用于系统图片选择器，后者不声明 Android 13 的 photo / video / audio granular read permission，只在用户点击保存时请求 write-only 能力。iOS 选择和保存用途文案必须在中文 / 日文本地化文件中维护；plugin、权限或用途文案变化后必须重建原生 binary
 
 ## 16. Figma 工作流 【MUST｜必须遵守】
 
@@ -311,3 +315,4 @@ npm run android
 - A09“周 / 月”分段控件与 A12“日历 / 列表”分段控件统一颜色状态、点击切换和横滑手势：容器使用 `colors.switchOff`，选中背景使用 `colors.controlSubtle`，文字使用 `colors.brand` / `colors.textSecondary`；下方内容共同复用跟手、回弹、150ms 滑出与 220ms 滑入。A09 不改变已有尺寸与字体层级。本次修正不要求同步写回 Figma。
 - A15 晨重数值不采用节点 `121:1977` / `167:1317` 中的品牌绿色，改为与晚重一致的 `colors.textPrimary`；晨晚已经由太阳 / 月亮徽章和标题表达，数值颜色不再产生好坏暗示。本次修正不要求同步写回 Figma。
 - A15 原节点只显示“删除当天记录”文字，未定义确认与失败态；产品方已批准使用 App 内浅色自定义弹层，确认删除所选日晨晚两条记录并返回 A12，取消不修改、失败留页并复用同一弹层提示。弹层固定使用浅色 surface、24 pt 圆角、品牌弱色取消按钮与珊瑚色删除按钮，不跟随系统 Alert 变成深灰面板。本交互补充不要求同步写回 Figma。
+- 数据与隐私的创建 / 恢复页面尚无 Figma 节点；产品方已在会话中批准按现有 App 浅色视觉体系直接实现，不要求本次写回 Figma。入口、卡片、输入框、按钮、警告、预览和成功态只复用既有 `colors`、`AppBackHeader`、`AppButton` 与双语字体，不新增 Design Token。生成图固定包含正式 App Icon；导出页必须完整说明保留原始 PNG / 修改文件名 / 移动位置可用，以及编辑、裁剪、截图、格式转换和微信 / LINE 普通图片压缩会失效。

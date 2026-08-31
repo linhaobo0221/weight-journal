@@ -1,6 +1,8 @@
 {
   "ios": {
-    "CFBundleDisplayName": "軽衡"
+    "CFBundleDisplayName": "軽衡",
+    "NSPhotoLibraryAddUsageDescription": "作成した暗号化バックアップ画像を写真ライブラリに保存するために使用します。",
+    "NSPhotoLibraryUsageDescription": "軽衡が作成した暗号化バックアップ画像を選択し、データを復元するために使用します。"
   },
   "android": {
     "app_name": "軽衡"

@@ -17,12 +17,15 @@
     "format:check": "biome format .",
     "check": "biome check .",
     "check:write": "biome check --write .",
-    "ci": "biome ci .",
+    "ci": "biome ci . && npm test && npm run typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "expo:doctor": "npm exec --workspace mobile -- expo-doctor",
     "expo:config": "npm exec --workspace mobile -- expo config --type public"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.11"
+    "@biomejs/biome": "2.5.11",
+    "vitest": "4.1.11"
   }
 }

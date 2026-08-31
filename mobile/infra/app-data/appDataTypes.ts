@@ -42,12 +42,29 @@ export type AppGoalProgressSnapshot = {
   settings: AppSettings;
 };
 
+/** Logical app facts used by the encrypted image backup flow. */
+export type AppBackupRecord = {
+  dateKey: string;
+  period: AppWeightPeriod;
+  recordedAt: Date;
+  weight: string;
+};
+
+/** A complete, SQLite-independent snapshot that can be validated before restore. */
+export type AppBackupSnapshot = {
+  settings: AppSettings;
+  weightRecords: readonly AppBackupRecord[];
+};
+
 export type AppDateRange = {
   endDateKey: string;
   startDateKey: string;
 };
 
 export type AppDataChange =
+  | {
+      type: 'all';
+    }
   | {
       type: 'settings';
     }

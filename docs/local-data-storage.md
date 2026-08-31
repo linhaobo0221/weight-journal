@@ -8,8 +8,8 @@
 - 使用 Expo SDK 57 官方 `expo-notifications` 创建晨间与晚间系统级本地通知；不使用 Expo Push Service、远程 Push、Push Token 或业务服务器。
 - 数据只保存在当前设备，不上传服务器，不发送给 Analytics、Crash reporting 或其他第三方 SDK。
 - 当前不增加应用层数据库加密。此决定基于产品方已明确将体重数据视为普通本地个人数据；若未来增加账号、云同步、共享、医疗用途或合规要求，必须重新进行数据分类和存储评审。
-- 数据库跟随操作系统的 App 沙盒与设备备份策略；首版不自行实现云备份、导入或跨设备同步。
-- 数据保留到用户卸载 App、清除 App 数据，或用户在 A15 经二次确认删除对应记录日为止。A15 单日删除同时移除所选日晨重与晚重；当前设置页的整库删除入口仍不得伪造删除行为。
+- 数据库跟随操作系统的 App 沙盒与设备备份策略；App 另提供用户主动触发的加密 PNG 逻辑备份与恢复，不提供云同步、后台上传或自动跨设备同步。
+- 数据保留到用户卸载 App、清除 App 数据，或用户在 A15 经二次确认删除对应记录日为止。A15 单日删除同时移除所选日晨重与晚重；当前设置页的整库删除入口仍不得伪造删除行为。恢复已验证的备份属于用户明确确认的整库替换，不等同于整库删除入口。
 
 ## 2. 模块边界 【MUST｜必须遵守】
 
@@ -72,6 +72,7 @@ A02 与 A11 设置页目标卡共用同一目标进度派生，不新增起始�
 - A15 删除必须先等待 SQLite 删除成功，再返回历史页；同一操作只允许执行一次。删除成功后发布所选 `dateKey` 的体重记录失效事件，使历史、今天、趋势与设置页按各自查询范围重算。起始体重仍从现存记录中最早的 `recorded_at` 派生，因此删除原首条记录后自然切换到下一条，记录全部删除后回到无进度状态。
 - 禁止把体重值、目标体重、完整记录时间或数据库 row 写入 route params、日志和埋点。
 - 日期与 `recordedAt` 在 Repository 边界进行验证和复制，不把可变 `Date` 实例或未经验证的数据库字符串直接暴露给页面。
+- 加密图片恢复必须先完整验证并构造 SQLite 无关的 `AppBackupSnapshot`，再调用 Repository 的单一恢复方法；该方法在一个事务内清空并重建设置与记录，成功后只发布不含业务值的全局失效事件。任何验证、解密或事务错误都不得发布成功事件，也不得留下部分恢复的数据。
 
 ## 7. 本地通知派生状态 【MUST｜必须遵守】
 
@@ -90,7 +91,18 @@ A02 与 A11 设置页目标卡共用同一目标进度派生，不新增起始�
 - Repository 接口不得暴露 `SQLiteDatabase`、statement、row、transaction 或 SQLite 专属错误类型。
 - 新增字段或查询时，先扩展领域接口与 migration，再由页面专属 Hook 使用；禁止为赶页面进度在调用处临时写 SQL。
 
-## 9. 开发期数据库检查 【MUST｜必须遵守】
+## 9. 加密图片备份与恢复 【MUST｜必须遵守】
+
+- 备份保存版本化的逻辑领域快照，不复制 SQLite 主文件、WAL、表结构或 SQL。当前快照只包含 `AppSettings` 和经过规范化的全部晨晚体重记录；趋势、进度、洞察和图表坐标仍在恢复后从事实重新派生。
+- 加密格式固定为 Argon2id 派生 256-bit key（随机 16-byte salt、19 MiB memory、2 iterations、parallelism 1）和 AES-256-GCM（随机 12-byte nonce、16-byte tag）。该 KDF 参数采用 OWASP 当前最低推荐配置，并已在 Expo Go / Hermes 移动端路径验证；版本、算法参数、密文长度与 salt 位于认证 header，header 同时作为 GCM additional authenticated data。不得把口令、派生 key 或明文快照写入文件、SQLite、日志、Analytics 或 Crash reporting。
+- 图片载体固定为 App 生成的 1024 × 1365 RGBA PNG，画面包含正式 `mobile/assets/images/icon.png`、品牌信息、备份时间和保留原图提示。密文以 RGB least-significant-bit 方式嵌入；加密文档还保存对“尺寸 + 屏蔽嵌入位后的全部像素”的 SHA-256 摘要，因此嵌入区和其余像素都必须通过完整性校验。
+- 修改文件名、相册位置或不改变像素的文件元数据不影响恢复。裁剪、旋转、滤镜、标注、截图、重采样、格式转换和社交软件图片压缩会改变尺寸或像素，必须拒绝恢复。产品不承诺经过微信 / LINE 普通图片链路后仍可恢复；只能通过原图或文件方式传输。
+- 导出使用至少 12、最多 128 个 Unicode 字符的口令，并要求二次输入一致。口令只在当前生成 / 验证操作的内存中使用；成功后页面立即清空输入。UI 不提供找回或重置口令，因为 App 从未保存口令。
+- 生成后的 PNG 先写入 App cache 供页面预览；离开页面或生成新备份时尽力删除旧 cache 文件。只有用户点击保存按钮后才调用系统相册写入接口并申请 write-only 权限。选择恢复图片使用系统图片选择器，不为浏览整个相册申请广泛读取权限。
+- 恢复先限制文件大小、PNG 类型、固定尺寸和格式版本，再执行 KDF；口令错误、密文损坏或嵌入像素被改动不得泄露更细的认证原因。验证成功后展示摘要和覆盖警告，只有二次确认才调用 Repository。恢复事务成功后重新协调本地提醒；提醒协调失败不得回滚已经完整提交的数据，但必须向用户显示提醒需重新确认的警告。
+- `mobile/features/data-backup/backupImageModule.ts` 是页面、Hook 与 UI 唯一允许依赖的备份公开模块；上层只调用它暴露的生成、验证、恢复、选择、保存、清理、口令校验和错误判定方法，所需类型与口令长度常量也只从该公开模块导入。`mobile/features/data-backup/data/encryptedBackupImageModule.ts` 是逻辑快照与加密 PNG 之间唯一的编解码边界，只暴露 `encrypt` / `decrypt`，其密码学、文档、载体与 PNG helper 均为实现细节。只有 `sqliteAppDataRepository.ts` 可以为导出 / 恢复编写 SQL，图片模块不得导入 `expo-sqlite`。
+
+## 10. 开发期数据库检查 【MUST｜必须遵守】
 
 - 当前数据库名固定为 `weight-journal.db`。Expo SQLite 默认目录在 iOS 为 App Data Container 的 `Documents/SQLite`，Android 为 App 私有目录 `files/SQLite`。
 - Development 模式下 `openDatabaseAsync` 会把当前连接注册到 Expo SQLite Database Inspector，可优先用 Expo DevTools 做临时只读检查；需要 DataGrip 的完整 SQL 浏览能力时再导出文件快照。

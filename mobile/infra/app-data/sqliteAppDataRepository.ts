@@ -1,6 +1,8 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
 import type {
+  AppBackupRecord,
+  AppBackupSnapshot,
   AppDateRange,
   AppDayRecords,
   AppReminderPeriod,
@@ -66,6 +68,10 @@ const DELETE_DAY_RECORDS_SQL = `
   WHERE recording_date = ?
 `;
 
+const DELETE_ALL_WEIGHT_RECORDS_SQL = 'DELETE FROM weight_records';
+const DELETE_ALL_SETTINGS_SQL = 'DELETE FROM app_settings';
+const MAX_BACKUP_WEIGHT_RECORDS = 10_000;
+
 type SettingRow = {
   key: string;
   value: string;
@@ -121,6 +127,67 @@ function copyWeightRecord(record: AppWeightRecord): AppWeightRecord {
   return {
     recordedAt: new Date(record.recordedAt.getTime()),
     weight: normalizeWeight(record.weight),
+  };
+}
+
+function copyBackupRecord(record: AppBackupRecord): AppBackupRecord {
+  assertRecordingDateKey(record.dateKey);
+
+  if (!isWeightPeriod(record.period)) {
+    throw new Error('Invalid backup weight period');
+  }
+
+  const copiedRecord = copyWeightRecord(record);
+
+  return {
+    dateKey: record.dateKey,
+    period: record.period,
+    recordedAt: copiedRecord.recordedAt,
+    weight: copiedRecord.weight,
+  };
+}
+
+function copyBackupSettings(settings: AppSettings): AppSettings {
+  if (
+    typeof settings.eveningReminderEnabled !== 'boolean' ||
+    typeof settings.morningReminderEnabled !== 'boolean' ||
+    typeof settings.onboardingCompleted !== 'boolean'
+  ) {
+    throw new Error('Invalid backup settings');
+  }
+
+  return {
+    eveningReminderEnabled: settings.eveningReminderEnabled,
+    eveningReminderTime: normalizeReminderTime(settings.eveningReminderTime),
+    morningReminderEnabled: settings.morningReminderEnabled,
+    morningReminderTime: normalizeReminderTime(settings.morningReminderTime),
+    onboardingCompleted: settings.onboardingCompleted,
+    targetWeight: settings.targetWeight === null ? null : normalizeWeight(settings.targetWeight),
+    weightUnit: normalizeWeightUnit(settings.weightUnit),
+  };
+}
+
+function copyBackupSnapshot(snapshot: AppBackupSnapshot): AppBackupSnapshot {
+  if (snapshot.weightRecords.length > MAX_BACKUP_WEIGHT_RECORDS) {
+    throw new Error('Backup contains too many weight records');
+  }
+
+  const uniqueRecordKeys = new Set<string>();
+  const weightRecords = snapshot.weightRecords.map((record) => {
+    const copiedRecord = copyBackupRecord(record);
+    const recordKey = `${copiedRecord.dateKey}:${copiedRecord.period}`;
+
+    if (uniqueRecordKeys.has(recordKey)) {
+      throw new Error('Backup contains duplicate weight records');
+    }
+
+    uniqueRecordKeys.add(recordKey);
+    return copiedRecord;
+  });
+
+  return {
+    settings: copyBackupSettings(snapshot.settings),
+    weightRecords,
   };
 }
 
@@ -279,6 +346,31 @@ async function readDateRangeRecords(
   return [...recordsByDate.values()];
 }
 
+async function readAllWeightRecords(database: SQLiteDatabase): Promise<readonly AppBackupRecord[]> {
+  const rows = await database.getAllAsync<WeightRecordRow>(`
+    SELECT recording_date, period, weight, recorded_at
+    FROM weight_records
+    ORDER BY recording_date ASC, period ASC
+  `);
+
+  return rows.map((row) => {
+    assertRecordingDateKey(row.recording_date);
+
+    if (!isWeightPeriod(row.period)) {
+      throw new Error('Stored weight record has an invalid period');
+    }
+
+    const record = parseWeightRecordRow(row);
+
+    return {
+      dateKey: row.recording_date,
+      period: row.period,
+      recordedAt: record.recordedAt,
+      weight: record.weight,
+    };
+  });
+}
+
 async function readLatestWeightRecord(database: SQLiteDatabase): Promise<AppWeightRecord | null> {
   const row = await database.getFirstAsync<WeightRecordRow>(`
     SELECT recording_date, period, weight, recorded_at
@@ -410,6 +502,17 @@ export function createSqliteAppDataRepository() {
       });
     },
 
+    loadBackupSnapshot() {
+      return runSerially(async () => {
+        const database = await getDatabase();
+
+        return {
+          settings: await readSettings(database),
+          weightRecords: await readAllWeightRecords(database),
+        };
+      });
+    },
+
     loadDateRangeRecords(range: AppDateRange) {
       assertRecordingDateKey(range.startDateKey);
       assertRecordingDateKey(range.endDateKey);
@@ -467,6 +570,69 @@ export function createSqliteAppDataRepository() {
           previousEveningRecord: previousDayRecords?.eveningRecord ?? null,
           settings,
         };
+      });
+    },
+
+    restoreBackupSnapshot(snapshot: AppBackupSnapshot) {
+      const copiedSnapshot = copyBackupSnapshot(snapshot);
+
+      return runSerially(async () => {
+        const database = await getDatabase();
+
+        await database.withTransactionAsync(async () => {
+          await database.execAsync(DELETE_ALL_WEIGHT_RECORDS_SQL);
+          await database.execAsync(DELETE_ALL_SETTINGS_SQL);
+
+          await writeSetting(
+            database,
+            SETTING_KEYS.eveningReminderEnabled,
+            copiedSnapshot.settings.eveningReminderEnabled ? '1' : '0',
+          );
+          await writeSetting(
+            database,
+            SETTING_KEYS.eveningReminderTime,
+            copiedSnapshot.settings.eveningReminderTime,
+          );
+          await writeSetting(
+            database,
+            SETTING_KEYS.morningReminderEnabled,
+            copiedSnapshot.settings.morningReminderEnabled ? '1' : '0',
+          );
+          await writeSetting(
+            database,
+            SETTING_KEYS.morningReminderTime,
+            copiedSnapshot.settings.morningReminderTime,
+          );
+          await writeSetting(
+            database,
+            SETTING_KEYS.onboardingCompleted,
+            copiedSnapshot.settings.onboardingCompleted ? '1' : '0',
+          );
+          await writeSetting(database, SETTING_KEYS.weightUnit, copiedSnapshot.settings.weightUnit);
+
+          if (copiedSnapshot.settings.targetWeight !== null) {
+            await writeSetting(
+              database,
+              SETTING_KEYS.targetWeight,
+              copiedSnapshot.settings.targetWeight,
+            );
+          }
+
+          const statement = await database.prepareAsync(UPSERT_WEIGHT_RECORD_SQL);
+
+          try {
+            for (const record of copiedSnapshot.weightRecords) {
+              await statement.executeAsync([
+                record.dateKey,
+                record.period,
+                record.weight,
+                record.recordedAt.toISOString(),
+              ]);
+            }
+          } finally {
+            await statement.finalizeAsync();
+          }
+        });
       });
     },
 

@@ -9,7 +9,8 @@ import { type RepositoryQueryResult, useRepositoryQuery } from './useRepositoryQ
 export function useAppDayRecordsQuery(dateKey: string): RepositoryQueryResult<AppDayRecords> {
   const load = useCallback(() => appDataRepository.loadDayRecords(dateKey), [dateKey]);
   const shouldReload = useCallback(
-    (change: AppDataChange) => change.type === 'weight-record' && change.dateKey === dateKey,
+    (change: AppDataChange) =>
+      change.type === 'all' || (change.type === 'weight-record' && change.dateKey === dateKey),
     [dateKey],
   );
 

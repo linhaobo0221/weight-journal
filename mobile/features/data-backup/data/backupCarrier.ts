@@ -1,0 +1,410 @@
+import { sha256 } from '@noble/hashes/sha2.js';
+import { bytesToHex } from '@noble/hashes/utils.js';
+
+import { BackupError } from './backupTypes';
+import { decodePng, encodePng, hasPngSignature } from './reactNativePngCodec';
+
+export const BACKUP_CARRIER_WIDTH = 1024;
+export const BACKUP_CARRIER_HEIGHT = 1365;
+
+const LENGTH_PREFIX_BYTES = 4;
+const CHANNELS = 4;
+const EMBEDDED_CHANNELS_PER_PIXEL = 3;
+const MAX_ENVELOPE_BYTES = 500_000;
+
+type RgbColor = readonly [number, number, number];
+
+const COLORS = {
+  action: [242, 140, 58] as RgbColor,
+  background: [250, 250, 247] as RgbColor,
+  brand: [95, 125, 111] as RgbColor,
+  brandSubtle: [232, 240, 236] as RgbColor,
+  surface: [255, 255, 255] as RgbColor,
+  text: [26, 26, 26] as RgbColor,
+  textSecondary: [138, 134, 128] as RgbColor,
+};
+
+const GLYPHS: Readonly<Record<string, readonly string[]>> = {
+  ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000'],
+  '-': ['00000', '00000', '00000', '11111', '00000', '00000', '00000'],
+  ':': ['00000', '00100', '00100', '00000', '00100', '00100', '00000'],
+  '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
+  '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+  '2': ['01110', '10001', '00001', '00010', '00100', '01000', '11111'],
+  '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
+  '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+  '5': ['11111', '10000', '10000', '11110', '00001', '00001', '11110'],
+  '6': ['01110', '10000', '10000', '11110', '10001', '10001', '01110'],
+  '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+  '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+  '9': ['01110', '10001', '10001', '01111', '00001', '00001', '01110'],
+  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+  C: ['01111', '10000', '10000', '10000', '10000', '10000', '01111'],
+  D: ['11110', '10001', '10001', '10001', '10001', '10001', '11110'],
+  E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+  G: ['01111', '10000', '10000', '10111', '10001', '10001', '01110'],
+  H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+  I: ['11111', '00100', '00100', '00100', '00100', '00100', '11111'],
+  J: ['00111', '00010', '00010', '00010', '10010', '10010', '01100'],
+  K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+  L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
+  O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+  P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+  R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+  T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+  U: ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
+  W: ['10001', '10001', '10001', '10101', '10101', '11011', '10001'],
+  Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'],
+};
+
+function setPixel(
+  pixels: Uint8Array,
+  width: number,
+  x: number,
+  y: number,
+  color: RgbColor,
+  alpha = 255,
+): void {
+  if (x < 0 || x >= width || y < 0 || y >= BACKUP_CARRIER_HEIGHT) {
+    return;
+  }
+
+  const offset = (y * width + x) * CHANNELS;
+
+  if (alpha === 255) {
+    pixels[offset] = color[0];
+    pixels[offset + 1] = color[1];
+    pixels[offset + 2] = color[2];
+    pixels[offset + 3] = 255;
+    return;
+  }
+
+  const sourceAlpha = alpha / 255;
+  pixels[offset] = Math.round(color[0] * sourceAlpha + pixels[offset] * (1 - sourceAlpha));
+  pixels[offset + 1] = Math.round(color[1] * sourceAlpha + pixels[offset + 1] * (1 - sourceAlpha));
+  pixels[offset + 2] = Math.round(color[2] * sourceAlpha + pixels[offset + 2] * (1 - sourceAlpha));
+  pixels[offset + 3] = 255;
+}
+
+function fill(pixels: Uint8Array, color: RgbColor): void {
+  for (let offset = 0; offset < pixels.length; offset += CHANNELS) {
+    pixels[offset] = color[0];
+    pixels[offset + 1] = color[1];
+    pixels[offset + 2] = color[2];
+    pixels[offset + 3] = 255;
+  }
+}
+
+function fillRoundedRectangle(
+  pixels: Uint8Array,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+  color: RgbColor,
+): void {
+  const right = x + width;
+  const bottom = y + height;
+  const radiusSquared = radius * radius;
+
+  for (let currentY = y; currentY < bottom; currentY += 1) {
+    for (let currentX = x; currentX < right; currentX += 1) {
+      const nearestX = Math.max(x + radius, Math.min(currentX, right - radius - 1));
+      const nearestY = Math.max(y + radius, Math.min(currentY, bottom - radius - 1));
+      const deltaX = currentX - nearestX;
+      const deltaY = currentY - nearestY;
+
+      if (deltaX * deltaX + deltaY * deltaY <= radiusSquared) {
+        setPixel(pixels, BACKUP_CARRIER_WIDTH, currentX, currentY, color);
+      }
+    }
+  }
+}
+
+function getSourcePixel(
+  source: Uint8Array,
+  sourceChannels: number,
+  sourceWidth: number,
+  x: number,
+  y: number,
+): readonly [number, number, number, number] {
+  const offset = (y * sourceWidth + x) * sourceChannels;
+
+  if (sourceChannels === 4) {
+    return [source[offset], source[offset + 1], source[offset + 2], source[offset + 3]];
+  }
+
+  if (sourceChannels === 3) {
+    return [source[offset], source[offset + 1], source[offset + 2], 255];
+  }
+
+  throw new BackupError('generation-failed');
+}
+
+function drawImage(
+  pixels: Uint8Array,
+  iconPngBytes: Uint8Array,
+  destinationX: number,
+  destinationY: number,
+  destinationSize: number,
+): void {
+  let icon: ReturnType<typeof decodePng>;
+
+  try {
+    icon = decodePng(iconPngBytes, { checkCrc: true });
+  } catch (error: unknown) {
+    throw new BackupError('generation-failed', { cause: error });
+  }
+
+  if (
+    icon.depth !== 8 ||
+    (icon.channels !== 3 && icon.channels !== 4) ||
+    !(icon.data instanceof Uint8Array || icon.data instanceof Uint8ClampedArray)
+  ) {
+    throw new BackupError('generation-failed');
+  }
+
+  const iconPixels = new Uint8Array(icon.data);
+
+  for (let y = 0; y < destinationSize; y += 1) {
+    const sourceY = Math.min(icon.height - 1, Math.floor((y / destinationSize) * icon.height));
+
+    for (let x = 0; x < destinationSize; x += 1) {
+      const sourceX = Math.min(icon.width - 1, Math.floor((x / destinationSize) * icon.width));
+      const [red, green, blue, alpha] = getSourcePixel(
+        iconPixels,
+        icon.channels,
+        icon.width,
+        sourceX,
+        sourceY,
+      );
+      setPixel(
+        pixels,
+        BACKUP_CARRIER_WIDTH,
+        destinationX + x,
+        destinationY + y,
+        [red, green, blue],
+        alpha,
+      );
+    }
+  }
+}
+
+function getTextWidth(text: string, scale: number): number {
+  return Math.max(0, text.length * 6 * scale - scale);
+}
+
+function drawText(
+  pixels: Uint8Array,
+  text: string,
+  centerX: number,
+  top: number,
+  scale: number,
+  color: RgbColor,
+): void {
+  const normalizedText = text.toUpperCase();
+  let cursorX = Math.round(centerX - getTextWidth(normalizedText, scale) / 2);
+
+  for (const character of normalizedText) {
+    const glyph = GLYPHS[character];
+
+    if (!glyph) {
+      throw new BackupError('generation-failed');
+    }
+
+    glyph.forEach((row, rowIndex) => {
+      for (let columnIndex = 0; columnIndex < row.length; columnIndex += 1) {
+        if (row[columnIndex] !== '1') {
+          continue;
+        }
+
+        const pixelX = cursorX + columnIndex * scale;
+        const pixelY = top + rowIndex * scale;
+
+        for (let offsetY = 0; offsetY < scale; offsetY += 1) {
+          for (let offsetX = 0; offsetX < scale; offsetX += 1) {
+            setPixel(pixels, BACKUP_CARRIER_WIDTH, pixelX + offsetX, pixelY + offsetY, color);
+          }
+        }
+      }
+    });
+
+    cursorX += 6 * scale;
+  }
+}
+
+function formatCarrierDate(exportedAt: Date): string {
+  const year = exportedAt.getFullYear().toString().padStart(4, '0');
+  const month = (exportedAt.getMonth() + 1).toString().padStart(2, '0');
+  const day = exportedAt.getDate().toString().padStart(2, '0');
+  const hour = exportedAt.getHours().toString().padStart(2, '0');
+  const minute = exportedAt.getMinutes().toString().padStart(2, '0');
+  return `${year}-${month}-${day} ${hour}:${minute}`;
+}
+
+function getCarrierSlotOffset(slotIndex: number): number {
+  const pixelIndex = Math.floor(slotIndex / EMBEDDED_CHANNELS_PER_PIXEL);
+  const channelIndex = slotIndex % EMBEDDED_CHANNELS_PER_PIXEL;
+  return pixelIndex * CHANNELS + channelIndex;
+}
+
+function getCarrierCapacityBytes(pixels: Uint8Array): number {
+  const availableBits = (pixels.length / CHANNELS) * EMBEDDED_CHANNELS_PER_PIXEL;
+  return Math.floor(availableBits / 8) - LENGTH_PREFIX_BYTES;
+}
+
+function writeEmbeddedBytes(pixels: Uint8Array, bytes: Uint8Array): void {
+  for (let bitIndex = 0; bitIndex < bytes.length * 8; bitIndex += 1) {
+    const sourceByte = bytes[Math.floor(bitIndex / 8)];
+    const sourceBit = (sourceByte >> (7 - (bitIndex % 8))) & 1;
+    const carrierOffset = getCarrierSlotOffset(bitIndex);
+    pixels[carrierOffset] = (pixels[carrierOffset] & 0xfe) | sourceBit;
+  }
+}
+
+function readEmbeddedBytes(pixels: Uint8Array, byteLength: number): Uint8Array {
+  const bytes = new Uint8Array(byteLength);
+
+  for (let bitIndex = 0; bitIndex < byteLength * 8; bitIndex += 1) {
+    const carrierOffset = getCarrierSlotOffset(bitIndex);
+    const carrierBit = pixels[carrierOffset] & 1;
+    const outputByteIndex = Math.floor(bitIndex / 8);
+    bytes[outputByteIndex] |= carrierBit << (7 - (bitIndex % 8));
+  }
+
+  return bytes;
+}
+
+function encodeEnvelopeLength(length: number): Uint8Array {
+  const bytes = new Uint8Array(LENGTH_PREFIX_BYTES);
+  new DataView(bytes.buffer).setUint32(0, length, false);
+  return bytes;
+}
+
+export function createCarrierPixels(iconPngBytes: Uint8Array, exportedAt: Date): Uint8Array {
+  const pixels = new Uint8Array(BACKUP_CARRIER_WIDTH * BACKUP_CARRIER_HEIGHT * CHANNELS);
+  fill(pixels, COLORS.background);
+
+  fillRoundedRectangle(pixels, 72, 72, 880, 700, 48, COLORS.brandSubtle);
+  drawImage(pixels, iconPngBytes, 384, 145, 256);
+  drawText(pixels, 'WEIGHT JOURNAL', BACKUP_CARRIER_WIDTH / 2, 462, 8, COLORS.brand);
+  drawText(pixels, 'ENCRYPTED BACKUP', BACKUP_CARRIER_WIDTH / 2, 565, 6, COLORS.text);
+
+  fillRoundedRectangle(pixels, 72, 840, 880, 405, 42, COLORS.surface);
+  fillRoundedRectangle(pixels, 154, 910, 716, 8, 4, COLORS.action);
+  drawText(pixels, 'KEEP ORIGINAL PNG', BACKUP_CARRIER_WIDTH / 2, 982, 5, COLORS.text);
+  drawText(
+    pixels,
+    formatCarrierDate(exportedAt),
+    BACKUP_CARRIER_WIDTH / 2,
+    1075,
+    4,
+    COLORS.textSecondary,
+  );
+  drawText(pixels, 'DO NOT EDIT', BACKUP_CARRIER_WIDTH / 2, 1162, 4, COLORS.brand);
+
+  return pixels;
+}
+
+export function getCarrierDigest(pixels: Uint8Array, envelopeByteLength: number): string {
+  if (envelopeByteLength <= 0 || envelopeByteLength > getCarrierCapacityBytes(pixels)) {
+    throw new BackupError('invalid-backup');
+  }
+
+  const usedBitCount = (LENGTH_PREFIX_BYTES + envelopeByteLength) * 8;
+  const normalizedPixels = pixels.slice();
+
+  for (let slotIndex = 0; slotIndex < usedBitCount; slotIndex += 1) {
+    const carrierOffset = getCarrierSlotOffset(slotIndex);
+    normalizedPixels[carrierOffset] &= 0xfe;
+  }
+
+  const dimensionBytes = new Uint8Array(8);
+  const dimensionView = new DataView(dimensionBytes.buffer);
+  dimensionView.setUint32(0, BACKUP_CARRIER_WIDTH, false);
+  dimensionView.setUint32(4, BACKUP_CARRIER_HEIGHT, false);
+  const digest = sha256.create().update(dimensionBytes).update(normalizedPixels).digest();
+  normalizedPixels.fill(0);
+  return bytesToHex(digest);
+}
+
+export function encodeBackupCarrier(pixels: Uint8Array, envelope: Uint8Array): Uint8Array {
+  if (
+    pixels.length !== BACKUP_CARRIER_WIDTH * BACKUP_CARRIER_HEIGHT * CHANNELS ||
+    envelope.length <= 0 ||
+    envelope.length > MAX_ENVELOPE_BYTES ||
+    envelope.length > getCarrierCapacityBytes(pixels)
+  ) {
+    throw new BackupError('backup-too-large');
+  }
+
+  const embeddedBytes = new Uint8Array(LENGTH_PREFIX_BYTES + envelope.length);
+  embeddedBytes.set(encodeEnvelopeLength(envelope.length));
+  embeddedBytes.set(envelope, LENGTH_PREFIX_BYTES);
+  writeEmbeddedBytes(pixels, embeddedBytes);
+  embeddedBytes.fill(0);
+
+  try {
+    return encodePng(
+      {
+        channels: CHANNELS,
+        data: pixels,
+        depth: 8,
+        height: BACKUP_CARRIER_HEIGHT,
+        width: BACKUP_CARRIER_WIDTH,
+      },
+      { zlib: { level: 6 } },
+    );
+  } catch (error: unknown) {
+    throw new BackupError('generation-failed', { cause: error });
+  }
+}
+
+export function decodeBackupCarrier(pngBytes: Uint8Array): {
+  envelope: Uint8Array;
+  pixels: Uint8Array;
+} {
+  if (!hasPngSignature(pngBytes)) {
+    throw new BackupError('invalid-backup');
+  }
+
+  let decoded: ReturnType<typeof decodePng>;
+
+  try {
+    decoded = decodePng(pngBytes, { checkCrc: true });
+  } catch (error: unknown) {
+    throw new BackupError('invalid-backup', { cause: error });
+  }
+
+  if (
+    decoded.width !== BACKUP_CARRIER_WIDTH ||
+    decoded.height !== BACKUP_CARRIER_HEIGHT ||
+    decoded.depth !== 8 ||
+    decoded.channels !== CHANNELS ||
+    !(decoded.data instanceof Uint8Array || decoded.data instanceof Uint8ClampedArray)
+  ) {
+    throw new BackupError('invalid-backup');
+  }
+
+  const pixels = new Uint8Array(decoded.data);
+  const prefix = readEmbeddedBytes(pixels, LENGTH_PREFIX_BYTES);
+  const envelopeLength = new DataView(prefix.buffer).getUint32(0, false);
+  prefix.fill(0);
+
+  if (
+    envelopeLength <= 0 ||
+    envelopeLength > MAX_ENVELOPE_BYTES ||
+    envelopeLength > getCarrierCapacityBytes(pixels)
+  ) {
+    throw new BackupError('invalid-backup');
+  }
+
+  const embeddedBytes = readEmbeddedBytes(pixels, LENGTH_PREFIX_BYTES + envelopeLength);
+  const envelope = embeddedBytes.slice(LENGTH_PREFIX_BYTES);
+  embeddedBytes.fill(0);
+
+  return { envelope, pixels };
+}

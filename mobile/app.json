@@ -58,6 +58,23 @@
           "color": "#5F7D6F",
           "defaultChannel": "weight-record-reminders"
         }
+      ],
+      "expo-asset",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": false,
+          "microphonePermission": false,
+          "photosPermission": "Allow $(PRODUCT_NAME) to select an encrypted backup image for restoring your data."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "granularPermissions": [],
+          "photosPermission": "Allow $(PRODUCT_NAME) to select an encrypted backup image for restoring your data.",
+          "savePhotosPermission": "Allow $(PRODUCT_NAME) to save encrypted backup images to your photo library."
+        }
       ]
     ],
     "experiments": {
