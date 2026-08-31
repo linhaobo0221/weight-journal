@@ -10,6 +10,7 @@ type WeightEntryFooterProps = {
   captionMetric?: string;
   captionPrefix: string;
   captionSuffix?: string;
+  disabled: boolean;
   fonts: LocalizedFontFamilies;
   label: string;
   onPress: () => void;
@@ -20,6 +21,7 @@ export function WeightEntryFooter({
   captionMetric,
   captionPrefix,
   captionSuffix,
+  disabled,
   fonts,
   label,
   onPress,
@@ -29,7 +31,13 @@ export function WeightEntryFooter({
 
   return (
     <View style={styles.container}>
-      <AppButton fonts={fonts} label={label} onPress={onPress} testID={testID} />
+      <AppButton
+        disabled={disabled}
+        fonts={fonts}
+        label={label}
+        onPress={onPress}
+        testID={testID}
+      />
       <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.caption}>
         {caption}
       </ScriptAwareText>

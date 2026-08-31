@@ -16,7 +16,6 @@ import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { formatDeviceTime } from '@/shared/utils/formatDeviceTime';
 import {
-  formatEmbeddedKilogramText,
   formatWeightValue,
   formatWeightWithUnit,
   getEffectiveWeightUnit,
@@ -232,15 +231,16 @@ export default function TodayPage() {
               eveningWeightLabel={t('today.eveningWeight')}
               fonts={fonts}
               goalProgressLabel={t('today.goalProgressLabel')}
-              goalProgressValue={t('today.goalProgressValue')}
-              goalRemainingLabel={t('today.goalRemainingLabel')}
-              goalRemainingValue={formatEmbeddedKilogramText(
-                t('today.goalRemainingValue'),
-                weightUnit,
-              )}
+              goalProgressValue={t('today.goalProgressUnavailable')}
+              goalStatusText={
+                targetWeight === null
+                  ? t('today.setGoalWeight')
+                  : `${t('today.goalChipLabel')} ${goalWeightValue}`
+              }
               morningRecommendation={t('today.morningRecommendation')}
               morningWeightLabel={t('today.morningWeight')}
               onEveningWeightPress={handleEveningWeightPress}
+              onGoalPress={targetWeight === null ? handleGoalWeightPress : undefined}
               onMorningWeightPress={handleMorningWeightPress}
               recordProgressLabel={t('today.recordsRemainingTwo')}
               weightPlaceholder={t('today.weightPlaceholder')}

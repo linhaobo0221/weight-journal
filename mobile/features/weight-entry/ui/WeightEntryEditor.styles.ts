@@ -58,4 +58,12 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
+  valueRowEmpty: {
+    alignItems: 'center',
+  },
+  valuePlaceholder: {
+    color: colors.textSecondary,
+    fontSize: 16,
+    lineHeight: 24,
+  },
 });

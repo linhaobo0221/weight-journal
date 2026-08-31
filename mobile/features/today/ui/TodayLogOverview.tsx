@@ -88,11 +88,11 @@ type TodayLogOverviewProps = {
   fonts: LocalizedFontFamilies;
   goalProgressLabel: string;
   goalProgressValue: string;
-  goalRemainingLabel: string;
-  goalRemainingValue: string;
+  goalStatusText: string;
   morningRecommendation: string;
   morningWeightLabel: string;
   onEveningWeightPress: () => void;
+  onGoalPress?: () => void;
   onMorningWeightPress: () => void;
   recordProgressLabel: string;
   weightPlaceholder: string;
@@ -107,18 +107,33 @@ export function TodayLogOverview({
   fonts,
   goalProgressLabel,
   goalProgressValue,
-  goalRemainingLabel,
-  goalRemainingValue,
+  goalStatusText,
   morningRecommendation,
   morningWeightLabel,
   onEveningWeightPress,
+  onGoalPress,
   onMorningWeightPress,
   recordProgressLabel,
   weightPlaceholder,
   weightUnit,
 }: TodayLogOverviewProps) {
   const goalProgressText = `${goalProgressLabel}${goalProgressValue}`;
-  const goalRemainingText = `${goalRemainingLabel}${goalRemainingValue}`;
+  const goalCardContent = (
+    <>
+      <View style={styles.goalHeader}>
+        <ScriptAwareText fonts={fonts} style={styles.goalLabel}>
+          {goalProgressText}
+        </ScriptAwareText>
+        <ScriptAwareText
+          fonts={fonts}
+          style={[styles.goalStatus, onGoalPress && styles.goalStatusAction]}
+        >
+          {goalStatusText}
+        </ScriptAwareText>
+      </View>
+      <View style={styles.goalProgressTrack} />
+    </>
+  );
 
   return (
     <View style={styles.container}>
@@ -153,19 +168,19 @@ export function TodayLogOverview({
         weightUnit={weightUnit}
       />
 
-      <View style={styles.goalCard}>
-        <View style={styles.goalHeader}>
-          <ScriptAwareText fonts={fonts} style={styles.goalLabel}>
-            {goalProgressText}
-          </ScriptAwareText>
-          <ScriptAwareText fonts={fonts} style={styles.goalRemaining}>
-            {goalRemainingText}
-          </ScriptAwareText>
-        </View>
-        <View style={styles.goalProgressTrack}>
-          <View style={styles.goalProgressFill} />
-        </View>
-      </View>
+      {onGoalPress ? (
+        <Pressable
+          accessibilityLabel={goalStatusText}
+          accessibilityRole="button"
+          onPress={onGoalPress}
+          style={({ pressed }) => [styles.goalCard, pressed && styles.goalCardPressed]}
+          testID="today.goal.set"
+        >
+          {goalCardContent}
+        </Pressable>
+      ) : (
+        <View style={styles.goalCard}>{goalCardContent}</View>
+      )}
     </View>
   );
 }

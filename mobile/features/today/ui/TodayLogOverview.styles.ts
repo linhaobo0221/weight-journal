@@ -32,6 +32,9 @@ export const styles = StyleSheet.create({
     gap: 12,
     padding: 16,
   },
+  goalCardPressed: {
+    opacity: 0.74,
+  },
   goalHeader: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -42,21 +45,19 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
   },
-  goalProgressFill: {
-    backgroundColor: colors.brand,
-    height: 4,
-    width: 120,
-  },
   goalProgressTrack: {
     backgroundColor: colors.controlSubtle,
     borderRadius: 100,
     height: 4,
     overflow: 'hidden',
   },
-  goalRemaining: {
+  goalStatus: {
     color: colors.textSecondary,
     fontSize: 12,
     lineHeight: 16,
+  },
+  goalStatusAction: {
+    color: colors.brandText,
   },
   meta: {
     flex: 1,

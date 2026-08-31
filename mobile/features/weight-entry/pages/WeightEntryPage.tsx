@@ -62,6 +62,7 @@ export default function WeightEntryPage({
 }: WeightEntryPageProps) {
   const { fonts, locale, t } = useAppTranslation();
   const {
+    canSave,
     handleBackPress,
     handleDecimalPress,
     handleDeletePress,
@@ -69,7 +70,7 @@ export default function WeightEntryPage({
     handleSavePress,
     timeLabel,
     weight,
-  } = useWeightEntryPage(period, locale, weightUnit, {
+  } = useWeightEntryPage(locale, weightUnit, {
     fallbackRoute,
     initialRecordedAt,
     initialWeight,
@@ -112,6 +113,7 @@ export default function WeightEntryPage({
           periodAndTimeLabel={periodAndTimeLabel}
           testIDPrefix={testIDPrefix}
           unit={weightUnitSymbol}
+          unsetLabel={t('weightEntry.unset')}
           weight={weight}
         />
       </ScrollView>
@@ -120,6 +122,7 @@ export default function WeightEntryPage({
         captionMetric={copyKeys.captionMetric ? `0.1 ${weightUnitSymbol}` : undefined}
         captionPrefix={t(copyKeys.caption)}
         captionSuffix={copyKeys.captionSuffix ? t(copyKeys.captionSuffix) : undefined}
+        disabled={!canSave}
         fonts={fonts}
         label={t(copyKeys.save)}
         onPress={handleSavePress}

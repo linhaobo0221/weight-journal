@@ -1,19 +1,18 @@
 import { type Href, useRouter } from 'expo-router';
 import { useCallback, useRef } from 'react';
 
-import type { WeightEntryPeriod, WeightEntrySavePayload } from '@/features/weight-entry/types';
+import type { WeightEntrySavePayload } from '@/features/weight-entry/types';
 import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import { routes } from '@/shared/constants/routes';
 import type { AppLocale } from '@/shared/constants/translations';
 import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
 import { useSingleDecimalInput } from '@/shared/hooks/useSingleDecimalInput';
 import { formatDeviceTime } from '@/shared/utils/formatDeviceTime';
-import { convertDisplayWeightToKilograms, formatWeightValue } from '@/shared/utils/weightUnits';
-
-const INITIAL_WEIGHT_BY_PERIOD = {
-  evening: '62.4',
-  morning: '61.8',
-} as const;
+import {
+  convertDisplayWeightToKilograms,
+  formatWeightValue,
+  isValidDisplayWeightInput,
+} from '@/shared/utils/weightUnits';
 
 type UseWeightEntryPageOptions = {
   fallbackRoute?: Href;
@@ -23,7 +22,6 @@ type UseWeightEntryPageOptions = {
 };
 
 export function useWeightEntryPage(
-  period: WeightEntryPeriod,
   locale: AppLocale,
   weightUnit: AppWeightUnit,
   options: UseWeightEntryPageOptions = {},
@@ -38,8 +36,9 @@ export function useWeightEntryPage(
     handleDeletePress,
     handleDigitPress,
   } = useSingleDecimalInput(
-    formatWeightValue(initialWeight ?? INITIAL_WEIGHT_BY_PERIOD[period], weightUnit),
+    initialWeight === undefined ? '' : formatWeightValue(initialWeight, weightUnit),
   );
+  const canSave = isValidDisplayWeightInput(weight, weightUnit);
   const timeLabel = formatDeviceTime(initialRecordedAt ?? currentDate, locale, timeZone);
 
   const navigateBack = useCallback(() => {
@@ -52,7 +51,7 @@ export function useWeightEntryPage(
   }, [fallbackRoute, router]);
 
   const handleSavePress = useCallback(async () => {
-    if (isSaving.current) {
+    if (isSaving.current || !isValidDisplayWeightInput(weight, weightUnit)) {
       return;
     }
 
@@ -71,6 +70,7 @@ export function useWeightEntryPage(
   }, [initialRecordedAt, navigateBack, onSave, weight, weightUnit]);
 
   return {
+    canSave,
     handleBackPress: navigateBack,
     handleDecimalPress,
     handleDeletePress,

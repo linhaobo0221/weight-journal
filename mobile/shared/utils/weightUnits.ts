@@ -16,6 +16,7 @@ const UNIT_SYMBOLS: Record<AppWeightUnit, string> = {
 };
 
 const EMBEDDED_KILOGRAM_PATTERN = /([+−-]?)(\d+(?:\.\d+)?)\s*kg/gu;
+const SINGLE_DECIMAL_WEIGHT_INPUT_PATTERN = /^\d{1,3}(?:\.\d?)?$/u;
 
 function parseWeight(value: string | number): number {
   const numericValue = typeof value === 'number' ? value : Number(value.trim());
@@ -68,6 +69,21 @@ export function convertDisplayWeightToKilograms(
   }
 
   return formatCanonicalKilograms(numericWeight * KILOGRAMS_PER_UNIT[weightUnit]);
+}
+
+export function isValidDisplayWeightInput(
+  displayWeight: string,
+  weightUnit: AppWeightUnit,
+): boolean {
+  if (!SINGLE_DECIMAL_WEIGHT_INPUT_PATTERN.test(displayWeight)) {
+    return false;
+  }
+
+  try {
+    return Number(convertDisplayWeightToKilograms(displayWeight, weightUnit)) <= 999.9;
+  } catch {
+    return false;
+  }
 }
 
 export function formatWeightValue(kilograms: string | number, weightUnit: AppWeightUnit): string {

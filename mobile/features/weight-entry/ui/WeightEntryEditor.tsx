@@ -19,6 +19,7 @@ type WeightEntryEditorProps = {
   periodAndTimeLabel: string;
   testIDPrefix: string;
   unit: string;
+  unsetLabel: string;
   weight: string;
 };
 
@@ -34,9 +35,11 @@ export function WeightEntryEditor({
   periodAndTimeLabel,
   testIDPrefix,
   unit,
+  unsetLabel,
   weight,
 }: WeightEntryEditorProps) {
   const morning = period === 'morning';
+  const hasWeight = weight.length > 0;
 
   return (
     <View style={styles.container}>
@@ -50,14 +53,22 @@ export function WeightEntryEditor({
       </View>
 
       <View
-        accessibilityLabel={`${weight} ${unit}`}
-        style={styles.valueRow}
+        accessibilityLabel={hasWeight ? `${weight} ${unit}` : unsetLabel}
+        style={[styles.valueRow, !hasWeight && styles.valueRowEmpty]}
         testID={`${testIDPrefix}.value`}
       >
-        <Text style={styles.value}>{weight}</Text>
-        <ScriptAwareText fonts={fonts} style={styles.unit} weight="medium">
-          {unit}
-        </ScriptAwareText>
+        {hasWeight ? (
+          <>
+            <Text style={styles.value}>{weight}</Text>
+            <ScriptAwareText fonts={fonts} style={styles.unit} weight="medium">
+              {unit}
+            </ScriptAwareText>
+          </>
+        ) : (
+          <ScriptAwareText fonts={fonts} style={styles.valuePlaceholder} weight="medium">
+            {unsetLabel}
+          </ScriptAwareText>
+        )}
       </View>
 
       <ScriptAwareText fonts={fonts} style={styles.helperText}>
