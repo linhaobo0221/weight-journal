@@ -11,6 +11,7 @@ const LENGTH_PREFIX_BYTES = 4;
 const CHANNELS = 4;
 const EMBEDDED_CHANNELS_PER_PIXEL = 3;
 const MAX_ENVELOPE_BYTES = 500_000;
+const PNG_ZLIB_LEVEL = 1;
 
 type RgbColor = readonly [number, number, number];
 
@@ -356,7 +357,9 @@ export function encodeBackupCarrier(pixels: Uint8Array, envelope: Uint8Array): U
         height: BACKUP_CARRIER_HEIGHT,
         width: BACKUP_CARRIER_WIDTH,
       },
-      { zlib: { level: 6 } },
+      // The carrier is bounded to 1024 x 1365 and remains well below the media size limit.
+      // Favor lower mobile JS-thread encode latency over level-6's marginal size reduction.
+      { zlib: { level: PNG_ZLIB_LEVEL } },
     );
   } catch (error: unknown) {
     throw new BackupError('generation-failed', { cause: error });
