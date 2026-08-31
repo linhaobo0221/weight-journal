@@ -18,7 +18,7 @@ import { getPreviousRecordingDateKey, isRecordingDateKey } from './recordingDay'
 import { DEFAULT_REMINDER_TIMES, normalizeReminderTime } from './reminderTime';
 
 const DATABASE_NAME = 'weight-journal.db';
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 3;
 const DEFAULT_WEIGHT_UNIT: AppWeightUnit = 'kg';
 
 const SETTING_KEYS = {
@@ -47,6 +47,23 @@ const CREATE_SCHEMA_VERSION_ONE_SQL = `
 
   CREATE INDEX IF NOT EXISTS weight_records_recording_date_index
     ON weight_records (recording_date);
+`;
+
+const CREATE_SCHEMA_VERSION_TWO_SQL = `
+  CREATE TABLE IF NOT EXISTS diet_recommendations (
+    source_date TEXT NOT NULL,
+    locale TEXT NOT NULL CHECK (locale IN ('zh-CN', 'ja')),
+    input_fingerprint TEXT NOT NULL,
+    prompt_version TEXT NOT NULL,
+    recommendation_date TEXT NOT NULL,
+    content_json TEXT NOT NULL,
+    generated_at TEXT NOT NULL,
+    PRIMARY KEY (source_date, locale)
+  );
+`;
+
+const CREATE_SCHEMA_VERSION_THREE_SQL = `
+  DROP TABLE IF EXISTS diet_recommendations;
 `;
 
 const UPSERT_SETTING_SQL = `
@@ -442,6 +459,20 @@ async function openAndMigrateDatabase(): Promise<SQLiteDatabase> {
       });
     }
 
+    if (currentVersion < 2) {
+      await database.withTransactionAsync(async () => {
+        await database.execAsync(CREATE_SCHEMA_VERSION_TWO_SQL);
+        await database.execAsync('PRAGMA user_version = 2');
+      });
+    }
+
+    if (currentVersion < 3) {
+      await database.withTransactionAsync(async () => {
+        await database.execAsync(CREATE_SCHEMA_VERSION_THREE_SQL);
+        await database.execAsync('PRAGMA user_version = 3');
+      });
+    }
+
     return database;
   } catch (error: unknown) {
     await database.closeAsync().catch(() => undefined);
@@ -582,7 +613,6 @@ export function createSqliteAppDataRepository() {
         await database.withTransactionAsync(async () => {
           await database.execAsync(DELETE_ALL_WEIGHT_RECORDS_SQL);
           await database.execAsync(DELETE_ALL_SETTINGS_SQL);
-
           await writeSetting(
             database,
             SETTING_KEYS.eveningReminderEnabled,

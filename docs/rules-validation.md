@@ -110,7 +110,7 @@
 
 - 状态：已批准并进入实施。
 - 事实：A09 正式 Figma 只定义周/月共通视觉，原折线路径、均值、波动、完成率与洞察均为原型示例；产品方要求改用真实本地记录，同时要求 UI 只负责 UI、目标体重来自 SQLite，并保持 Figma 高还原度。
-- 当前决定：不新增通用图表依赖，继续使用既有 `react-native-svg`。趋势页一次读取上月第一日至当前记录日的有限范围和独立 settings 快照；日期范围、统计、洞察与 SVG 几何分别由 feature 纯函数生成，页面只组合 ViewModel。周/月切换不重新查询数据库，体重或目标写入成功后由 Repository 失效事件触发范围/设置 Hook 自行重查。目标体重仅在页面右上角显示，不绘制图表目标虚线，也不参与 Y 轴范围计算。
+- 当前决定：不新增通用图表依赖，继续使用既有 `react-native-svg`。趋势页一次读取上月第一日至当前记录日的有限范围和独立 settings 快照；日期范围、统计、洞察与 SVG 几何分别由 feature 纯函数生成，页面只组合 ViewModel。周/月切换不重新查询数据库，体重或目标写入成功后由 Repository 失效事件触发范围/设置 Hook 自行重查。目标体重仅在页面右上角显示，不绘制图表目标虚线，也不参与 Y 轴范围计算。Y 轴至少保留 `2 kg` 范围，并按当前真实晨晚极差把可见数据占高从 12% 平滑扩展至最多 40%；轴跨度选择满足硬下限的相邻友好值，中轴对齐 `0.5 kg`，保证三条刻度精确等距且同一数据在周 / 月使用相同尺度。
 - 指标规则：周均/月均与波动只使用晨重；完成率使用当前自然周期内截至当前记录日的晨晚实际数除以完整自然周期日数 × 2，周固定以 14 次为分母，月按当月完整日数计算，因此周一两次记录应为 `2 / 14 = 14%`，不能按 `2 / 2 = 100%`。周/月比较仍采用上一周期相同可比日期，不因完成率分母调整而引入未来数据。比较双方至少三条晨重且覆盖一半日期后才生成方向洞察，`0.2 kg` 与 `1.0 kg` 是稳定、缓慢和明显变化的 kg 事实阈值，并使用当前晨重线性斜率拦截方向冲突。
 - 工具边界：开发者可将沙盒中的 `weight-journal.db` 及 WAL companion files 复制为只读快照后用 DataGrip 检查；桌面工具不得直接写入运行中数据库或替代 Repository。双端目录与导出限制记录在 `docs/local-data-storage.md`。
 
@@ -188,7 +188,7 @@
 ### V-022：Android 预览与生产构建必须共用唯一商店身份
 
 - 状态：已由产品方明确批准并进入实施。
-- 事实：产品方确认 Google Play package 为 `com.weight.journal`，并要求准备 preview 与 production 构建命令。当前仓库此前没有 Android application ID、EAS profile 或构建入口；iOS Bundle ID 尚未确认。
+- 事实：产品方确认 Google Play package 为 `com.weight.journal`，并要求准备 preview 与 production 构建命令。当前仓库此前没有 Android application ID、EAS profile 或构建入口；随后 iOS Bundle ID 已在 V-023 确认为相同标识。
 - 当前决定：`mobile/app.json` 固定 `android.package=com.weight.journal`，preview 与 production 不创建 application ID 后缀或另一套本地数据库。`mobile/eas.json` 的 preview profile 使用 internal distribution 与 APK，供手机和模拟器直接安装；production profile 使用 store distribution 与 AAB，供 Google Play 上传。
 - 版本与命令：EAS 使用 remote app version source，production 每次构建自动递增 Android `versionCode`。仓库根目录统一执行 `npm run build:android:preview` 或 `npm run build:android:production`；命令固定调用 `eas-cli@23.0.0`，不依赖开发机全局 CLI，也不把 EAS CLI 加入 Mobile 运行时依赖。
 - 凭证边界：仓库不提交 Expo access token、Android keystore、Google Service Account key 或 Play 凭证。首次构建允许 EAS CLI 交互登录、创建或关联 Expo project 并生成 / 选择 Android signing credentials；这些远端状态不得通过伪造 `projectId` 写入代码。iOS 身份与提交方案随后由 V-023 明确。
@@ -200,6 +200,15 @@
 - 构建与提交：产品方提供并确认 Weight Journal 自有 EAS project ID `131b06f2-dc27-4a38-af74-93d7a93596d6`；EAS 校验其远端 slug 为 `weightjournal`，由 `app.json` 显式对齐并关联，不复用 QALINK 的 project ID。沿用同一 `preview` / `production` profile；iOS preview 是 internal distribution，只能安装到已登记 UDID 的设备，不属于 TestFlight。iOS production 使用 store distribution 并由 remote version source 自动递增 `buildNumber`；仓库根目录先执行 `npm run build:ios:production`，再执行 `npm run submit:ios:production` 选择 production build 上传 App Store Connect。submit profile 使用与 QALINK 相同的 `companyName=JCHunter K.K`，未知的 `ascAppId`、Apple Team ID 与 API key 不得复制或伪造，首次交互流程由 EAS 建立。
 - Splash 边界：`expo-splash-screen` 继续在 `#FAFAF7` 背景中使用 `splash-icon.png` 的 96 pt 无文字品牌图标；同一无文字 `BrandMark` 也用于 React 首查占位。`app.json.name=Weight Journal` 只承担未本地化系统语言的 App 显示名回退，不得在启动画面中渲染。Expo Go 与 development build 无法完整复现 standalone Splash，正式验收必须使用 preview 或 production build。
 - 加密合规：本 App 的 AES-256-GCM 备份在 iOS 端通过 Expo Crypto 调用系统 CryptoKit / CommonCrypto，不包含自研或私有 cipher；因此配置 `usesNonExemptEncryption=false`，表示当前实现只使用可豁免的系统标准加密。若 cipher、密码学依赖或备份实现改变，必须重新评估 Apple export compliance，不得沿用该声明。仓库不保存 Apple 登录密码、App Store Connect API private key、distribution certificate 或 provisioning profile。
+
+### V-024：A06 使用本地三点节律卡替代 A07 明日饮食建议
+
+- 状态：已由产品方明确批准并进入实施，不要求本次同步写回 Figma。
+- 事实：产品方决定在 A06 原“明日饮食”位置展示昨晚、今晨、今晚三个真实数值的节律折线，并配合简短范围说明；该信息只解释最近一次隔夜与当日顺序，不与 A09 的周 / 月长期趋势重复。明日饮食建议与远端 AI 不再属于当前产品范围。
+- 数据边界：继续复用 `AppTodaySnapshot` 的 `previousEveningRecord` 与当天晨晚记录，不新增 SQL、表或缓存。昨晚严格指前一 `recordingDateKey` 的晚重；缺失时保留空槽和破折号，只连接今晨到今晚，绝不回退到更早记录或跨缺口连线。
+- 图表边界：三个阶段横向等距，不按录入时间比例布局。SQLite 事实仍为 kg，显示与几何均按当前有效单位转换并规范为一位小数；相同显示值画成水平线。Y 域至少保留等价 `0.6 kg` 跨度，每侧留白取等价 `0.1 kg` 与可见跨度 20% 中的较大值，让 0.1–0.2 kg 的变化可读，同时避免大跨度点贴边；不显示刻度、目标线或进度。直线折线与圆点用于避免样条产生未测量的虚假峰谷。
+- 文案边界：只说明这是按记录顺序展示的最近三次变化，不判断“正常、反弹、代谢、减脂、改善”等状态，也不推测饮食、水分或睡眠原因。缺少昨晚时明确说明当前仅展示今日晨晚变化。
+- 清理与兼容：删除 A07 route、API Route、EAS Hosting 专用配置、OpenAI adapter、推荐缓存 Repository contract 与全部不可达 UI。已运行过开发版本的 SQLite 可能处于 schema v2，因此 schema v3 通过事务 migration 删除废弃 `diet_recommendations` 表；不得把版本直接降回 v1 或要求用户清库。
 
 ## 后续验证维度
 

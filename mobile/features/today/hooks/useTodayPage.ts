@@ -30,10 +30,6 @@ export function useTodayPage(
     router.push(routes.targetWeight);
   }, [router]);
 
-  const handleTomorrowRecommendationPress = useCallback(() => {
-    router.push(routes.tomorrowRecommendation);
-  }, [router]);
-
   return {
     currentDate,
     dateLabel,
@@ -41,7 +37,6 @@ export function useTodayPage(
     handleEveningWeightPress,
     handleGoalWeightPress,
     handleMorningWeightPress,
-    handleTomorrowRecommendationPress,
     targetWeight,
     timeZone,
   };

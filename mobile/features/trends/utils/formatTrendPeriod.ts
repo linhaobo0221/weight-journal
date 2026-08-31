@@ -51,10 +51,10 @@ export function formatCurrentWeekRange(
   const calendarDate = new Date(Date.UTC(year, month - 1, day));
   const daysSinceMonday = (calendarDate.getUTCDay() + 6) % 7;
   const startDate = new Date(calendarDate);
-  const endDate = new Date(calendarDate);
 
   startDate.setUTCDate(calendarDate.getUTCDate() - daysSinceMonday);
-  endDate.setUTCDate(startDate.getUTCDate() + 6);
+  const endDate = new Date(startDate);
+  endDate.setUTCDate(endDate.getUTCDate() + 6);
 
   const separator = locale === APP_LOCALES.JAPANESE ? '〜' : ' — ';
 

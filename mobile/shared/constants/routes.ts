@@ -26,7 +26,6 @@ export const routes = {
   restoreBackup: '/restore-backup' as Href,
   settings: '/(tabs)/settings' as Href,
   targetWeight: '/target-weight' as Href,
-  tomorrowRecommendation: '/tomorrow-recommendation' as Href,
   today: '/(tabs)/today' as Href,
   trends: '/(tabs)/trends' as Href,
   weightUnit: '/weight-unit' as Href,

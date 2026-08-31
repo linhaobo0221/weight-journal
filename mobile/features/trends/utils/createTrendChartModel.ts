@@ -12,6 +12,12 @@ const CHART_TOP = 30;
 const CHART_BOTTOM = 130;
 const MINIMUM_AXIS_SPAN_KILOGRAMS = 2;
 const AXIS_PADDING_KILOGRAMS = 0.2;
+const MINIMUM_DYNAMIC_RANGE_KILOGRAMS = 0.2;
+const FULL_DYNAMIC_RANGE_KILOGRAMS = 1.5;
+const MINIMUM_DATA_HEIGHT_RATIO = 0.12;
+const MAXIMUM_DATA_HEIGHT_RATIO = 0.4;
+const AXIS_MIDDLE_STEP_KILOGRAMS = 0.5;
+const NICE_AXIS_SPAN_FACTORS = [1, 1.2, 1.5, 2, 3, 4, 5, 6, 8, 10] as const;
 
 type PositionedValue = TrendChartCoordinate & {
   hasValue: boolean;
@@ -25,6 +31,17 @@ function formatCoordinate(value: number): string {
   return String(roundCoordinate(value));
 }
 
+function chooseNiceAxisSpan(idealSpan: number, hardMinimumSpan: number): number {
+  const exponent = Math.floor(Math.log10(idealSpan));
+  const candidates = [-1, 0, 1]
+    .flatMap((offset) => NICE_AXIS_SPAN_FACTORS.map((factor) => factor * 10 ** (exponent + offset)))
+    .filter((candidate) => candidate >= hardMinimumSpan);
+
+  return candidates.reduce((closest, candidate) =>
+    Math.abs(candidate - idealSpan) < Math.abs(closest - idealSpan) ? candidate : closest,
+  );
+}
+
 function createTicks(
   values: readonly number[],
   fallbackKilograms: number,
@@ -36,17 +53,32 @@ function createTicks(
   const baseMinimum = values.length > 0 ? Math.min(...values) : fallbackKilograms;
   const baseMaximum = values.length > 0 ? Math.max(...values) : fallbackKilograms;
   const center = (baseMinimum + baseMaximum) / 2;
-  const expandedMinimum = Math.min(
-    baseMinimum - AXIS_PADDING_KILOGRAMS,
-    center - MINIMUM_AXIS_SPAN_KILOGRAMS / 2,
+  const dataSpan = baseMaximum - baseMinimum;
+  const dynamicRangeProgress = Math.min(
+    1,
+    Math.max(
+      0,
+      (dataSpan - MINIMUM_DYNAMIC_RANGE_KILOGRAMS) /
+        (FULL_DYNAMIC_RANGE_KILOGRAMS - MINIMUM_DYNAMIC_RANGE_KILOGRAMS),
+    ),
   );
-  const expandedMaximum = Math.max(
-    baseMaximum + AXIS_PADDING_KILOGRAMS,
-    center + MINIMUM_AXIS_SPAN_KILOGRAMS / 2,
+  const targetDataHeightRatio =
+    MINIMUM_DATA_HEIGHT_RATIO +
+    dynamicRangeProgress * (MAXIMUM_DATA_HEIGHT_RATIO - MINIMUM_DATA_HEIGHT_RATIO);
+  const idealAxisSpan =
+    dataSpan === 0 ? MINIMUM_AXIS_SPAN_KILOGRAMS : dataSpan / targetDataHeightRatio;
+  const hardMinimumAxisSpan = Math.max(
+    MINIMUM_AXIS_SPAN_KILOGRAMS,
+    dataSpan + AXIS_PADDING_KILOGRAMS * 2,
+    dataSpan / MAXIMUM_DATA_HEIGHT_RATIO,
   );
-  const minimum = Math.floor(expandedMinimum * 2) / 2;
-  const maximum = Math.ceil(expandedMaximum * 2) / 2;
-  const middle = (minimum + maximum) / 2;
+  const axisSpan = chooseNiceAxisSpan(
+    Math.max(idealAxisSpan, hardMinimumAxisSpan),
+    hardMinimumAxisSpan,
+  );
+  const middle = Math.round(center / AXIS_MIDDLE_STEP_KILOGRAMS) * AXIS_MIDDLE_STEP_KILOGRAMS;
+  const minimum = middle - axisSpan / 2;
+  const maximum = middle + axisSpan / 2;
 
   return {
     maximum,

@@ -3,8 +3,9 @@ import { View } from 'react-native';
 import { GoalWeightChip } from '@/features/target-weight/ui/GoalWeightChip';
 import { CompletedWeightLog } from '@/features/today/ui/CompletedWeightLog';
 import { DailyRecordProgress } from '@/features/today/ui/DailyRecordProgress';
-import { TomorrowInsightCard } from '@/features/today/ui/TomorrowInsightCard';
+import { DailyRhythmCard } from '@/features/today/ui/DailyRhythmCard';
 import { WeightComparisonSummary } from '@/features/today/ui/WeightComparisonSummary';
+import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
@@ -23,20 +24,27 @@ type TodayCompletedOverviewProps = {
   headline: string;
   morningRecordLabel: string;
   morningWeight: string;
+  morningWeightKilograms: string;
   overnightFormula: string;
   overnightLabel: string;
   overnightValue: string;
   onEveningRecordPress: () => void;
   onGoalPress: () => void;
   onMorningRecordPress: () => void;
-  onTomorrowRecommendationPress: () => void;
   progressLabel: string;
+  rhythmCompleteDescription: string;
+  rhythmEveningLabel: string;
+  rhythmMissingDescription: string;
+  rhythmMissingValueLabel: string;
+  rhythmMorningLabel: string;
+  rhythmPreviousEveningLabel: string;
+  rhythmTitle: string;
   sameDayFormula: string;
   sameDayLabel: string;
   sameDayValue: string;
-  tomorrowAction: string;
-  tomorrowCaption: string;
-  tomorrowTitle: string;
+  previousEveningWeightKilograms: string | null;
+  eveningWeightKilograms: string;
+  weightUnit: AppWeightUnit;
 };
 
 export function TodayCompletedOverview({
@@ -52,20 +60,27 @@ export function TodayCompletedOverview({
   headline,
   morningRecordLabel,
   morningWeight,
+  morningWeightKilograms,
   overnightFormula,
   overnightLabel,
   overnightValue,
   onEveningRecordPress,
   onGoalPress,
   onMorningRecordPress,
-  onTomorrowRecommendationPress,
   progressLabel,
+  rhythmCompleteDescription,
+  rhythmEveningLabel,
+  rhythmMissingDescription,
+  rhythmMissingValueLabel,
+  rhythmMorningLabel,
+  rhythmPreviousEveningLabel,
+  rhythmTitle,
   sameDayFormula,
   sameDayLabel,
   sameDayValue,
-  tomorrowAction,
-  tomorrowCaption,
-  tomorrowTitle,
+  previousEveningWeightKilograms,
+  eveningWeightKilograms,
+  weightUnit,
 }: TodayCompletedOverviewProps) {
   return (
     <View>
@@ -101,6 +116,21 @@ export function TodayCompletedOverview({
           sameDayValue={sameDayValue}
         />
 
+        <DailyRhythmCard
+          completeDescription={rhythmCompleteDescription}
+          eveningLabel={rhythmEveningLabel}
+          eveningWeight={eveningWeightKilograms}
+          fonts={fonts}
+          missingDescription={rhythmMissingDescription}
+          missingValueLabel={rhythmMissingValueLabel}
+          morningLabel={rhythmMorningLabel}
+          morningWeight={morningWeightKilograms}
+          previousEveningLabel={rhythmPreviousEveningLabel}
+          previousEveningWeight={previousEveningWeightKilograms}
+          title={rhythmTitle}
+          weightUnit={weightUnit}
+        />
+
         <CompletedWeightLog
           editLabel={editLabel}
           eveningLabel={eveningRecordLabel}
@@ -110,14 +140,6 @@ export function TodayCompletedOverview({
           morningWeight={morningWeight}
           onEveningPress={onEveningRecordPress}
           onMorningPress={onMorningRecordPress}
-        />
-
-        <TomorrowInsightCard
-          action={tomorrowAction}
-          caption={tomorrowCaption}
-          fonts={fonts}
-          onPress={onTomorrowRecommendationPress}
-          title={tomorrowTitle}
         />
       </View>
     </View>

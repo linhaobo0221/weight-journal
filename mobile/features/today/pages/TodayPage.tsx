@@ -36,7 +36,6 @@ export default function TodayPage() {
     handleEveningWeightPress,
     handleGoalWeightPress,
     handleMorningWeightPress,
-    handleTomorrowRecommendationPress,
     targetWeight,
     timeZone,
   } = useTodayPage(locale, recordingDateKey, todayQuery.data?.settings.targetWeight ?? null);
@@ -116,6 +115,7 @@ export default function TodayPage() {
               locale,
             )}
             eveningWeight={formatWeightWithUnit(activeEveningRecord.weight, weightUnit)}
+            eveningWeightKilograms={activeEveningRecord.weight}
             fonts={fonts}
             goalLabel={t('today.goalChipLabel')}
             goalValue={goalWeightValue}
@@ -126,6 +126,7 @@ export default function TodayPage() {
               locale,
             )}
             morningWeight={formatWeightWithUnit(activeMorningRecord.weight, weightUnit)}
+            morningWeightKilograms={activeMorningRecord.weight}
             overnightFormula={t('today.overnightFormula')}
             overnightLabel={t('today.overnightChange')}
             overnightValue={
@@ -140,8 +141,15 @@ export default function TodayPage() {
             onEveningRecordPress={handleEveningWeightPress}
             onGoalPress={handleGoalWeightPress}
             onMorningRecordPress={handleMorningWeightPress}
-            onTomorrowRecommendationPress={handleTomorrowRecommendationPress}
+            previousEveningWeightKilograms={previousEveningRecord?.weight ?? null}
             progressLabel={t('today.recordsComplete')}
+            rhythmCompleteDescription={t('today.rhythmCompleteDescription')}
+            rhythmEveningLabel={t('today.rhythmEvening')}
+            rhythmMissingDescription={t('today.rhythmMissingDescription')}
+            rhythmMissingValueLabel={t('today.rhythmMissingValue')}
+            rhythmMorningLabel={t('today.rhythmMorning')}
+            rhythmPreviousEveningLabel={t('today.rhythmPreviousEvening')}
+            rhythmTitle={t('today.rhythmTitle')}
             sameDayFormula={t('today.sameDayFormula')}
             sameDayLabel={t('today.sameDayDifference')}
             sameDayValue={formatWeightDifference(
@@ -149,9 +157,7 @@ export default function TodayPage() {
               activeMorningRecord.weight,
               weightUnit,
             )}
-            tomorrowAction={t('today.tomorrowFoodAction')}
-            tomorrowCaption={t('today.tomorrowFoodCaption')}
-            tomorrowTitle={t('today.tomorrowFoodTitle')}
+            weightUnit={weightUnit}
           />
         </ScrollView>
       </AppTabScene>

@@ -87,13 +87,14 @@ A02 与 A11 设置页目标卡共用同一目标进度派生，不新增起始�
 ## 8. Migration 与可替换性 【MUST｜必须遵守】
 
 - 使用 SQLite `PRAGMA user_version` 管理 schema 版本；migration 必须按版本顺序、在事务中执行。
+- schema v2 曾为已取消的 A07 建立可丢弃缓存表；schema v3 必须通过事务内 migration 删除该表，以兼容已经运行过开发版本的设备。不得通过清库或降低 `user_version` 模拟回退。
 - 已发布 schema 不得通过删除数据库或清空用户数据来“升级”。
 - Repository 接口不得暴露 `SQLiteDatabase`、statement、row、transaction 或 SQLite 专属错误类型。
 - 新增字段或查询时，先扩展领域接口与 migration，再由页面专属 Hook 使用；禁止为赶页面进度在调用处临时写 SQL。
 
 ## 9. 加密图片备份与恢复 【MUST｜必须遵守】
 
-- 备份保存版本化的逻辑领域快照，不复制 SQLite 主文件、WAL、表结构或 SQL。当前快照只包含 `AppSettings` 和经过规范化的全部晨晚体重记录；趋势、进度、洞察和图表坐标仍在恢复后从事实重新派生。
+- 备份保存版本化的逻辑领域快照，不复制 SQLite 主文件、WAL、表结构或 SQL。当前快照只包含 `AppSettings` 和经过规范化的全部晨晚体重记录；趋势、进度、洞察和图表坐标均不进入备份，恢复后按需要重新生成。
 - 新生成备份使用低成本 salted SHA-256 口令派生：随机 16-byte salt、固定 domain separation 和一次原生 SHA-256，随后使用 AES-256-GCM（随机 12-byte nonce、16-byte tag）。KDF 标识、参数、密文长度与 salt 位于认证 header，header 同时作为 GCM additional authenticated data。该选择基于体重与设置属于普通本地个人数据，并明确优先保证移动端生成 / 验证速度；它可以避免图片内容被直接读取并检测错误口令，但不定位为可抵御离线字典猜测的高安全口令存储。不得把口令、派生 key 或明文快照写入文件、SQLite、日志、Analytics 或 Crash reporting。
 - 生成与恢复只接受当前 salted SHA-256 KDF 标识和固定参数组合；旧 KDF、未知 KDF 或参数被修改的 envelope 一律作为无效备份拒绝，不执行旧格式迁移或兼容解密。当前格式继续使用 AES-GCM 认证、载体完整性与错误归一化规则。
 - 图片载体固定为 App 生成的 1024 × 1365 RGBA PNG，画面包含正式 `mobile/assets/images/icon.png`、品牌信息、备份时间和保留原图提示。密文以 RGB least-significant-bit 方式嵌入；加密文档还保存对“尺寸 + 屏蔽嵌入位后的全部像素”的 SHA-256 摘要，因此嵌入区和其余像素都必须通过完整性校验。
@@ -111,4 +112,4 @@ A02 与 A11 设置页目标卡共用同一目标进度派生，不新增起始�
 - 数据库启用 WAL；导出前优先停止 App，并将同目录可能存在的 `weight-journal.db-wal`、`weight-journal.db-shm` 与主文件一起复制到同一个快照目录，避免桌面工具看到尚未合并的旧状态。
 - iOS Simulator 可先执行 `xcrun simctl get_app_container booted <BUNDLE_ID> data` 获取容器路径，再复制 `<容器>/Documents/SQLite/weight-journal.db*`。真实 iPhone 使用 Xcode Devices and Simulators 下载 development build 的 App Container 后，在 `AppData/Documents/SQLite` 中取得快照。
 - Android development build 的实际路径为 `/data/user/0/<ANDROID_PACKAGE>/files/SQLite/`；停止 App 后可使用 `adb exec-out run-as <ANDROID_PACKAGE> cat files/SQLite/weight-journal.db > weight-journal.db` 导出主文件，并在存在时用同样方式导出 `-wal` 与 `-shm`。非 debuggable release build 不保证允许 `run-as`，不得为了查看数据库降低正式包安全配置。
-- Bundle ID 与 Android package 尚未最终确定，因此文档只保留占位符；确定后必须同步更新本节命令示例。
+- iOS Bundle ID 与 Android package 均固定为 `com.weight.journal`；上面的开发期导出命令使用该值替换 `<BUNDLE_ID>` / `<ANDROID_PACKAGE>`。
