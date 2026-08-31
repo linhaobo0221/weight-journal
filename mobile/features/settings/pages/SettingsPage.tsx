@@ -85,10 +85,15 @@ export default function SettingsPage() {
   const { targetWeight } = settingsQuery.data;
   const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode);
   const currentWeight = 61.8;
-  const remainingWeight = Math.max(0, currentWeight - Number(targetWeight));
   const currentWeightText = formatWeightWithUnit(currentWeight, weightUnit);
-  const targetWeightText = formatWeightWithUnit(targetWeight, weightUnit);
-  const remainingWeightText = formatWeightWithUnit(remainingWeight, weightUnit);
+  const targetWeightText =
+    targetWeight === null
+      ? t('targetWeight.unset')
+      : formatWeightWithUnit(targetWeight, weightUnit);
+  const remainingWeightText =
+    targetWeight === null
+      ? t('targetWeight.unset')
+      : formatWeightWithUnit(Math.max(0, currentWeight - Number(targetWeight)), weightUnit);
 
   return (
     <AppTabScene>

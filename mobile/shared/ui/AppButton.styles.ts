@@ -11,6 +11,9 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
+  buttonDisabled: {
+    opacity: 0.48,
+  },
   buttonPressed: {
     opacity: 0.82,
   },

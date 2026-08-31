@@ -132,14 +132,15 @@ function createSeriesModel(positionedValues: readonly PositionedValue[]): TrendC
 
 export function createTrendChartModel(
   series: readonly TrendSeriesDatum[],
-  fallbackKilograms: number,
+  targetKilograms: number | null,
 ): TrendChartModel {
   const recordedValues = series.flatMap((datum) =>
     [datum.morningKilograms, datum.eveningKilograms].filter(
       (value): value is number => value !== null,
     ),
   );
-  const { maximum, minimum, ticks } = createTicks(recordedValues, fallbackKilograms);
+  const axisFallbackKilograms = targetKilograms ?? recordedValues[0] ?? 0;
+  const { maximum, minimum, ticks } = createTicks(recordedValues, axisFallbackKilograms);
   const valueRange = maximum - minimum;
   const xStep = series.length <= 1 ? 0 : (CHART_RIGHT - CHART_LEFT) / (series.length - 1);
   const positionY = (value: number) =>
@@ -159,11 +160,13 @@ export function createTrendChartModel(
     hasRecordedData: recordedValues.length > 0,
     morning: createSeriesModel(positionValues((datum) => datum.morningKilograms)),
     targetY:
-      fallbackKilograms > maximum
-        ? CHART_ABOVE
-        : fallbackKilograms < minimum
-          ? CHART_BELOW
-          : positionY(fallbackKilograms),
+      targetKilograms === null
+        ? null
+        : targetKilograms > maximum
+          ? CHART_ABOVE
+          : targetKilograms < minimum
+            ? CHART_BELOW
+            : positionY(targetKilograms),
     ticks,
   };
 }

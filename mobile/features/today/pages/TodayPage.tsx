@@ -39,7 +39,7 @@ export default function TodayPage() {
     handleTomorrowRecommendationPress,
     targetWeight,
     timeZone,
-  } = useTodayPage(locale, recordingDateKey, todayQuery.data?.settings.targetWeight ?? '');
+  } = useTodayPage(locale, recordingDateKey, todayQuery.data?.settings.targetWeight ?? null);
 
   if (todayQuery.error) {
     throw todayQuery.error;
@@ -56,7 +56,10 @@ export default function TodayPage() {
     systemLanguageCode,
   );
   const weightUnitSymbol = getWeightUnitSymbol(weightUnit);
-  const goalWeightValue = formatWeightWithUnit(targetWeight, weightUnit);
+  const goalWeightValue =
+    targetWeight === null
+      ? t('targetWeight.unset')
+      : formatWeightWithUnit(targetWeight, weightUnit);
   const activeMorningRecord = morningRecord;
   const activeEveningRecord = eveningRecord;
 

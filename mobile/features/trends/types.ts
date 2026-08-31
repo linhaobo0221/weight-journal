@@ -67,7 +67,7 @@ export type TrendChartModel = {
   evening: TrendChartSeriesModel;
   hasRecordedData: boolean;
   morning: TrendChartSeriesModel;
-  targetY: number;
+  targetY: number | null;
   ticks: readonly [TrendChartTick, TrendChartTick, TrendChartTick];
 };
 

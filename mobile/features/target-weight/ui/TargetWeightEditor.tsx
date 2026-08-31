@@ -40,6 +40,7 @@ export function TargetWeightEditor({
   unsetLabel,
 }: TargetWeightEditorProps) {
   const currentWeightText = `${currentWeightLabel}${currentWeightValue}`;
+  const hasTargetWeight = targetWeight.length > 0;
 
   return (
     <View style={styles.container}>
@@ -49,11 +50,19 @@ export function TargetWeightEditor({
         </ScriptAwareText>
       </View>
 
-      <View style={styles.targetRow}>
-        <Text style={styles.targetValue}>{targetWeight}</Text>
-        <ScriptAwareText fonts={fonts} style={styles.targetUnit} weight="medium">
-          {unit}
-        </ScriptAwareText>
+      <View style={[styles.targetRow, !hasTargetWeight && styles.targetRowEmpty]}>
+        {hasTargetWeight ? (
+          <>
+            <Text style={styles.targetValue}>{targetWeight}</Text>
+            <ScriptAwareText fonts={fonts} style={styles.targetUnit} weight="medium">
+              {unit}
+            </ScriptAwareText>
+          </>
+        ) : (
+          <ScriptAwareText fonts={fonts} style={styles.targetPlaceholder} weight="medium">
+            {unsetLabel}
+          </ScriptAwareText>
+        )}
       </View>
 
       <ScriptAwareText fonts={fonts} style={styles.helperText}>

@@ -8,7 +8,11 @@ import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
 import { formatTodayDate } from '../utils/formatTodayDate';
 import { getTodayGreetingKey } from '../utils/getTodayGreetingKey';
 
-export function useTodayPage(locale: AppLocale, recordingDateKey: string, targetWeight: string) {
+export function useTodayPage(
+  locale: AppLocale,
+  recordingDateKey: string,
+  targetWeight: string | null,
+) {
   const router = useRouter();
   const { currentDate, timeZone } = useCurrentDeviceTime();
   const dateLabel = formatTodayDate(currentDate, locale, timeZone);

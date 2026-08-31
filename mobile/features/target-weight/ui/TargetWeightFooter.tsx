@@ -8,15 +8,28 @@ import { styles } from './TargetWeightFooter.styles';
 
 type TargetWeightFooterProps = {
   caption: string;
+  disabled: boolean;
   fonts: LocalizedFontFamilies;
   label: string;
   onPress: () => void;
 };
 
-export function TargetWeightFooter({ caption, fonts, label, onPress }: TargetWeightFooterProps) {
+export function TargetWeightFooter({
+  caption,
+  disabled,
+  fonts,
+  label,
+  onPress,
+}: TargetWeightFooterProps) {
   return (
     <View style={styles.container}>
-      <AppButton fonts={fonts} label={label} onPress={onPress} testID="target-weight.save" />
+      <AppButton
+        disabled={disabled}
+        fonts={fonts}
+        label={label}
+        onPress={onPress}
+        testID="target-weight.save"
+      />
       <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.caption}>
         {caption}
       </ScriptAwareText>

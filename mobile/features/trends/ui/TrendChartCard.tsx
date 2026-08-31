@@ -84,15 +84,17 @@ export function TrendChartCard({
               y2={tick.y}
             />
           ))}
-          <Line
-            stroke={colors.brand}
-            strokeDasharray="4 4"
-            strokeWidth={1.5}
-            x1={36}
-            x2={306}
-            y1={chartModel.targetY}
-            y2={chartModel.targetY}
-          />
+          {chartModel.targetY === null ? null : (
+            <Line
+              stroke={colors.brand}
+              strokeDasharray="4 4"
+              strokeWidth={1.5}
+              x1={36}
+              x2={306}
+              y1={chartModel.targetY}
+              y2={chartModel.targetY}
+            />
+          )}
           {chartModel.ticks.map((tick, index) => (
             <SvgText
               fill={colors.textSecondary}

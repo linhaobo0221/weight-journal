@@ -6,6 +6,7 @@ import { TargetWeightEditor } from '@/features/target-weight/ui/TargetWeightEdit
 import { TargetWeightFooter } from '@/features/target-weight/ui/TargetWeightFooter';
 import type { AppSettings } from '@/infra/app-data/appDataTypes';
 import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
+import { useLatestWeightRecordQuery } from '@/shared/hooks/app-data/useLatestWeightRecordQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
@@ -19,17 +20,19 @@ import { styles } from './TargetWeightPage.styles';
 
 export default function TargetWeightPage() {
   const settingsQuery = useAppSettingsQuery();
+  const latestWeightQuery = useLatestWeightRecordQuery();
 
-  if (settingsQuery.error) {
-    throw settingsQuery.error;
+  if (settingsQuery.error || latestWeightQuery.error) {
+    throw settingsQuery.error ?? latestWeightQuery.error;
   }
 
-  if (!settingsQuery.data) {
+  if (!settingsQuery.data || latestWeightQuery.isLoading) {
     return <AppDataLoadingView variant="screen" />;
   }
 
   return (
     <TargetWeightEditorPage
+      currentWeight={latestWeightQuery.data?.weight ?? null}
       initialTargetWeight={settingsQuery.data.targetWeight}
       storedWeightUnit={settingsQuery.data.weightUnit}
     />
@@ -37,17 +40,20 @@ export default function TargetWeightPage() {
 }
 
 type TargetWeightEditorPageProps = {
-  initialTargetWeight: string;
+  currentWeight: string | null;
+  initialTargetWeight: string | null;
   storedWeightUnit: AppSettings['weightUnit'];
 };
 
 function TargetWeightEditorPage({
+  currentWeight,
   initialTargetWeight,
   storedWeightUnit,
 }: TargetWeightEditorPageProps) {
   const { fonts, systemLanguageCode, t } = useAppTranslation();
   const weightUnit = getEffectiveWeightUnit(storedWeightUnit, systemLanguageCode);
   const {
+    canSave,
     handleAchievementDatePress,
     handleBackPress,
     handleDecimalPress,
@@ -80,7 +86,11 @@ function TargetWeightEditorPage({
         <TargetWeightEditor
           achievementDateLabel={t('targetWeight.achievementDate')}
           currentWeightLabel={t('targetWeight.currentWeightLabel')}
-          currentWeightValue={formatWeightWithUnit(61.8, weightUnit)}
+          currentWeightValue={
+            currentWeight === null
+              ? t('targetWeight.noCurrentWeight')
+              : formatWeightWithUnit(currentWeight, weightUnit)
+          }
           decimalAccessibilityLabel={t('targetWeight.decimalKey')}
           deleteAccessibilityLabel={t('targetWeight.deleteKey')}
           fonts={fonts}
@@ -97,6 +107,7 @@ function TargetWeightEditorPage({
 
       <TargetWeightFooter
         caption={t('targetWeight.guidance')}
+        disabled={!canSave}
         fonts={fonts}
         label={t('targetWeight.save')}
         onPress={handleSavePress}

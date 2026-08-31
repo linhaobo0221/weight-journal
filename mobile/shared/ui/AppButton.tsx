@@ -6,19 +6,26 @@ import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { styles } from './AppButton.styles';
 
 type AppButtonProps = {
+  disabled?: boolean;
   fonts: LocalizedFontFamilies;
   label: string;
   onPress: () => void;
   testID?: string;
 };
 
-export function AppButton({ fonts, label, onPress, testID }: AppButtonProps) {
+export function AppButton({ disabled = false, fonts, label, onPress, testID }: AppButtonProps) {
   return (
     <Pressable
       accessibilityLabel={label}
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+      style={({ pressed }) => [
+        styles.button,
+        disabled && styles.buttonDisabled,
+        pressed && !disabled && styles.buttonPressed,
+      ]}
       testID={testID}
     >
       <ScriptAwareText fonts={fonts} style={styles.label} weight="medium">

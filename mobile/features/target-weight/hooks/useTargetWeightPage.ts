@@ -7,7 +7,12 @@ import { routes } from '@/shared/constants/routes';
 import { useSingleDecimalInput } from '@/shared/hooks/useSingleDecimalInput';
 import { convertDisplayWeightToKilograms, formatWeightValue } from '@/shared/utils/weightUnits';
 
-export function useTargetWeightPage(initialTargetWeight: string, weightUnit: AppWeightUnit) {
+function isValidTargetWeightInput(value: string): boolean {
+  const numericValue = Number(value);
+  return value.length > 0 && Number.isFinite(numericValue) && numericValue > 0;
+}
+
+export function useTargetWeightPage(initialTargetWeight: string | null, weightUnit: AppWeightUnit) {
   const router = useRouter();
   const isSaving = useRef(false);
   const {
@@ -15,7 +20,10 @@ export function useTargetWeightPage(initialTargetWeight: string, weightUnit: App
     handleDecimalPress,
     handleDeletePress,
     handleDigitPress,
-  } = useSingleDecimalInput(formatWeightValue(initialTargetWeight, weightUnit));
+  } = useSingleDecimalInput(
+    initialTargetWeight === null ? '' : formatWeightValue(initialTargetWeight, weightUnit),
+  );
+  const canSave = isValidTargetWeightInput(targetWeight);
 
   const navigateBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -31,7 +39,7 @@ export function useTargetWeightPage(initialTargetWeight: string, weightUnit: App
   }, []);
 
   const handleSavePress = useCallback(async () => {
-    if (isSaving.current) {
+    if (isSaving.current || !isValidTargetWeightInput(targetWeight)) {
       return;
     }
 
@@ -49,6 +57,7 @@ export function useTargetWeightPage(initialTargetWeight: string, weightUnit: App
   }, [navigateBack, targetWeight, weightUnit]);
 
   return {
+    canSave,
     handleAchievementDatePress,
     handleBackPress: navigateBack,
     handleDecimalPress,

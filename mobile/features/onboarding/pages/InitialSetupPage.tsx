@@ -70,7 +70,11 @@ export default function InitialSetupPage({ initialSettings }: InitialSetupPagePr
           reminderTimeActionLabel={t('initialSetup.changeReminderTime')}
           reminderPreferenceLabel={t('initialSetup.reminderPreference')}
           targetWeightLabel={t('initialSetup.targetWeight')}
-          targetWeightValue={formatWeightWithUnit(targetWeight, weightUnit)}
+          targetWeightValue={
+            targetWeight === null
+              ? t('targetWeight.unset')
+              : formatWeightWithUnit(targetWeight, weightUnit)
+          }
           weightUnitActionLabel={t('initialSetup.changeWeightUnit')}
           weightUnitLabel={t('initialSetup.weightUnit')}
           weightUnitValue={getWeightUnitSymbol(weightUnit)}

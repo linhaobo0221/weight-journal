@@ -24,7 +24,7 @@ type CreateTrendsPageViewModelInput = {
   locale: AppLocale;
   period: TrendPeriod;
   t: Translate;
-  targetWeightKilograms: string;
+  targetWeightKilograms: string | null;
   weightUnit: AppWeightUnit;
 };
 
@@ -105,8 +105,10 @@ export function createTrendsPageViewModel({
     analysis.fluctuationKilograms === null
       ? '—'
       : formatWeightWithUnit(analysis.fluctuationKilograms, weightUnit);
-  const axisLabels = chartModel.ticks.map((tick) =>
-    formatWeightAxisValue(tick.valueKilograms, weightUnit),
+  const axisLabels = (
+    chartModel.hasRecordedData || targetWeightKilograms !== null
+      ? chartModel.ticks.map((tick) => formatWeightAxisValue(tick.valueKilograms, weightUnit))
+      : ['—', '—', '—']
   ) as [string, string, string];
 
   return {
@@ -118,7 +120,11 @@ export function createTrendsPageViewModel({
         : `${comparisonPrefix} ${formatWeightDelta(analysis.comparisonDeltaKilograms, weightUnit)}`,
     emptyChartLabel: t('trends.emptyChart'),
     eveningLegend: t('trends.eveningLegend'),
-    goalText: `${t('trends.goalLabel')} ${formatWeightWithUnit(targetWeightKilograms, weightUnit)}`,
+    goalText: `${t('trends.goalLabel')} ${
+      targetWeightKilograms === null
+        ? t('targetWeight.unset')
+        : formatWeightWithUnit(targetWeightKilograms, weightUnit)
+    }`,
     insight: createInsightViewModel(analysis, period, t, weightUnit),
     monthLabel: t('trends.month'),
     morningLegend: t('trends.morningLegend'),

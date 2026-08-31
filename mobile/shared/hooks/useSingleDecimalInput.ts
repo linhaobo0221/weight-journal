@@ -54,7 +54,7 @@ export function useSingleDecimalInput(
   }, []);
 
   return {
-    displayValue: value || '0',
+    displayValue: value,
     handleDecimalPress,
     handleDeletePress,
     handleDigitPress,

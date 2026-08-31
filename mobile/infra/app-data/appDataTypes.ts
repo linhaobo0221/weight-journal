@@ -24,7 +24,7 @@ export type AppSettings = {
   morningReminderEnabled: boolean;
   morningReminderTime: string;
   onboardingCompleted: boolean;
-  targetWeight: string;
+  targetWeight: string | null;
   weightUnit: AppWeightUnit;
 };
 

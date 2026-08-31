@@ -17,7 +17,6 @@ import { DEFAULT_REMINDER_TIMES, normalizeReminderTime } from './reminderTime';
 
 const DATABASE_NAME = 'weight-journal.db';
 const SCHEMA_VERSION = 1;
-const DEFAULT_TARGET_WEIGHT = '58.0';
 const DEFAULT_WEIGHT_UNIT: AppWeightUnit = 'kg';
 
 const SETTING_KEYS = {
@@ -175,7 +174,7 @@ function createSettings(rows: readonly SettingRow[]): AppSettings {
       ? normalizeReminderTime(storedMorningReminderTime)
       : DEFAULT_REMINDER_TIMES.morning,
     onboardingCompleted: readBooleanSetting(settings, SETTING_KEYS.onboardingCompleted, false),
-    targetWeight: storedTargetWeight ? normalizeWeight(storedTargetWeight) : DEFAULT_TARGET_WEIGHT,
+    targetWeight: storedTargetWeight ? normalizeWeight(storedTargetWeight) : null,
     weightUnit: settings.has(SETTING_KEYS.weightUnit)
       ? normalizeWeightUnit(settings.get(SETTING_KEYS.weightUnit) ?? '')
       : DEFAULT_WEIGHT_UNIT,
@@ -275,6 +274,29 @@ async function readDateRangeRecords(
   return [...recordsByDate.values()];
 }
 
+async function readLatestWeightRecord(database: SQLiteDatabase): Promise<AppWeightRecord | null> {
+  const row = await database.getFirstAsync<WeightRecordRow>(`
+    SELECT recording_date, period, weight, recorded_at
+    FROM weight_records
+    ORDER BY
+      recording_date DESC,
+      CASE period WHEN 'evening' THEN 1 ELSE 0 END DESC
+    LIMIT 1
+  `);
+
+  if (!row) {
+    return null;
+  }
+
+  assertRecordingDateKey(row.recording_date);
+
+  if (!isWeightPeriod(row.period)) {
+    throw new Error('Stored weight record has an invalid period');
+  }
+
+  return parseWeightRecordRow(row);
+}
+
 async function writeSetting(database: SQLiteDatabase, key: string, value: string): Promise<void> {
   await database.runAsync(UPSERT_SETTING_SQL, [key, value]);
 }
@@ -365,6 +387,10 @@ export function createSqliteAppDataRepository() {
     loadDayRecords(recordingDateKey: string) {
       assertRecordingDateKey(recordingDateKey);
       return runSerially(async () => readDayRecords(await getDatabase(), recordingDateKey));
+    },
+
+    loadLatestWeightRecord() {
+      return runSerially(async () => readLatestWeightRecord(await getDatabase()));
     },
 
     loadSettings() {

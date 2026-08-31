@@ -22,6 +22,7 @@ export type AppDataRepository = {
   completeOnboarding: (input: CompleteOnboardingInput) => Promise<void>;
   loadDateRangeRecords: (range: AppDateRange) => Promise<readonly AppDayRecords[]>;
   loadDayRecords: (recordingDateKey: string) => Promise<AppDayRecords>;
+  loadLatestWeightRecord: () => Promise<AppWeightRecord | null>;
   loadSettings: () => Promise<AppSettings>;
   loadTodaySnapshot: (recordingDateKey: string) => Promise<AppTodaySnapshot>;
   saveReminderPreference: (
@@ -53,6 +54,7 @@ export const appDataRepository: AppDataRepository = {
 
   loadDateRangeRecords: (range) => persistence.loadDateRangeRecords(range),
   loadDayRecords: (recordingDateKey) => persistence.loadDayRecords(recordingDateKey),
+  loadLatestWeightRecord: () => persistence.loadLatestWeightRecord(),
   loadSettings: () => persistence.loadSettings(),
   loadTodaySnapshot: (recordingDateKey) => persistence.loadTodaySnapshot(recordingDateKey),
 

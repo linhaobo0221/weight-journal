@@ -76,6 +76,14 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
+  targetRowEmpty: {
+    alignItems: 'center',
+  },
+  targetPlaceholder: {
+    color: colors.textSecondary,
+    fontSize: 16,
+    lineHeight: 24,
+  },
   targetUnit: {
     color: colors.textSecondary,
     fontFamily: dataFontFamilies.medium,
