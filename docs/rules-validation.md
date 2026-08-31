@@ -104,7 +104,7 @@
 - 事实：产品方确认提醒只需设备系统级本地通知，不需要远程 Push、业务服务器或数据上传，并要求 UI 只调用模块化接口。系统排程本身可能因权限撤销、时间修改、语言 / 时区变化或原生失败而与 SQLite 偏好产生偏差。
 - 当前决定：使用 Expo SDK 57 官方 `expo-notifications`；只有 `mobile/infra/reminders/expoReminderNotificationAdapter.ts` 接触原生通知 API，`reminderService.ts` 串行协调授权、固定 identifier 排程、取消、Repository 原子写入、失败恢复与启动核对。A01 只在完成引导且有开启项时申请权限，A11 只在主动开启时申请；后台核对绝不主动弹框。
 - 数据与隐私边界：不获取 Push Token、不调用 Expo Push Service、不接入远程 Push；payload 只包含固定内部类型与 `morning | evening`，禁止体重、目标、日期、提醒时间、设备或用户标识。SQLite 继续作为提醒开关与 `HH:mm` 的事实源，系统排程是可重建的派生状态。
-- 原生影响：`expo-notifications` config plugin 配置 Android 单色通知图标、品牌色和默认 channel；依赖或配置变化后必须重建 iOS / Android development build，热更新不能完成验收。首版不申请 Android `SCHEDULE_EXACT_ALARM` 特殊访问权，使用 Expo 在无 exact-alarm 能力时提供的系统 inexact fallback；若未来要求绝对准点，必须单独评审额外授权流程、Android 14 默认拒绝与商店政策。
+- 原生影响：`expo-notifications` config plugin 配置从正式品牌 SVG 导出的 Android 单色通知图标、品牌色和默认 channel；Android Adaptive Icon 同步使用正式品牌符号，不得恢复旧蓝色 `A`。原生应用名通过 Expo `locales` 固定为中文「轻衡」、日文「軽衡」、其他语言 `Weight Journal`，因此主屏、通知来源与权限弹窗只应在自有 build 中验收，Expo Go 显示宿主名不构成缺陷。依赖、名称、图标或 config 变化后必须重建 iOS / Android development build，热更新不能完成验收。首版不申请 Android `SCHEDULE_EXACT_ALARM` 特殊访问权，使用 Expo 在无 exact-alarm 能力时提供的系统 inexact fallback；若未来要求绝对准点，必须单独评审额外授权流程、Android 14 默认拒绝与商店政策。
 
 ## 后续验证维度
 

@@ -64,6 +64,7 @@
 ## 6. 字体与语言 【MUST｜必须遵守】
 
 - 支持语言：简体中文 `zh-CN`、日语 `ja`
+- 原生应用名：`mobile/locales/zh-CN.json` 将 iOS `CFBundleDisplayName` 与 Android `app_name` 设为「轻衡」，`mobile/locales/ja.json` 设为「軽衡」；其他语言回退 `app.json` 的 `Weight Journal`。iOS 必须保持 `CFBundleAllowMixedLocalizations=true`。主屏名称、系统通知来源和权限弹窗必须使用自有 build 的本地化原生名，不得把 Expo Go 的宿主名称当作产品结果
 - 已加载字体：`mobile/app/_layout.tsx` 加载 Noto Sans SC、Noto Sans JP 的 Regular / Medium / Bold，以及 Inter Regular / Medium / SemiBold / Bold；字体完成前保持启动屏，不使用系统 CJK fallback 代替
 - 简体中文 UI 文本：`Noto Sans SC`
 - 日语 UI 文本：`Noto Sans JP`
@@ -120,13 +121,13 @@
 ## 9. 图片、SVG 与图标 【MUST｜必须遵守】
 
 - 资源目录：`mobile/assets/`
-- 品牌符号：`mobile/assets/brand/brand-mark.svg`；采用无文字的“两次记录轨迹 + 目标线”，中文、日文和其他系统语言共用
+- 品牌符号：`mobile/assets/brand/brand-mark.svg`；采用无文字的“两次记录轨迹 + 目标线”，中文、日文和其他系统语言共用。透明单色源为 `brand-mark-glyph.svg`，Android Adaptive Icon 安全区源为 `android-brand-glyph.svg`；不得恢复旧蓝色 `A` 符号
 - 品牌文字：简体中文使用「轻衡」，日语使用「軽衡」；启动屏和 App Icon 不放品牌文字
 - Splash：`#FAFAF7` 背景中居中显示 96 pt 通用品牌符号，避免 React Native 完成语言检测前出现错误语种
 - SVG 接入方式：`react-native-svg` + `react-native-svg-transformer`；Metro 配置见 `mobile/metro.config.js`，类型声明见 `mobile/types/svg.d.ts`
 - 资源格式强制规则：图标、Logo、简单插画、线性图形及其他可由矢量忠实表达的 UI 资源必须优先使用 SVG，不得仅因导出或接入方便改用 PNG / JPEG / WebP
 - 位图例外：只有照片、复杂栅格内容、目标平台明确要求位图的系统资源，或 SVG 确实无法忠实导出、渲染或满足性能要求时，才允许使用其他图片格式；例外必须在本节或对应实现说明中记录格式与原因
-- 当前位图例外：`mobile/assets/images/*.png` 是 Expo / iOS / Android / Web 配置直接使用的 App Icon、Adaptive Icon、Splash 和 Favicon 交付资源，矢量源文件保存在 `mobile/assets/brand/`；`mobile/assets/expo.icon/Assets/grid.png` 仅供 Expo 图标工程使用，不作为 App 内 UI 资源
+- 当前位图例外：`mobile/assets/images/*.png` 是 Expo / iOS / Android / Web 配置直接使用的 App Icon、Adaptive Icon、Splash、通知小图标和 Favicon 交付资源，矢量源文件保存在 `mobile/assets/brand/`；`android-brand-foreground.png`、`android-brand-monochrome.png` 与 `notification-icon.png` 是 Android 原生配置要求的透明白色 PNG，必须从对应 SVG 源机械导出，不得手工重绘或替换成彩色方形图；`mobile/assets/expo.icon/Assets/grid.png` 仅供 Expo 图标工程使用，不作为 App 内 UI 资源
 - 允许的 icon 来源：正式 Figma 导出资源或项目明确批准的系统图标
 - Bottom Tabs 图标：`mobile/assets/icons/navigation/`，分别保存四个入口的 active / inactive Figma SVG
 - A02 / A04 时段图标：`mobile/assets/icons/period-morning.svg`、`mobile/assets/icons/period-evening.svg`，固定画布为 20 × 20；颜色分别对齐 `colors.morningAccent` 与 `colors.eveningAccent`。Figma `09 · Screens` 中的完整 32 × 32 本地徽章组件为 `Badge / Period / Morning`（节点 `221:36`）与 `Badge / Period / Evening`（节点 `221:39`），中日文 A02 / A04 均必须使用其组件实例；底色分别绑定 `color/bg/morning-subtle` 与 `color/bg/evening-subtle`
@@ -171,7 +172,7 @@
 - StatusBar / system navigation：首版使用深色 StatusBar 内容；最终随页面背景统一
 - safe area 基础壳层：`react-native-safe-area-context`
 - 权限处理：唯一需要用户决定的运行时授权是通知 alert / sound，不申请 badge、定位、相册、健康或其他用户授权。A01 只在点击“开始记录”且有启用提醒时申请；A11 只在用户主动开启提醒时申请。拒绝、撤销、尚未确认或平台不可用时，已完成引导用户的对应开关必须为关闭、取消排程并保留时间；UI 显示说明并允许进入系统设置，启动与回前台核对不得主动弹框
-- 平台已知差异与 fallback：iOS 使用系统通知授权与每日 calendar trigger；Android 先建立 `weight-record-reminders` channel，再按系统版本申请 `POST_NOTIFICATIONS` 并使用每日 trigger。`expo-notifications` 会在 Android manifest 声明无弹框的 `RECEIVE_BOOT_COMPLETED`，只用于设备重启后恢复本地排程。首版不申请 Android `SCHEDULE_EXACT_ALARM` 特殊访问权：Expo 在无 exact-alarm 能力时降级为系统 inexact alarm，省电策略下可能由系统小幅延后；不得为追求绝对准点擅自增加特殊权限。两端使用默认声音、不设置 badge；Web 视为不可用并保持提醒关闭
+- 平台已知差异与 fallback：iOS 使用系统通知授权与每日 calendar trigger，并由系统自动显示当前 App Icon；Android 先建立 `weight-record-reminders` channel，再按系统版本申请 `POST_NOTIFICATIONS` 并使用每日 trigger，通知状态栏 / 卡片使用 `notification-icon.png` 的品牌单色蒙版并由系统按 `#5F7D6F` 着色。`expo-notifications` 会在 Android manifest 声明无弹框的 `RECEIVE_BOOT_COMPLETED`，只用于设备重启后恢复本地排程。首版不申请 Android `SCHEDULE_EXACT_ALARM` 特殊访问权：Expo 在无 exact-alarm 能力时降级为系统 inexact alarm，省电策略下可能由系统小幅延后；不得为追求绝对准点擅自增加特殊权限。两端显示本地化原生应用名、已批准标题 / 正文与默认声音，不设置 badge；Web 视为不可用并保持提醒关闭
 
 ## 12. 性能与渲染 【MUST｜必须遵守】
 

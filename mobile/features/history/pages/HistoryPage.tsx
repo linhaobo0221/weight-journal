@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, FlatList, ScrollView, View } from 'react-native';
 
-import SearchIcon from '@/assets/icons/search.svg';
 import { useHistoryMonthRecords } from '@/features/history/hooks/useHistoryMonthRecords';
 import { useHistoryViewSwipe } from '@/features/history/hooks/useHistoryViewSwipe';
 import type { HistoryDayRecord } from '@/features/history/types';
@@ -37,7 +36,6 @@ type HistoryPageHeaderProps = {
   fonts: LocalizedFontFamilies;
   listLabel: string;
   onViewChange: (view: HistoryView) => void;
-  searchLabel: string;
   title: string;
   view: HistoryView;
 };
