@@ -10,8 +10,6 @@ const CHART_LEFT = 36;
 const CHART_RIGHT = 306;
 const CHART_TOP = 30;
 const CHART_BOTTOM = 130;
-const CHART_ABOVE = 10;
-const CHART_BELOW = 150;
 const MINIMUM_AXIS_SPAN_KILOGRAMS = 2;
 const AXIS_PADDING_KILOGRAMS = 0.2;
 
@@ -130,16 +128,13 @@ function createSeriesModel(positionedValues: readonly PositionedValue[]): TrendC
   };
 }
 
-export function createTrendChartModel(
-  series: readonly TrendSeriesDatum[],
-  targetKilograms: number | null,
-): TrendChartModel {
+export function createTrendChartModel(series: readonly TrendSeriesDatum[]): TrendChartModel {
   const recordedValues = series.flatMap((datum) =>
     [datum.morningKilograms, datum.eveningKilograms].filter(
       (value): value is number => value !== null,
     ),
   );
-  const axisFallbackKilograms = targetKilograms ?? recordedValues[0] ?? 0;
+  const axisFallbackKilograms = recordedValues[0] ?? 0;
   const { maximum, minimum, ticks } = createTicks(recordedValues, axisFallbackKilograms);
   const valueRange = maximum - minimum;
   const xStep = series.length <= 1 ? 0 : (CHART_RIGHT - CHART_LEFT) / (series.length - 1);
@@ -159,14 +154,6 @@ export function createTrendChartModel(
     evening: createSeriesModel(positionValues((datum) => datum.eveningKilograms)),
     hasRecordedData: recordedValues.length > 0,
     morning: createSeriesModel(positionValues((datum) => datum.morningKilograms)),
-    targetY:
-      targetKilograms === null
-        ? null
-        : targetKilograms > maximum
-          ? CHART_ABOVE
-          : targetKilograms < minimum
-            ? CHART_BELOW
-            : positionY(targetKilograms),
     ticks,
   };
 }

@@ -61,10 +61,7 @@ export function useTrendsPage() {
       recordsQuery.data.dateContext.periods[period],
     );
     const targetWeightKilograms = settingsQuery.data.targetWeight;
-    const chartModel = createTrendChartModel(
-      analysis.series,
-      targetWeightKilograms === null ? null : Number(targetWeightKilograms),
-    );
+    const chartModel = createTrendChartModel(analysis.series);
     const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode);
     const logicalCurrentDate = new Date(`${currentDateKey}T12:00:00.000Z`);
 

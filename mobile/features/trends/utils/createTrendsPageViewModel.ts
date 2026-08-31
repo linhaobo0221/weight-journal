@@ -106,7 +106,7 @@ export function createTrendsPageViewModel({
       ? '—'
       : formatWeightWithUnit(analysis.fluctuationKilograms, weightUnit);
   const axisLabels = (
-    chartModel.hasRecordedData || targetWeightKilograms !== null
+    chartModel.hasRecordedData
       ? chartModel.ticks.map((tick) => formatWeightAxisValue(tick.valueKilograms, weightUnit))
       : ['—', '—', '—']
   ) as [string, string, string];
