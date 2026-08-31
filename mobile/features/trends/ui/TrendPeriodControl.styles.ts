@@ -4,7 +4,7 @@ import { colors } from '@/shared/constants/theme';
 
 export const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.switchOff,
     borderRadius: 16,
     flexDirection: 'row',
     gap: 4,
@@ -36,6 +36,6 @@ export const styles = StyleSheet.create({
     opacity: 0.7,
   },
   optionSelected: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.controlSubtle,
   },
 });

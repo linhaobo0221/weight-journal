@@ -84,7 +84,7 @@
 - Modal / Sheet：未确定
 - press feedback：必须存在，具体形式未确定
 - loading / skeleton：冷启动 route 判定由原生 Splash 覆盖；目标页面首查使用 `AppDataLoadingView` 的数据中性品牌占位。运行中刷新保留旧的完整快照直到新快照原子就绪；记录日变化时若旧快照不属于新 `dateKey`，继续显示中性占位，不显示逐条恢复或错误页面状态
-- A12 日历 / 列表切换：统一由 `mobile/features/history/hooks/useHistoryViewSwipe.ts` 承载，不得在页面散落动画参数。下方内容在横向手势中按位移的 0.24 倍跟手；未达到阈值时使用 `stiffness 220 / damping 22 / mass 0.9` 的 spring 回到原位；完成切换时旧内容以 150ms cubic-in 滑出，新内容从反方向以 220ms cubic-out 滑入。分段控件点击必须复用同一切换函数；标题与分段控件固定，不参与内容位移。连续 transform 使用 React Native Animated native driver，并设置为 non-interaction，禁止逐帧 React state 更新
+- A09 与 A12 的分段内容切换统一由 `mobile/shared/hooks/useHorizontalContentSwitch.ts` 承载，不得在页面散落动画参数。点击切换时旧内容以 150ms cubic-in 向目标方向滑出，新内容从反方向以 220ms cubic-out 滑入；分段控件本身固定，不参与内容位移。A12 继续通过 `mobile/features/history/hooks/useHistoryViewSwipe.ts` 增加横向手势：内容按位移的 0.24 倍跟手，未达到阈值时使用 `stiffness 220 / damping 22 / mass 0.9` 的 spring 回到原位；A09 只响应“周 / 月”点击，不增加横滑手势。连续 transform 使用 React Native Animated native driver，并设置为 non-interaction，禁止逐帧 React state 更新
 - A11-1 / A11-2 时间转盘：统一由 `mobile/features/settings/ui/TimeWheelPicker.tsx` 与 `TimeWheelColumn.tsx` 承载。时、分各使用固定 40 pt item 的虚拟化纵向列表、原生惯性滚动、`snapToInterval` 吸附和循环值；透明度、缩放及 3D `rotateX` 转盘效果使用 React Native Animated native driver，React state 只在滚动停稳后提交选中值。每个数字 item 必须只渲染单一 `Animated.Text`，不得通过 Regular / SemiBold 两层相同文字交叉淡入来切换字号或字重，避免滚动到相邻行之间时出现重影。不得在 `onScroll` 中逐帧 `setState`，不得用 JS timer 模拟逐帧滚动，也不得为该控件引入未批准的 Picker 依赖
 - reduce motion：必须尊重系统设置。A12 在系统 Reduce Motion 开启时关闭跟手、spring 与滑入滑出，保留横向手势和分段点击的即时状态切换；不得以动画缺失为由禁用交互
 - A11-1 / A11-2 在系统 Reduce Motion 开启时关闭 3D `rotateX`，保留原生滚动、吸附、单层文字的透明度 / 缩放选中效果和可访问性增减操作；不得禁用时间选择
@@ -196,7 +196,7 @@
 - test runner：未选择；不得仅为占位页新增测试依赖
 - unit / Hook test：需覆盖记录日切换时间解析、切换前后日期归属、提醒时间 `HH:mm` 解析 / 格式化 / 非法值、本地通知中日文文案、权限状态映射、固定时段 identifier 与 payload 校验、差额计算，以及 `kg / jin / lb` 双向转换、正负差额、中文/日文/其他系统语言可用选项、非中文读取既有 `jin` 时回退 `kg`；A02 目标进度还必须覆盖减重、增重、回退、偏离起点、到达 / 越过目标、起点等于目标、缺少任一事实与百分比四舍五入；A09 还必须覆盖周一边界、跨月/跨年、闰年二月、上月天数不足 31 日、未来日期不计完成率、缺失晨晚记录、单点波动为 `—`、13/14 四舍五入为 93%、可比数据不足、稳定/缓慢/明显/方向冲突分类、断线路径与空图表等边界值
 - component test：工具未确定
-- integration test：需覆盖录入、A06 晨晚记录编辑、A09 周/月切换、A11 目标体重编辑、A01 / A11 晨晚提醒启停、授权允许 / 拒绝 / 撤销、关闭后保留时间、启用态改时替换排程、关闭态改时不申请权限、重启 / 回前台排程核对、通知点击进入 A03 / A05、时间 / 单位入口、A11-1 / A11-2 时间转盘停稳提交、循环边界、Reduce Motion、保存持久化与原生返回、A12 月历/月列表、A12 到 A15，以及 A15 已有时段编辑、缺失时段补录与保存返回流程；A12 回归必须验证选中边框包含日期和记录点、整月 28–31 行从月末到 1 日、固定表头、纵向滚动可达 1 日、短横滑 spring 回弹、完成横滑与分段点击使用相同滑入滑出、Reduce Motion 即时切换，以及任一横滑不触发详情
+- integration test：需覆盖录入、A06 晨晚记录编辑、A09 周/月切换及其滑出 / 滑入与 Reduce Motion、A11 目标体重编辑、A01 / A11 晨晚提醒启停、授权允许 / 拒绝 / 撤销、关闭后保留时间、启用态改时替换排程、关闭态改时不申请权限、重启 / 回前台排程核对、通知点击进入 A03 / A05、时间 / 单位入口、A11-1 / A11-2 时间转盘停稳提交、循环边界、Reduce Motion、保存持久化与原生返回、A12 月历/月列表、A12 到 A15，以及 A15 已有时段编辑、缺失时段补录与保存返回流程；A12 回归必须验证选中边框包含日期和记录点、整月 28–31 行从月末到 1 日、固定表头、纵向滚动可达 1 日、短横滑 spring 回弹、完成横滑与分段点击使用相同滑入滑出、Reduce Motion 即时切换，以及任一横滑不触发详情
 - E2E 工具：未确定
 - native module mock：本地通知自动化测试必须在 service / adapter 边界 mock `expo-notifications`，不得让页面测试直接 mock 原生 API
 - 全局 setup / cleanup：未确定
@@ -308,3 +308,4 @@ npm run android
 - A11-3 中文运行时允许在 Figma `256:186` 的 `kg / lb` 两张单位卡之间增加同构 `斤` 选项；这是系统语言驱动的产品规则，不要求修改 Figma。除选项数量与文案外，卡片尺寸、间距、选中态、字体、返回头与保存区仍必须遵守该节点。
 - A01 允许在原提醒偏好区域增加晨间 / 晚间 `HH:mm` 入口，并在同一首屏增加体重单位入口；三者复用 A11-1 / A11-2 / A11-3 的 route、页面与保存接口，原生返回仍回到 A01。该扩展不要求在本次修改中写回 Figma，其余 A01 内容、层级、间距与底部操作仍以中文 `121:815`、日文 `158:529` 为准。
 - A01 与 A11 的提醒开关统一采用 `AppSwitch` 的杏橙 `colors.switchOn` 启用态；不采用 A11 节点 `121:1479` / `167:911` 中与 A01 不一致的绿色开关。这是产品方确认的跨页面一致性修正，不建立页面专属 variant。
+- A09“周 / 月”分段控件与 A12“日历 / 列表”分段控件统一颜色状态和点击切换动效：容器使用 `colors.switchOff`，选中背景使用 `colors.controlSubtle`，文字使用 `colors.brand` / `colors.textSecondary`；下方周期内容复用 A12 的 150ms 滑出与 220ms 滑入。A09 不增加横滑手势，也不改变已有尺寸与字体层级。本次修正不要求同步写回 Figma。

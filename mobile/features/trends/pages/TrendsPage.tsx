@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { Animated, ScrollView, View } from 'react-native';
 
 import { useTrendsPage } from '@/features/trends/hooks/useTrendsPage';
 import { TrendChartCard } from '@/features/trends/ui/TrendChartCard';
@@ -12,7 +12,15 @@ import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { styles } from './TrendsPage.styles';
 
 export default function TrendsPage() {
-  const { error, fonts, handlePeriodChange, period, viewModel } = useTrendsPage();
+  const {
+    error,
+    fonts,
+    handlePeriodChange,
+    isPeriodSwitching,
+    period,
+    periodTranslateX,
+    viewModel,
+  } = useTrendsPage();
 
   if (error) {
     throw error;
@@ -54,25 +62,32 @@ export default function TrendsPage() {
             weekLabel={viewModel.weekLabel}
           />
 
-          <TrendChartCard
-            axisLabels={viewModel.axisLabels}
-            chartModel={viewModel.chartModel}
-            comparisonLabel={viewModel.comparisonLabel}
-            emptyLabel={viewModel.emptyChartLabel}
-            eveningLegend={viewModel.eveningLegend}
-            fonts={fonts}
-            morningLegend={viewModel.morningLegend}
-            periodLabel={viewModel.periodLabel}
-            recordCountLabel={viewModel.recordCountLabel}
-          />
+          <View style={styles.transitionViewport}>
+            <Animated.View
+              pointerEvents={isPeriodSwitching ? 'none' : 'auto'}
+              style={[styles.transitionContent, { transform: [{ translateX: periodTranslateX }] }]}
+            >
+              <TrendChartCard
+                axisLabels={viewModel.axisLabels}
+                chartModel={viewModel.chartModel}
+                comparisonLabel={viewModel.comparisonLabel}
+                emptyLabel={viewModel.emptyChartLabel}
+                eveningLegend={viewModel.eveningLegend}
+                fonts={fonts}
+                morningLegend={viewModel.morningLegend}
+                periodLabel={viewModel.periodLabel}
+                recordCountLabel={viewModel.recordCountLabel}
+              />
 
-          <TrendStatsRow fonts={fonts} stats={viewModel.stats} />
+              <TrendStatsRow fonts={fonts} stats={viewModel.stats} />
 
-          <TrendInsightCard
-            body={viewModel.insight.body}
-            fonts={fonts}
-            title={viewModel.insight.title}
-          />
+              <TrendInsightCard
+                body={viewModel.insight.body}
+                fonts={fonts}
+                title={viewModel.insight.title}
+              />
+            </Animated.View>
+          </View>
         </View>
       </ScrollView>
     </AppTabScene>

@@ -42,4 +42,10 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.4,
     lineHeight: 36,
   },
+  transitionContent: {
+    gap: 16,
+  },
+  transitionViewport: {
+    overflow: 'hidden',
+  },
 });

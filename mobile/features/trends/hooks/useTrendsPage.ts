@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { getRecordingDateKey } from '@/infra/app-data/recordingDay';
 import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
+import { useHorizontalContentSwitch } from '@/shared/hooks/useHorizontalContentSwitch';
 import { getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
 
 import { TREND_PERIODS, type TrendPeriod } from '../types';
@@ -12,6 +13,10 @@ import { createTrendChartModel } from '../utils/createTrendChartModel';
 import { createTrendsPageViewModel } from '../utils/createTrendsPageViewModel';
 import { useTrendRecords } from './useTrendRecords';
 
+function getTrendPeriodSwitchDirection(nextPeriod: TrendPeriod) {
+  return nextPeriod === TREND_PERIODS.MONTH ? 'left' : 'right';
+}
+
 export function useTrendsPage() {
   const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
   const { currentDate, timeZone } = useCurrentDeviceTime();
@@ -19,10 +24,15 @@ export function useTrendsPage() {
   const settingsQuery = useAppSettingsQuery();
   const recordsQuery = useTrendRecords(currentDateKey);
   const [period, setPeriod] = useState<TrendPeriod>(TREND_PERIODS.WEEK);
-
-  const handlePeriodChange = useCallback((nextPeriod: TrendPeriod) => {
-    setPeriod(nextPeriod);
-  }, []);
+  const {
+    handleValueChange: handlePeriodChange,
+    isSwitching: isPeriodSwitching,
+    translateX: periodTranslateX,
+  } = useHorizontalContentSwitch({
+    getDirection: getTrendPeriodSwitchDirection,
+    onChange: setPeriod,
+    value: period,
+  });
 
   const viewModel = useMemo(() => {
     if (!settingsQuery.data || !recordsQuery.data) {
@@ -65,7 +75,9 @@ export function useTrendsPage() {
     error: recordsQuery.error ?? settingsQuery.error,
     fonts,
     handlePeriodChange,
+    isPeriodSwitching,
     period,
+    periodTranslateX,
     viewModel,
   };
 }
