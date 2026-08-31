@@ -43,11 +43,7 @@ export function HistoryWeightLogCard({
           </ScriptAwareText>
         </View>
       </View>
-      <ScriptAwareText
-        fonts={fonts}
-        style={[styles.weight, period === 'morning' && styles.morningWeight]}
-        weight="bold"
-      >
+      <ScriptAwareText fonts={fonts} style={styles.weight} weight="bold">
         {formatWeightWithUnit(weight, weightUnit)}
       </ScriptAwareText>
       <ScriptAwareText fonts={fonts} style={styles.helper}>

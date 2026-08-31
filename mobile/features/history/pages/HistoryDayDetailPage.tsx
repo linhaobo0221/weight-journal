@@ -1,8 +1,11 @@
 import { Redirect, useRouter } from 'expo-router';
+import { useCallback } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useDeleteHistoryDay } from '@/features/history/hooks/useDeleteHistoryDay';
 import { useHistoryDayDetail } from '@/features/history/hooks/useHistoryDayDetail';
+import { HistoryDeleteDialog } from '@/features/history/ui/HistoryDeleteDialog';
 import { HistoryWeightLogCard } from '@/features/history/ui/HistoryWeightLogCard';
 import { formatHistoryDetailTitle } from '@/features/history/utils/historyDates';
 import { WeightComparisonSummary } from '@/features/today/ui/WeightComparisonSummary';
@@ -30,6 +33,20 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
   const { timeZone } = useCurrentDeviceTime();
   const historyQuery = useHistoryDayDetail(dateKey);
   const settingsQuery = useAppSettingsQuery();
+  const navigateBack = useCallback(() => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+
+    router.replace(routes.history);
+  }, [router]);
+  const { confirmDelete, dialogMode, dismissDialog, isDeleting, requestDelete } =
+    useDeleteHistoryDay({
+      dateKey,
+      onDeleted: navigateBack,
+    });
+  const isDeleteError = dialogMode === 'error';
 
   if (historyQuery.error) {
     throw historyQuery.error;
@@ -61,14 +78,6 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
           weightUnit,
         )
       : '—';
-  const navigateBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-
-    router.replace(routes.history);
-  };
 
   return (
     <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
@@ -160,10 +169,47 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
           </Pressable>
         </View>
 
-        <ScriptAwareText fonts={fonts} style={styles.deleteLabel}>
-          {t('historyDetail.deleteRecord')}
-        </ScriptAwareText>
+        <Pressable
+          accessibilityLabel={t('historyDetail.deleteRecord')}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: isDeleting }}
+          disabled={isDeleting}
+          onPress={requestDelete}
+          style={({ pressed }) => [
+            styles.deleteButton,
+            pressed && styles.deletePressed,
+            isDeleting && styles.deleteDisabled,
+          ]}
+          testID="history-detail.delete-day"
+        >
+          <ScriptAwareText fonts={fonts} style={styles.deleteLabel}>
+            {t(isDeleting ? 'historyDetail.deletingRecord' : 'historyDetail.deleteRecord')}
+          </ScriptAwareText>
+        </Pressable>
       </ScrollView>
+      <HistoryDeleteDialog
+        body={t(
+          isDeleteError ? 'historyDetail.deleteErrorBody' : 'historyDetail.deleteConfirmationBody',
+        )}
+        cancelLabel={t('historyDetail.deleteCancel')}
+        confirmLabel={t(
+          isDeleteError
+            ? 'historyDetail.deleteErrorDismiss'
+            : isDeleting
+              ? 'historyDetail.deletingRecord'
+              : 'historyDetail.deleteConfirm',
+        )}
+        fonts={fonts}
+        isDeleting={isDeleting}
+        mode={dialogMode}
+        onConfirm={isDeleteError ? dismissDialog : () => void confirmDelete()}
+        onDismiss={dismissDialog}
+        title={t(
+          isDeleteError
+            ? 'historyDetail.deleteErrorTitle'
+            : 'historyDetail.deleteConfirmationTitle',
+        )}
+      />
     </SafeAreaView>
   );
 }

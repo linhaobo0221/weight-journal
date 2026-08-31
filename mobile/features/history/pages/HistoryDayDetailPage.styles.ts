@@ -31,12 +31,23 @@ export const styles = StyleSheet.create({
     paddingBottom: 24,
     paddingHorizontal: 24,
   },
+  deleteButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 20,
+    minHeight: 44,
+  },
+  deleteDisabled: {
+    opacity: 0.5,
+  },
   deleteLabel: {
     color: colors.textSecondary,
     fontSize: 13,
     lineHeight: 20,
-    marginTop: 32,
     textAlign: 'center',
+  },
+  deletePressed: {
+    opacity: 0.6,
   },
   noteBody: {
     color: colors.textSecondary,

@@ -21,6 +21,7 @@ import { createSqliteAppDataRepository } from './sqliteAppDataRepository';
  */
 export type AppDataRepository = {
   completeOnboarding: (input: CompleteOnboardingInput) => Promise<void>;
+  deleteDayRecords: (recordingDateKey: string) => Promise<void>;
   loadDateRangeRecords: (range: AppDateRange) => Promise<readonly AppDayRecords[]>;
   loadDayRecords: (recordingDateKey: string) => Promise<AppDayRecords>;
   loadGoalProgressSnapshot: () => Promise<AppGoalProgressSnapshot>;
@@ -52,6 +53,11 @@ export const appDataRepository: AppDataRepository = {
   async completeOnboarding(input) {
     await persistence.completeOnboarding(input);
     publish({ type: 'settings' });
+  },
+
+  async deleteDayRecords(recordingDateKey) {
+    await persistence.deleteDayRecords(recordingDateKey);
+    publish({ dateKey: recordingDateKey, type: 'weight-record' });
   },
 
   loadDateRangeRecords: (range) => persistence.loadDateRangeRecords(range),

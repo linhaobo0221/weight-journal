@@ -30,6 +30,7 @@ export const colors = {
   switchOn: '#B9501B',
   switchOff: '#F7F0E7',
   switchBorder: '#E9DED1',
+  modalBackdrop: 'rgba(26, 26, 26, 0.3)',
   white: '#FFFFFF',
 } as const;
 

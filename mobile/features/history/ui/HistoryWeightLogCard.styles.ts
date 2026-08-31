@@ -30,9 +30,6 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
   },
-  morningWeight: {
-    color: colors.brand,
-  },
   title: {
     color: colors.textPrimary,
     fontSize: 16,

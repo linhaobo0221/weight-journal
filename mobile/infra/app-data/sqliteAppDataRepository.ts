@@ -61,6 +61,11 @@ const UPSERT_WEIGHT_RECORD_SQL = `
     recorded_at = excluded.recorded_at
 `;
 
+const DELETE_DAY_RECORDS_SQL = `
+  DELETE FROM weight_records
+  WHERE recording_date = ?
+`;
+
 type SettingRow = {
   key: string;
   value: string;
@@ -394,6 +399,14 @@ export function createSqliteAppDataRepository() {
           );
           await writeSetting(database, SETTING_KEYS.onboardingCompleted, '1');
         });
+      });
+    },
+
+    deleteDayRecords(recordingDateKey: string) {
+      assertRecordingDateKey(recordingDateKey);
+
+      return runSerially(async () => {
+        await (await getDatabase()).runAsync(DELETE_DAY_RECORDS_SQL, [recordingDateKey]);
       });
     },
 
