@@ -89,6 +89,7 @@ export function TodayCompletedOverview({
         />
 
         <WeightComparisonSummary
+          allowNoteWrap
           fonts={fonts}
           note={comparisonNote}
           noteWeight={comparisonNoteWeight}

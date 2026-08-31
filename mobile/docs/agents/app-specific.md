@@ -128,7 +128,7 @@
 - SVG 接入方式：`react-native-svg` + `react-native-svg-transformer`；Metro 配置见 `mobile/metro.config.js`，类型声明见 `mobile/types/svg.d.ts`
 - 资源格式强制规则：图标、Logo、简单插画、线性图形及其他可由矢量忠实表达的 UI 资源必须优先使用 SVG，不得仅因导出或接入方便改用 PNG / JPEG / WebP
 - 位图例外：只有照片、复杂栅格内容、目标平台明确要求位图的系统资源，或 SVG 确实无法忠实导出、渲染或满足性能要求时，才允许使用其他图片格式；例外必须在本节或对应实现说明中记录格式与原因
-- 当前位图例外：`mobile/assets/images/*.png` 是 Expo / iOS / Android / Web 配置直接使用的 App Icon、Adaptive Icon、Splash、通知小图标和 Favicon 交付资源，矢量源文件保存在 `mobile/assets/brand/`；`android-brand-foreground.png`、`android-brand-monochrome.png` 与 `notification-icon.png` 是 Android 原生配置要求的透明白色 PNG，必须从对应 SVG 源机械导出，不得手工重绘或替换成彩色方形图；`mobile/assets/expo.icon/Assets/grid.png` 仅供 Expo 图标工程使用，不作为 App 内 UI 资源
+- 当前位图例外：`mobile/assets/images/*.png` 是 Expo / iOS / Android / Web 配置直接使用的 App Icon、Adaptive Icon、Splash、通知小图标和 Favicon 交付资源，矢量源文件保存在 `mobile/assets/brand/`；`android-brand-foreground.png`、`android-brand-monochrome.png` 与 `notification-icon.png` 是 Android 原生配置要求的透明白色 PNG，必须从对应 SVG 源机械导出，不得手工重绘或替换成彩色方形图
 - 允许的 icon 来源：正式 Figma 导出资源或项目明确批准的系统图标
 - Bottom Tabs 图标：`mobile/assets/icons/navigation/`，分别保存四个入口的 active / inactive Figma SVG
 - A02 / A04 时段图标：`mobile/assets/icons/period-morning.svg`、`mobile/assets/icons/period-evening.svg`，固定画布为 20 × 20；颜色分别对齐 `colors.morningAccent` 与 `colors.eveningAccent`。Figma `09 · Screens` 中的完整 32 × 32 本地徽章组件为 `Badge / Period / Morning`（节点 `221:36`）与 `Badge / Period / Evening`（节点 `221:39`），中日文 A02 / A04 均必须使用其组件实例；底色分别绑定 `color/bg/morning-subtle` 与 `color/bg/evening-subtle`

@@ -16,6 +16,7 @@ export const styles = StyleSheet.create({
   containerWithWrappedNote: {
     height: 'auto',
     minHeight: 136,
+    rowGap: 8,
   },
   formula: {
     color: colors.tabInactiveForeground,
