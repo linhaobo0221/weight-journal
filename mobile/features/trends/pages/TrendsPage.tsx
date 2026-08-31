@@ -17,6 +17,7 @@ export default function TrendsPage() {
     fonts,
     handlePeriodChange,
     isPeriodSwitching,
+    periodPanHandlers,
     period,
     periodTranslateX,
     viewModel,
@@ -66,6 +67,7 @@ export default function TrendsPage() {
             <Animated.View
               pointerEvents={isPeriodSwitching ? 'none' : 'auto'}
               style={[styles.transitionContent, { transform: [{ translateX: periodTranslateX }] }]}
+              {...periodPanHandlers}
             >
               <TrendChartCard
                 axisLabels={viewModel.axisLabels}

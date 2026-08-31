@@ -103,7 +103,6 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.brand,
     borderRadius: 2,
     height: 4,
-    width: '39%',
   },
   progressTrack: {
     backgroundColor: colors.progressTrack,

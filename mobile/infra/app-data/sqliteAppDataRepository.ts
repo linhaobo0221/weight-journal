@@ -413,6 +413,18 @@ export function createSqliteAppDataRepository() {
       return runSerially(async () => readDayRecords(await getDatabase(), recordingDateKey));
     },
 
+    loadGoalProgressSnapshot() {
+      return runSerially(async () => {
+        const database = await getDatabase();
+
+        return {
+          firstWeightRecord: await readFirstWeightRecord(database),
+          latestWeightRecord: await readLatestWeightRecord(database),
+          settings: await readSettings(database),
+        };
+      });
+    },
+
     loadLatestWeightRecord() {
       return runSerially(async () => readLatestWeightRecord(await getDatabase()));
     },

@@ -2,6 +2,7 @@ import type {
   AppDataChange,
   AppDateRange,
   AppDayRecords,
+  AppGoalProgressSnapshot,
   AppReminderPeriod,
   AppSettings,
   AppTodaySnapshot,
@@ -22,6 +23,7 @@ export type AppDataRepository = {
   completeOnboarding: (input: CompleteOnboardingInput) => Promise<void>;
   loadDateRangeRecords: (range: AppDateRange) => Promise<readonly AppDayRecords[]>;
   loadDayRecords: (recordingDateKey: string) => Promise<AppDayRecords>;
+  loadGoalProgressSnapshot: () => Promise<AppGoalProgressSnapshot>;
   loadLatestWeightRecord: () => Promise<AppWeightRecord | null>;
   loadSettings: () => Promise<AppSettings>;
   loadTodaySnapshot: (recordingDateKey: string) => Promise<AppTodaySnapshot>;
@@ -54,6 +56,7 @@ export const appDataRepository: AppDataRepository = {
 
   loadDateRangeRecords: (range) => persistence.loadDateRangeRecords(range),
   loadDayRecords: (recordingDateKey) => persistence.loadDayRecords(recordingDateKey),
+  loadGoalProgressSnapshot: () => persistence.loadGoalProgressSnapshot(),
   loadLatestWeightRecord: () => persistence.loadLatestWeightRecord(),
   loadSettings: () => persistence.loadSettings(),
   loadTodaySnapshot: (recordingDateKey) => persistence.loadTodaySnapshot(recordingDateKey),

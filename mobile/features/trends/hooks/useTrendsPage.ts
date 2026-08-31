@@ -4,7 +4,10 @@ import { getRecordingDateKey } from '@/infra/app-data/recordingDay';
 import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
-import { useHorizontalContentSwitch } from '@/shared/hooks/useHorizontalContentSwitch';
+import {
+  isHorizontalContentSwipeComplete,
+  useHorizontalContentSwitch,
+} from '@/shared/hooks/useHorizontalContentSwitch';
 import { getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
 
 import { TREND_PERIODS, type TrendPeriod } from '../types';
@@ -17,6 +20,18 @@ function getTrendPeriodSwitchDirection(nextPeriod: TrendPeriod) {
   return nextPeriod === TREND_PERIODS.MONTH ? 'left' : 'right';
 }
 
+function getTrendPeriodAfterSwipe(
+  value: TrendPeriod,
+  horizontalDistance: number,
+  horizontalVelocity: number,
+): TrendPeriod {
+  if (!isHorizontalContentSwipeComplete(horizontalDistance, horizontalVelocity)) {
+    return value;
+  }
+
+  return value === TREND_PERIODS.WEEK ? TREND_PERIODS.MONTH : TREND_PERIODS.WEEK;
+}
+
 export function useTrendsPage() {
   const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
   const { currentDate, timeZone } = useCurrentDeviceTime();
@@ -27,9 +42,11 @@ export function useTrendsPage() {
   const {
     handleValueChange: handlePeriodChange,
     isSwitching: isPeriodSwitching,
+    panHandlers: periodPanHandlers,
     translateX: periodTranslateX,
   } = useHorizontalContentSwitch({
     getDirection: getTrendPeriodSwitchDirection,
+    getValueAfterSwipe: getTrendPeriodAfterSwipe,
     onChange: setPeriod,
     value: period,
   });
@@ -76,6 +93,7 @@ export function useTrendsPage() {
     fonts,
     handlePeriodChange,
     isPeriodSwitching,
+    periodPanHandlers,
     period,
     periodTranslateX,
     viewModel,

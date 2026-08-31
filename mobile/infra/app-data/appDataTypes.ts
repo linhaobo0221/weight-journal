@@ -36,6 +36,12 @@ export type AppTodaySnapshot = {
   settings: AppSettings;
 };
 
+export type AppGoalProgressSnapshot = {
+  firstWeightRecord: AppWeightRecord | null;
+  latestWeightRecord: AppWeightRecord | null;
+  settings: AppSettings;
+};
+
 export type AppDateRange = {
   endDateKey: string;
   startDateKey: string;

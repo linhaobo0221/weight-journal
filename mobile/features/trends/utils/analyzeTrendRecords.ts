@@ -161,7 +161,7 @@ export function analyzeTrendRecords(
       Number(Boolean(dayRecords?.eveningRecord))
     );
   }, 0);
-  const expectedRecordCount = dateContext.elapsedDateKeys.length * 2;
+  const expectedRecordCount = dateContext.chartDateKeys.length * 2;
   const morningSlopeChangeKilograms = calculateMorningSlopeChange(
     dateContext.elapsedDateKeys,
     recordsByDate,

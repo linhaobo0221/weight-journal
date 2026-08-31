@@ -4,11 +4,11 @@ import { Pressable, ScrollView, View } from 'react-native';
 import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
 import { routes } from '@/shared/constants/routes';
 import { colors, type LocalizedFontFamilies } from '@/shared/constants/theme';
-import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import { calculateGoalWeightProgress } from '@/shared/utils/calculateGoalWeightProgress';
 import {
   formatWeightWithUnit,
   getEffectiveWeightUnit,
@@ -16,6 +16,7 @@ import {
 } from '@/shared/utils/weightUnits';
 
 import { useSettingsReminderToggles } from '../hooks/useSettingsReminderToggles';
+import { useSettingsSnapshotQuery } from '../hooks/useSettingsSnapshotQuery';
 import { ReminderSettingRow } from '../ui/ReminderSettingRow';
 import { styles } from './SettingsPage.styles';
 
@@ -70,30 +71,51 @@ function SettingsRow({
 
 export default function SettingsPage() {
   const router = useRouter();
-  const settingsQuery = useAppSettingsQuery();
+  const settingsSnapshotQuery = useSettingsSnapshotQuery();
   const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
-  const reminderToggles = useSettingsReminderToggles(settingsQuery.data ?? null, locale);
+  const reminderToggles = useSettingsReminderToggles(
+    settingsSnapshotQuery.data?.settings ?? null,
+    locale,
+  );
 
-  if (settingsQuery.error) {
-    throw settingsQuery.error;
+  if (settingsSnapshotQuery.error) {
+    throw settingsSnapshotQuery.error;
   }
 
-  if (!settingsQuery.data) {
+  if (!settingsSnapshotQuery.data) {
     return <AppDataLoadingView variant="tab" />;
   }
 
-  const { targetWeight } = settingsQuery.data;
-  const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode);
-  const currentWeight = 61.8;
-  const currentWeightText = formatWeightWithUnit(currentWeight, weightUnit);
+  const { firstWeightRecord, latestWeightRecord, settings } = settingsSnapshotQuery.data;
+  const { targetWeight } = settings;
+  const weightUnit = getEffectiveWeightUnit(settings.weightUnit, systemLanguageCode);
+  const currentWeightText = latestWeightRecord
+    ? formatWeightWithUnit(latestWeightRecord.weight, weightUnit)
+    : t('targetWeight.noCurrentWeight');
   const targetWeightText =
     targetWeight === null
       ? t('targetWeight.unset')
       : formatWeightWithUnit(targetWeight, weightUnit);
-  const remainingWeightText =
+  const goalProgress = calculateGoalWeightProgress({
+    currentWeight: latestWeightRecord?.weight ?? null,
+    startWeight: firstWeightRecord?.weight ?? null,
+    targetWeight,
+  });
+  const goalProgressText =
+    goalProgress.progressPercent === null
+      ? t('settings.progressUnavailable')
+      : `${goalProgress.progressPercent}%`;
+  const goalRemainingText =
     targetWeight === null
-      ? t('targetWeight.unset')
-      : formatWeightWithUnit(Math.max(0, currentWeight - Number(targetWeight)), weightUnit);
+      ? `${t('settings.remaining')} ${t('targetWeight.unset')}`
+      : goalProgress.remainingKilograms === null
+        ? t('settings.recordWeightToCalculate')
+        : goalProgress.isReached
+          ? t('settings.goalReached')
+          : `${t('settings.remaining')} ${formatWeightWithUnit(
+              goalProgress.remainingKilograms,
+              weightUnit,
+            )}`;
 
   return (
     <AppTabScene>
@@ -112,7 +134,7 @@ export default function SettingsPage() {
         </ScriptAwareText>
 
         <Pressable
-          accessibilityLabel={`${t('targetWeight.title')}, ${targetWeightText}, ${t('settings.edit')}`}
+          accessibilityLabel={`${t('targetWeight.title')}, ${t('settings.currentWeight')} ${currentWeightText}, ${t('settings.targetWeight')} ${targetWeightText}, ${t('settings.completed')} ${goalProgressText}, ${goalRemainingText}, ${t('settings.edit')}`}
           accessibilityRole="button"
           android_ripple={{ color: colors.controlSubtle }}
           onPress={() => router.push(routes.targetWeight)}
@@ -138,15 +160,27 @@ export default function SettingsPage() {
               {`${t('settings.targetWeight')} ${targetWeightText}`}
             </ScriptAwareText>
           </View>
-          <View style={styles.progressTrack}>
-            <View style={styles.progressFill} />
+          <View
+            accessibilityRole="progressbar"
+            accessibilityValue={{
+              max: 100,
+              min: 0,
+              ...(goalProgress.progressPercent === null
+                ? { text: goalProgressText }
+                : { now: goalProgress.progressPercent }),
+            }}
+            style={styles.progressTrack}
+          >
+            {goalProgress.progressPercent !== null && goalProgress.progressPercent > 0 ? (
+              <View style={[styles.progressFill, { width: `${goalProgress.progressPercent}%` }]} />
+            ) : null}
           </View>
           <View style={styles.goalFooter}>
             <ScriptAwareText fonts={fonts} style={styles.goalMeta}>
-              {`${t('settings.completed')} 39%`}
+              {`${t('settings.completed')} ${goalProgressText}`}
             </ScriptAwareText>
             <ScriptAwareText fonts={fonts} style={styles.goalMeta}>
-              {`${t('settings.remaining')} ${remainingWeightText}`}
+              {goalRemainingText}
             </ScriptAwareText>
           </View>
         </Pressable>
@@ -167,7 +201,7 @@ export default function SettingsPage() {
             setTimeLabel={t('settings.setReminderTime')}
             switchDisabled={reminderToggles.morningReminderPending}
             testIDPrefix="settings.morning-reminder"
-            time={settingsQuery.data.morningReminderTime}
+            time={settings.morningReminderTime}
           />
           <View style={styles.divider} />
           <ReminderSettingRow
@@ -182,7 +216,7 @@ export default function SettingsPage() {
             setTimeLabel={t('settings.setReminderTime')}
             switchDisabled={reminderToggles.eveningReminderPending}
             testIDPrefix="settings.evening-reminder"
-            time={settingsQuery.data.eveningReminderTime}
+            time={settings.eveningReminderTime}
           />
           <View style={styles.divider} />
           <SettingsRow
