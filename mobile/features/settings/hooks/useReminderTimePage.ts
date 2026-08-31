@@ -1,14 +1,25 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 
-import { appDataRepository } from '@/infra/app-data/appDataRepository';
-import type { AppReminderPeriod } from '@/infra/app-data/appDataTypes';
+import type { AppReminderPeriod, AppSettings } from '@/infra/app-data/appDataTypes';
 import { formatReminderTime, parseReminderTime } from '@/infra/app-data/reminderTime';
+import {
+  type ReminderNotificationLocale,
+  reminderService,
+} from '@/infra/reminders/reminderService';
 import { routes } from '@/shared/constants/routes';
+import { useNotificationPermissionFeedback } from '@/shared/hooks/useNotificationPermissionFeedback';
 
-export function useReminderTimePage(period: AppReminderPeriod, initialReminderTime: string) {
+export function useReminderTimePage(
+  period: AppReminderPeriod,
+  settings: AppSettings,
+  locale: ReminderNotificationLocale,
+) {
   const router = useRouter();
+  const { showPermissionUnavailable, showSchedulingError } = useNotificationPermissionFeedback();
   const isSaving = useRef(false);
+  const initialReminderTime =
+    period === 'morning' ? settings.morningReminderTime : settings.eveningReminderTime;
   const initialTime = parseReminderTime(initialReminderTime);
   const [hour, setHour] = useState(initialTime.hour);
   const [minute, setMinute] = useState(initialTime.minute);
@@ -31,13 +42,18 @@ export function useReminderTimePage(period: AppReminderPeriod, initialReminderTi
     isSaving.current = true;
 
     try {
-      await appDataRepository.saveReminderTime(period, reminderTime);
+      const result = await reminderService.saveReminderTime({
+        locale,
+        period,
+        reminderTime,
+      });
+      showPermissionUnavailable(result.permissionState);
       navigateBack();
-    } catch (error: unknown) {
+    } catch {
       isSaving.current = false;
-      throw error;
+      showSchedulingError();
     }
-  }, [navigateBack, period, reminderTime]);
+  }, [locale, navigateBack, period, reminderTime, showPermissionUnavailable, showSchedulingError]);
 
   return {
     handleBackPress: navigateBack,

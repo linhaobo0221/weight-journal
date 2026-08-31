@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 
+import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
 import TargetIcon from '@/assets/icons/icon-target.svg';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { AppSwitch } from '@/shared/ui/AppSwitch';
@@ -10,29 +11,96 @@ import { styles } from './InitialSetupFields.styles';
 type InitialSetupFieldsProps = {
   eveningReminderEnabled: boolean;
   eveningReminderLabel: string;
+  eveningReminderTime: string;
   fonts: LocalizedFontFamilies;
   morningReminderEnabled: boolean;
   morningReminderLabel: string;
+  morningReminderTime: string;
   onEveningReminderChange: (value: boolean) => void;
+  onEveningReminderTimePress: () => void;
   onMorningReminderChange: (value: boolean) => void;
+  onMorningReminderTimePress: () => void;
   onTargetWeightPress: () => void;
+  onWeightUnitPress: () => void;
   reminderPreferenceLabel: string;
+  reminderTimeActionLabel: string;
   targetWeightLabel: string;
   targetWeightValue: string;
+  weightUnitActionLabel: string;
+  weightUnitLabel: string;
+  weightUnitValue: string;
 };
+
+type ReminderPreferenceRowProps = {
+  enabled: boolean;
+  fonts: LocalizedFontFamilies;
+  label: string;
+  onEnabledChange: (value: boolean) => void;
+  onTimePress: () => void;
+  testIDPrefix: string;
+  time: string;
+  timeActionLabel: string;
+};
+
+function ReminderPreferenceRow({
+  enabled,
+  fonts,
+  label,
+  onEnabledChange,
+  onTimePress,
+  testIDPrefix,
+  time,
+  timeActionLabel,
+}: ReminderPreferenceRowProps) {
+  return (
+    <View style={styles.reminderRow}>
+      <Pressable
+        accessibilityHint={timeActionLabel}
+        accessibilityLabel={`${label}, ${time}`}
+        accessibilityRole="button"
+        onPress={onTimePress}
+        style={({ pressed }) => [styles.reminderAction, pressed && styles.rowPressed]}
+        testID={`${testIDPrefix}.time.open`}
+      >
+        <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.reminderLabel}>
+          {label}
+        </ScriptAwareText>
+        <View style={styles.reminderTimeValueGroup}>
+          <Text style={styles.reminderTime}>{time}</Text>
+          <ChevronRightBrandIcon aria-hidden height={9} width={5} />
+        </View>
+      </Pressable>
+      <AppSwitch
+        accessibilityLabel={label}
+        onValueChange={onEnabledChange}
+        testID={`${testIDPrefix}.toggle`}
+        value={enabled}
+      />
+    </View>
+  );
+}
 
 export function InitialSetupFields({
   eveningReminderEnabled,
   eveningReminderLabel,
+  eveningReminderTime,
   fonts,
   morningReminderEnabled,
   morningReminderLabel,
+  morningReminderTime,
   onEveningReminderChange,
+  onEveningReminderTimePress,
   onMorningReminderChange,
+  onMorningReminderTimePress,
   onTargetWeightPress,
+  onWeightUnitPress,
   reminderPreferenceLabel,
+  reminderTimeActionLabel,
   targetWeightLabel,
   targetWeightValue,
+  weightUnitActionLabel,
+  weightUnitLabel,
+  weightUnitValue,
 }: InitialSetupFieldsProps) {
   return (
     <View style={styles.container}>
@@ -51,7 +119,7 @@ export function InitialSetupFields({
         </View>
         <View style={styles.targetValueGroup}>
           <Text style={styles.targetValue}>{targetWeightValue}</Text>
-          <Text style={[styles.chevron, { fontFamily: fonts.regular }]}>›</Text>
+          <ChevronRightBrandIcon aria-hidden height={9} width={5} />
         </View>
       </Pressable>
 
@@ -60,30 +128,47 @@ export function InitialSetupFields({
           {reminderPreferenceLabel}
         </ScriptAwareText>
 
-        <View style={styles.reminderRow}>
-          <ScriptAwareText fonts={fonts} style={styles.reminderLabel}>
-            {morningReminderLabel}
-          </ScriptAwareText>
-          <AppSwitch
-            accessibilityLabel={morningReminderLabel}
-            onValueChange={onMorningReminderChange}
-            testID="initial-setup.morning-reminder.toggle"
-            value={morningReminderEnabled}
-          />
-        </View>
+        <ReminderPreferenceRow
+          enabled={morningReminderEnabled}
+          fonts={fonts}
+          label={morningReminderLabel}
+          onEnabledChange={onMorningReminderChange}
+          onTimePress={onMorningReminderTimePress}
+          testIDPrefix="initial-setup.morning-reminder"
+          time={morningReminderTime}
+          timeActionLabel={reminderTimeActionLabel}
+        />
 
-        <View style={styles.reminderRow}>
-          <ScriptAwareText fonts={fonts} style={styles.reminderLabel}>
-            {eveningReminderLabel}
-          </ScriptAwareText>
-          <AppSwitch
-            accessibilityLabel={eveningReminderLabel}
-            onValueChange={onEveningReminderChange}
-            testID="initial-setup.evening-reminder.toggle"
-            value={eveningReminderEnabled}
-          />
-        </View>
+        <ReminderPreferenceRow
+          enabled={eveningReminderEnabled}
+          fonts={fonts}
+          label={eveningReminderLabel}
+          onEnabledChange={onEveningReminderChange}
+          onTimePress={onEveningReminderTimePress}
+          testIDPrefix="initial-setup.evening-reminder"
+          time={eveningReminderTime}
+          timeActionLabel={reminderTimeActionLabel}
+        />
       </View>
+
+      <Pressable
+        accessibilityHint={weightUnitActionLabel}
+        accessibilityLabel={`${weightUnitLabel}: ${weightUnitValue}`}
+        accessibilityRole="button"
+        onPress={onWeightUnitPress}
+        style={({ pressed }) => [styles.unitRow, pressed && styles.rowPressed]}
+        testID="initial-setup.weight-unit.open"
+      >
+        <ScriptAwareText fonts={fonts} style={styles.unitLabel} weight="medium">
+          {weightUnitLabel}
+        </ScriptAwareText>
+        <View style={styles.unitValueGroup}>
+          <ScriptAwareText fonts={fonts} style={styles.unitValue}>
+            {weightUnitValue}
+          </ScriptAwareText>
+          <ChevronRightBrandIcon aria-hidden height={9} width={5} />
+        </View>
+      </Pressable>
     </View>
   );
 }

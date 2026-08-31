@@ -41,11 +41,13 @@ export const styles = StyleSheet.create({
     letterSpacing: 0,
     lineHeight: 22,
   },
-  chevron: {
-    color: colors.brandText,
-    fontSize: 18,
-    letterSpacing: 0,
-    lineHeight: 22,
+  reminderAction: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row',
+    height: 44,
+    justifyContent: 'space-between',
+    paddingRight: 8,
   },
   reminderSection: {
     borderBottomColor: colors.divider,
@@ -71,5 +73,43 @@ export const styles = StyleSheet.create({
     fontSize: 15,
     letterSpacing: 0,
     lineHeight: 22,
+  },
+  reminderTime: {
+    color: colors.brandText,
+    fontFamily: dataFontFamilies.regular,
+    fontSize: 13,
+    letterSpacing: 0,
+    lineHeight: 18,
+  },
+  reminderTimeValueGroup: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6,
+    paddingHorizontal: 8,
+  },
+  unitLabel: {
+    color: colors.textPrimary,
+    fontSize: 15,
+    letterSpacing: 0,
+    lineHeight: 22,
+  },
+  unitRow: {
+    alignItems: 'center',
+    borderBottomColor: colors.divider,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    height: 56,
+    justifyContent: 'space-between',
+  },
+  unitValue: {
+    color: colors.brandText,
+    fontSize: 15,
+    letterSpacing: 0,
+    lineHeight: 22,
+  },
+  unitValueGroup: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
   },
 });

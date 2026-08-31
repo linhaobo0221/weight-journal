@@ -14,6 +14,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
 import { useNativeSplashController } from '@/features/startup/hooks/useNativeSplashController';
+import { useReminderNotificationLifecycle } from '@/features/startup/hooks/useReminderNotificationLifecycle';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -40,6 +41,7 @@ export default function RootLayout() {
 
 function AppNavigator({ areFontsReady }: { areFontsReady: boolean }) {
   useNativeSplashController(areFontsReady);
+  useReminderNotificationLifecycle(areFontsReady);
 
   if (!areFontsReady) {
     return null;

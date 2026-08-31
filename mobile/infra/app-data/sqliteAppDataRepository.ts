@@ -9,6 +9,7 @@ import type {
   AppWeightRecord,
   AppWeightUnit,
   CompleteOnboardingInput,
+  SaveReminderPreferenceInput,
   SaveWeightRecordInput,
 } from './appDataTypes';
 import { getPreviousRecordingDateKey, isRecordingDateKey } from './recordingDay';
@@ -390,18 +391,35 @@ export function createSqliteAppDataRepository() {
       });
     },
 
-    saveReminderTime(period: AppReminderPeriod, reminderTime: string) {
+    saveReminderPreference(period: AppReminderPeriod, input: SaveReminderPreferenceInput) {
       if (period !== 'morning' && period !== 'evening') {
         throw new Error('Invalid reminder period');
       }
 
-      const normalizedReminderTime = normalizeReminderTime(reminderTime);
-      const settingKey =
+      if (typeof input.enabled !== 'boolean') {
+        throw new Error('Invalid reminder enabled state');
+      }
+
+      const normalizedReminderTime = normalizeReminderTime(input.reminderTime);
+      const enabledSettingKey =
+        period === 'morning'
+          ? SETTING_KEYS.morningReminderEnabled
+          : SETTING_KEYS.eveningReminderEnabled;
+      const timeSettingKey =
         period === 'morning' ? SETTING_KEYS.morningReminderTime : SETTING_KEYS.eveningReminderTime;
 
       return runSerially(async () => {
-        await writeSetting(await getDatabase(), settingKey, normalizedReminderTime);
-        return normalizedReminderTime;
+        const database = await getDatabase();
+
+        await database.withTransactionAsync(async () => {
+          await writeSetting(database, enabledSettingKey, input.enabled ? '1' : '0');
+          await writeSetting(database, timeSettingKey, normalizedReminderTime);
+        });
+
+        return {
+          enabled: input.enabled,
+          reminderTime: normalizedReminderTime,
+        };
       });
     },
 

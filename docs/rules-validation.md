@@ -88,7 +88,23 @@
 - 事实：A11-1 / A11-2 Figma 节点 `256:110` 与 `256:148` 使用 200 pt 双列转盘，产品方明确要求滚动流畅并优先呈现转盘效果。
 - 当前决定：不新增 Picker 依赖；使用 React Native `Animated.FlatList`、固定 40 pt item、`getItemLayout`、原生惯性与 `snapToInterval`。滚动位移、透明度、缩放与 3D `rotateX` 由 native driver 处理，React 只在 drag / momentum 停稳后提交最终小时或分钟；循环值通过重复周期与无动画同值回中实现，不在 `onScroll` 中逐帧 `setState`。每个数字 item 只允许一个 `Animated.Text`，以同一文字层的透明度和 transform 表达远近与选中态；禁止叠加两层相同数字交叉淡入，因为相邻位置过渡时会形成可见重影。
 - 可访问性：时、分列暴露 `adjustable` role、当前值和增减动作；系统 Reduce Motion 开启时移除 3D 变换，但保留原生滚动、吸附与选择能力。
-- 数据边界：选中时间通过统一 Repository 保存为 SQLite `app_settings` 中的 `HH:mm` 设置，保存后发布无业务值的 settings 失效事件；页面不直接编写 SQL、不使用 Context，不申请通知权限或伪造系统通知。
+- 数据边界：选中时间通过 `reminderService` 协调系统本地通知与统一 Repository，并保存为 SQLite `app_settings` 中的 `HH:mm` 设置；页面不直接编写 SQL、不使用 Context，也不直接接触 `expo-notifications`。关闭状态改时只保存偏好，启用状态改时替换同一时段排程。
+
+### V-010：提醒启停、提醒时间与页面入口必须彼此独立
+
+- 状态：已批准并进入实施。
+- 事实：A11 正式节点包含晨间与晚间开关，但既有 App 只暴露时间入口；A01 与 A11 的 Figma 开关启用色又分别为杏橙与绿色，没有对应的产品语义。产品方同时要求 A01 可直接进入晨间时间、晚间时间与体重单位设置。
+- 当前决定：A01 与 A11 统一复用 `mobile/shared/ui/AppSwitch.tsx` 的 44 × 24 杏橙启用态，不保留 A11 页面专属绿色 variant。每条提醒将“进入时间设置”与“切换启停”拆为两个独立点击目标；关闭开关保留原 `HH:mm` 时间，时间也可在关闭状态下预先修改。
+- 数据边界：A11 启停通过 `reminderService` 同步系统本地通知与 SQLite；A01 开关随完成引导由同一服务处理，A01 进入的时间与单位子页可独立保存。任何页面都不得用 Context 转发设置、直接编写 SQL、导入 `expo-notifications` 或绕过协调服务修改提醒。
+- Figma 边界：A11 绿色开关与 A01 缺少时间 / 单位入口属于产品方已确认的设计稿偏差；App 按上述统一规则实现，并在 App 专属规约第 19 节记录，无需在本次代码修改中写回 Figma。
+
+### V-011：本地提醒需要独立协调系统排程与 SQLite 事实
+
+- 状态：已批准并进入实施。
+- 事实：产品方确认提醒只需设备系统级本地通知，不需要远程 Push、业务服务器或数据上传，并要求 UI 只调用模块化接口。系统排程本身可能因权限撤销、时间修改、语言 / 时区变化或原生失败而与 SQLite 偏好产生偏差。
+- 当前决定：使用 Expo SDK 57 官方 `expo-notifications`；只有 `mobile/infra/reminders/expoReminderNotificationAdapter.ts` 接触原生通知 API，`reminderService.ts` 串行协调授权、固定 identifier 排程、取消、Repository 原子写入、失败恢复与启动核对。A01 只在完成引导且有开启项时申请权限，A11 只在主动开启时申请；后台核对绝不主动弹框。
+- 数据与隐私边界：不获取 Push Token、不调用 Expo Push Service、不接入远程 Push；payload 只包含固定内部类型与 `morning | evening`，禁止体重、目标、日期、提醒时间、设备或用户标识。SQLite 继续作为提醒开关与 `HH:mm` 的事实源，系统排程是可重建的派生状态。
+- 原生影响：`expo-notifications` config plugin 配置 Android 单色通知图标、品牌色和默认 channel；依赖或配置变化后必须重建 iOS / Android development build，热更新不能完成验收。首版不申请 Android `SCHEDULE_EXACT_ALARM` 特殊访问权，使用 Expo 在无 exact-alarm 能力时提供的系统 inexact fallback；若未来要求绝对准点，必须单独评审额外授权流程、Android 14 默认拒绝与商店政策。
 
 ## 后续验证维度
 

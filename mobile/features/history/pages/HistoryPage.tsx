@@ -47,7 +47,6 @@ function HistoryPageHeader({
   fonts,
   listLabel,
   onViewChange,
-  searchLabel,
   title,
   view,
 }: HistoryPageHeaderProps) {
@@ -57,12 +56,6 @@ function HistoryPageHeader({
         <ScriptAwareText fonts={fonts} style={styles.title} weight="bold">
           {title}
         </ScriptAwareText>
-        <View accessibilityElementsHidden style={styles.searchLabel}>
-          <ScriptAwareText fonts={fonts} style={styles.searchText}>
-            {searchLabel}
-          </ScriptAwareText>
-          <SearchIcon height={12} width={12} />
-        </View>
       </View>
       <HistoryViewControl
         calendarLabel={calendarLabel}
@@ -147,7 +140,6 @@ export default function HistoryPage() {
       fonts={fonts}
       listLabel={t('history.list')}
       onViewChange={handleViewChange}
-      searchLabel={t('history.search')}
       title={t('history.title')}
       view={view}
     />

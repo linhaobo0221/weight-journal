@@ -15,6 +15,8 @@ import {
   getWeightUnitSymbol,
 } from '@/shared/utils/weightUnits';
 
+import { useSettingsReminderToggles } from '../hooks/useSettingsReminderToggles';
+import { ReminderSettingRow } from '../ui/ReminderSettingRow';
 import { styles } from './SettingsPage.styles';
 
 type SettingsRowProps = {
@@ -69,7 +71,8 @@ function SettingsRow({
 export default function SettingsPage() {
   const router = useRouter();
   const settingsQuery = useAppSettingsQuery();
-  const { fonts, systemLanguageCode, t } = useAppTranslation();
+  const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
+  const reminderToggles = useSettingsReminderToggles(settingsQuery.data ?? null, locale);
 
   if (settingsQuery.error) {
     throw settingsQuery.error;
@@ -147,24 +150,34 @@ export default function SettingsPage() {
           {t('settings.recordPreferences')}
         </ScriptAwareText>
         <View style={styles.settingsCard}>
-          <SettingsRow
+          <ReminderSettingRow
+            enabled={reminderToggles.morningReminderEnabled}
+            enabledStateLabel={t(
+              reminderToggles.morningReminderEnabled ? 'settings.enabled' : 'settings.disabled',
+            )}
             fonts={fonts}
             label={t('settings.morningReminder')}
-            onPress={() => router.push(routes.morningReminderTime)}
-            testID="settings.morning-reminder-time.open"
-            value={`${settingsQuery.data.morningReminderTime} · ${t(
-              settingsQuery.data.morningReminderEnabled ? 'settings.enabled' : 'settings.disabled',
-            )}`}
+            onEnabledChange={reminderToggles.setMorningReminderEnabled}
+            onTimePress={() => router.push(routes.morningReminderTime)}
+            setTimeLabel={t('settings.setReminderTime')}
+            switchDisabled={reminderToggles.morningReminderPending}
+            testIDPrefix="settings.morning-reminder"
+            time={settingsQuery.data.morningReminderTime}
           />
           <View style={styles.divider} />
-          <SettingsRow
+          <ReminderSettingRow
+            enabled={reminderToggles.eveningReminderEnabled}
+            enabledStateLabel={t(
+              reminderToggles.eveningReminderEnabled ? 'settings.enabled' : 'settings.disabled',
+            )}
             fonts={fonts}
             label={t('settings.eveningReminder')}
-            onPress={() => router.push(routes.eveningReminderTime)}
-            testID="settings.evening-reminder-time.open"
-            value={`${settingsQuery.data.eveningReminderTime} · ${t(
-              settingsQuery.data.eveningReminderEnabled ? 'settings.enabled' : 'settings.disabled',
-            )}`}
+            onEnabledChange={reminderToggles.setEveningReminderEnabled}
+            onTimePress={() => router.push(routes.eveningReminderTime)}
+            setTimeLabel={t('settings.setReminderTime')}
+            switchDisabled={reminderToggles.eveningReminderPending}
+            testIDPrefix="settings.evening-reminder"
+            time={settingsQuery.data.eveningReminderTime}
           />
           <View style={styles.divider} />
           <SettingsRow

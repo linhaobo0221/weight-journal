@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useReminderTimePage } from '@/features/settings/hooks/useReminderTimePage';
 import { TimeWheelPicker } from '@/features/settings/ui/TimeWheelPicker';
-import type { AppReminderPeriod } from '@/infra/app-data/appDataTypes';
+import type { AppReminderPeriod, AppSettings } from '@/infra/app-data/appDataTypes';
 import type { TranslationKey } from '@/shared/constants/translations';
 import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
@@ -55,23 +55,23 @@ export function ReminderTimePage({ period }: ReminderTimePageProps) {
 
   return (
     <ReminderTimeEditorPage
-      initialReminderTime={initialReminderTime}
       key={`${period}-${initialReminderTime}`}
       period={period}
+      settings={settingsQuery.data}
     />
   );
 }
 
 type ReminderTimeEditorPageProps = {
-  initialReminderTime: string;
   period: AppReminderPeriod;
+  settings: AppSettings;
 };
 
-function ReminderTimeEditorPage({ initialReminderTime, period }: ReminderTimeEditorPageProps) {
-  const { fonts, t } = useAppTranslation();
+function ReminderTimeEditorPage({ period, settings }: ReminderTimeEditorPageProps) {
+  const { fonts, locale, t } = useAppTranslation();
   const config = PAGE_CONFIG[period];
   const { handleBackPress, handleSavePress, hour, minute, reminderTime, setHour, setMinute } =
-    useReminderTimePage(period, initialReminderTime);
+    useReminderTimePage(period, settings, locale);
 
   return (
     <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>

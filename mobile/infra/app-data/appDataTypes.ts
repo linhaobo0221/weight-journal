@@ -53,6 +53,13 @@ export type CompleteOnboardingInput = {
   morningReminderEnabled: boolean;
 };
 
+export type SaveReminderPreferenceInput = {
+  enabled: boolean;
+  reminderTime: string;
+};
+
+export type SavedReminderPreference = SaveReminderPreferenceInput;
+
 export type SaveWeightRecordInput = {
   dateKey: string;
   period: AppWeightPeriod;

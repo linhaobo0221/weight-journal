@@ -7,7 +7,11 @@ import { InitialSetupFooter } from '@/features/onboarding/ui/InitialSetupFooter'
 import { InitialSetupHeader } from '@/features/onboarding/ui/InitialSetupHeader';
 import type { AppSettings } from '@/infra/app-data/appDataTypes';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
-import { formatWeightWithUnit, getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
+import {
+  formatWeightWithUnit,
+  getEffectiveWeightUnit,
+  getWeightUnitSymbol,
+} from '@/shared/utils/weightUnits';
 
 import { styles } from './InitialSetupPage.styles';
 
@@ -16,16 +20,19 @@ type InitialSetupPageProps = {
 };
 
 export default function InitialSetupPage({ initialSettings }: InitialSetupPageProps) {
-  const { fonts, systemLanguageCode, t } = useAppTranslation();
+  const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
   const {
     eveningReminderEnabled,
+    handleEveningReminderTimePress,
+    handleMorningReminderTimePress,
     handleStartRecordingPress,
     handleTargetWeightPress,
+    handleWeightUnitPress,
     morningReminderEnabled,
     setEveningReminderEnabled,
     setMorningReminderEnabled,
     targetWeight,
-  } = useInitialSetupPage(initialSettings);
+  } = useInitialSetupPage(initialSettings, locale);
   const weightUnit = getEffectiveWeightUnit(initialSettings.weightUnit, systemLanguageCode);
 
   return (
@@ -49,15 +56,24 @@ export default function InitialSetupPage({ initialSettings }: InitialSetupPagePr
         <InitialSetupFields
           eveningReminderEnabled={eveningReminderEnabled}
           eveningReminderLabel={t('initialSetup.eveningReminder')}
+          eveningReminderTime={initialSettings.eveningReminderTime}
           fonts={fonts}
           morningReminderEnabled={morningReminderEnabled}
           morningReminderLabel={t('initialSetup.morningReminder')}
+          morningReminderTime={initialSettings.morningReminderTime}
+          onEveningReminderTimePress={handleEveningReminderTimePress}
           onEveningReminderChange={setEveningReminderEnabled}
+          onMorningReminderTimePress={handleMorningReminderTimePress}
           onMorningReminderChange={setMorningReminderEnabled}
           onTargetWeightPress={handleTargetWeightPress}
+          onWeightUnitPress={handleWeightUnitPress}
+          reminderTimeActionLabel={t('initialSetup.changeReminderTime')}
           reminderPreferenceLabel={t('initialSetup.reminderPreference')}
           targetWeightLabel={t('initialSetup.targetWeight')}
           targetWeightValue={formatWeightWithUnit(targetWeight, weightUnit)}
+          weightUnitActionLabel={t('initialSetup.changeWeightUnit')}
+          weightUnitLabel={t('initialSetup.weightUnit')}
+          weightUnitValue={getWeightUnitSymbol(weightUnit)}
         />
       </ScrollView>
 

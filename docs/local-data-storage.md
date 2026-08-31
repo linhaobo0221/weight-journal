@@ -5,6 +5,7 @@
 ## 1. 已批准技术方案 【MUST｜必须遵守】
 
 - 使用 Expo SDK 57 官方 `expo-sqlite` 保存首版本地结构化数据。
+- 使用 Expo SDK 57 官方 `expo-notifications` 创建晨间与晚间系统级本地通知；不使用 Expo Push Service、远程 Push、Push Token 或业务服务器。
 - 数据只保存在当前设备，不上传服务器，不发送给 Analytics、Crash reporting 或其他第三方 SDK。
 - 当前不增加应用层数据库加密。此决定基于产品方已明确将体重数据视为普通本地个人数据；若未来增加账号、云同步、共享、医疗用途或合规要求，必须重新进行数据分类和存储评审。
 - 数据库跟随操作系统的 App 沙盒与设备备份策略；首版不自行实现云备份、导入或跨设备同步。
@@ -14,8 +15,8 @@
 
 - `mobile/infra/app-data/appDataRepository.ts` 是业务代码唯一允许依赖的本地数据接口；Repository 属于项目级 infrastructure，不属于任何产品 feature。
 - `mobile/infra/app-data/sqliteAppDataRepository.ts` 是唯一允许导入 `expo-sqlite`、持有数据库名、schema、migration 和 SQL 的文件。
-- `mobile/infra/app-data/appDataTypes.ts` 保存 Repository 对外的跨 feature 领域类型；`mobile/infra/app-data/recordingDay.ts` 保存记录日纯规则。上述 infra 文件禁止依赖 `features/*`、页面与 UI。
-- 页面、route、Hook、Context、UI 组件及其他 feature 禁止直接导入 `expo-sqlite`，禁止拼写 SQL，禁止依赖 SQLite row 结构；React Context 还禁止承载或转发数据库事实与 Repository 方法。
+- `mobile/infra/app-data/appDataTypes.ts` 保存 Repository 对外的跨 feature 领域类型；`mobile/infra/app-data/recordingDay.ts` 保存记录日纯规则。`mobile/infra/reminders/reminderService.ts` 是页面 Hook 唯一允许调用的提醒协调接口，负责让 SQLite 偏好与系统排程保持一致；`mobile/infra/reminders/expoReminderNotificationAdapter.ts` 是唯一允许导入 `expo-notifications` 和接触其原生 API 的文件。上述 infra 文件禁止依赖 `features/*`、页面与 UI。
+- 页面、route、Hook、Context、UI 组件及其他 feature 禁止直接导入 `expo-sqlite` 或 `expo-notifications`，禁止拼写 SQL、操作系统排程或依赖 SQLite row / 原生通知结构；React Context 还禁止承载或转发数据库事实、Repository 方法与通知方法。
 - 上层只使用 Repository 暴露的类型化方法与领域对象。固定依赖方向为 `Page → shared / feature-specific query Hook → typed AppDataRepository → SQLite implementation`；跨 feature 查询 Hook 位于 `mobile/shared/hooks/app-data/`，单一 feature 语义 Hook 留在对应 feature。未来替换 SQLite 时，只替换 infra 内的 Repository 实现，不改变页面查询接口。
 - 数据库初始化、migration、读取和写入错误必须向上抛出；禁止静默吞掉错误后伪造成功状态。
 
@@ -25,7 +26,7 @@
 
 - 首次引导是否完成。
 - 目标体重。
-- 晨间提醒与晚间提醒开关偏好，以及对应的 24 小时制 `HH:mm` 时间；默认分别为 `07:00` 与 `21:30`。当前只保存偏好，不代表已申请或建立系统通知。
+- 晨间提醒与晚间提醒开关偏好，以及对应的 24 小时制 `HH:mm` 时间；默认分别为 `07:00` 与 `21:30`。SQLite 是提醒设置的事实源，系统通知中心中的排程是可从这些设置重建的派生状态，不另行落盘排程 ID。
 - 体重显示与录入单位偏好；允许值为 `kg`、`jin`、`lb`，默认 `kg`。
 - 按记录日与时段唯一标识的晨重、晚重、记录时间。
 
@@ -36,6 +37,7 @@
 ## 4. 记录日与时区 【MUST｜必须遵守】
 
 - 记录日使用 `expo-localization` 提供的设备日历时区，不申请定位权限，也不根据 App 语言或国家代码推断时区。
+- 每日提醒同样使用操作系统的设备本地时钟，不申请定位权限；App 启动和回到前台时重新核对语言、权限、开关、时间与系统排程，使设备时区或语言变化后的通知保持一致。
 - 每日切换时间由 `EXPO_PUBLIC_RECORDING_DAY_START_TIME` 配置，格式固定为 `HH:mm`；未配置或格式无效时使用 `00:00`。
 - 当切换时间不是午夜时，切换时间之前属于前一个记录日，到达切换时间后属于当前日。
 - App 在前台跨过切换时间，或从后台回到前台发现记录日变化时，今天页 Hook 必须一次性读取新记录日的设置与晨晚记录完整快照；不得先发布空记录再逐条补齐，也不得把上一记录日快照当成新日期显示。
@@ -52,11 +54,24 @@
 ## 6. 写入与内存一致性 【MUST｜必须遵守】
 
 - 保存引导、目标体重或体重记录时，必须先等待 SQLite 写入成功，再更新可见内存状态或执行返回导航。
+- A11 的晨间与晚间提醒开关必须分别调用 `reminderService` 的类型化接口。开启时先确认权限并创建系统排程，再通过 Repository 原子保存对应的 enabled 与原 `HH:mm`；关闭时先取消对应排程，再原子保存关闭状态且不得清除时间。系统操作或 SQLite 任一步失败都必须报告失败，并尽力恢复操作前排程，不得向页面伪造成功。
+- A01 的开关保持页面本地暂存，在用户点击“开始记录”时由 `reminderService` 一次处理授权、晨晚排程与 `completeOnboarding`；从 A01 进入提醒时间子页时，引导未完成状态只保存时间与偏好，不提前申请权限或创建排程。原生返回 A01 后由设置查询重新显示最新值，不得使用 Context 同步这些设置。
+- 已完成首次引导后，权限拒绝、撤销、尚未确认或平台不可用时不得保留“已开启但实际无排程”的可见状态：取消对应系统排程并通过 Repository 保存关闭状态，原时间继续保留。A01 完成前的开关仅为本次引导的本地选择，不代表排程已建立；启动 / 回前台核对权限时禁止主动弹出权限框，只有用户明确开启提醒或完成带开启提醒的 A01 时才可申请。
 - 同一次保存只允许通过 Repository 写入一次。Repository 成功后只发布不含业务值的 scope / `dateKey` 失效事件，仍在内存中的相关页面自行重查；不得用 Context 镜像、转发或手工拼接数据库状态。
 - 禁止把体重值、目标体重、完整记录时间或数据库 row 写入 route params、日志和埋点。
 - 日期与 `recordedAt` 在 Repository 边界进行验证和复制，不把可变 `Date` 实例或未经验证的数据库字符串直接暴露给页面。
 
-## 7. Migration 与可替换性 【MUST｜必须遵守】
+## 7. 本地通知派生状态 【MUST｜必须遵守】
+
+- 晨间与晚间排程使用固定、互不冲突的标识；重新开启或修改时间必须先替换同一时段旧排程，禁止累积重复通知。
+- Android 由 `expo-notifications` manifest 自带的 `RECEIVE_BOOT_COMPLETED` 在设备重启后恢复既有本地排程；该普通 manifest 权限不弹出授权框，也不得扩展为后台上传或远程任务。
+- 通知 payload 只允许保存用于内部校验的固定类型标记与 `morning | evening` 时段，不得包含体重、目标体重、记录日、提醒时间、数据库主键、设备标识或用户标识。
+- 通知文案按当前 App 语言在排程时写入；系统语言变化后，App 下次启动或回前台时使用新语言重建已启用排程。
+- 前台收到通知时允许使用系统默认声音与 banner / notification list，不设置 App badge。点击通过统一启动生命周期校验通知来源与首次引导状态，再按设备记录日进入对应 A03 / A05；route 仍只携带经过校验的 `dateKey`。
+- `expo-notifications` 的 config plugin、Android 通知图标 / 品牌色与默认 channel 属于原生构建配置；安装或修改后必须重新生成 development / production build，不能仅依赖 JavaScript 热更新验证。
+- 首版不声明 Android `SCHEDULE_EXACT_ALARM` 特殊访问权；无 exact-alarm 能力时接受 Expo / Android 的 inexact alarm 降级，系统省电策略可能小幅延后提醒。绝对准点若成为硬性需求，必须另行批准特殊权限、系统设置引导与 Play 发布影响，不能在页面或 adapter 中偷偷扩大权限。
+
+## 8. Migration 与可替换性 【MUST｜必须遵守】
 
 - 使用 SQLite `PRAGMA user_version` 管理 schema 版本；migration 必须按版本顺序、在事务中执行。
 - 已发布 schema 不得通过删除数据库或清空用户数据来“升级”。

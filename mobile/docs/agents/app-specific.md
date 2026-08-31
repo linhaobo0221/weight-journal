@@ -29,7 +29,7 @@
 ## 3. 目录与路径别名 【MUST｜必须遵守】
 
 - 是否完整采用共通 `mobile/` 标准结构：基本采用；在标准结构外增加下述已批准的项目级基础设施目录
-- 项目批准的额外目录：`mobile/infra/`。它只承载跨 feature、项目级运行时基础设施；当前 `mobile/infra/app-data/` 保存 Repository contract、SQLite 实现、跨 feature 数据类型与记录日纯规则。`infra` 不得依赖 `features/*`、页面或 UI，也不得成为第二套 shared 杂物目录
+- 项目批准的额外目录：`mobile/infra/`。它只承载跨 feature、项目级运行时基础设施；`mobile/infra/app-data/` 保存 Repository contract、SQLite 实现、跨 feature 数据类型与记录日纯规则，`mobile/infra/reminders/` 保存本地提醒协调服务、文案和唯一 `expo-notifications` adapter。`infra` 不得依赖 `features/*`、页面或 UI，也不得成为第二套 shared 杂物目录
 - 数据依赖方向：`app / feature → shared query Hook → infra/app-data`；feature 可直接调用 Repository mutation，但不得直接依赖 SQLite implementation。跨 feature 的 Repository 查询适配 Hook 固定放在 `mobile/shared/hooks/app-data/`；只服务单一页面语义的 Hook 仍放对应 feature，例如 `mobile/features/today/hooks/useTodaySnapshotQuery.ts`
 - 路径别名：`@/*` 指向 `mobile/*`；`@/assets/*` 指向 `mobile/assets/*`
 - route 文件是否允许 `index.tsx`：允许
@@ -38,7 +38,7 @@
 ## 4. 路由与导航 【MUST｜必须遵守】
 
 - Expo Router route groups：`(tabs)` 已用于今天、趋势、历史、设置四个一级入口
-- Root Stack：负责 Tabs 外层全屏页面与路由级 Modal；`/target-weight` 是 A08 目标体重编辑页，可从 A01、A04、A06 与 A11 的目标入口进入；`/morning-reminder-time`、`/evening-reminder-time` 是从 A11 进入的 A11-1 / A11-2 提醒时间页；`/weight-unit` 是从 A11 进入的 A11-3 体重单位页；`/morning-weight`、`/evening-weight` 分别是从今天页进入的 A03 晨重与 A05 晚重录入页；`/tomorrow-recommendation` 是从 A06 明日饮食卡进入的 A07 明日建议页；`/history-day` 是从 A12 月历或月列表进入的 A15 单日详情，`/history-morning-weight` 与 `/history-evening-weight` 是从 A15 进入的历史记录编辑 route。上述全屏页面均使用 push / 原生 back 语义，保留来源页实例与 iOS 返回手势、Android 系统返回；体重录入与历史 route 只允许携带经过校验的 `dateKey` 查询标识，页面随后通过自己的 Hook 查询 Repository，route 不注入数据或 callback
+- Root Stack：负责 Tabs 外层全屏页面与路由级 Modal；`/target-weight` 是 A08 目标体重编辑页，可从 A01、A04、A06 与 A11 的目标入口进入；`/morning-reminder-time`、`/evening-reminder-time` 是可从 A01 或 A11 进入的 A11-1 / A11-2 共通提醒时间页；`/weight-unit` 是可从 A01 或 A11 进入的 A11-3 共通体重单位页；`/morning-weight`、`/evening-weight` 分别是从今天页进入的 A03 晨重与 A05 晚重录入页；`/tomorrow-recommendation` 是从 A06 明日饮食卡进入的 A07 明日建议页；`/history-day` 是从 A12 月历或月列表进入的 A15 单日详情，`/history-morning-weight` 与 `/history-evening-weight` 是从 A15 进入的历史记录编辑 route。上述全屏页面均使用 push / 原生 back 语义，保留来源页实例与 iOS 返回手势、Android 系统返回；体重录入与历史 route 只允许携带经过校验的 `dateKey` 查询标识，页面随后通过自己的 Hook 查询 Repository，route 不注入数据或 callback
 - 启动入口：`/` 只查询引导完成设置并决定重定向，A01 使用 `/initial-setup`。字体未完成前保持原生 Splash；目标 route 提交后，页面必须在自己的首个完整 SQLite 快照到达前显示与 Splash 同背景、同无文字品牌符号的数据中性占位，不得先渲染 A01、A02、A04 或 A06 的猜测状态
 - Tabs：今天、趋势、历史、设置；底部“趋势 / 推移”固定进入同一个 A09 route，A09 内部只在页面本地切换本周与本月状态，不创建第二个 Tab 或月趋势 route
 - 各 tab 对应 Stack：按出现的子流程建立，不预先创建空 Stack
@@ -47,6 +47,7 @@
 - route 常量文件：`mobile/shared/constants/routes.ts`
 - 默认 push / replace / modal 动画：未确定，以最终 Figma prototype 和平台语义为准
 - 手势与系统返回要求：保留 iOS 原生返回手势和 Android 系统返回
+- 系统本地通知点击：Root 启动生命周期必须先校验通知 payload 与首次引导状态，再按设备当前记录日 push A03 或 A05；通知不得携带体重、提醒时间或用户数据，route 仍只允许携带经过校验的 `dateKey`
 
 ## 5. Design Token 【MUST｜必须遵守】
 
@@ -94,7 +95,7 @@
 - 全局 theme 入口：`mobile/shared/constants/theme.ts`
 - 已有通用 Button：`mobile/shared/ui/AppButton.tsx`，当前只包含 `09 · Screens` 已确认的主按钮形态
 - 已有通用 Input：无
-- 已有 Switch / Checkbox / Radio：`mobile/shared/ui/AppSwitch.tsx`，按 `09 · Screens` 精确实现 44 × 24 轨道、20 × 20 滑块和 44 × 44 点击区域；使用 React Native Animated 的 native driver，并分别匹配 iOS 弹簧与 Android timing 动画
+- 已有 Switch / Checkbox / Radio：`mobile/shared/ui/AppSwitch.tsx`，统一实现 44 × 24 轨道、20 × 20 滑块、44 × 44 点击区域与 `colors.switchOn` 杏橙启用态；使用 React Native Animated 的 native driver，并分别匹配 iOS 弹簧与 Android timing 动画。A01 与 A11 必须复用该组件，不得创建绿色 A11 variant、页面专属尺寸或另一套动效
 - 已有 Tabs：`mobile/app/(tabs)/_layout.tsx` 是唯一 Bottom Tabs 所有者，视觉组件为 `mobile/shared/ui/AppTabBar.tsx`；页面不得重复绘制 Tab Bar。按压后先提交非 interaction 的 native-driver 动画再切换路由；单一选中背景在 Tab 间平移，只有起点与终点的双层 SVG / 文本交叉淡入淡出，固定布局避免字体尺寸切换引发布局跳动；系统 Reduce Motion 开启时直接切换终态
 - 已有 Tab 页面壳层：`mobile/shared/ui/AppTabScene.tsx` 统一负责一级页面背景与顶部/横向 safe area，底部 safe area 由 `AppTabBar` 负责
 - 已有 Image / Avatar：无
@@ -109,7 +110,8 @@
 - A06 今日完成态：`mobile/features/today/ui/TodayCompletedOverview.tsx` 负责页面组合；`WeightComparisonSummary.tsx`、`CompletedWeightLog.tsx`、`TomorrowInsightCard.tsx` 分别对应正式 Figma 的对比摘要、紧凑记录与明日饮食卡。两条紧凑记录必须保持 6 × 6 时段语义圆点，同时使用白色可编辑表面、品牌色“编辑 / 編集”与尾部箭头明确可操作；整行均为至少 44 pt 的按钮并提供双平台按压反馈，分别进入 A03 / A05 编辑当前记录。A06 继续复用共通日进度与 Bottom Tab Bar，不创建 A06 route，也不复制导航栏
 - A07 明日建议：`mobile/features/today/pages/TomorrowRecommendationPage.tsx` 负责正式 Figma 的静态摘要、三餐示例、补水与步行建议及免责声明；三餐重复行复用 `MealRecommendationRow.tsx`，页面不绘制 Bottom Tab Bar，也不得在未批准营养规则前加入动态推荐计算
 - A09 趋势：`mobile/features/trends/pages/TrendsPage.tsx` 负责组合标题、目标展示、周期控件、折线图、三项指标与趋势洞察；`TrendPeriodControl.tsx`、`TrendChartCard.tsx`、`TrendStatsRow.tsx`、`TrendInsightCard.tsx` 分别对应正式 Figma 子结构。周与月必须复用完全相同的组件树、尺寸、颜色、图例、指标卡和洞察卡，只切换周期文案与数据；不得恢复“年”入口、年度趋势、去年同期折线或同比表格。页面必须继续使用共通 `AppTabScene` 与唯一 `AppTabBar`
-- A11 设置：`mobile/features/settings/pages/SettingsPage.tsx` 负责设置首页；页面继续使用共通 `AppTabScene` 与唯一 `AppTabBar`。目标体重卡必须通过页面自己的设置查询 Hook 读取统一 Repository 并 push A08；A08 写入成功发布失效事件，A11 自行重查后即时显示新值。晨间与晚间提醒行分别 push `/morning-reminder-time` 与 `/evening-reminder-time`，由同一 `ReminderTimePage.tsx`、`useReminderTimePage.ts` 和 `TimeWheelPicker.tsx` 组合 A11-1 / A11-2；停稳后显示选中时间，保存时先等待 Repository 写入成功再原生返回 A11。体重单位行 push `/weight-unit`，由 `WeightUnitPage.tsx` 与 `WeightUnitOptionCard.tsx` 复用正式 A11-3 视觉；选择后同样先保存再返回。不得使用 Context 转发设置或保存方法；提醒时间偏好不等于系统通知，当前不得申请通知权限或伪造通知调度；导出与删除在对应业务规则和页面获批前仍只作正式 Figma 展示
+- A11 设置：`mobile/features/settings/pages/SettingsPage.tsx` 负责设置首页；页面继续使用共通 `AppTabScene` 与唯一 `AppTabBar`。目标体重卡必须通过页面自己的设置查询 Hook 读取统一 Repository 并 push A08；A08 写入成功发布失效事件，A11 自行重查后即时显示新值。晨间与晚间提醒行分别由 `ReminderSettingRow.tsx` 组合“整块时间入口”和独立 `AppSwitch`：点击文字 / 时间区域分别 push `/morning-reminder-time` 与 `/evening-reminder-time`，点击开关通过 `reminderService` 同步系统本地通知与 SQLite 偏好，操作未完成时禁用该开关，关闭不得清除原时间。两个时间页继续由同一 `ReminderTimePage.tsx`、`useReminderTimePage.ts` 和 `TimeWheelPicker.tsx` 组合 A11-1 / A11-2；停稳后显示选中时间，保存时通过同一服务更新已启用排程与 SQLite 后再原生返回；关闭状态保存时间只更新偏好、不申请权限。体重单位行 push `/weight-unit`，由 `WeightUnitPage.tsx` 与 `WeightUnitOptionCard.tsx` 复用正式 A11-3 视觉；选择后同样先保存再返回。不得使用 Context 转发设置、Repository 或通知方法；导出与删除在对应业务规则和页面获批前仍只作正式 Figma 展示
+- A01 首次引导：目标体重、晨间提醒时间、晚间提醒时间与体重单位均为可进入的独立设置入口；提醒行必须把大面积时间入口与独立 `AppSwitch` 分开，避免进入设置时误切开关。时间页与单位页必须复用 A11 的既有 route、页面和 Repository 接口，原生 back 后回到同一个 A01 实例并由设置查询显示最新值；不得复制 A11-1 / A11-2 / A11-3 页面。A01 的提醒开关保持本地暂存，调整开关或进入时间页时不得提前申请通知权限；只有点击“开始记录”且至少一个开关开启时，才由 `reminderService` 一次完成授权、排程与首次引导提交
 - A12 历史：`mobile/features/history/pages/HistoryPage.tsx` 是唯一历史 Tab 页面，默认进入设备当前月份的日历视图，可在日历与月列表之间切换；不得恢复 A13 周列表或在列表中加入周/月切换。`HistoryCalendar.tsx` 使用同趋势语义色的 SVG 圆点表达晨重、晚重与双记录；日期的 36 × 36 内容框必须同时包含 18 pt 日期文字与 4 pt 记录点，二者固定 2 pt 间距，选中边框不得只包住数字或把记录点推到框外。选中日期下方只显示当天数据。`HistoryRecordRow.tsx` 统一承载选中日记录卡和月列表行；有记录的卡片或行使用 SVG 引导箭头并进入 A15，无记录行显示破折号且在空详情设计获批前不得伪造箭头或可操作状态。月列表固定使用 `FlatList`，页面继续复用 `AppTabScene` 与唯一 `AppTabBar`
 - A15 单日详情：`mobile/features/history/pages/HistoryDayDetailPage.tsx` 组合共通 `WeightComparisonSummary.tsx`、`WeightPeriodBadge.tsx` 与历史记录卡；底部必须始终并列显示晨重与晚重两个操作入口，不得因某个时段缺失而隐藏。已有记录显示“编辑”并保留原记录时间，缺失记录显示“记录”并按新记录使用设备当前时间；两者分别 push 对应历史录入 route、复用 A03 / A05 输入页，保存后写入当前所选日期并原生 back 到同一个 A15。删除文字在删除规则与确认交互批准前只作视觉展示，不得执行数据删除
 
@@ -150,7 +152,8 @@
 - A03 / A05 按已批准 Figma 使用页面本地暂存输入；保存时先等待统一 Repository 写入 route 锁定的记录日与时段，再执行原生 back 返回同一个今天页实例。写入成功事件使今天页自己的当日快照 Hook 重查；同记录日只有一条记录时渲染半完成态，晨晚都有时渲染 A06。不得新建 A04 / A06 route，不得使用 Context 同步数据库事实或用 replace 模拟返回
 - A03 的晨重记录卡点击后再次 push A03，并以当前晨重作为编辑初始值；保存后更新同一记录日同一时段的记录。A05 同样以已有晚重作为编辑初始值。只有晚重的逆序半完成态复用 A04 的既有组件层级与视觉语言，互换晨晚语义内容：显示真实晚重的编辑卡，并保留晨重补录入口；不得伪造晨重或强制显示 A06
 - A06 的晨间体重与晚间体重行必须复用上述 A03 / A05 编辑链路与同一 Repository 记录；不得创建 A06 专用编辑页、复制记录、把体重或记录时间放进 route params，或因“今日已完成”而禁用编辑。允许传递的 `dateKey` 仅作为重新查询 SQLite 的标识
-- A01 完成状态、目标体重、提醒开关、晨晚提醒时间与体重记录必须按 `../../../docs/local-data-storage.md` 落盘；不得把体重值或提醒时间写入 route params。提醒时间格式固定为本地 `HH:mm`，晨间默认 `07:00`、晚间默认 `21:30`；A11-1 / A11-2 保存后只发布 settings 失效事件，A11 自行重查。App 重启必须由当前记录日的完整持久化快照直接判定 A02 / 半完成态 / A06，不得先显示错误状态。记录日默认按设备本地时间 `00:00` 切换，可通过 `EXPO_PUBLIC_RECORDING_DAY_START_TIME=HH:mm` 调整；前台跨界与回前台均须自动切换
+- A01 完成状态、目标体重、提醒开关、晨晚提醒时间与体重记录必须按 `../../../docs/local-data-storage.md` 落盘；不得把体重值或提醒时间写入 route params。提醒时间格式固定为本地 `HH:mm`，晨间默认 `07:00`、晚间默认 `21:30`。提醒 mutation 统一通过 `mobile/infra/reminders/reminderService.ts` 协调系统排程与 Repository；Repository 使用一次 `saveReminderPreference` 原子保存单个时段的 enabled 与 `HH:mm` 并只发布 settings 失效事件，来源页自行重查。App 重启必须由当前记录日的完整持久化快照直接判定 A02 / 半完成态 / A06，不得先显示错误状态。记录日默认按设备本地时间 `00:00` 切换，可通过 `EXPO_PUBLIC_RECORDING_DAY_START_TIME=HH:mm` 调整；前台跨界与回前台均须自动切换
+- 本地提醒只使用 `expo-notifications` 的设备端每日排程。只有 `mobile/infra/reminders/expoReminderNotificationAdapter.ts` 可以导入该 package；页面只调用 feature Hook，feature Hook 只调用 `reminderService`。晨晚排程使用固定 identifier 防止重复；开启、关闭、改时与首次引导操作必须串行化并在系统排程 / SQLite 任一步失败时报告失败、尽力恢复旧排程。Root 的 `useReminderNotificationLifecycle.ts` 只在启动与回前台无提示核对权限、语言和排程，并处理通知点击，不得在后台核对时弹出授权框
 - 体重单位偏好由统一 Repository 的 `weightUnit` 设置保存，合法值仅为 `kg | jin | lb`，默认 `kg`。系统语言为中文时可选 `kg / jin / lb`，日语时可选 `kg / lb`，其他系统语言虽然 UI 回退简体中文也只可选 `kg / lb`；若既有 `jin` 偏好在非中文系统语言下被读取，当前有效单位回退 `kg`，不得显示日文“斤”。`jin` 固定按 `1 斤 = 0.5 kg`，`lb` 固定按 `1 lb = 0.45359237 kg`；SQLite 中目标与记录事实始终保存规范化 `kg`，转换统一由 `mobile/shared/utils/weightUnits.ts` 负责，切换单位不得改写历史记录
 - A02 / A04 / A06 共用 `mobile/features/today/ui/DailyRecordProgress.tsx` 表达每日两次记录进度：A02 为“今日记录还差 2 次”与 `0 / 2`，轨道填充严格为 0%，不得显示装饰性起始段；A04 为“今日记录还差 1 次”与 `1 / 2`、填充 50%；A06 不隐藏该组件，显示“今日记录已完成”与 `2 / 2`、填充 100%
 - A06 当日差额必须使用当前晚重减晨重并保留一位小数，同时显式显示正号、负号或零；隔夜变化使用同一 Repository 返回的前一记录日晚重与当前晨重计算，缺少任一记录时显示 `—`，不得用 Figma 示例值伪造用户数据。A06 明日饮食卡允许 push 到 A07；A07 当前仅还原正式 Figma 的静态示例与免责声明，不得把 `+0.6 kg`、三餐或补水文案解释为用户真实分析，也不得增加未批准的营养计算、个性化规则、持久化或外部请求
@@ -167,8 +170,8 @@
 - edge-to-edge：跟随 Expo 57 默认配置，双端验收后记录
 - StatusBar / system navigation：首版使用深色 StatusBar 内容；最终随页面背景统一
 - safe area 基础壳层：`react-native-safe-area-context`
-- 权限处理：当前不申请系统权限
-- 平台已知差异与 fallback：未记录
+- 权限处理：唯一需要用户决定的运行时授权是通知 alert / sound，不申请 badge、定位、相册、健康或其他用户授权。A01 只在点击“开始记录”且有启用提醒时申请；A11 只在用户主动开启提醒时申请。拒绝、撤销、尚未确认或平台不可用时，已完成引导用户的对应开关必须为关闭、取消排程并保留时间；UI 显示说明并允许进入系统设置，启动与回前台核对不得主动弹框
+- 平台已知差异与 fallback：iOS 使用系统通知授权与每日 calendar trigger；Android 先建立 `weight-record-reminders` channel，再按系统版本申请 `POST_NOTIFICATIONS` 并使用每日 trigger。`expo-notifications` 会在 Android manifest 声明无弹框的 `RECEIVE_BOOT_COMPLETED`，只用于设备重启后恢复本地排程。首版不申请 Android `SCHEDULE_EXACT_ALARM` 特殊访问权：Expo 在无 exact-alarm 能力时降级为系统 inexact alarm，省电策略下可能由系统小幅延后；不得为追求绝对准点擅自增加特殊权限。两端使用默认声音、不设置 badge；Web 视为不可用并保持提醒关闭
 
 ## 12. 性能与渲染 【MUST｜必须遵守】
 
@@ -187,11 +190,11 @@
 ## 13. 测试策略 【MUST｜必须遵守】
 
 - test runner：未选择；不得仅为占位页新增测试依赖
-- unit / Hook test：需覆盖记录日切换时间解析、切换前后日期归属、提醒时间 `HH:mm` 解析 / 格式化 / 非法值、差额计算，以及 `kg / jin / lb` 双向转换、正负差额、中文/日文/其他系统语言可用选项、非中文读取既有 `jin` 时回退 `kg` 等边界值
+- unit / Hook test：需覆盖记录日切换时间解析、切换前后日期归属、提醒时间 `HH:mm` 解析 / 格式化 / 非法值、本地通知中日文文案、权限状态映射、固定时段 identifier 与 payload 校验、差额计算，以及 `kg / jin / lb` 双向转换、正负差额、中文/日文/其他系统语言可用选项、非中文读取既有 `jin` 时回退 `kg` 等边界值
 - component test：工具未确定
-- integration test：需覆盖录入、A06 晨晚记录编辑、A09 周/月切换、A11 目标体重编辑、A11-1 / A11-2 入口、时间转盘停稳提交、循环边界、Reduce Motion、保存持久化与原生返回、A12 月历/月列表、A12 到 A15，以及 A15 已有时段编辑、缺失时段补录与保存返回流程；A12 回归必须验证选中边框包含日期和记录点、整月 28–31 行从月末到 1 日、固定表头、纵向滚动可达 1 日、短横滑 spring 回弹、完成横滑与分段点击使用相同滑入滑出、Reduce Motion 即时切换，以及任一横滑不触发详情
+- integration test：需覆盖录入、A06 晨晚记录编辑、A09 周/月切换、A11 目标体重编辑、A01 / A11 晨晚提醒启停、授权允许 / 拒绝 / 撤销、关闭后保留时间、启用态改时替换排程、关闭态改时不申请权限、重启 / 回前台排程核对、通知点击进入 A03 / A05、时间 / 单位入口、A11-1 / A11-2 时间转盘停稳提交、循环边界、Reduce Motion、保存持久化与原生返回、A12 月历/月列表、A12 到 A15，以及 A15 已有时段编辑、缺失时段补录与保存返回流程；A12 回归必须验证选中边框包含日期和记录点、整月 28–31 行从月末到 1 日、固定表头、纵向滚动可达 1 日、短横滑 spring 回弹、完成横滑与分段点击使用相同滑入滑出、Reduce Motion 即时切换，以及任一横滑不触发详情
 - E2E 工具：未确定
-- native module mock：未确定
+- native module mock：本地通知自动化测试必须在 service / adapter 边界 mock `expo-notifications`，不得让页面测试直接 mock 原生 API
 - 全局 setup / cleanup：未确定
 - 测试文件 include 规则：与被测文件相邻，`*.test.ts(x)`
 - 测试 ID 命名：`<feature>.<control>.<action-or-state>`
@@ -210,9 +213,9 @@
 - 开发 HTTP 例外：无
 - deep link / universal link allowlist：无
 - WebView 策略：禁止，除非后续单独批准 origin 与限制
-- 权限清单与申请时机：当前无权限
+- 权限清单与申请时机：用户可见授权只有 iOS 通知 alert / sound 与 Android `POST_NOTIFICATIONS`；A01 在用户点击“开始记录”且至少一个提醒开启时申请，A11 在用户主动开启某提醒时申请。Android library manifest 另含无用户弹框的 `RECEIVE_BOOT_COMPLETED`，只允许用于重启后恢复已批准排程。启动、回前台、关闭提醒和关闭状态修改时间均不得弹出权限框
 - logging / analytics / crash redaction：不得记录体重值、目标体重或完整健康记录
-- 第三方 SDK 数据范围与 consent：当前无第三方数据 SDK
+- 第三方 SDK 数据范围与 consent：`expo-notifications` 仅用于设备本地排程，不获取 Push Token、不调用 Expo Push Service 或业务服务；通知 payload 只能包含固定类型标记与晨 / 晚时段，不含体重、目标、日期、时间、设备或用户标识
 - logout / account switch / deletion 清理：无账号；删除与导出策略未确定
 - backup / device migration / biometric：SQLite 跟随操作系统 App 沙盒与设备备份策略；首版无自建迁移或生物识别门控
 - OWASP MASVS 适用范围或其他安全基线：以共通规约为最低线，存储实现时做专项评审
@@ -220,12 +223,12 @@
 ## 15. 依赖约束 【MUST｜必须遵守】
 
 - 允许的 UI / animation / gesture package：仅当前 `package.json` 已声明内容；是否继续使用模板依赖需随正式 UI 评审
-- 允许的 native module：当前 `package.json` 中的 Expo 模块，以及已明确批准用于本地结构化数据的 `expo-sqlite`
+- 允许的 native module：当前 `package.json` 中的 Expo 模块，以及已明确批准用于本地结构化数据的 `expo-sqlite` 和用于纯设备端每日提醒的 `expo-notifications`；不得据此引入远程 Push、Push Token 或通知服务端
 - 新依赖审批方式：先说明需求、替代方案、Expo 兼容性、原生影响和回滚成本，再获得明确批准
 - workspace dependency 规则：所有 mobile 运行时依赖必须声明在 `mobile/package.json`
 - 仓库级工具规则：Biome 等跨 workspace 开发工具声明在根目录 `devDependencies`，不得在各 workspace 重复安装
 - Mobile 规约依赖：`@linhaobo0221/react-native-code-rules` 只声明在 `mobile/package.json` 的 `devDependencies`；npm 的物理 hoist 不改变其 workspace 所有权
-- Expo config plugin 规则：新增前必须说明 iOS、Android、EAS 与回滚影响
+- Expo config plugin 规则：`expo-notifications` plugin 已批准，使用 Android 单色通知图标、品牌色与默认 channel；该变更影响 iOS / Android 原生构建与 EAS cache，安装或修改后必须重建 development / production binary。回滚时同时移除 plugin、运行时依赖、adapter / service 与原生 build，不得只删除页面调用
 
 ## 16. Figma 工作流 【MUST｜必须遵守】
 
@@ -234,6 +237,7 @@
 - A06 最新节点：中文 `121:1099`、日文 `166:775`；两条紧凑记录已经包含明确的“编辑 / 編集”动作，不得按旧版静态灰色行实现
 - A09 最新节点：本周中文 `121:1288`、本月中文 `121:1385`、本周日文 `167:760`、本月日文 `167:837`；`121:1385` 与 `167:837` 虽沿用原月度画面节点 ID，现已是 A09 月状态，不再是年度同比 A10。四个状态只包含周/月分段并共享同一视觉结构
 - A11 最新节点：中文 `121:1479`、日文 `167:911`
+- A01 最新节点：中文 `121:815`、日文 `158:529`。产品方已批准在不写回本次 Figma 的前提下，为 A01 增加晨间时间、晚间时间与体重单位入口，并将 A11 绿色开关统一为 A01 的杏橙共通开关；精确偏差见第 19 节
 - A11-1 / A11-2 提醒时间节点：中文晨间 `256:110`、中文晚间 `256:148`；两者必须复用同一页面与同一转盘组件，只切换时段文案、初始值和推荐区间。转盘固定为 200 pt 高、40 pt 选中行、时分双列和白色选中底；系统 Status Bar 与 Home Indicator 不在 React Native 页面中手绘
 - A11-3 体重单位节点：中文 `256:186`；节点中的 `kg / lb` 卡片、返回头和保存区是视觉事实源。经产品方明确批准，中文系统语言的 App 在运行时增加第三张同构 `斤` 卡片而不写回 Figma；日文及其他系统语言仍保持节点中的两张卡片
 - A12 最新节点：月历中文 `121:1563`、日文 `167:975`；选中日源节点中文 `121:1664`、日文 `167:1070` 已更新为包含日期与记录点的 36 × 36 完整选中框，文字和点固定 2 pt 间距。原 A14 月列表中文 `121:1855`、日文 `167:1223` 已更新并重命名为 A12 列表状态；行 viewport 中文 `248:50`、日文 `248:51` 固定表达从月末到 1 日的独立纵向滚动区域。原 A13 周列表中文 `121:1730`、日文 `167:1122` 已从 `09 · Screens` 删除，不得作为实现或验收来源
@@ -281,7 +285,7 @@ npm run android
 
 - 自动修复命令：`npm run check:write`；只写入格式时使用 `npm run format`
 - CI 命令：`npm run ci`
-- 最低交付检查：Biome check、typecheck、Expo config，以及受影响页面的 iOS / Android 验收
+- 最低交付检查：Biome check、typecheck、Expo config，以及受影响页面的 iOS / Android 验收；本地通知变更还必须使用重建后的双端 development build 验证首次授权、拒绝 / 撤销、晨晚排程替换与点击跳转，JavaScript 热更新或 Expo Go 不能替代原生配置验收
 - CI required checks：未建立
 - 存量问题记录位置：`../../../docs/rules-validation.md`
 
@@ -293,7 +297,10 @@ npm run android
 - 不把“增加/减少”仅用红绿颜色表达，必须同时显示正负号或方向文案。
 - 不使用 Expo 模板演示 UI、颜色或资产作为正式设计依据。
 - 不绕过 `09 · Screens` 的目标画面，凭经验临时绘制或新增基础组件、variant、Token 与样式。
+- 不在页面、feature UI 或普通 Hook 中直接导入 `expo-notifications`，不获取 Push Token、不接入远程 Push / Expo Push Service，不把任何体重或用户数据放入通知 payload。
 
 ## 19. 已批准例外 【MUST｜必须遵守】
 
 - A11-3 中文运行时允许在 Figma `256:186` 的 `kg / lb` 两张单位卡之间增加同构 `斤` 选项；这是系统语言驱动的产品规则，不要求修改 Figma。除选项数量与文案外，卡片尺寸、间距、选中态、字体、返回头与保存区仍必须遵守该节点。
+- A01 允许在原提醒偏好区域增加晨间 / 晚间 `HH:mm` 入口，并在同一首屏增加体重单位入口；三者复用 A11-1 / A11-2 / A11-3 的 route、页面与保存接口，原生返回仍回到 A01。该扩展不要求在本次修改中写回 Figma，其余 A01 内容、层级、间距与底部操作仍以中文 `121:815`、日文 `158:529` 为准。
+- A01 与 A11 的提醒开关统一采用 `AppSwitch` 的杏橙 `colors.switchOn` 启用态；不采用 A11 节点 `121:1479` / `167:911` 中与 A01 不一致的绿色开关。这是产品方确认的跨页面一致性修正，不建立页面专属 variant。

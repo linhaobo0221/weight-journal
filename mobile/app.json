@@ -8,19 +8,26 @@
     "scheme": "weightjournal",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/images/icon.png"
+      "icon": "./assets/images/icon.png",
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#5F7D6F",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/android-brand-foreground.png",
+        "monochromeImage": "./assets/images/android-brand-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "static",
       "favicon": "./assets/images/favicon.png"
+    },
+    "locales": {
+      "zh-CN": "./locales/zh-CN.json",
+      "ja": "./locales/ja.json"
     },
     "plugins": [
       "expo-router",
@@ -43,7 +50,15 @@
         }
       ],
       "expo-font",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#5F7D6F",
+          "defaultChannel": "weight-record-reminders"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

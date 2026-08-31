@@ -7,12 +7,19 @@ const THUMB_TRAVEL_DISTANCE = 20;
 
 type AppSwitchProps = {
   accessibilityLabel: string;
+  disabled?: boolean;
   onValueChange: (value: boolean) => void;
   value: boolean;
   testID?: string;
 };
 
-export function AppSwitch({ accessibilityLabel, onValueChange, value, testID }: AppSwitchProps) {
+export function AppSwitch({
+  accessibilityLabel,
+  disabled = false,
+  onValueChange,
+  value,
+  testID,
+}: AppSwitchProps) {
   const progress = useRef(new Animated.Value(value ? 1 : 0)).current;
 
   useEffect(() => {
@@ -53,7 +60,8 @@ export function AppSwitch({ accessibilityLabel, onValueChange, value, testID }: 
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
+      accessibilityState={{ checked: value, disabled }}
+      disabled={disabled}
       onPress={() => onValueChange(!value)}
       style={styles.hitArea}
       testID={testID}
