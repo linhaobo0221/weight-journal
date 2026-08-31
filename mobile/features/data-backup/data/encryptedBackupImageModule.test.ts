@@ -9,6 +9,8 @@ const PASSPHRASE = 'correct horse battery staple';
 const EXPORTED_AT = new Date('2026-08-31T06:30:00.000Z');
 const LENGTH_PREFIX_BYTES = 4;
 const ENVELOPE_HEADER_BYTES = 37;
+const ENVELOPE_KDF_OFFSET = 5;
+const KDF_SALTED_SHA256 = 2;
 const AES_GCM_NONCE_BYTES = 12;
 const RGBA_CHANNELS = 4;
 const EMBEDDED_CHANNELS_PER_PIXEL = 3;
@@ -55,6 +57,28 @@ function getCarrierOffset(slotIndex: number): number {
   const pixelIndex = Math.floor(slotIndex / EMBEDDED_CHANNELS_PER_PIXEL);
   const channelIndex = slotIndex % EMBEDDED_CHANNELS_PER_PIXEL;
   return pixelIndex * RGBA_CHANNELS + channelIndex;
+}
+
+function readEmbeddedByte(pngBytes: Uint8Array, byteOffset: number): number {
+  const decoded = decode(pngBytes, { checkCrc: true });
+
+  if (
+    decoded.channels !== RGBA_CHANNELS ||
+    decoded.depth !== 8 ||
+    !(decoded.data instanceof Uint8Array || decoded.data instanceof Uint8ClampedArray)
+  ) {
+    throw new Error('Unexpected test PNG format');
+  }
+
+  const pixels = new Uint8Array(decoded.data);
+  let value = 0;
+
+  for (let bitIndex = 0; bitIndex < 8; bitIndex += 1) {
+    const carrierOffset = getCarrierOffset(byteOffset * 8 + bitIndex);
+    value |= (pixels[carrierOffset] & 1) << (7 - bitIndex);
+  }
+
+  return value;
 }
 
 function mutatePng(pngBytes: Uint8Array, mutatePixels: (pixels: Uint8Array) => void): Uint8Array {
@@ -112,6 +136,12 @@ describe.sequential('encryptedBackupImageModule', () => {
   it('exposes only the encrypted PNG encrypt and decrypt methods', () => {
     expect(Object.keys(encryptedBackupImageModule).sort()).toEqual(['decrypt', 'encrypt']);
     expect(Object.isFrozen(encryptedBackupImageModule)).toBe(true);
+  });
+
+  it('uses the fast salted SHA-256 KDF for newly generated backups', () => {
+    expect(readEmbeddedByte(encryptedPng, LENGTH_PREFIX_BYTES + ENVELOPE_KDF_OFFSET)).toBe(
+      KDF_SALTED_SHA256,
+    );
   });
 
   it('encrypts and decrypts a complete logical snapshot', async () => {

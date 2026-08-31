@@ -58,7 +58,7 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
   },
-  keyboardView: {
+  keyboardLayout: {
     flex: 1,
   },
   previewImage: {

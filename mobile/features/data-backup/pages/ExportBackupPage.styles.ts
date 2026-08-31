@@ -69,7 +69,7 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
     width: 48,
   },
-  keyboardView: {
+  keyboardLayout: {
     flex: 1,
   },
   previewHint: {

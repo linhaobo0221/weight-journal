@@ -22,7 +22,7 @@
 - 架构文档：尚未建立
 - API contract：当前无 API，未确定
 - 数据与存储策略：`../../../docs/local-data-storage.md`
-- 键盘布局指南：采用共通规约，项目补充未确定
+- 键盘布局指南：采用共通规约，并以 `../../../docs/rules-validation.md` 的 V-021 为本项目落地决定
 - 测试规范：本文件第 13 节；详细方案未确定
 - 发布规范：未确定
 
@@ -101,7 +101,7 @@
 - 已有 Tab 页面壳层：`mobile/shared/ui/AppTabScene.tsx` 统一负责一级页面背景与顶部/横向 safe area，底部 safe area 由 `AppTabBar` 负责
 - 已有 Image / Avatar：无
 - 已有 Modal / Sheet：无
-- 已有 keyboard-aware 组件：无
+- 已有 keyboard-aware 组件：Root 统一使用 `react-native-keyboard-controller` 的 `KeyboardProvider(preload=false)`；表单滚动复用 `mobile/shared/ui/KeyboardAwareFormScrollView.tsx`，固定底部操作区复用 `mobile/shared/ui/KeyboardStickyFooter.tsx`，dismiss mode 与 offset 只在 `mobile/shared/utils/keyboard.ts` 维护。业务页面不得再叠加 Core `KeyboardAvoidingView`、keyboard listener、固定大 spacer 或页面专属键盘高度
 - 已有 loading / empty / error 组件：`mobile/shared/ui/AppDataLoadingView.tsx` 是数据库首查的共通中性占位；错误继续向上抛给路由错误边界，不得吞错后伪造空数据
 - 已有共通数字键盘：`mobile/shared/ui/NumericKeypad.tsx`，由目标体重、A03 晨重与 A05 晚重共用；按键使用 native driver 的缩放 / 透明度反馈，Android 额外使用系统 Ripple，Reduce Motion 下即时切换按压态；删除键使用 Figma 精确导出的 `mobile/assets/icons/backspace.svg`，不依赖平台字体字形；单小数位输入逻辑由 `mobile/shared/hooks/useSingleDecimalInput.ts` 统一维护
 - 已有共通返回头：`mobile/shared/ui/AppBackHeader.tsx`；返回箭头使用 Figma 精确导出的 `mobile/assets/icons/chevron-left.svg`，不得在各 feature 中使用字体字符近似绘制
@@ -115,7 +115,7 @@
 - A01 首次引导：目标体重、晨间提醒时间、晚间提醒时间与体重单位均为可进入的独立设置入口；提醒行必须把大面积时间入口与独立 `AppSwitch` 分开，避免进入设置时误切开关。时间页与单位页必须复用 A11 的既有 route、页面和 Repository 接口，原生 back 后回到同一个 A01 实例并由设置查询显示最新值；不得复制 A11-1 / A11-2 / A11-3 页面。A01 的提醒开关保持本地暂存，调整开关或进入时间页时不得提前申请通知权限；只有点击“开始记录”且至少一个开关开启时，才由 `reminderService` 一次完成授权、排程与首次引导提交
 - A12 历史：`mobile/features/history/pages/HistoryPage.tsx` 是唯一历史 Tab 页面，默认进入设备当前月份的日历视图，可在日历与月列表之间切换；不得恢复 A13 周列表或在列表中加入周/月切换。`HistoryCalendar.tsx` 使用同趋势语义色的 SVG 圆点表达晨重、晚重与双记录；日期的 36 × 36 内容框必须同时包含 18 pt 日期文字与 4 pt 记录点，二者固定 2 pt 间距，选中边框不得只包住数字或把记录点推到框外。选中日期下方只显示当天数据。`HistoryRecordRow.tsx` 统一承载选中日记录卡和月列表行；有记录的卡片或行使用 SVG 引导箭头并进入 A15，无记录行显示破折号且在空详情设计获批前不得伪造箭头或可操作状态。月列表固定使用 `FlatList`，页面继续复用 `AppTabScene` 与唯一 `AppTabBar`
 - A15 单日详情：`mobile/features/history/pages/HistoryDayDetailPage.tsx` 组合共通 `WeightComparisonSummary.tsx`、`WeightPeriodBadge.tsx` 与历史记录卡；底部必须始终并列显示晨重与晚重两个操作入口，不得因某个时段缺失而隐藏。已有记录显示“编辑”并保留原记录时间，缺失记录显示“记录”并按新记录使用设备当前时间；两者分别 push 对应历史录入 route、复用 A03 / A05 输入页，保存后写入当前所选日期并原生 back 到同一个 A15。晨晚体重数值统一使用 `colors.textPrimary`，时段只由各自徽章与标题表达，不得把品牌绿色解释为晨重好坏。点击“删除当天记录”必须先显示 `HistoryDeleteDialog.tsx` 的 App 内浅色二次确认，不得使用系统 Alert；确认后通过 Repository 一次删除所选日期的晨晚记录，成功后原生返回 A12；取消不写入，失败留在 A15 并复用同一弹层提示，删除未完成期间禁止重复提交
-- 数据与隐私：`mobile/features/data-backup/pages/DataPrivacyPage.tsx` 组合创建和恢复入口；`ExportBackupPage.tsx` 必须先显示口令、二次确认、原图保管规则，再生成包含正式 App Icon 的备份 PNG 预览，保存按钮才申请相册写入权限；`RestoreBackupPage.tsx` 必须经系统图片选择器选图、口令与整图校验、摘要预览和覆盖警告后才允许整库恢复。两页共用 `BackupPassphraseField.tsx` 与 `BackupSummaryCard.tsx`。页面、Hook 与 UI 只能从 feature 根部 `backupImageModule.ts` 导入并调用其公开方法或引用其公开类型 / 常量；`data/encryptedBackupImageModule.ts` 是唯一加密 / 解密编解码边界，只暴露 `encrypt` / `decrypt`，上层不得接触密码学、文件 API、图片选择器、相册 API、SQL、数据库 row 或 `data/*` 实现文件
+- 数据与隐私：`mobile/features/data-backup/pages/DataPrivacyPage.tsx` 组合创建和恢复入口；`ExportBackupPage.tsx` 必须先显示口令、二次确认、原图保管规则，再生成包含正式 App Icon 的备份 PNG 预览，保存按钮才申请相册写入权限；`RestoreBackupPage.tsx` 必须经系统图片选择器选图、口令与整图校验、摘要预览和覆盖警告后才允许整库恢复。两页共用 `BackupPassphraseField.tsx`、`BackupSummaryCard.tsx`、`KeyboardAwareFormScrollView.tsx` 与 `KeyboardStickyFooter.tsx`，键盘出现时输入区域可自动滚动且底部按钮随键盘稳定上移。页面、Hook 与 UI 只能从 feature 根部 `backupImageModule.ts` 导入并调用其公开方法或引用其公开类型 / 常量；`data/encryptedBackupImageModule.ts` 是唯一加密 / 解密编解码边界，只暴露 `encrypt` / `decrypt`，上层不得接触密码学、文件 API、图片选择器、相册 API、SQL、数据库 row 或 `data/*` 实现文件
 
 仅在正式 Figma 和交互要求明确后建立基础组件，不把占位页提升为设计事实源。
 
@@ -175,6 +175,7 @@
 - edge-to-edge：跟随 Expo 57 默认配置，双端验收后记录
 - StatusBar / system navigation：首版使用深色 StatusBar 内容；最终随页面背景统一
 - safe area 基础壳层：`react-native-safe-area-context`
+- keyboard layout：Android 固定 `softwareKeyboardLayoutMode: resize`；iOS / Android 输入页面统一经根级 `KeyboardProvider` 和 shared keyboard-aware 组件处理，不允许页面复制另一套避让机制
 - 权限处理：用户可见运行时授权包括通知 alert / sound，以及导出页用户点击“保存到系统相册”时的相册 write-only 授权；使用系统图片选择器恢复原图不得预先申请广泛相册读取权限。不申请 badge、定位、健康或其他授权。A01 只在点击“开始记录”且有启用提醒时申请通知；A11 只在用户主动开启提醒时申请通知。拒绝相册写入只报告保存失败并保留当前预览，不影响 SQLite；启动、进入数据页、生成图片和选择恢复图片均不得提前弹出相册写入授权
 - 平台已知差异与 fallback：iOS 使用系统通知授权与每日 calendar trigger，并由系统自动显示当前 App Icon；Android 先建立 `weight-record-reminders` channel，再按系统版本申请 `POST_NOTIFICATIONS` 并使用每日 trigger，通知状态栏 / 卡片使用 `notification-icon.png` 的品牌单色蒙版并由系统按 `#5F7D6F` 着色。`expo-notifications` 会在 Android manifest 声明无弹框的 `RECEIVE_BOOT_COMPLETED`，只用于设备重启后恢复本地排程。首版不申请 Android `SCHEDULE_EXACT_ALARM` 特殊访问权：Expo 在无 exact-alarm 能力时降级为系统 inexact alarm，省电策略下可能由系统小幅延后；不得为追求绝对准点擅自增加特殊权限。两端显示本地化原生应用名、已批准标题 / 正文与默认声音，不设置 badge；Web 视为不可用并保持提醒关闭
 
@@ -199,7 +200,7 @@
 - component test：工具未确定
 - integration test：需覆盖录入、A06 晨晚记录编辑、A09 周/月点击与横滑切换、短横滑回弹、滑出 / 滑入及 Reduce Motion、A11 目标体重编辑、A01 / A11 晨晚提醒启停、授权允许 / 拒绝 / 撤销、关闭后保留时间、启用态改时替换排程、关闭态改时不申请权限、重启 / 回前台排程核对、通知点击进入 A03 / A05、时间 / 单位入口、A11-1 / A11-2 时间转盘停稳提交、循环边界、Reduce Motion、保存持久化与原生返回、A12 月历/月列表、A12 到 A15，以及 A15 已有时段编辑、缺失时段补录、保存返回、删除取消、确认删除当天晨晚记录、删除失败留页与删除首条记录后目标进度重算；A12 回归必须验证选中边框包含日期和记录点、整月 28–31 行从月末到 1 日、固定表头、纵向滚动可达 1 日、短横滑 spring 回弹、完成横滑与分段点击使用相同滑入滑出、Reduce Motion 即时切换，以及任一横滑不触发详情
 - E2E 工具：未确定
-- native module mock：本地通知自动化测试必须在 service / adapter 边界 mock `expo-notifications`，不得让页面测试直接 mock 原生 API。加密图片 unit 通过 `mobile/test/mocks/expoCrypto.ts` 将 `expo-crypto` 映射为 Node WebCrypto 的真实 AES-GCM 语义；不得 mock `encryptedBackupImageModule` 自身的编解码、KDF、认证或完整性判断
+- native module mock：本地通知自动化测试必须在 service / adapter 边界 mock `expo-notifications`，不得让页面测试直接 mock 原生 API。加密图片 unit 通过 `mobile/test/mocks/expoCrypto.ts` 将 `expo-crypto` 映射为 Node WebCrypto 的真实 SHA-256 与 AES-GCM 语义；不得 mock `encryptedBackupImageModule` 自身的编解码、快速 KDF、当前格式拒绝规则、认证或完整性判断
 - 图片备份测试补充：unit 必须覆盖快照序列化 / 非法值、口令边界、PNG 嵌入往返、错误口令、密文位翻转、嵌入区外像素变化、尺寸 / 格式变化、记录上限与事务恢复失败回滚；integration 必须覆盖未保存口令、生成预览、仅点击保存才申请 write-only 权限、拒绝权限仍保留预览、选择取消、验证摘要、覆盖确认、恢复后全局重查、提醒核对警告及新旧数据不混合。测试在公开 `backupImageModule` / media adapter 边界 mock Expo Crypto、FileSystem、ImagePicker 与 MediaLibrary，不得让页面直接 mock 原生 API
 - 全局 setup / cleanup：当前无全局 setup；Vitest 每个 test 自动 reset / restore mock，测试自行清理临时字节、timer、listener 与文件
 - 测试文件 include 规则：与被测文件相邻，`*.test.ts(x)`
@@ -228,9 +229,9 @@
 
 ## 15. 依赖约束 【MUST｜必须遵守】
 
-- 允许的 UI / animation / gesture package：仅当前 `package.json` 已声明内容；是否继续使用模板依赖需随正式 UI 评审
+- 允许的 UI / animation / gesture package：除当前既有依赖外，产品方已批准与 QALINK 相同的 `react-native-keyboard-controller@1.21.9`、`react-native-reanimated@4.5.1` 与 `react-native-worklets@0.10.1`，只用于共通键盘感知滚动、粘性操作区及其原生同步动画；业务页不得直接复制该库配置
 - 允许的 native module：当前 `package.json` 中的 Expo 模块；其中 `expo-sqlite` 用于本地结构化数据，`expo-notifications` 用于纯设备端每日提醒，`expo-crypto`、`expo-file-system`、`expo-asset`、`expo-image-picker` 与 `expo-media-library` 只用于已批准的本机加密图片备份流程。不得据此引入远程 Push、后台媒体扫描、数据上传或通知服务端
-- 允许的图片备份纯 JS package：固定使用 `@noble/hashes@2.4.0` 提供 Argon2id / SHA-256 与 `fast-png@8.0.0` 提供无原生依赖的 PNG 像素 codec；不得在未重新评审格式兼容性前升级、替换 KDF / cipher 或改变载体像素规则
+- 允许的图片备份纯 JS package：固定使用 `@noble/hashes@2.4.0` 提供必要 byte / hex helper，使用 `fast-png@8.0.0` 提供无原生依赖的 PNG 像素 codec；当前且唯一支持的 salted SHA-256 KDF、载体 SHA-256 与 AES-256-GCM 使用 `expo-crypto`。不得在未重新评审格式版本前升级这些依赖、恢复旧 KDF、替换 cipher 或改变载体像素规则
 - 新依赖审批方式：先说明需求、替代方案、Expo 兼容性、原生影响和回滚成本，再获得明确批准
 - workspace dependency 规则：所有 mobile 运行时依赖必须声明在 `mobile/package.json`
 - 仓库级工具规则：Biome 与 Vitest 等跨 workspace 开发工具声明在根目录 `devDependencies`，不得在各 workspace 重复安装；Mobile 测试可以导入 Vitest API，业务运行时代码不得依赖它

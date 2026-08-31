@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Image, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { Image, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppIcon from '@/assets/brand/app-icon.svg';
@@ -11,6 +11,8 @@ import type { TranslationKey } from '@/shared/constants/translations';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppButton } from '@/shared/ui/AppButton';
+import KeyboardAwareFormScrollView from '@/shared/ui/KeyboardAwareFormScrollView';
+import KeyboardStickyFooter from '@/shared/ui/KeyboardStickyFooter';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './ExportBackupPage.styles';
@@ -60,19 +62,13 @@ export default function ExportBackupPage() {
         testID="export-backup.back"
         title={t('exportBackup.title')}
       />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.keyboardView}
-      >
-        <ScrollView
+      <View style={styles.keyboardLayout}>
+        <KeyboardAwareFormScrollView
           alwaysBounceVertical={false}
           bounces={false}
           contentContainerStyle={styles.content}
           contentInsetAdjustmentBehavior="never"
-          keyboardDismissMode="on-drag"
-          keyboardShouldPersistTaps="handled"
           overScrollMode="never"
-          showsVerticalScrollIndicator={false}
           style={styles.scrollView}
         >
           {page.generatedBackup ? (
@@ -188,28 +184,30 @@ export default function ExportBackupPage() {
               </ScriptAwareText>
             </View>
           ) : null}
-        </ScrollView>
+        </KeyboardAwareFormScrollView>
 
-        <View style={styles.footer}>
-          {page.generatedBackup ? (
-            <AppButton
-              disabled={page.isSaving}
-              fonts={fonts}
-              label={t(page.isSaving ? 'exportBackup.saving' : 'exportBackup.save')}
-              onPress={() => void page.saveBackup()}
-              testID="export-backup.save"
-            />
-          ) : (
-            <AppButton
-              disabled={!page.canGenerate}
-              fonts={fonts}
-              label={t(page.isGenerating ? 'exportBackup.generating' : 'exportBackup.generate')}
-              onPress={() => void page.generateBackup()}
-              testID="export-backup.generate"
-            />
-          )}
-        </View>
-      </KeyboardAvoidingView>
+        <KeyboardStickyFooter>
+          <View style={styles.footer}>
+            {page.generatedBackup ? (
+              <AppButton
+                disabled={page.isSaving}
+                fonts={fonts}
+                label={t(page.isSaving ? 'exportBackup.saving' : 'exportBackup.save')}
+                onPress={() => void page.saveBackup()}
+                testID="export-backup.save"
+              />
+            ) : (
+              <AppButton
+                disabled={!page.canGenerate}
+                fonts={fonts}
+                label={t(page.isGenerating ? 'exportBackup.generating' : 'exportBackup.generate')}
+                onPress={() => void page.generateBackup()}
+                testID="export-backup.generate"
+              />
+            )}
+          </View>
+        </KeyboardStickyFooter>
+      </View>
     </SafeAreaView>
   );
 }

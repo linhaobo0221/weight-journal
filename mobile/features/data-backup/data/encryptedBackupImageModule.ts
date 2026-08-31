@@ -53,7 +53,7 @@ async function encrypt(
   let envelope: Uint8Array | null = null;
 
   try {
-    const carrierDigest = getCarrierDigest(carrierPixels, encryptionContext.envelopeLength);
+    const carrierDigest = await getCarrierDigest(carrierPixels, encryptionContext.envelopeLength);
     documentBytes = createBackupDocument(snapshot, exportedAt, carrierDigest);
 
     if (documentBytes.length !== placeholderDocument.length) {
@@ -83,7 +83,7 @@ async function decrypt(pngBytes: Uint8Array, passphrase: string): Promise<Verifi
   try {
     plaintext = await decryptBackupEnvelope(envelope, passphrase);
     const parsedDocument = parseBackupDocument(plaintext);
-    const actualDigest = hexToBytes(getCarrierDigest(pixels, envelope.length));
+    const actualDigest = hexToBytes(await getCarrierDigest(pixels, envelope.length));
     const expectedDigest = hexToBytes(parsedDocument.carrierDigest);
 
     try {

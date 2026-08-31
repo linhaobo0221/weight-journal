@@ -154,7 +154,7 @@
 
 ### V-018：无服务器备份需要同时定义密码学、图片完整性与恢复事务边界
 
-- 状态：已批准并进入实施。
+- 状态：初版已批准；密码派生与格式支持范围已由 V-020 最终替代，本节中的初版 KDF 不再代表现行实现。
 - 事实：产品方不希望为当前小数据量引入服务器或账号，希望把全部本地数据隐藏在一张包含 App Icon 的图片中；用户输入口令生成并保存到系统相册，恢复时选择原图并重新输入口令。产品方明确不要求图片经过微信 / LINE 压缩后仍能恢复，并要求导出页清楚说明哪些操作允许、哪些会破坏备份。
 - 当前决定：备份保存版本化的 SQLite 无关逻辑快照，使用 Argon2id（19 MiB、2 iterations、parallelism 1、随机 16-byte salt）派生 256-bit key，以 AES-256-GCM（随机 12-byte nonce、16-byte tag、认证 header）加密；该参数满足 OWASP 当前 Argon2id 最低推荐，并基于 Expo Go / Hermes 的移动端耗时实测选定。密文嵌入固定 1024 × 1365 RGBA PNG 的 RGB LSB。加密文档内同时保存屏蔽已用 LSB 后整张载体的 SHA-256，使密文区和其余像素都受校验。修改文件名或相册位置可继续恢复；裁剪、标注、滤镜、截图、格式转换、重采样与普通社交图片压缩必须失败。
 - 口令与隐私边界：口令至少 12、最多 128 个 Unicode 字符，导出要求二次输入；口令、派生 key、明文快照和体重值不得落盘或写日志。所有生成、加密、解密与校验在本机完成，不接入网络、Analytics 或 Crash reporting。生成图只在 App cache 临时保存供预览，用户点击保存时才申请相册 write-only 权限；恢复使用系统图片选择器，不申请相册全库读取。
@@ -167,8 +167,23 @@
 - 状态：已批准并进入实施。
 - 事实：产品方明确要求加密 / 解密集中为一个模块，UI 只能使用模块公开方法，并要求用单元测试保护该高风险边界。原实现虽然已有 service，但页面、Hook 和 UI 仍直接导入 `data/backupTypes.ts` / `backupPassphrase.ts`，密码学编解码也以多个自由函数暴露，边界不够明确。
 - 当前决定：`mobile/features/data-backup/backupImageModule.ts` 成为页面、Hook 与 UI 的唯一公开入口，统一暴露生成、验证、恢复、选择、保存、清理、口令校验、错误判定以及所需公开类型；上层不得再导入 `data/*`。`data/encryptedBackupImageModule.ts` 成为逻辑快照与加密 PNG 的唯一双向编解码模块，只暴露 `encrypt` / `decrypt`，文档、KDF / AES、载体和 PNG codec 作为内部 helper。
-- 测试工具：根目录使用固定 `vitest@4.1.11`，Node 环境只把 `expo-crypto` 映射到测试专用 WebCrypto AES-GCM 适配层；真实 Argon2id、认证 header、文档解析、PNG LSB 与载体摘要仍执行生产实现。该工具只属于开发依赖，不进入 Expo bundle，也不改变 iOS / Android 原生构建。
+- 测试工具：根目录使用固定 `vitest@4.1.11`，Node 环境只把 `expo-crypto` 映射到测试专用 WebCrypto SHA-256 / AES-GCM 适配层；真实快速 KDF、当前格式限制、认证 header、文档解析、PNG LSB 与载体摘要仍执行生产实现。该工具只属于开发依赖，不进入 Expo bundle，也不改变 iOS / Android 原生构建。
 - 回归覆盖：相邻 unit test 固定覆盖完整往返、错误口令、密文位翻转、嵌入区外像素变化、非备份尺寸 / 格式，以及口令 Unicode 长度边界和 NFC 规范化。`npm run ci` 将 unit test 与 Biome、typecheck 串联，防止公开边界或密码学 invariant 在重构时静默退化。
+
+### V-020：普通本地个人数据的图片备份优先降低口令派生延迟
+
+- 状态：已由产品方明确批准并进入实施。
+- 事实：Expo Go / Hermes 上生成与验证备份的等待时间不可接受，主要成本来自纯 JavaScript Argon2id 的 19 MiB memory / 2 iterations。产品方再次确认体重与设置不需要高强度保密，允许采用更简单的口令保护来换取明显更快的生成和恢复。
+- 当前决定：新备份 header 使用新的 KDF 标识，按固定 domain separation、随机 16-byte salt、规范化口令执行一次原生 SHA-256，并继续使用 AES-256-GCM、认证 header、随机 nonce、整张载体摘要和 RGB LSB 嵌入。该快速 KDF 只用于隐藏普通本地数据并检测错误口令，不宣称抵御离线字典攻击；UI 继续要求至少 12 个 Unicode 字符的长口令。
+- 格式支持：产品方最新决定不保留初版 Argon2id 恢复路径。生成器与恢复解析器都只接受当前快速 KDF 标识及固定参数；旧 KDF、未知 KDF、参数篡改、错误口令和密文损坏必须失败，不提供迁移入口。
+- 模块与测试：变更只位于 `encryptedBackupImageModule` 的内部密码学 helper，页面与 Hook 的公开调用不变。unit 必须断言当前图片写入快速 KDF 标识、完整往返、错误口令，以及旧 KDF envelope 被拒绝；不以脆弱的绝对耗时断言代替真实设备 release profiling。
+
+### V-021：备份表单键盘避让与 QALINK 使用同一基础方案
+
+- 状态：已由产品方明确批准并进入实施。
+- 事实：导出与恢复页面原先各自使用 React Native Core `KeyboardAvoidingView`，键盘出现和隐藏时会同时触发页面与底部按钮的临时重排，实机可见闪烁。产品方要求改为 QALINK 已验证的键盘方案，并让软键盘稳定把输入区和底部操作按钮顶起。
+- 当前决定：引入 Expo SDK 57 内置版本 `react-native-keyboard-controller@1.21.9`，并显式声明其兼容依赖 `react-native-reanimated@4.5.1` 与 `react-native-worklets@0.10.1`。Root 使用 `KeyboardProvider(preload=false)`；表单滚动统一经 `shared/ui/KeyboardAwareFormScrollView`，固定操作区统一经 `shared/ui/KeyboardStickyFooter`，平台 offset 与 dismiss mode 集中在 `shared/utils/keyboard.ts`。导出与恢复页不得再叠加 Core `KeyboardAvoidingView`、页面级 keyboard listener 或手写键盘高度。
+- 平台边界：Android 明确使用 `softwareKeyboardLayoutMode: resize`；iOS 使用交互式下拉关闭。该库已包含于 Expo SDK 57 的 bundled native modules，但正式验收仍需覆盖 iOS / Android 的打开、切换输入框、拖动关闭、系统返回关闭及生成 / 验证状态切换。
 
 ## 后续验证维度
 

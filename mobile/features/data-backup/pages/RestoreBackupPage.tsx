@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import BackupRestoreIcon from '@/assets/icons/backup-restore.svg';
@@ -12,6 +12,8 @@ import type { TranslationKey } from '@/shared/constants/translations';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppButton } from '@/shared/ui/AppButton';
+import KeyboardAwareFormScrollView from '@/shared/ui/KeyboardAwareFormScrollView';
+import KeyboardStickyFooter from '@/shared/ui/KeyboardStickyFooter';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './RestoreBackupPage.styles';
@@ -59,19 +61,13 @@ export default function RestoreBackupPage() {
         testID="restore-backup.back"
         title={t('restoreBackup.title')}
       />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.keyboardView}
-      >
-        <ScrollView
+      <View style={styles.keyboardLayout}>
+        <KeyboardAwareFormScrollView
           alwaysBounceVertical={false}
           bounces={false}
           contentContainerStyle={styles.content}
           contentInsetAdjustmentBehavior="never"
-          keyboardDismissMode="on-drag"
-          keyboardShouldPersistTaps="handled"
           overScrollMode="never"
-          showsVerticalScrollIndicator={false}
           style={styles.scrollView}
         >
           <View style={styles.introCard}>
@@ -203,39 +199,41 @@ export default function RestoreBackupPage() {
               </ScriptAwareText>
             </View>
           ) : null}
-        </ScrollView>
+        </KeyboardAwareFormScrollView>
 
         {!page.restoreResult ? (
-          <View style={styles.footer}>
-            {!page.selectedImage ? (
-              <AppButton
-                disabled={page.isSelecting || page.isRestoring || page.isVerifying}
-                fonts={fonts}
-                label={t(page.isSelecting ? 'restoreBackup.selecting' : 'restoreBackup.select')}
-                onPress={() => void page.selectImage()}
-                testID="restore-backup.select"
-              />
-            ) : page.verifiedBackup ? (
-              <AppButton
-                disabled={page.isRestoring}
-                fonts={fonts}
-                label={t(page.isRestoring ? 'restoreBackup.restoring' : 'restoreBackup.restore')}
-                onPress={() => void page.restoreBackup()}
-                testID="restore-backup.restore"
-                tone="danger"
-              />
-            ) : (
-              <AppButton
-                disabled={!page.canVerify}
-                fonts={fonts}
-                label={t(page.isVerifying ? 'restoreBackup.verifying' : 'restoreBackup.verify')}
-                onPress={() => void page.verifyBackup()}
-                testID="restore-backup.verify"
-              />
-            )}
-          </View>
+          <KeyboardStickyFooter>
+            <View style={styles.footer}>
+              {!page.selectedImage ? (
+                <AppButton
+                  disabled={page.isSelecting || page.isRestoring || page.isVerifying}
+                  fonts={fonts}
+                  label={t(page.isSelecting ? 'restoreBackup.selecting' : 'restoreBackup.select')}
+                  onPress={() => void page.selectImage()}
+                  testID="restore-backup.select"
+                />
+              ) : page.verifiedBackup ? (
+                <AppButton
+                  disabled={page.isRestoring}
+                  fonts={fonts}
+                  label={t(page.isRestoring ? 'restoreBackup.restoring' : 'restoreBackup.restore')}
+                  onPress={() => void page.restoreBackup()}
+                  testID="restore-backup.restore"
+                  tone="danger"
+                />
+              ) : (
+                <AppButton
+                  disabled={!page.canVerify}
+                  fonts={fonts}
+                  label={t(page.isVerifying ? 'restoreBackup.verifying' : 'restoreBackup.verify')}
+                  onPress={() => void page.verifyBackup()}
+                  testID="restore-backup.verify"
+                />
+              )}
+            </View>
+          </KeyboardStickyFooter>
         ) : null}
-      </KeyboardAvoidingView>
+      </View>
     </SafeAreaView>
   );
 }

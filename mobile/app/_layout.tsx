@@ -12,6 +12,8 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import 'react-native-reanimated';
 
 import { useNativeSplashController } from '@/features/startup/hooks/useNativeSplashController';
 import { useReminderNotificationLifecycle } from '@/features/startup/hooks/useReminderNotificationLifecycle';
@@ -36,7 +38,11 @@ export default function RootLayout() {
     throw fontError;
   }
 
-  return <AppNavigator areFontsReady={fontsLoaded} />;
+  return (
+    <KeyboardProvider preload={false}>
+      <AppNavigator areFontsReady={fontsLoaded} />
+    </KeyboardProvider>
+  );
 }
 
 function AppNavigator({ areFontsReady }: { areFontsReady: boolean }) {

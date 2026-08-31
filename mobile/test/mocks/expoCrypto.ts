@@ -17,10 +17,23 @@ type SealedDataConfig = {
   tagLength: number;
 };
 
+export enum CryptoDigestAlgorithm {
+  SHA256 = 'SHA-256',
+}
+
 function copyToArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   const copy = new Uint8Array(bytes.length);
   copy.set(bytes);
   return copy.buffer;
+}
+
+function copyBufferSourceToArrayBuffer(data: BufferSource): ArrayBuffer {
+  if (data instanceof ArrayBuffer) {
+    return data.slice(0);
+  }
+
+  const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+  return copyToArrayBuffer(bytes);
 }
 
 function concatBytes(...parts: readonly Uint8Array[]): Uint8Array {
@@ -132,6 +145,10 @@ export async function aesDecryptAsync(
   );
 
   return new Uint8Array(plaintext);
+}
+
+export function digest(algorithm: CryptoDigestAlgorithm, data: BufferSource): Promise<ArrayBuffer> {
+  return globalThis.crypto.subtle.digest(algorithm, copyBufferSourceToArrayBuffer(data));
 }
 
 export async function getRandomBytesAsync(length: number): Promise<Uint8Array> {

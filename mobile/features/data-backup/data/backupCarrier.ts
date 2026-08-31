@@ -1,5 +1,5 @@
-import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
+import { CryptoDigestAlgorithm, digest } from 'expo-crypto';
 
 import { BackupError } from './backupTypes';
 import { decodePng, encodePng, hasPngSignature } from './reactNativePngCodec';
@@ -310,26 +310,35 @@ export function createCarrierPixels(iconPngBytes: Uint8Array, exportedAt: Date):
   return pixels;
 }
 
-export function getCarrierDigest(pixels: Uint8Array, envelopeByteLength: number): string {
+export async function getCarrierDigest(
+  pixels: Uint8Array,
+  envelopeByteLength: number,
+): Promise<string> {
   if (envelopeByteLength <= 0 || envelopeByteLength > getCarrierCapacityBytes(pixels)) {
     throw new BackupError('invalid-backup');
   }
 
   const usedBitCount = (LENGTH_PREFIX_BYTES + envelopeByteLength) * 8;
-  const normalizedPixels = pixels.slice();
 
   for (let slotIndex = 0; slotIndex < usedBitCount; slotIndex += 1) {
     const carrierOffset = getCarrierSlotOffset(slotIndex);
-    normalizedPixels[carrierOffset] &= 0xfe;
+    pixels[carrierOffset] &= 0xfe;
   }
 
-  const dimensionBytes = new Uint8Array(8);
-  const dimensionView = new DataView(dimensionBytes.buffer);
+  const digestInput = new Uint8Array(8 + pixels.length);
+  const dimensionView = new DataView(digestInput.buffer, digestInput.byteOffset, 8);
   dimensionView.setUint32(0, BACKUP_CARRIER_WIDTH, false);
   dimensionView.setUint32(4, BACKUP_CARRIER_HEIGHT, false);
-  const digest = sha256.create().update(dimensionBytes).update(normalizedPixels).digest();
-  normalizedPixels.fill(0);
-  return bytesToHex(digest);
+  digestInput.set(pixels, 8);
+  let digestBytes: Uint8Array | null = null;
+
+  try {
+    digestBytes = new Uint8Array(await digest(CryptoDigestAlgorithm.SHA256, digestInput));
+    return bytesToHex(digestBytes);
+  } finally {
+    digestInput.fill(0);
+    digestBytes?.fill(0);
+  }
 }
 
 export function encodeBackupCarrier(pixels: Uint8Array, envelope: Uint8Array): Uint8Array {

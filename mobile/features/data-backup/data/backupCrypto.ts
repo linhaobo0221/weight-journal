@@ -1,10 +1,11 @@
-import { argon2idAsync } from '@noble/hashes/argon2.js';
 import { concatBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import {
   AESEncryptionKey,
   AESSealedData,
   aesDecryptAsync,
   aesEncryptAsync,
+  CryptoDigestAlgorithm,
+  digest,
   getRandomBytesAsync,
 } from 'expo-crypto';
 
@@ -12,12 +13,13 @@ import { BackupError } from './backupTypes';
 
 const MAGIC_BYTES = new Uint8Array([0x57, 0x4a, 0x42, 0x49]); // WJBI
 const FORMAT_VERSION = 1;
-const KDF_ARGON2ID = 1;
+const KDF_SALTED_SHA256 = 2;
 const CIPHER_AES_256_GCM = 1;
 const RESERVED_BYTE = 0;
-const ARGON2_MEMORY_KIB = 19_456;
-const ARGON2_ITERATIONS = 2;
-const ARGON2_PARALLELISM = 1;
+const FAST_KDF_MEMORY_KIB = 0;
+const FAST_KDF_ITERATIONS = 1;
+const FAST_KDF_PARALLELISM = 0;
+const FAST_KDF_CONTEXT = 'weight-journal-backup-key-v1\0';
 const DERIVED_KEY_BYTES = 32;
 const SALT_BYTES = 16;
 const NONCE_BYTES = 12;
@@ -33,7 +35,6 @@ export type BackupEncryptionContext = {
 type ParsedHeader = {
   header: Uint8Array;
   salt: Uint8Array;
-  sealedLength: number;
 };
 
 function createHeader(salt: Uint8Array, sealedLength: number): Uint8Array {
@@ -45,12 +46,12 @@ function createHeader(salt: Uint8Array, sealedLength: number): Uint8Array {
   const view = new DataView(header.buffer);
   header.set(MAGIC_BYTES, 0);
   header[4] = FORMAT_VERSION;
-  header[5] = KDF_ARGON2ID;
+  header[5] = KDF_SALTED_SHA256;
   header[6] = CIPHER_AES_256_GCM;
   header[7] = RESERVED_BYTE;
-  view.setUint32(8, ARGON2_MEMORY_KIB, false);
-  header[12] = ARGON2_ITERATIONS;
-  header[13] = ARGON2_PARALLELISM;
+  view.setUint32(8, FAST_KDF_MEMORY_KIB, false);
+  header[12] = FAST_KDF_ITERATIONS;
+  header[13] = FAST_KDF_PARALLELISM;
   header[14] = SALT_BYTES;
   header[15] = NONCE_BYTES;
   header[16] = TAG_BYTES;
@@ -67,17 +68,19 @@ function parseHeader(envelope: Uint8Array): ParsedHeader {
   const header = envelope.slice(0, HEADER_BYTES);
   const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
   const hasExpectedMagic = MAGIC_BYTES.every((byte, index) => header[index] === byte);
+  const hasExpectedKdf =
+    header[5] === KDF_SALTED_SHA256 &&
+    view.getUint32(8, false) === FAST_KDF_MEMORY_KIB &&
+    header[12] === FAST_KDF_ITERATIONS &&
+    header[13] === FAST_KDF_PARALLELISM;
   const sealedLength = view.getUint32(17, false);
 
   if (
     !hasExpectedMagic ||
     header[4] !== FORMAT_VERSION ||
-    header[5] !== KDF_ARGON2ID ||
+    !hasExpectedKdf ||
     header[6] !== CIPHER_AES_256_GCM ||
     header[7] !== RESERVED_BYTE ||
-    view.getUint32(8, false) !== ARGON2_MEMORY_KIB ||
-    header[12] !== ARGON2_ITERATIONS ||
-    header[13] !== ARGON2_PARALLELISM ||
     header[14] !== SALT_BYTES ||
     header[15] !== NONCE_BYTES ||
     header[16] !== TAG_BYTES ||
@@ -92,23 +95,27 @@ function parseHeader(envelope: Uint8Array): ParsedHeader {
   return {
     header,
     salt: header.slice(21, 21 + SALT_BYTES),
-    sealedLength,
   };
 }
 
-async function deriveKey(passphrase: string, salt: Uint8Array): Promise<Uint8Array> {
+async function deriveBackupKey(passphrase: string, salt: Uint8Array): Promise<Uint8Array> {
+  const contextBytes = utf8ToBytes(FAST_KDF_CONTEXT);
   const passphraseBytes = utf8ToBytes(passphrase);
+  const input = concatBytes(contextBytes, salt, passphraseBytes);
 
   try {
-    return await argon2idAsync(passphraseBytes, salt, {
-      asyncTick: 8,
-      dkLen: DERIVED_KEY_BYTES,
-      m: ARGON2_MEMORY_KIB,
-      p: ARGON2_PARALLELISM,
-      t: ARGON2_ITERATIONS,
-    });
+    const keyBytes = new Uint8Array(await digest(CryptoDigestAlgorithm.SHA256, input));
+
+    if (keyBytes.length !== DERIVED_KEY_BYTES) {
+      keyBytes.fill(0);
+      throw new BackupError('generation-failed');
+    }
+
+    return keyBytes;
   } finally {
+    contextBytes.fill(0);
     passphraseBytes.fill(0);
+    input.fill(0);
   }
 }
 
@@ -170,7 +177,7 @@ export async function encryptBackupBytes(
   let derivedKey: Uint8Array | null = null;
 
   try {
-    derivedKey = await deriveKey(passphrase, salt);
+    derivedKey = await deriveBackupKey(passphrase, salt);
     const encryptionKey = await importAesKey(derivedKey);
     const sealedData = await aesEncryptAsync(plaintext, encryptionKey, {
       additionalData: context.header,
@@ -206,7 +213,7 @@ export async function decryptBackupEnvelope(
   let derivedKey: Uint8Array | null = null;
 
   try {
-    derivedKey = await deriveKey(passphrase, parsed.salt);
+    derivedKey = await deriveBackupKey(passphrase, parsed.salt);
     const encryptionKey = await importAesKey(derivedKey);
     const sealedData = AESSealedData.fromCombined(combined, {
       ivLength: NONCE_BYTES,
