@@ -30,6 +30,8 @@ export type AppSettings = {
 
 export type AppTodaySnapshot = {
   dayRecords: AppDayRecords;
+  firstWeightRecord: AppWeightRecord | null;
+  latestWeightRecord: AppWeightRecord | null;
   previousEveningRecord: AppWeightRecord | null;
   settings: AppSettings;
 };

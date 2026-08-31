@@ -87,6 +87,7 @@ type TodayLogOverviewProps = {
   eveningWeightLabel: string;
   fonts: LocalizedFontFamilies;
   goalProgressLabel: string;
+  goalProgressPercent: number | null;
   goalProgressValue: string;
   goalStatusText: string;
   morningRecommendation: string;
@@ -106,6 +107,7 @@ export function TodayLogOverview({
   eveningWeightLabel,
   fonts,
   goalProgressLabel,
+  goalProgressPercent,
   goalProgressValue,
   goalStatusText,
   morningRecommendation,
@@ -131,7 +133,19 @@ export function TodayLogOverview({
           {goalStatusText}
         </ScriptAwareText>
       </View>
-      <View style={styles.goalProgressTrack} />
+      <View
+        accessibilityRole="progressbar"
+        accessibilityValue={{
+          max: 100,
+          min: 0,
+          ...(goalProgressPercent === null ? {} : { now: goalProgressPercent }),
+        }}
+        style={styles.goalProgressTrack}
+      >
+        {goalProgressPercent !== null && goalProgressPercent > 0 ? (
+          <View style={[styles.goalProgressFill, { width: `${goalProgressPercent}%` }]} />
+        ) : null}
+      </View>
     </>
   );
 

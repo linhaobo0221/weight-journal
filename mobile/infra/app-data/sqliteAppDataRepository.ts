@@ -297,6 +297,30 @@ async function readLatestWeightRecord(database: SQLiteDatabase): Promise<AppWeig
   return parseWeightRecordRow(row);
 }
 
+async function readFirstWeightRecord(database: SQLiteDatabase): Promise<AppWeightRecord | null> {
+  const row = await database.getFirstAsync<WeightRecordRow>(`
+    SELECT recording_date, period, weight, recorded_at
+    FROM weight_records
+    ORDER BY
+      recorded_at ASC,
+      recording_date ASC,
+      CASE period WHEN 'morning' THEN 0 ELSE 1 END ASC
+    LIMIT 1
+  `);
+
+  if (!row) {
+    return null;
+  }
+
+  assertRecordingDateKey(row.recording_date);
+
+  if (!isWeightPeriod(row.period)) {
+    throw new Error('Stored weight record has an invalid period');
+  }
+
+  return parseWeightRecordRow(row);
+}
+
 async function writeSetting(database: SQLiteDatabase, key: string, value: string): Promise<void> {
   await database.runAsync(UPSERT_SETTING_SQL, [key, value]);
 }
@@ -408,9 +432,13 @@ export function createSqliteAppDataRepository() {
         const previousDayRecords = previousDateKey
           ? await readDayRecords(database, previousDateKey)
           : null;
+        const firstWeightRecord = await readFirstWeightRecord(database);
+        const latestWeightRecord = await readLatestWeightRecord(database);
 
         return {
           dayRecords,
+          firstWeightRecord,
+          latestWeightRecord,
           previousEveningRecord: previousDayRecords?.eveningRecord ?? null,
           settings,
         };

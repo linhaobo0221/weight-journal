@@ -6,6 +6,7 @@ import { TodayCompletedOverview } from '@/features/today/ui/TodayCompletedOvervi
 import { TodayHeader } from '@/features/today/ui/TodayHeader';
 import { TodayLogOverview } from '@/features/today/ui/TodayLogOverview';
 import { TodayPartialCompletedOverview } from '@/features/today/ui/TodayPartialCompletedOverview';
+import { calculateGoalWeightProgress } from '@/features/today/utils/calculateGoalWeightProgress';
 import { formatTodayCompletionDate } from '@/features/today/utils/formatTodayCompletionDate';
 import { formatWeightDifference } from '@/features/today/utils/formatWeightDifference';
 import { formatWeightRecordLabel } from '@/features/today/utils/formatWeightRecordLabel';
@@ -59,6 +60,26 @@ export default function TodayPage() {
     targetWeight === null
       ? t('targetWeight.unset')
       : formatWeightWithUnit(targetWeight, weightUnit);
+  const goalProgress = calculateGoalWeightProgress({
+    currentWeight: todayQuery.data.latestWeightRecord?.weight ?? null,
+    startWeight: todayQuery.data.firstWeightRecord?.weight ?? null,
+    targetWeight,
+  });
+  const goalProgressValue =
+    goalProgress.progressPercent === null
+      ? t('today.goalProgressUnavailable')
+      : `${goalProgress.progressPercent}%`;
+  const goalStatusText =
+    targetWeight === null
+      ? t('today.setGoalWeight')
+      : goalProgress.remainingKilograms === null
+        ? t('today.goalProgressWaitingForRecord')
+        : goalProgress.isReached
+          ? t('today.goalReached')
+          : `${t('today.goalRemainingLabel')}${formatWeightWithUnit(
+              goalProgress.remainingKilograms,
+              weightUnit,
+            )}`;
   const activeMorningRecord = morningRecord;
   const activeEveningRecord = eveningRecord;
 
@@ -231,12 +252,9 @@ export default function TodayPage() {
               eveningWeightLabel={t('today.eveningWeight')}
               fonts={fonts}
               goalProgressLabel={t('today.goalProgressLabel')}
-              goalProgressValue={t('today.goalProgressUnavailable')}
-              goalStatusText={
-                targetWeight === null
-                  ? t('today.setGoalWeight')
-                  : `${t('today.goalChipLabel')} ${goalWeightValue}`
-              }
+              goalProgressPercent={goalProgress.progressPercent}
+              goalProgressValue={goalProgressValue}
+              goalStatusText={goalStatusText}
               morningRecommendation={t('today.morningRecommendation')}
               morningWeightLabel={t('today.morningWeight')}
               onEveningWeightPress={handleEveningWeightPress}

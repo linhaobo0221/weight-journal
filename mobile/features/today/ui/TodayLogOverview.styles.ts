@@ -51,6 +51,10 @@ export const styles = StyleSheet.create({
     height: 4,
     overflow: 'hidden',
   },
+  goalProgressFill: {
+    backgroundColor: colors.brand,
+    height: 4,
+  },
   goalStatus: {
     color: colors.textSecondary,
     fontSize: 12,
