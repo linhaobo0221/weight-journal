@@ -1,19 +1,25 @@
 {
   "expo": {
     "name": "Weight Journal",
-    "slug": "weight-journal",
+    "slug": "weightjournal",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "weightjournal",
     "userInterfaceStyle": "light",
     "ios": {
+      "bundleIdentifier": "com.weight.journal",
+      "supportsTablet": false,
       "icon": "./assets/images/icon.png",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
+      "package": "com.weight.journal",
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#5F7D6F",
@@ -81,6 +87,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "131b06f2-dc27-4a38-af74-93d7a93596d6"
+      }
     }
   }
 }

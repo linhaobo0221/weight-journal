@@ -185,6 +185,22 @@
 - 当前决定：引入 Expo SDK 57 内置版本 `react-native-keyboard-controller@1.21.9`，并显式声明其兼容依赖 `react-native-reanimated@4.5.1` 与 `react-native-worklets@0.10.1`。Root 使用 `KeyboardProvider(preload=false)`；表单滚动统一经 `shared/ui/KeyboardAwareFormScrollView`，固定操作区统一经 `shared/ui/KeyboardStickyFooter`，平台 offset 与 dismiss mode 集中在 `shared/utils/keyboard.ts`。带粘性 footer 的页面壳不再预先占用 bottom safe area；footer 在键盘关闭时自行补足底部 inset，打开过程中同步收敛为 0，避免按钮与键盘之间残留一整段 home-indicator 空隙。导出与恢复页不得再叠加 Core `KeyboardAvoidingView`、页面级 keyboard listener 或手写键盘高度。
 - 平台边界：Android 明确使用 `softwareKeyboardLayoutMode: resize`；iOS 使用交互式下拉关闭。该库已包含于 Expo SDK 57 的 bundled native modules，但正式验收仍需覆盖 iOS / Android 的打开、切换输入框、拖动关闭、系统返回关闭及生成 / 验证状态切换。
 
+### V-022：Android 预览与生产构建必须共用唯一商店身份
+
+- 状态：已由产品方明确批准并进入实施。
+- 事实：产品方确认 Google Play package 为 `com.weight.journal`，并要求准备 preview 与 production 构建命令。当前仓库此前没有 Android application ID、EAS profile 或构建入口；iOS Bundle ID 尚未确认。
+- 当前决定：`mobile/app.json` 固定 `android.package=com.weight.journal`，preview 与 production 不创建 application ID 后缀或另一套本地数据库。`mobile/eas.json` 的 preview profile 使用 internal distribution 与 APK，供手机和模拟器直接安装；production profile 使用 store distribution 与 AAB，供 Google Play 上传。
+- 版本与命令：EAS 使用 remote app version source，production 每次构建自动递增 Android `versionCode`。仓库根目录统一执行 `npm run build:android:preview` 或 `npm run build:android:production`；命令固定调用 `eas-cli@23.0.0`，不依赖开发机全局 CLI，也不把 EAS CLI 加入 Mobile 运行时依赖。
+- 凭证边界：仓库不提交 Expo access token、Android keystore、Google Service Account key 或 Play 凭证。首次构建允许 EAS CLI 交互登录、创建或关联 Expo project 并生成 / 选择 Android signing credentials；这些远端状态不得通过伪造 `projectId` 写入代码。iOS 身份与提交方案随后由 V-023 明确。
+
+### V-023：iOS 使用同一产品身份并通过 EAS Submit 进入 TestFlight
+
+- 状态：已由产品方明确批准并进入实施。
+- 事实：产品方确认 iOS Bundle ID 与 Android package 相同，均为 `com.weight.journal`，并要求参考 QALINK 的 EAS 流程发布到 TestFlight。正式 Splash 只允许显示 App 图标，不显示英文、中文或日文名称。
+- 构建与提交：产品方提供并确认 Weight Journal 自有 EAS project ID `131b06f2-dc27-4a38-af74-93d7a93596d6`；EAS 校验其远端 slug 为 `weightjournal`，由 `app.json` 显式对齐并关联，不复用 QALINK 的 project ID。沿用同一 `preview` / `production` profile；iOS preview 是 internal distribution，只能安装到已登记 UDID 的设备，不属于 TestFlight。iOS production 使用 store distribution 并由 remote version source 自动递增 `buildNumber`；仓库根目录先执行 `npm run build:ios:production`，再执行 `npm run submit:ios:production` 选择 production build 上传 App Store Connect。submit profile 使用与 QALINK 相同的 `companyName=JCHunter K.K`，未知的 `ascAppId`、Apple Team ID 与 API key 不得复制或伪造，首次交互流程由 EAS 建立。
+- Splash 边界：`expo-splash-screen` 继续在 `#FAFAF7` 背景中使用 `splash-icon.png` 的 96 pt 无文字品牌图标；同一无文字 `BrandMark` 也用于 React 首查占位。`app.json.name=Weight Journal` 只承担未本地化系统语言的 App 显示名回退，不得在启动画面中渲染。Expo Go 与 development build 无法完整复现 standalone Splash，正式验收必须使用 preview 或 production build。
+- 加密合规：本 App 的 AES-256-GCM 备份在 iOS 端通过 Expo Crypto 调用系统 CryptoKit / CommonCrypto，不包含自研或私有 cipher；因此配置 `usesNonExemptEncryption=false`，表示当前实现只使用可豁免的系统标准加密。若 cipher、密码学依赖或备份实现改变，必须重新评估 Apple export compliance，不得沿用该声明。仓库不保存 Apple 登录密码、App Store Connect API private key、distribution certificate 或 provisioning profile。
+
 ## 后续验证维度
 
 - [ ] Figma 节点读取与目录映射是否足够明确。

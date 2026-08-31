@@ -49,6 +49,9 @@
 - 体重增加使用增加色，体重减少使用减少色；颜色必须与单日记录详情保持一致，且不能只依靠颜色传达变化方向。
 - 支持简体中文和日语。
 - 原生应用显示名随系统语言本地化：简体中文为「轻衡」，日语为「軽衡」，其他系统语言使用中性英文名 `Weight Journal`。该名称用于主屏、系统通知来源与通知权限弹窗；Expo Go 仅作为宿主测试环境，不代表正式显示名。
+- Android application ID / Google Play package 固定为 `com.weight.journal`。预览构建使用可直接安装的 APK，生产构建使用提交 Google Play 的 AAB；正式上架后不得更换该 package。
+- iOS Bundle ID 同样固定为 `com.weight.journal`。iOS preview 构建只用于已登记 UDID 的设备直装；production 构建用于 App Store Connect，并通过 EAS Submit 上传到 TestFlight。
+- 原生 Splash 在 `#FAFAF7` 背景上只显示无文字 App 品牌图标，不显示 `Weight Journal`、中文名或日文名；Expo Go 与 development build 的宿主启动表现不作为正式 Splash 验收结果。
 - 支持 `kg`、中国市斤 `斤` 与 `lb` 三种显示/录入单位。设备系统语言为中文时提供 `kg / 斤 / lb`，日语时提供 `kg / lb`；其他系统语言虽然界面回退简体中文，但单位仍只提供 `kg / lb`。默认单位为 `kg`。
 - `斤` 固定采用中国大陆市斤定义 `1 斤 = 0.5 kg`。所有体重与目标体重在本地事实源中统一按 `kg` 保存，单位切换只影响显示和录入换算，不改写历史记录。
 - 根据体重变化提供第二天饮食建议，但建议规则、免责声明和安全边界仍需单独确认。
@@ -73,8 +76,6 @@
 - 默认字体下，iPhone 14 及以上屏幕的短内容画面应完整静态容纳，不出现轻微纵向滚动或回弹；整月列表、长建议、动态详情、小屏与辅助功能大字体的真实溢出保留必要滚动。
 
 ## 尚未确认
-
-- Bundle ID 与 Android package。
 - Figma 文件 URL、最终节点 ID、Variables 和资源导出位置。
 - 云端同步方案。
 - 饮食建议的数据来源、计算规则、医学免责声明和适用范围。

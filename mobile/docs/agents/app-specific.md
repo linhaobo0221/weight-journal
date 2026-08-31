@@ -24,7 +24,7 @@
 - 数据与存储策略：`../../../docs/local-data-storage.md`
 - 键盘布局指南：采用共通规约，并以 `../../../docs/rules-validation.md` 的 V-021 为本项目落地决定
 - 测试规范：本文件第 13 节；详细方案未确定
-- 发布规范：未确定
+- 发布规范：iOS / Android EAS Build 与 iOS TestFlight 提交方案见 `mobile/eas.json`、`../../../docs/rules-validation.md` 的 V-022 / V-023
 
 ## 3. 目录与路径别名 【MUST｜必须遵守】
 
@@ -170,6 +170,9 @@
 
 ## 11. 平台配置 【MUST｜必须遵守】
 
+- Android application ID / Google Play package：固定为 `com.weight.journal`，不得因 preview / production profile 改变；正式上架后不可更换
+- iOS Bundle ID：固定为 `com.weight.journal`，与 Android package 相同；preview / production profile 不得改变
+- Expo EAS project：固定关联 `131b06f2-dc27-4a38-af74-93d7a93596d6`，远端 slug 为 `weightjournal`；不得复用 QALINK 的 project ID
 - iOS 最低版本：跟随 Expo SDK 57 支持范围，发布前锁定
 - Android 最低版本 / API level：跟随 Expo SDK 57 支持范围，发布前锁定
 - edge-to-edge：跟随 Expo 57 默认配置，双端验收后记录
@@ -183,7 +186,7 @@
 
 - 目标设备与最低设备档位：未确定；至少覆盖当前主流 iOS 与中端 Android。默认字体大小下，iPhone 14（390 × 844 pt）及以上高度的短内容画面不得出现可感知的纵向滚动或回弹；必须同时扣除顶部 safe area、共通 Bottom Tab Bar 与底部 safe area 后验算内容高度
 - 关键性能路径：启动、体重录入、A11-1 / A11-2 时间转盘、历史列表切换、趋势图渲染
-- release profiling 构建方式：未确定
+- release profiling 构建方式：Android 使用 `npm run build:android:preview` 生成不含开发工具的 production-like APK；iOS 使用 `npm run build:ios:preview` 生成登记 UDID 后可直装的 production-like 包。需要商店签名行为时使用对应 production profile
 - profiling 工具：React Native DevTools 与平台 profiler，细节未确定
 - 启动、帧率、内存或交互预算：未确定
 - 大列表典型与最大数据量：A12 月列表单次最多 31 行；按每天晨晚两条估算，5 年约 3650 条 SQLite 记录。页面仍只查询自身所需的单日、单月或明确日期范围，不因总量较小而把全库放入 Context 或全局内存
@@ -290,11 +293,26 @@ npm run ios
 
 # Android
 npm run android
+
+# Android preview：内部安装 APK
+npm run build:android:preview
+
+# Android production：Google Play AAB
+npm run build:android:production
+
+# iOS preview：已登记 UDID 的设备直装，不进入 TestFlight
+npm run build:ios:preview
+
+# iOS production：App Store Connect / TestFlight IPA
+npm run build:ios:production
+
+# 提交已构建的 iOS production 到 TestFlight
+npm run submit:ios:production
 ```
 
 - 自动修复命令：`npm run check:write`；只写入格式时使用 `npm run format`
 - CI 命令：`npm run ci`
-- 最低交付检查：Biome check、typecheck、Expo config，以及受影响页面的 iOS / Android 验收；本地通知变更还必须使用重建后的双端 development build 验证首次授权、拒绝 / 撤销、晨晚排程替换与点击跳转，JavaScript 热更新或 Expo Go 不能替代原生配置验收
+- 最低交付检查：Biome check、typecheck、Expo config，以及受影响页面的 iOS / Android 验收；Android 正式候选还必须通过 production profile 生成 AAB，iOS TestFlight 候选必须通过 production profile 生成并经 EAS Submit 上传。本地通知变更还必须使用重建后的双端 development build 验证首次授权、拒绝 / 撤销、晨晚排程替换与点击跳转，JavaScript 热更新或 Expo Go 不能替代原生配置验收
 - CI required checks：未建立
 - 存量问题记录位置：`../../../docs/rules-validation.md`
 
