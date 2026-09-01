@@ -1,10 +1,10 @@
 {
   "ios": {
-    "CFBundleDisplayName": "軽衡",
+    "CFBundleDisplayName": "朝晩体重",
     "NSPhotoLibraryAddUsageDescription": "作成したバックアップ画像を写真ライブラリに保存するために使用します。",
-    "NSPhotoLibraryUsageDescription": "軽衡が作成したバックアップ画像を選択し、データを復元するために使用します。"
+    "NSPhotoLibraryUsageDescription": "「朝晩体重」で作成したバックアップ画像を選択し、データを復元するために使用します。"
   },
   "android": {
-    "app_name": "軽衡"
+    "app_name": "朝晩体重"
   }
 }

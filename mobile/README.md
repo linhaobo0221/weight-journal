@@ -1,4 +1,4 @@
-# Weight Journal Mobile
+# 朝夕体重 / 朝晩体重 Mobile
 
 Expo SDK 57、React Native 0.86 与 Expo Router 移动端 workspace。
 

@@ -1,4 +1,4 @@
-# Weight Journal Mobile 规约入口
+# 朝夕体重 / 朝晩体重 Mobile 规约入口
 
 `rules_language: zh-CN`
 

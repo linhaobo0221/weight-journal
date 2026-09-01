@@ -1,4 +1,4 @@
-# Weight Journal
+# 朝夕体重 / 朝晩体重
 
 用于记录每日早晚体重、观察差额与趋势的 React Native / Expo App。
 

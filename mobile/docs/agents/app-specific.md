@@ -1,11 +1,11 @@
-# Weight Journal App 专属移动端规约
+# 朝夕体重 / 朝晩体重 App 专属移动端规约
 
 > `【MUST｜必须遵守】` 本文件的每个章节、条目与限制均为强制要求。除第 19 节明确记录的已批准例外外，不得选择性忽略、降级或绕过。
 
 ## 1. 项目身份 【MUST｜必须遵守】
 
 - 规约语言：`zh-CN`
-- App 名称：`Weight Journal`（工作名，正式品牌名未确定）
+- App 名称：简体中文「朝夕体重」、日语「朝晩体重」、其他语言回退 `AM/PM Weight`
 - mobile workspace 路径：`mobile/`
 - package 名称：`weight-journal-mobile`
 - Expo SDK：`57.0.18`
@@ -64,7 +64,7 @@
 ## 6. 字体与语言 【MUST｜必须遵守】
 
 - 支持语言：简体中文 `zh-CN`、日语 `ja`
-- 原生应用名：`mobile/locales/zh-CN.json` 将 iOS `CFBundleDisplayName` 与 Android `app_name` 设为「轻衡」，`mobile/locales/ja.json` 设为「軽衡」；其他语言回退 `app.json` 的 `Weight Journal`。iOS 必须保持 `CFBundleAllowMixedLocalizations=true`。主屏名称、系统通知来源和权限弹窗必须使用自有 build 的本地化原生名，不得把 Expo Go 的宿主名称当作产品结果
+- 原生应用名：`mobile/locales/zh-CN.json` 将 iOS `CFBundleDisplayName` 与 Android `app_name` 设为「朝夕体重」，`mobile/locales/ja.json` 设为「朝晩体重」；其他语言回退 `app.json` 的 `AM/PM Weight`。iOS 必须保持 `CFBundleAllowMixedLocalizations=true`。主屏名称、系统通知来源和权限弹窗必须使用自有 build 的本地化原生名，不得把 Expo Go 的宿主名称当作产品结果
 - 已加载字体：`mobile/app/_layout.tsx` 加载 Noto Sans SC、Noto Sans JP 的 Regular / Medium / Bold，以及 Inter Regular / Medium / SemiBold / Bold；字体完成前保持启动屏，不使用系统 CJK fallback 代替
 - 简体中文 UI 文本：`Noto Sans SC`
 - 日语 UI 文本：`Noto Sans JP`
@@ -122,7 +122,7 @@
 
 - 资源目录：`mobile/assets/`
 - 品牌符号：`mobile/assets/brand/brand-mark.svg`；采用无文字的“两次记录轨迹 + 目标线”，中文、日文和其他系统语言共用。透明单色源为 `brand-mark-glyph.svg`，Android Adaptive Icon 安全区源为 `android-brand-glyph.svg`；不得恢复旧蓝色 `A` 符号
-- 品牌文字：简体中文使用「轻衡」，日语使用「軽衡」；启动屏和 App Icon 不放品牌文字
+- 品牌文字：简体中文使用「朝夕体重」，日语使用「朝晩体重」，其他语言回退 `AM/PM Weight`；启动屏和 App Icon 不放品牌文字
 - Splash：`#FAFAF7` 背景中居中显示 96 pt 通用品牌符号，避免 React Native 完成语言检测前出现错误语种
 - SVG 接入方式：`react-native-svg` + `react-native-svg-transformer`；Metro 配置见 `mobile/metro.config.js`，类型声明见 `mobile/types/svg.d.ts`
 - 资源格式强制规则：图标、Logo、简单插画、线性图形及其他可由矢量忠实表达的 UI 资源必须优先使用 SVG，不得仅因导出或接入方便改用 PNG / JPEG / WebP
@@ -243,7 +243,7 @@
 
 ## 16. Figma 工作流 【MUST｜必须遵守】
 
-- Figma 文件：[轻衡 · 体重记录 App｜高保真原型 v1](https://www.figma.com/design/jjB1g4Dww7VZ9uFJAUp2nE)
+- Figma 文件：[体重记录 App｜高保真原型 v1](https://www.figma.com/design/jjB1g4Dww7VZ9uFJAUp2nE)
 - 页面事实源：`09 · Screens`（node `4:10`）是完整页面、页面状态、内容层级、基础组件实例和页面级布局的唯一视觉事实源。
 - A06 最新节点：中文 `121:1099`、日文 `166:775`；两条紧凑记录已经包含明确的“编辑 / 編集”动作，不得按旧版静态灰色行实现
 - A09 最新节点：本周中文 `121:1288`、本月中文 `121:1385`、本周日文 `167:760`、本月日文 `167:837`；`121:1385` 与 `167:837` 虽沿用原月度画面节点 ID，现已是 A09 月状态，不再是年度同比 A10。四个状态只包含周/月分段并共享同一视觉结构

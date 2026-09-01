@@ -31,7 +31,7 @@ export const translations = defineTranslations({
       saveFailed: '保存失败，请重试',
     },
     initialSetup: {
-      brandName: '轻衡',
+      brandName: '朝夕体重',
       headline: '每天两次，\n轻松看懂体重变化',
       description: '记录晨重与晚重，清楚看到差额、目标进度、晨晚节律与长期趋势。',
       targetWeight: '目标体重',
@@ -301,7 +301,7 @@ export const translations = defineTranslations({
       verify: '验证备份',
       verifying: '正在验证并解密…',
       wrongOrDamaged: '口令错误，或图片已被编辑、压缩或损坏。请检查后重试。',
-      invalidImage: '这不是轻衡生成的有效备份原图。',
+      invalidImage: '这不是朝夕体重生成的有效备份原图。',
       readFailed: '无法读取所选图片，请重新选择。',
       summaryTitle: '备份验证成功',
       replaceTitle: '将覆盖本机现有数据',
@@ -355,7 +355,7 @@ export const translations = defineTranslations({
       saveFailed: '保存できませんでした。もう一度お試しください',
     },
     initialSetup: {
-      brandName: '軽衡',
+      brandName: '朝晩体重',
       headline: '1日2回、\n体重変化がよくわかる',
       description:
         '朝と夜の体重を記録し、差分・目標の進捗・朝晩のリズム・長期的な推移を確認できます。',
@@ -636,7 +636,7 @@ export const translations = defineTranslations({
       verifying: '検証して復号中…',
       wrongOrDamaged:
         'パスフレーズが違うか、画像が編集・圧縮・破損しています。確認してもう一度お試しください。',
-      invalidImage: '軽衡が生成した有効なバックアップ元画像ではありません。',
+      invalidImage: 'これは「朝晩体重」で作成された有効なバックアップ元画像ではありません。',
       readFailed: '選択した画像を読み込めません。別の画像を選択してください。',
       summaryTitle: 'バックアップの検証に成功しました',
       replaceTitle: '端末内の現在のデータを上書きします',
