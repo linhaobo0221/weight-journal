@@ -77,9 +77,9 @@
 
 ### V-008：本地化界面与可用体重单位必须分开判定
 
-- 状态：已批准并进入实施。
-- 事实：App 仅提供简体中文与日语文案，其他系统语言回退简体中文；但中国市斤只适用于中文系统语言，不能因为英文等语言回退中文界面就自动暴露“斤”。
-- 当前决定：Repository 保存 `kg | jin | lb` 偏好，体重事实统一按 `kg` 保存；`mobile/shared/utils/weightUnits.ts` 使用原始系统 `languageCode` 决定可用单位，再独立使用 App locale 决定文案与字体。中文提供 `kg / jin / lb`，日语及其他系统语言提供 `kg / lb`，非中文读取既有 `jin` 时有效单位回退 `kg`。
+- 状态：已批准并进入实施；界面语言范围已由 V-025 扩展为中英日三语。
+- 事实：App 提供简体中文、日语与英语文案，未知系统语言回退英语；中国市斤仍只适用于中文系统语言，不能因为界面语言或 fallback 改变而向非中文系统暴露“斤”。
+- 当前决定：Repository 保存 `kg | jin | lb` 偏好，体重事实统一按 `kg` 保存；`mobile/shared/utils/weightUnits.ts` 使用原始系统 `languageCode` 决定可用单位，再独立使用 App locale 决定文案与字体。中文提供 `kg / jin / lb`，日语、英语及其他系统语言提供 `kg / lb`，非中文读取既有 `jin` 时有效单位回退 `kg`。
 - Figma 边界：A11-3 节点 `256:186` 继续作为两张单位卡的视觉事实源；产品方明确批准中文运行时增加同构第三张“斤”卡，无需写回 Figma，并在 App 专属规约第 19 节记录例外。
 
 ### V-009：时间转盘的连续动画不得进入 React 高频状态路径
@@ -104,7 +104,7 @@
 - 事实：产品方确认提醒只需设备系统级本地通知，不需要远程 Push、业务服务器或数据上传，并要求 UI 只调用模块化接口。系统排程本身可能因权限撤销、时间修改、语言 / 时区变化或原生失败而与 SQLite 偏好产生偏差。
 - 当前决定：使用 Expo SDK 57 官方 `expo-notifications`；只有 `mobile/infra/reminders/expoReminderNotificationAdapter.ts` 接触原生通知 API，`reminderService.ts` 串行协调授权、固定 identifier 排程、取消、Repository 原子写入、失败恢复与启动核对。A01 只在完成引导且有开启项时申请权限，A11 只在主动开启时申请；后台核对绝不主动弹框。
 - 数据与隐私边界：不获取 Push Token、不调用 Expo Push Service、不接入远程 Push；payload 只包含固定内部类型与 `morning | evening`，禁止体重、目标、日期、提醒时间、设备或用户标识。SQLite 继续作为提醒开关与 `HH:mm` 的事实源，系统排程是可重建的派生状态。
-- 原生影响：`expo-notifications` config plugin 配置从正式品牌 SVG 导出的 Android 单色通知图标、品牌色和默认 channel；Android Adaptive Icon 同步使用正式品牌符号，不得恢复旧蓝色 `A`。原生应用名通过 Expo `locales` 固定为中文「朝夕体重」、日文「朝晩体重」、其他语言 `AM/PM Weight`，因此主屏、通知来源与权限弹窗只应在自有 build 中验收，Expo Go 显示宿主名不构成缺陷。依赖、名称、图标或 config 变化后必须重建 iOS / Android development build，热更新不能完成验收。首版不申请 Android `SCHEDULE_EXACT_ALARM` 特殊访问权，使用 Expo 在无 exact-alarm 能力时提供的系统 inexact fallback；若未来要求绝对准点，必须单独评审额外授权流程、Android 14 默认拒绝与商店政策。
+- 原生影响：`expo-notifications` config plugin 配置从正式品牌 SVG 导出的 Android 单色通知图标、品牌色和默认 channel；Android Adaptive Icon 同步使用正式品牌符号，不得恢复旧蓝色 `A`。原生应用名通过 Expo `locales` 固定为中文「朝夕体重」、日文「朝晩体重」，英语及其他语言使用 `Daily Weight`，因此主屏、通知来源与权限弹窗只应在自有 build 中验收，Expo Go 显示宿主名不构成缺陷。依赖、名称、图标或 config 变化后必须重建 iOS / Android development build，热更新不能完成验收。首版不申请 Android `SCHEDULE_EXACT_ALARM` 特殊访问权，使用 Expo 在无 exact-alarm 能力时提供的系统 inexact fallback；若未来要求绝对准点，必须单独评审额外授权流程、Android 14 默认拒绝与商店政策。
 
 ### V-012：趋势展示必须是 SQLite 事实的可重建派生状态
 
@@ -198,7 +198,7 @@
 - 状态：已由产品方明确批准并进入实施。
 - 事实：产品方确认 iOS Bundle ID 与 Android package 相同，均为 `com.weight.journal`，并要求参考 QALINK 的 EAS 流程发布到 TestFlight。正式 Splash 只允许显示 App 图标，不显示英文、中文或日文名称。
 - 构建与提交：产品方提供并确认朝夕体重 / 朝晩体重自有 EAS project ID `131b06f2-dc27-4a38-af74-93d7a93596d6`；EAS 校验其远端 slug 为 `weightjournal`，由 `app.json` 显式对齐并关联，不复用 QALINK 的 project ID。沿用同一 `preview` / `production` profile；iOS preview 是 internal distribution，只能安装到已登记 UDID 的设备，不属于 TestFlight。iOS production 使用 store distribution 并由 remote version source 自动递增 `buildNumber`；仓库根目录先执行 `npm run build:ios:production`，再执行 `npm run submit:ios:production` 选择 production build 上传 App Store Connect。submit profile 使用与 QALINK 相同的 `companyName=JCHunter K.K`，未知的 `ascAppId`、Apple Team ID 与 API key 不得复制或伪造，首次交互流程由 EAS 建立。
-- Splash 边界：`expo-splash-screen` 继续在 `#FAFAF7` 背景中使用 `splash-icon.png` 的 96 pt 无文字品牌图标；同一无文字 `BrandMark` 也用于 React 首查占位。`app.json.name=AM/PM Weight` 只承担未本地化系统语言的 App 显示名回退，不得在启动画面中渲染。Expo Go 与 development build 无法完整复现 standalone Splash，正式验收必须使用 preview 或 production build。
+- Splash 边界：`expo-splash-screen` 继续在 `#FAFAF7` 背景中使用 `splash-icon.png` 的 96 pt 无文字品牌图标；同一无文字 `BrandMark` 也用于 React 首查占位。`app.json.name=Daily Weight` 承担英语及其他系统语言的 App 显示名，不得在启动画面中渲染。Expo Go 与 development build 无法完整复现 standalone Splash，正式验收必须使用 preview 或 production build。
 - 加密合规：本 App 的 AES-256-GCM 备份在 iOS 端通过 Expo Crypto 调用系统 CryptoKit / CommonCrypto，不包含自研或私有 cipher；因此配置 `usesNonExemptEncryption=false`，表示当前实现只使用可豁免的系统标准加密。若 cipher、密码学依赖或备份实现改变，必须重新评估 Apple export compliance，不得沿用该声明。仓库不保存 Apple 登录密码、App Store Connect API private key、distribution certificate 或 provisioning profile。
 
 ### V-024：A06 使用本地三点节律卡替代 A07 明日饮食建议
@@ -209,6 +209,14 @@
 - 图表边界：三个阶段横向等距，不按录入时间比例布局。SQLite 事实仍为 kg，显示与几何均按当前有效单位转换并规范为一位小数；相同显示值画成水平线。Y 域至少保留等价 `0.6 kg` 跨度，每侧留白取等价 `0.1 kg` 与可见跨度 20% 中的较大值，让 0.1–0.2 kg 的变化可读，同时避免大跨度点贴边；不显示刻度、目标线或进度。直线折线与圆点用于避免样条产生未测量的虚假峰谷。
 - 文案边界：只说明这是按记录顺序展示的最近三次变化，不判断“正常、反弹、代谢、减脂、改善”等状态，也不推测饮食、水分或睡眠原因。缺少昨晚时明确说明当前仅展示今日晨晚变化。
 - 清理与兼容：删除 A07 route、API Route、EAS Hosting 专用配置、OpenAI adapter、推荐缓存 Repository contract 与全部不可达 UI。已运行过开发版本的 SQLite 可能处于 schema v2，因此 schema v3 通过事务 migration 删除废弃 `diet_recommendations` 表；不得把版本直接降回 v1 或要求用户清库。
+
+### V-025：英语成为正式第三语言与默认 fallback
+
+- 状态：已由产品方明确批准并进入实施。
+- 事实：原先只有简体中文与日语 UI，任何非日语系统语言都会回退中文，英文默认原生名 `AM/PM Weight` 也过于生硬。产品方确认英文名改为 `Daily Weight`，并要求中文系统使用简体中文、日语系统使用日语，除此之外全部使用英语。
+- 当前决定：`APP_LOCALES` 固定为 `en | zh-CN | ja`，`DEFAULT_APP_LOCALE=en`；locale 路由按基础 language code 识别所有中文与日语区域变体，英语、未知、空值和其他语言都返回英语。英语字典必须与中日文字典保持完整 key 同构，英语全文使用已加载的 `Inter`；日期、历史标题、星期标签、趋势周期、备份摘要和本地通知不得混入中文格式或文案。
+- 原生与 EAS 边界：`app.json.name=Daily Weight`，中文与日文原生名继续由 Expo `locales` 覆盖；`slug=weightjournal`、`scheme=weightjournal` 继续彼此一致，并保持远端 EAS project ID `131b06f2-dc27-4a38-af74-93d7a93596d6` 的既有 slug 关联。Bundle Identifier 与 Android package 继续为 `com.weight.journal`，不得因显示名变化而修改。名称和 supported locales 变更必须通过新的原生 build 验收，Expo Go 只能验证 JavaScript 界面语言。
+- Figma 边界：英语暂时没有独立 Figma 节点；产品方批准复用现有中日文页面结构、Token、组件与动效，不要求本次同步回写 Figma。英文长文案必须自然换行，并在 iOS / Android 上检查主要操作不被截断或挤出可视区域。
 
 ## 后续验证维度
 

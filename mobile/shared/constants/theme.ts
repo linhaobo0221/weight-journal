@@ -37,6 +37,11 @@ export const colors = {
 } as const;
 
 const localizedFontFamilies = {
+  [APP_LOCALES.ENGLISH]: {
+    regular: 'Inter_400Regular',
+    medium: 'Inter_500Medium',
+    bold: 'Inter_700Bold',
+  },
   [APP_LOCALES.CHINESE]: {
     regular: 'NotoSansSC_400Regular',
     medium: 'NotoSansSC_500Medium',

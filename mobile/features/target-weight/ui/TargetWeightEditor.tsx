@@ -7,8 +7,7 @@ import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { styles } from './TargetWeightEditor.styles';
 
 type TargetWeightEditorProps = {
-  currentWeightLabel: string;
-  currentWeightValue: string;
+  currentWeightText: string;
   decimalAccessibilityLabel: string;
   deleteAccessibilityLabel: string;
   fonts: LocalizedFontFamilies;
@@ -22,8 +21,7 @@ type TargetWeightEditorProps = {
 };
 
 export function TargetWeightEditor({
-  currentWeightLabel,
-  currentWeightValue,
+  currentWeightText,
   decimalAccessibilityLabel,
   deleteAccessibilityLabel,
   fonts,
@@ -35,7 +33,6 @@ export function TargetWeightEditor({
   unit,
   unsetLabel,
 }: TargetWeightEditorProps) {
-  const currentWeightText = `${currentWeightLabel}${currentWeightValue}`;
   const hasTargetWeight = targetWeight.length > 0;
 
   return (

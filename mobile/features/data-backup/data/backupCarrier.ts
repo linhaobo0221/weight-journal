@@ -316,7 +316,7 @@ export function createCarrierPixels(iconPngBytes: Uint8Array, exportedAt: Date):
 
   fillRoundedRectangle(pixels, 72, 72, 880, 700, 48, COLORS.brandSubtle);
   drawImage(pixels, iconPngBytes, 384, 145, 256);
-  drawText(pixels, 'WEIGHT JOURNAL', BACKUP_CARRIER_WIDTH / 2, 462, 8, COLORS.brand);
+  drawText(pixels, 'DAILY WEIGHT', BACKUP_CARRIER_WIDTH / 2, 462, 8, COLORS.brand);
   drawText(pixels, 'BACKUP', BACKUP_CARRIER_WIDTH / 2, 565, 6, COLORS.text);
 
   fillRoundedRectangle(pixels, 72, 840, 880, 405, 42, COLORS.surface);

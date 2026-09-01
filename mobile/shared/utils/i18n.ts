@@ -15,9 +15,17 @@ i18n.enableFallback = true;
 i18n.missingBehavior = 'error';
 
 export function resolveAppLocale(languageCode: string | null | undefined): AppLocale {
-  return languageCode?.toLowerCase() === APP_LOCALES.JAPANESE
-    ? APP_LOCALES.JAPANESE
-    : DEFAULT_APP_LOCALE;
+  const baseLanguageCode = languageCode?.trim().toLowerCase().split(/[-_]/u)[0];
+
+  if (baseLanguageCode === 'zh') {
+    return APP_LOCALES.CHINESE;
+  }
+
+  if (baseLanguageCode === APP_LOCALES.JAPANESE) {
+    return APP_LOCALES.JAPANESE;
+  }
+
+  return DEFAULT_APP_LOCALE;
 }
 
 export type TranslationOptions = Record<string, number | string>;

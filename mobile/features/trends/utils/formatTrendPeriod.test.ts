@@ -17,6 +17,12 @@ describe('formatCurrentWeekRange', () => {
     ).toBe('12月29日 — 1月4日');
   });
 
+  it('formats the same seven-day range in English', () => {
+    expect(
+      formatCurrentWeekRange(new Date('2026-09-01T12:00:00.000Z'), APP_LOCALES.ENGLISH, 'UTC'),
+    ).toBe('Aug 31 — Sep 6');
+  });
+
   it('uses the calendar day in the requested time zone', () => {
     const instant = new Date('2026-09-06T15:00:00.000Z');
 

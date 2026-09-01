@@ -1,4 +1,4 @@
-# 朝夕体重 / 朝晩体重 Codex 入口
+# 朝夕体重 / 朝晩体重 / Daily Weight Codex 入口
 
 `rules_language: zh-CN`
 

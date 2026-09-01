@@ -176,16 +176,29 @@ export function formatHistoryListDate(dateKey: string, locale: AppLocale): strin
     weekday: 'short',
   }).format(date);
 
-  return locale === APP_LOCALES.JAPANESE ? `${monthDay}(${weekday})` : `${monthDay}${weekday}`;
+  if (locale === APP_LOCALES.JAPANESE) {
+    return `${monthDay}(${weekday})`;
+  }
+
+  return locale === APP_LOCALES.CHINESE ? `${monthDay}${weekday}` : `${monthDay} (${weekday})`;
 }
 
 export function formatHistoryDetailTitle(dateKey: string, locale: AppLocale): string {
   const dateLabel = formatHistoryDatePrimary(dateKey, locale);
-  return locale === APP_LOCALES.JAPANESE ? `${dateLabel}の記録` : `${dateLabel}记录`;
+
+  if (locale === APP_LOCALES.JAPANESE) {
+    return `${dateLabel}の記録`;
+  }
+
+  return locale === APP_LOCALES.CHINESE ? `${dateLabel}记录` : `${dateLabel} Entries`;
 }
 
 export function getHistoryWeekdayLabels(locale: AppLocale): readonly string[] {
-  return locale === APP_LOCALES.JAPANESE
-    ? ['日', '月', '火', '水', '木', '金', '土']
-    : ['日', '一', '二', '三', '四', '五', '六'];
+  if (locale === APP_LOCALES.JAPANESE) {
+    return ['日', '月', '火', '水', '木', '金', '土'];
+  }
+
+  return locale === APP_LOCALES.CHINESE
+    ? ['日', '一', '二', '三', '四', '五', '六']
+    : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 }

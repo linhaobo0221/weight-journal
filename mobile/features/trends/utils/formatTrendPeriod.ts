@@ -38,8 +38,12 @@ function getCalendarDateParts(date: Date, timeZone?: string | null): CalendarDat
   };
 }
 
-function formatMonthDay(date: Date): string {
-  return `${date.getUTCMonth() + 1}月${date.getUTCDate()}日`;
+function formatMonthDay(date: Date, locale: AppLocale): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(date);
 }
 
 function parseDateKey(dateKey: string): Date {
@@ -56,7 +60,7 @@ export function formatTrendWeekRange(chartDateKeys: readonly string[], locale: A
 
   const separator = locale === APP_LOCALES.JAPANESE ? '〜' : ' — ';
 
-  return `${formatMonthDay(parseDateKey(firstDateKey))}${separator}${formatMonthDay(parseDateKey(lastDateKey))}`;
+  return `${formatMonthDay(parseDateKey(firstDateKey), locale)}${separator}${formatMonthDay(parseDateKey(lastDateKey), locale)}`;
 }
 
 export function formatTrendMonth(chartDateKeys: readonly string[], locale: AppLocale): string {
@@ -81,7 +85,7 @@ export function formatCurrentWeekRange(
 
   const separator = locale === APP_LOCALES.JAPANESE ? '〜' : ' — ';
 
-  return `${formatMonthDay(startDate)}${separator}${formatMonthDay(endDate)}`;
+  return `${formatMonthDay(startDate, locale)}${separator}${formatMonthDay(endDate, locale)}`;
 }
 
 export function formatCurrentMonth(

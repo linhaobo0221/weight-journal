@@ -1,11 +1,11 @@
-# 朝夕体重 / 朝晩体重 App 专属移动端规约
+# 朝夕体重 / 朝晩体重 / Daily Weight App 专属移动端规约
 
 > `【MUST｜必须遵守】` 本文件的每个章节、条目与限制均为强制要求。除第 19 节明确记录的已批准例外外，不得选择性忽略、降级或绕过。
 
 ## 1. 项目身份 【MUST｜必须遵守】
 
 - 规约语言：`zh-CN`
-- App 名称：简体中文「朝夕体重」、日语「朝晩体重」、其他语言回退 `AM/PM Weight`
+- App 名称：简体中文「朝夕体重」、日语「朝晩体重」、英语及其他语言回退 `Daily Weight`
 - mobile workspace 路径：`mobile/`
 - package 名称：`weight-journal-mobile`
 - Expo SDK：`57.0.18`
@@ -63,12 +63,12 @@
 
 ## 6. 字体与语言 【MUST｜必须遵守】
 
-- 支持语言：简体中文 `zh-CN`、日语 `ja`
-- 原生应用名：`mobile/locales/zh-CN.json` 将 iOS `CFBundleDisplayName` 与 Android `app_name` 设为「朝夕体重」，`mobile/locales/ja.json` 设为「朝晩体重」；其他语言回退 `app.json` 的 `AM/PM Weight`。iOS 必须保持 `CFBundleAllowMixedLocalizations=true`。主屏名称、系统通知来源和权限弹窗必须使用自有 build 的本地化原生名，不得把 Expo Go 的宿主名称当作产品结果
+- 支持语言：英语 `en`、简体中文 `zh-CN`、日语 `ja`；设备首选语言为中文时使用简体中文，日语时使用日语，其余全部回退英语
+- 原生应用名：`mobile/locales/zh-CN.json` 将 iOS `CFBundleDisplayName` 与 Android `app_name` 设为「朝夕体重」，`mobile/locales/ja.json` 设为「朝晩体重」；英语及其他语言使用 `app.json` 的 `Daily Weight`。iOS 必须保持 `CFBundleAllowMixedLocalizations=true`。主屏名称、系统通知来源和权限弹窗必须使用自有 build 的本地化原生名，不得把 Expo Go 的宿主名称当作产品结果
 - 已加载字体：`mobile/app/_layout.tsx` 加载 Noto Sans SC、Noto Sans JP 的 Regular / Medium / Bold，以及 Inter Regular / Medium / SemiBold / Bold；字体完成前保持启动屏，不使用系统 CJK fallback 代替
 - 简体中文 UI 文本：`Noto Sans SC`
 - 日语 UI 文本：`Noto Sans JP`
-- 拉丁与数字字体：所有拉丁字母和阿拉伯数字统一使用 `Inter`，不因其位于日期、时间、普通文案、按钮或说明文字中而改用 CJK 字体；体重值、差额、百分比、图表坐标、数据标签和数字键盘同样遵守
+- 英语 UI 文本、拉丁与数字字体：英语界面全文使用 `Inter`；中日文界面中的所有拉丁字母和阿拉伯数字同样统一使用 `Inter`，不因其位于日期、时间、普通文案、按钮或说明文字中而改用 CJK 字体；体重值、差额、百分比、图表坐标、数据标签和数字键盘同样遵守
 - 混排标点规则：小数点、冒号、百分号、正负号、斜线和区间横线等与拉丁/数字数据直接组成一个 Token 的符号跟随 `Inter`；中文或日文句读、全角括号、中点及日文波浪线跟随当前语言的 Noto Sans，图标和箭头优先使用 SVG 而不是字体字符
 - 实现规则：相同字号、字重的中日文混排统一使用 `mobile/shared/ui/ScriptAwareText.tsx` 自动分段；当数值与单位存在不同字号或字重时必须显式拆分嵌套文本，不得依赖系统 fallback、整段单一字体或按空格做运行时猜测
 - 单位规则：`kg`、`lb` 等拉丁单位统一使用 `Inter`；中文 `斤` 使用 `Noto Sans SC`。大号体重中的单位必须降低视觉层级。A02 空体重采用数值占位 `36/44 Inter Bold`、单位 `22/28 Medium`，间隔由 22 pt 单位文本前置空格承担；A03 / A05 编辑值采用数值 `48/56 Inter Bold`、单位 `22/28 Medium`、8 pt 间距。其他紧凑指标按正式 Figma 的字号层级实现，但字体家族不得改变
@@ -122,7 +122,7 @@
 
 - 资源目录：`mobile/assets/`
 - 品牌符号：`mobile/assets/brand/brand-mark.svg`；采用无文字的“两次记录轨迹 + 目标线”，中文、日文和其他系统语言共用。透明单色源为 `brand-mark-glyph.svg`，Android Adaptive Icon 安全区源为 `android-brand-glyph.svg`；不得恢复旧蓝色 `A` 符号
-- 品牌文字：简体中文使用「朝夕体重」，日语使用「朝晩体重」，其他语言回退 `AM/PM Weight`；启动屏和 App Icon 不放品牌文字
+- 品牌文字：简体中文使用「朝夕体重」，日语使用「朝晩体重」，英语及其他语言使用 `Daily Weight`；启动屏和 App Icon 不放品牌文字
 - Splash：`#FAFAF7` 背景中居中显示 96 pt 通用品牌符号，避免 React Native 完成语言检测前出现错误语种
 - SVG 接入方式：`react-native-svg` + `react-native-svg-transformer`；Metro 配置见 `mobile/metro.config.js`，类型声明见 `mobile/types/svg.d.ts`
 - 资源格式强制规则：图标、Logo、简单插画、线性图形及其他可由矢量忠实表达的 UI 资源必须优先使用 SVG，不得仅因导出或接入方便改用 PNG / JPEG / WebP
@@ -155,7 +155,7 @@
 - A06 的晨间体重与晚间体重行必须复用上述 A03 / A05 编辑链路与同一 Repository 记录；不得创建 A06 专用编辑页、复制记录、把体重或记录时间放进 route params，或因“今日已完成”而禁用编辑。允许传递的 `dateKey` 仅作为重新查询 SQLite 的标识
 - A01 完成状态、可选目标体重、提醒开关、晨晚提醒时间与体重记录必须按 `../../../docs/local-data-storage.md` 落盘；不得把体重值或提醒时间写入 route params。新安装的目标体重为 `null` / 未设置，A01 与 A08 不得显示 `58.0` 等原型默认值；A08 当前体重只读取 Repository 返回的最近记录日真实值，同日优先晚重，无记录时显示未记录。目标输入 `58` 或 `58.` 保存后统一规范为 `58.0`，空值与零不得保存。目标达成日期的产品用途与下游计算未确认，A08 不得显示空入口或持久化日期字段。提醒时间格式固定为本地 `HH:mm`，晨间默认 `07:00`、晚间默认 `21:30`。提醒 mutation 统一通过 `mobile/infra/reminders/reminderService.ts` 协调系统排程与 Repository；Repository 使用一次 `saveReminderPreference` 原子保存单个时段的 enabled 与 `HH:mm` 并只发布 settings 失效事件，来源页自行重查。App 重启必须由当前记录日的完整持久化快照直接判定 A02 / 半完成态 / A06，不得先显示错误状态。记录日默认按设备本地时间 `00:00` 切换，可通过 `EXPO_PUBLIC_RECORDING_DAY_START_TIME=HH:mm` 调整；前台跨界与回前台均须自动切换
 - 本地提醒只使用 `expo-notifications` 的设备端每日排程。只有 `mobile/infra/reminders/expoReminderNotificationAdapter.ts` 可以导入该 package；页面只调用 feature Hook，feature Hook 只调用 `reminderService`。晨晚排程使用固定 identifier 防止重复；开启、关闭、改时与首次引导操作必须串行化并在系统排程 / SQLite 任一步失败时报告失败、尽力恢复旧排程。Root 的 `useReminderNotificationLifecycle.ts` 只在启动与回前台无提示核对权限、语言和排程，并处理通知点击，不得在后台核对时弹出授权框
-- 体重单位偏好由统一 Repository 的 `weightUnit` 设置保存，合法值仅为 `kg | jin | lb`，默认 `kg`。系统语言为中文时可选 `kg / jin / lb`，日语时可选 `kg / lb`，其他系统语言虽然 UI 回退简体中文也只可选 `kg / lb`；若既有 `jin` 偏好在非中文系统语言下被读取，当前有效单位回退 `kg`，不得显示日文“斤”。`jin` 固定按 `1 斤 = 0.5 kg`，`lb` 固定按 `1 lb = 0.45359237 kg`；SQLite 中目标与记录事实始终保存规范化 `kg`，转换统一由 `mobile/shared/utils/weightUnits.ts` 负责，切换单位不得改写历史记录
+- 体重单位偏好由统一 Repository 的 `weightUnit` 设置保存，合法值仅为 `kg | jin | lb`，默认 `kg`。系统语言为中文时可选 `kg / jin / lb`，日语、英语及其他系统语言只可选 `kg / lb`；若既有 `jin` 偏好在非中文系统语言下被读取，当前有效单位回退 `kg`，不得显示不适用语言的“斤”。`jin` 固定按 `1 斤 = 0.5 kg`，`lb` 固定按 `1 lb = 0.45359237 kg`；SQLite 中目标与记录事实始终保存规范化 `kg`，转换统一由 `mobile/shared/utils/weightUnits.ts` 负责，切换单位不得改写历史记录
 - A02 / A04 / A06 共用 `mobile/features/today/ui/DailyRecordProgress.tsx` 表达每日两次记录进度：A02 为“今日记录还差 2 次”与 `0 / 2`，轨道填充严格为 0%，不得显示装饰性起始段；A04 为“今日记录还差 1 次”与 `1 / 2`、填充 50%；A06 不隐藏该组件，显示“今日记录已完成”与 `2 / 2`、填充 100%
 - A02 与 A11 的目标进度不得使用 Figma 原型中的 `61.8 kg`、`39%` 与 `3.8 kg` 作为用户数据，且必须共用 `mobile/shared/utils/calculateGoalWeightProgress.ts`。目标未设置时显示不可计算与空轨道；目标已设置但没有体重记录时显示不可计算并提示记录后计算。存在记录时，起始体重固定从 `recorded_at` 最早的首次成功保存记录派生，当前体重按最新 `recording_date` 读取且同日优先晚重，目标来自 settings；按方向无关公式计算并将百分比限制在 `0%–100%`，最新体重变化可使进度前进或回退，到达或越过目标显示已达目标。不得新增起始体重字段、进度表或缓存派生结果；修改目标不重置起点，补录旧日期不改变既有起点
 - A06 当日差额必须使用当前晚重减晨重并保留一位小数，同时显式显示正号、负号或零；隔夜变化使用同一 Repository 返回的前一记录日晚重与当前晨重计算，缺少任一记录时显示 `—`，不得用 Figma 示例值伪造用户数据。晨晚节律卡复用同一原子快照，横向固定为昨晚 / 今晨 / 今晚，显示与几何均使用当前单位的一位小数值；昨晚缺失时不得回退到更早记录、跨空槽连线或生成推测值。折线不显示目标、进度与 Y 轴刻度，文案只说明三次记录范围，不推测水分、睡眠、饮食或健康原因
@@ -198,9 +198,9 @@
 ## 13. 测试策略 【MUST｜必须遵守】
 
 - test runner：根目录固定使用 `vitest@4.1.11`，配置为 `vitest.config.mts` 的 Node 环境；执行 `npm test`，watch 使用 `npm run test:watch`。Vitest 是仓库级开发工具，不进入 Mobile 运行时依赖或 Expo bundle
-- unit / Hook test：需覆盖记录日切换时间解析、切换前后日期归属、提醒时间 `HH:mm` 解析 / 格式化 / 非法值、本地通知中日文文案、权限状态映射、固定时段 identifier 与 payload 校验、差额计算，以及 `kg / jin / lb` 双向转换、正负差额、中文/日文/其他系统语言可用选项、非中文读取既有 `jin` 时回退 `kg`；A02 / A11 共用目标进度还必须覆盖减重、增重、回退、偏离起点、到达 / 越过目标、起点等于目标、缺少任一事实、百分比四舍五入，以及设置或体重写入后 A11 快照重查；A06 节律图必须覆盖完整三点、缺少昨晚只连今晨 / 今晚、相同显示值水平线、显示单位一位小数、三种单位方向一致与全部坐标有限；A09 还必须覆盖周一首日 2/14 为 14%、周标题和日期数组在跨月 / 跨年时仍严格为周一至周日 7 天、时区边界、跨月 / 跨年周仍固定 14 次、闰年二月按 58 次与平年二月按 56 次、上月天数不足 31 日、缺失晨晚记录、单点波动为 `—`、13/14 四舍五入为 93%、可比数据不足、稳定/缓慢/明显/方向冲突分类、断线路径与空图表等边界值
+- unit / Hook test：需覆盖记录日切换时间解析、切换前后日期归属、提醒时间 `HH:mm` 解析 / 格式化 / 非法值、本地通知中英日文文案、英语 / 中文 / 日语与未知语言的 locale 路由、权限状态映射、固定时段 identifier 与 payload 校验、差额计算，以及 `kg / jin / lb` 双向转换、正负差额、中文/日文/英语及其他系统语言可用选项、非中文读取既有 `jin` 时回退 `kg`；A02 / A11 共用目标进度还必须覆盖减重、增重、回退、偏离起点、到达 / 越过目标、起点等于目标、缺少任一事实、百分比四舍五入，以及设置或体重写入后 A11 快照重查；A06 节律图必须覆盖完整三点、缺少昨晚只连今晨 / 今晚、相同显示值水平线、显示单位一位小数、三种单位方向一致与全部坐标有限；A09 还必须覆盖周一首日 2/14 为 14%、周标题和日期数组在跨月 / 跨年时仍严格为周一至周日 7 天、时区边界、跨月 / 跨年周仍固定 14 次、闰年二月按 58 次与平年二月按 56 次、上月天数不足 31 日、缺失晨晚记录、单点波动为 `—`、13/14 四舍五入为 93%、可比数据不足、稳定/缓慢/明显/方向冲突分类、断线路径与空图表等边界值
 - component test：工具未确定
-- integration test：需覆盖录入、A06 晨晚记录编辑、完整三点节律、缺少昨晚的空槽 / 断线、中日文长文案与单位切换、A09 周/月点击与横滑切换、短横滑回弹、滑出 / 滑入及 Reduce Motion、A11 目标体重编辑、A01 / A11 晨晚提醒启停、授权允许 / 拒绝 / 撤销、关闭后保留时间、启用态改时替换排程、关闭态改时不申请权限、重启 / 回前台排程核对、通知点击进入 A03 / A05、时间 / 单位入口、A11-1 / A11-2 时间转盘停稳提交、循环边界、Reduce Motion、保存持久化与原生返回、A12 月历/月列表、A12 到 A15，以及 A15 已有时段编辑、缺失时段补录、保存返回、删除取消、确认删除当天晨晚记录、删除失败留页与删除首条记录后目标进度重算；A12 回归必须验证选中边框包含日期和记录点、整月 28–31 行从月末到 1 日、固定表头、纵向滚动可达 1 日、短横滑 spring 回弹、完成横滑与分段点击使用相同滑入滑出、Reduce Motion 即时切换，以及任一横滑不触发详情
+- integration test：需覆盖录入、A06 晨晚记录编辑、完整三点节律、缺少昨晚的空槽 / 断线、中英日文长文案与单位切换、A09 周/月点击与横滑切换、短横滑回弹、滑出 / 滑入及 Reduce Motion、A11 目标体重编辑、A01 / A11 晨晚提醒启停、授权允许 / 拒绝 / 撤销、关闭后保留时间、启用态改时替换排程、关闭态改时不申请权限、重启 / 回前台排程核对、通知点击进入 A03 / A05、时间 / 单位入口、A11-1 / A11-2 时间转盘停稳提交、循环边界、Reduce Motion、保存持久化与原生返回、A12 月历/月列表、A12 到 A15，以及 A15 已有时段编辑、缺失时段补录、保存返回、删除取消、确认删除当天晨晚记录、删除失败留页与删除首条记录后目标进度重算；A12 回归必须验证选中边框包含日期和记录点、整月 28–31 行从月末到 1 日、固定表头、纵向滚动可达 1 日、短横滑 spring 回弹、完成横滑与分段点击使用相同滑入滑出、Reduce Motion 即时切换，以及任一横滑不触发详情
 - E2E 工具：未确定
 - native module mock：本地通知自动化测试必须在 service / adapter 边界 mock `expo-notifications`，不得让页面测试直接 mock 原生 API。加密图片 unit 通过 `mobile/test/mocks/expoCrypto.ts` 将 `expo-crypto` 映射为 Node WebCrypto 的真实 SHA-256 与 AES-GCM 语义；不得 mock `encryptedBackupImageModule` 自身的编解码、快速 KDF、当前格式拒绝规则、认证或完整性判断
 - 图片备份测试补充：unit 必须覆盖快照序列化 / 非法值、口令边界、PNG 嵌入往返、错误口令、密文位翻转、嵌入区外像素变化、尺寸 / 格式变化、记录上限与事务恢复失败回滚；integration 必须覆盖未保存口令、生成预览、仅点击保存才申请 write-only 权限、拒绝权限仍保留预览、选择取消、验证摘要、覆盖确认、恢复后全局重查、提醒核对警告及新旧数据不混合。测试在公开 `backupImageModule` / media adapter 边界 mock Expo Crypto、FileSystem、ImagePicker 与 MediaLibrary，不得让页面直接 mock 原生 API
@@ -334,4 +334,5 @@ npm run submit:ios:production
 - A15 晨重数值不采用节点 `121:1977` / `167:1317` 中的品牌绿色，改为与晚重一致的 `colors.textPrimary`；晨晚已经由太阳 / 月亮徽章和标题表达，数值颜色不再产生好坏暗示。本次修正不要求同步写回 Figma。
 - A15 原节点只显示“删除当天记录”文字，未定义确认与失败态；产品方已批准使用 App 内浅色自定义弹层，确认删除所选日晨晚两条记录并返回 A12，取消不修改、失败留页并复用同一弹层提示。弹层固定使用浅色 surface、24 pt 圆角、品牌弱色取消按钮与珊瑚色删除按钮，不跟随系统 Alert 变成深灰面板。本交互补充不要求同步写回 Figma。
 - A06 原正式 Figma 节点 `121:1099` / `166:775` 的明日饮食卡已由产品方明确废止；允许在原位置使用非点击的 `DailyRhythmCard`，以昨晚 / 今晨 / 今晚三个等距阶段、真实一位小数体重、单条折线与中性范围说明替代，不要求本次写回 Figma。卡片只复用现有 surface、border、品牌、晨晚语义色与字体 Token，不新增全局 Token；缺少昨晚时必须保留空槽并断线。A07 route、远端 API、Hosting 和推荐缓存同步移除。
-- 数据与隐私的创建 / 恢复页面尚无 Figma 节点；产品方已在会话中批准按现有 App 浅色视觉体系直接实现，不要求本次写回 Figma。入口、卡片、输入框、按钮、警告、预览和成功态只复用既有 `colors`、`AppBackHeader`、`AppButton` 与双语字体，不新增 Design Token。生成图固定包含正式 App Icon；导出页必须完整说明保留原始 PNG / 修改文件名 / 移动位置可用，以及编辑、裁剪、截图、格式转换和微信 / LINE 普通图片压缩会失效。
+- 数据与隐私的创建 / 恢复页面尚无 Figma 节点；产品方已在会话中批准按现有 App 浅色视觉体系直接实现，不要求本次写回 Figma。入口、卡片、输入框、按钮、警告、预览和成功态只复用既有 `colors`、`AppBackHeader`、`AppButton` 与中英日三语字体，不新增 Design Token。生成图固定包含正式 App Icon；导出页必须完整说明保留原始 PNG / 修改文件名 / 移动位置可用，以及编辑、裁剪、截图、格式转换和微信 / LINE 普通图片压缩会失效。
+- 英语界面尚无独立 Figma 节点；产品方已批准英语复用中日文既有页面结构、Design Token、组件和动效，不要求本次写回 Figma。英文文案必须自然换行，不得因固定单行或截断而隐藏主要信息与操作；英语及未知系统语言统一使用 `Inter` 与英语 fallback。

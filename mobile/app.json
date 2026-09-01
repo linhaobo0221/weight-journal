@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "AM/PM Weight",
+    "name": "Daily Weight",
     "slug": "weightjournal",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -51,8 +51,8 @@
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": ["zh-CN", "ja"],
-            "android": ["zh-CN", "ja"]
+            "ios": ["en", "zh-CN", "ja"],
+            "android": ["en", "zh-CN", "ja"]
           }
         }
       ],

@@ -94,11 +94,13 @@ function TargetWeightEditorPage({
         style={styles.scrollView}
       >
         <TargetWeightEditor
-          currentWeightLabel={t('targetWeight.currentWeightLabel')}
-          currentWeightValue={
+          currentWeightText={
             currentWeight === null
               ? t('targetWeight.noCurrentWeight')
-              : formatWeightWithUnit(currentWeight, weightUnit)
+              : `${t('targetWeight.currentWeightLabel')}${formatWeightWithUnit(
+                  currentWeight,
+                  weightUnit,
+                )}`
           }
           decimalAccessibilityLabel={t('targetWeight.decimalKey')}
           deleteAccessibilityLabel={t('targetWeight.deleteKey')}

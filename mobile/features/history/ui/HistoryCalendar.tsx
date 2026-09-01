@@ -82,10 +82,13 @@ export function HistoryCalendar({
     key: day === null ? `empty-${month.year}-${month.month}-${position}` : `day-${day}`,
   }));
   const selectedDay = selectedDateKey?.slice(-2).replace(/^0/u, '') ?? '';
-  const selectedDescription =
-    locale === APP_LOCALES.JAPANESE
-      ? `${selectedDay}${selectedLegend}`
-      : `${selectedDay}日${selectedLegend}`;
+  let selectedDescription = `${selectedDay} ${selectedLegend}`;
+
+  if (locale === APP_LOCALES.JAPANESE) {
+    selectedDescription = `${selectedDay}${selectedLegend}`;
+  } else if (locale === APP_LOCALES.CHINESE) {
+    selectedDescription = `${selectedDay}日${selectedLegend}`;
+  }
 
   return (
     <View style={styles.container}>

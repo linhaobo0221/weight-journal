@@ -12,6 +12,20 @@ type ReminderNotificationCopy = {
 };
 
 const COPY: Record<ReminderNotificationLocale, ReminderNotificationCopy> = {
+  en: {
+    channelDescription: 'Reminders to log your morning and evening weight at your chosen times',
+    channelName: 'Weight Log Reminders',
+    messages: {
+      evening: {
+        body: 'Take a moment to log your evening weight and review your day.',
+        title: 'Evening Weight',
+      },
+      morning: {
+        body: 'Good morning. Take a few seconds to log your morning weight.',
+        title: 'Morning Weight',
+      },
+    },
+  },
   ja: {
     channelDescription: '設定した時刻に朝と夜の体重記録をお知らせします',
     channelName: '体重記録リマインダー',

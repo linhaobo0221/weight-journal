@@ -1,6 +1,6 @@
 import type { AppReminderPeriod } from '@/infra/app-data/appDataTypes';
 
-export type ReminderNotificationLocale = 'ja' | 'zh-CN';
+export type ReminderNotificationLocale = 'en' | 'ja' | 'zh-CN';
 
 export type ReminderNotificationPermissionState =
   | 'denied'
