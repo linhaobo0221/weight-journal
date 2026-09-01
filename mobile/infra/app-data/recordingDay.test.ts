@@ -15,6 +15,11 @@ describe('recording day rules', () => {
       minute: 30,
       totalMinutes: 270,
     });
+    expect(parseRecordingDayStartTime(' 04:30 ')).toEqual({
+      hour: 4,
+      minute: 30,
+      totalMinutes: 270,
+    });
     expect(parseRecordingDayStartTime('24:00')).toEqual({
       hour: 0,
       minute: 0,
@@ -45,14 +50,17 @@ describe('recording day rules', () => {
     expect(getRecordingDateKey(instant, 'America/New_York')).toBe('2026-09-01');
   });
 
-  it('keeps pre-cutoff time in the previous day for a development cutoff', () => {
-    const cutoff = parseRecordingDayStartTime('04:30');
+  it('uses a non-midnight development cutoff to simulate the next local midnight', () => {
+    const cutoff = parseRecordingDayStartTime('22:39');
 
-    expect(getRecordingDateKey(new Date('2026-09-01T19:29:59.999Z'), 'Asia/Tokyo', cutoff)).toBe(
+    expect(getRecordingDateKey(new Date('2026-09-01T13:38:59.999Z'), 'Asia/Tokyo', cutoff)).toBe(
       '2026-09-01',
     );
-    expect(getRecordingDateKey(new Date('2026-09-01T19:30:00.000Z'), 'Asia/Tokyo', cutoff)).toBe(
+    expect(getRecordingDateKey(new Date('2026-09-01T13:39:00.000Z'), 'Asia/Tokyo', cutoff)).toBe(
       '2026-09-02',
+    );
+    expect(getRecordingDateKey(new Date('2026-12-31T13:39:00.000Z'), 'Asia/Tokyo', cutoff)).toBe(
+      '2027-01-01',
     );
   });
 

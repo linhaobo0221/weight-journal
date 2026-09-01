@@ -16,7 +16,7 @@ type ZonedDateTimeParts = {
 };
 
 export function parseRecordingDayStartTime(value?: string): RecordingDayStart {
-  const match = /^(\d{2}):(\d{2})$/u.exec(value ?? '');
+  const match = /^(\d{2}):(\d{2})$/u.exec(value?.trim() ?? '');
   const hour = Number(match?.[1]);
   const minute = Number(match?.[2]);
 
@@ -109,15 +109,16 @@ export function getRecordingDateKey(
   const parts = getZonedDateTimeParts(date, timeZone);
   const localMinutes = parts.hour * 60 + parts.minute;
 
-  if (localMinutes >= dayStart.totalMinutes) {
+  // A non-midnight value is a development-only accelerated midnight, not a shifted production day.
+  if (dayStart.totalMinutes === 0 || localMinutes < dayStart.totalMinutes) {
     return createDateKey(parts.year, parts.month, parts.day);
   }
 
-  const previousDate = new Date(Date.UTC(parts.year, parts.month - 1, parts.day - 1));
+  const nextDate = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + 1));
   return createDateKey(
-    previousDate.getUTCFullYear(),
-    previousDate.getUTCMonth() + 1,
-    previousDate.getUTCDate(),
+    nextDate.getUTCFullYear(),
+    nextDate.getUTCMonth() + 1,
+    nextDate.getUTCDate(),
   );
 }
 
