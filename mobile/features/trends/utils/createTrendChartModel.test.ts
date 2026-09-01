@@ -36,7 +36,20 @@ describe('createTrendChartModel', () => {
     const model = createTrendChartModel(recordedSeries);
 
     expect(model.ticks.map((tick) => tick.valueKilograms)).toEqual([64.5, 63.5, 62.5]);
+    expect(model.morning.points).toHaveLength(2);
+    expect(model.evening.points).toHaveLength(1);
     expect(model).not.toHaveProperty('targetY');
+  });
+
+  it('exposes every recorded value as a solid node without bridging missing dates', () => {
+    const model = createTrendChartModel(createMorningSeries([64, 64.2, null, 64.1], 7));
+
+    expect(model.morning.points).toEqual([
+      { x: 36, y: 80 },
+      { x: 81, y: 70 },
+      { x: 171, y: 75 },
+    ]);
+    expect(model.morning.paths).toHaveLength(1);
   });
 
   it('keeps small changes visible without exaggerating moderate changes', () => {
@@ -73,11 +86,27 @@ describe('createTrendChartModel', () => {
     expect(monthModel.ticks).toEqual(weekModel.ticks);
   });
 
+  it('uses larger weekly nodes and compact monthly nodes', () => {
+    const weekModel = createTrendChartModel(createMorningSeries([64.5, 65.2], 7));
+    const monthModel = createTrendChartModel(createMorningSeries([64.5, 65.2], 31));
+
+    expect(weekModel.pointMetrics).toEqual({
+      eveningRadius: 4,
+      morningRadius: 4.5,
+      strokeWidth: 1.5,
+    });
+    expect(monthModel.pointMetrics).toEqual({
+      eveningRadius: 2.25,
+      morningRadius: 2.5,
+      strokeWidth: 0.75,
+    });
+  });
+
   it('keeps an empty chart data-neutral', () => {
     const model = createTrendChartModel([]);
 
     expect(model.hasRecordedData).toBe(false);
-    expect(model.morning).toEqual({ isolatedPoints: [], paths: [] });
-    expect(model.evening).toEqual({ isolatedPoints: [], paths: [] });
+    expect(model.morning).toEqual({ paths: [], points: [] });
+    expect(model.evening).toEqual({ paths: [], points: [] });
   });
 });

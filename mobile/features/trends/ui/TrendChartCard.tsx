@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { Circle, Line, Path, Svg, Text as SvgText } from 'react-native-svg';
 
-import type { TrendChartModel } from '@/features/trends/types';
+import type { TrendChartCoordinate, TrendChartModel } from '@/features/trends/types';
 import { colors, dataFontFamilies, type LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import type { WeightDeltaTone } from '@/shared/utils/weightDeltaTone';
@@ -27,6 +27,14 @@ type LegendItemProps = {
   label: string;
 };
 
+type TrendPointSeriesProps = {
+  color: string;
+  opacity?: number;
+  points: readonly TrendChartCoordinate[];
+  radius: number;
+  strokeWidth: number;
+};
+
 function LegendItem({ color, fonts, label }: LegendItemProps) {
   return (
     <View style={styles.legendItem}>
@@ -43,6 +51,27 @@ function LegendItem({ color, fonts, label }: LegendItemProps) {
       </ScriptAwareText>
     </View>
   );
+}
+
+function TrendPointSeries({
+  color,
+  opacity = 1,
+  points,
+  radius,
+  strokeWidth,
+}: TrendPointSeriesProps) {
+  return points.map((point) => (
+    <Circle
+      cx={point.x}
+      cy={point.y}
+      fill={color}
+      key={`${point.x}-${point.y}`}
+      opacity={opacity}
+      r={radius}
+      stroke={colors.background}
+      strokeWidth={strokeWidth}
+    />
+  ));
 }
 
 export function TrendChartCard({
@@ -141,25 +170,19 @@ export function TrendChartCard({
               strokeWidth={2.5}
             />
           ))}
-          {chartModel.evening.isolatedPoints.map((point) => (
-            <Circle
-              cx={point.x}
-              cy={point.y}
-              fill={colors.textSecondary}
-              key={`evening-point-${point.x}-${point.y}`}
-              opacity={0.6}
-              r={2.5}
-            />
-          ))}
-          {chartModel.morning.isolatedPoints.map((point) => (
-            <Circle
-              cx={point.x}
-              cy={point.y}
-              fill={colors.brand}
-              key={`morning-point-${point.x}-${point.y}`}
-              r={3}
-            />
-          ))}
+          <TrendPointSeries
+            color={colors.textSecondary}
+            opacity={0.6}
+            points={chartModel.evening.points}
+            radius={chartModel.pointMetrics.eveningRadius}
+            strokeWidth={chartModel.pointMetrics.strokeWidth}
+          />
+          <TrendPointSeries
+            color={colors.brand}
+            points={chartModel.morning.points}
+            radius={chartModel.pointMetrics.morningRadius}
+            strokeWidth={chartModel.pointMetrics.strokeWidth}
+          />
           {!chartModel.hasRecordedData ? (
             <SvgText
               fill={colors.textSecondary}

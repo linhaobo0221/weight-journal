@@ -56,8 +56,14 @@ export type TrendChartCoordinate = {
 };
 
 export type TrendChartSeriesModel = {
-  isolatedPoints: readonly TrendChartCoordinate[];
   paths: readonly string[];
+  points: readonly TrendChartCoordinate[];
+};
+
+export type TrendChartPointMetrics = {
+  eveningRadius: number;
+  morningRadius: number;
+  strokeWidth: number;
 };
 
 export type TrendChartTick = {
@@ -69,6 +75,7 @@ export type TrendChartModel = {
   evening: TrendChartSeriesModel;
   hasRecordedData: boolean;
   morning: TrendChartSeriesModel;
+  pointMetrics: TrendChartPointMetrics;
   ticks: readonly [TrendChartTick, TrendChartTick, TrendChartTick];
 };
 

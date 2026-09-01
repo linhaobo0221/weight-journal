@@ -18,6 +18,17 @@ const MINIMUM_DATA_HEIGHT_RATIO = 0.12;
 const MAXIMUM_DATA_HEIGHT_RATIO = 0.4;
 const AXIS_MIDDLE_STEP_KILOGRAMS = 0.5;
 const NICE_AXIS_SPAN_FACTORS = [1, 1.2, 1.5, 2, 3, 4, 5, 6, 8, 10] as const;
+const WEEK_DAY_COUNT = 7;
+const WEEK_POINT_METRICS = {
+  eveningRadius: 4,
+  morningRadius: 4.5,
+  strokeWidth: 1.5,
+} as const;
+const MONTH_POINT_METRICS = {
+  eveningRadius: 2.25,
+  morningRadius: 2.5,
+  strokeWidth: 0.75,
+} as const;
 
 type PositionedValue = TrendChartCoordinate & {
   hasValue: boolean;
@@ -155,8 +166,8 @@ function createSeriesModel(positionedValues: readonly PositionedValue[]): TrendC
   }
 
   return {
-    isolatedPoints: segments.filter((segment) => segment.length === 1).flat(),
     paths: segments.filter((segment) => segment.length > 1).map(createSmoothPath),
+    points: segments.flat(),
   };
 }
 
@@ -186,6 +197,7 @@ export function createTrendChartModel(series: readonly TrendSeriesDatum[]): Tren
     evening: createSeriesModel(positionValues((datum) => datum.eveningKilograms)),
     hasRecordedData: recordedValues.length > 0,
     morning: createSeriesModel(positionValues((datum) => datum.morningKilograms)),
+    pointMetrics: series.length <= WEEK_DAY_COUNT ? WEEK_POINT_METRICS : MONTH_POINT_METRICS,
     ticks,
   };
 }
