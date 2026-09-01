@@ -19,12 +19,5 @@
         "buildType": "app-bundle"
       }
     }
-  },
-  "submit": {
-    "production": {
-      "ios": {
-        "companyName": "JCHunter K.K"
-      }
-    }
   }
 }
