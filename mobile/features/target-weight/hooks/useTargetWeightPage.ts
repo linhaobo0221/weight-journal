@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { appDataRepository } from '@/infra/app-data/appDataRepository';
 import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
@@ -13,7 +13,10 @@ import {
 
 export function useTargetWeightPage(initialTargetWeight: string | null, weightUnit: AppWeightUnit) {
   const router = useRouter();
-  const isSaving = useRef(false);
+  const isMounted = useRef(true);
+  const isSavingRef = useRef(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const {
     displayValue: targetWeight,
     handleDecimalPress,
@@ -23,6 +26,14 @@ export function useTargetWeightPage(initialTargetWeight: string | null, weightUn
     initialTargetWeight === null ? '' : formatWeightValue(initialTargetWeight, weightUnit),
   );
   const canSave = isValidDisplayWeightInput(targetWeight, weightUnit);
+
+  useEffect(() => {
+    isMounted.current = true;
+
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   const navigateBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -34,20 +45,30 @@ export function useTargetWeightPage(initialTargetWeight: string | null, weightUn
   }, [router]);
 
   const handleSavePress = useCallback(async () => {
-    if (isSaving.current || !isValidDisplayWeightInput(targetWeight, weightUnit)) {
+    if (isSavingRef.current || !isValidDisplayWeightInput(targetWeight, weightUnit)) {
       return;
     }
 
-    isSaving.current = true;
+    isSavingRef.current = true;
+    setIsSaving(true);
+    setSaveError(false);
 
     try {
       await appDataRepository.saveTargetWeight(
         convertDisplayWeightToKilograms(targetWeight, weightUnit),
       );
-      navigateBack();
-    } catch (error: unknown) {
-      isSaving.current = false;
-      throw error;
+      if (isMounted.current) {
+        navigateBack();
+      }
+    } catch {
+      if (isMounted.current) {
+        setSaveError(true);
+      }
+    } finally {
+      isSavingRef.current = false;
+      if (isMounted.current) {
+        setIsSaving(false);
+      }
     }
   }, [navigateBack, targetWeight, weightUnit]);
 
@@ -58,6 +79,8 @@ export function useTargetWeightPage(initialTargetWeight: string | null, weightUn
     handleDeletePress,
     handleDigitPress,
     handleSavePress,
+    isSaving,
+    saveError,
     targetWeight,
   };
 }

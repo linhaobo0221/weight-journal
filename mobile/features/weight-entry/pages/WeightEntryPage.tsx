@@ -68,6 +68,8 @@ export default function WeightEntryPage({
     handleDeletePress,
     handleDigitPress,
     handleSavePress,
+    isSaving,
+    saveError,
     timeLabel,
     weight,
   } = useWeightEntryPage(locale, weightUnit, {
@@ -122,10 +124,11 @@ export default function WeightEntryPage({
         captionMetric={copyKeys.captionMetric ? `0.1 ${weightUnitSymbol}` : undefined}
         captionPrefix={t(copyKeys.caption)}
         captionSuffix={copyKeys.captionSuffix ? t(copyKeys.captionSuffix) : undefined}
-        disabled={!canSave}
+        disabled={!canSave || isSaving}
         fonts={fonts}
         label={t(copyKeys.save)}
         onPress={handleSavePress}
+        saveErrorMessage={saveError ? t('common.saveFailed') : null}
         testID={`${testIDPrefix}.save`}
       />
     </SafeAreaView>

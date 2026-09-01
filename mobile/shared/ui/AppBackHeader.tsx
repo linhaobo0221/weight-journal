@@ -8,6 +8,7 @@ import { styles } from './AppBackHeader.styles';
 
 type AppBackHeaderProps = {
   accessibilityLabel: string;
+  disabled?: boolean;
   fonts: LocalizedFontFamilies;
   onBackPress: () => void;
   testID?: string;
@@ -17,6 +18,7 @@ type AppBackHeaderProps = {
 
 export function AppBackHeader({
   accessibilityLabel,
+  disabled = false,
   fonts,
   onBackPress,
   testID,
@@ -30,12 +32,15 @@ export function AppBackHeader({
       <Pressable
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
+        accessibilityState={{ disabled }}
+        disabled={disabled}
         hitSlop={4}
         onPress={onBackPress}
         style={({ pressed }) => [
           styles.backButton,
           isLeading && styles.backButtonLeading,
-          pressed && styles.backButtonPressed,
+          disabled && styles.backButtonDisabled,
+          pressed && !disabled && styles.backButtonPressed,
         ]}
         testID={testID}
       >

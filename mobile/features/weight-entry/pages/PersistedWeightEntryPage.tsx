@@ -6,6 +6,7 @@ import { appDataRepository } from '@/infra/app-data/appDataRepository';
 import { useAppDayRecordsQuery } from '@/shared/hooks/app-data/useAppDayRecordsQuery';
 import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
+import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
 
@@ -34,12 +35,16 @@ export default function PersistedWeightEntryPage({
     [dateKey, period],
   );
 
-  if (dayQuery.error) {
-    throw dayQuery.error;
-  }
-
-  if (settingsQuery.error) {
-    throw settingsQuery.error;
+  if (dayQuery.error || settingsQuery.error) {
+    return (
+      <AppDataErrorView
+        onRetry={() => {
+          dayQuery.reload();
+          settingsQuery.reload();
+        }}
+        variant="screen"
+      />
+    );
   }
 
   if (!dayQuery.data || dayQuery.data.dateKey !== dateKey || !settingsQuery.data) {

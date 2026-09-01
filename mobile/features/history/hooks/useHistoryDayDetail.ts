@@ -7,6 +7,7 @@ type HistoryDayDetailResult = {
   isLoading: boolean;
   previousEveningRecord: HistoryWeightRecord | null;
   record: HistoryDayRecord | null;
+  reload: () => void;
 };
 
 /** Owns the A15 query for the selected day plus the one prior evening needed for comparison. */
@@ -25,5 +26,6 @@ export function useHistoryDayDetail(dateKey: string): HistoryDayDetailResult {
     isLoading: query.isLoading,
     previousEveningRecord,
     record,
+    reload: query.reload,
   };
 }

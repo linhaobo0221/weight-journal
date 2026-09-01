@@ -15,6 +15,7 @@ import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
+import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { formatDeviceTime } from '@/shared/utils/formatDeviceTime';
@@ -49,12 +50,16 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
     });
   const isDeleteError = dialogMode === 'error';
 
-  if (historyQuery.error) {
-    throw historyQuery.error;
-  }
-
-  if (settingsQuery.error) {
-    throw settingsQuery.error;
+  if (historyQuery.error || settingsQuery.error) {
+    return (
+      <AppDataErrorView
+        onRetry={() => {
+          historyQuery.reload();
+          settingsQuery.reload();
+        }}
+        variant="screen"
+      />
+    );
   }
 
   if ((historyQuery.isLoading && !historyQuery.record) || !settingsQuery.data) {

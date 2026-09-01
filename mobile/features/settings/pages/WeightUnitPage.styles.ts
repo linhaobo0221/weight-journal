@@ -18,6 +18,7 @@ export const styles = StyleSheet.create({
     lineHeight: 18,
   },
   footer: {
+    gap: 16,
     paddingBottom: 16,
     paddingHorizontal: 24,
     paddingTop: 16,

@@ -24,5 +24,6 @@ export function useTrendRecords(currentDateKey: string) {
           }
         : null,
     error: query.error,
+    reload: query.reload,
   };
 }

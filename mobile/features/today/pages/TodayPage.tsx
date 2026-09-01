@@ -10,6 +10,7 @@ import { formatTodayCompletionDate } from '@/features/today/utils/formatTodayCom
 import { formatWeightRecordLabel } from '@/features/today/utils/formatWeightRecordLabel';
 import { APP_LOCALES } from '@/shared/constants/translations';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
+import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { calculateGoalWeightProgress } from '@/shared/utils/calculateGoalWeightProgress';
@@ -40,7 +41,7 @@ export default function TodayPage() {
   const todayQuery = useTodaySnapshotQuery(recordingDateKey);
 
   if (todayQuery.error) {
-    throw todayQuery.error;
+    return <AppDataErrorView onRetry={todayQuery.reload} variant="tab" />;
   }
 
   if (!todayQuery.data || todayQuery.data.dayRecords.dateKey !== recordingDateKey) {

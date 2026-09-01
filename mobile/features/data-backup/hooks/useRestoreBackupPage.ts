@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { AppLocale } from '@/shared/constants/translations';
 
@@ -13,6 +13,7 @@ import {
 type RestoreOperation = 'idle' | 'restoring' | 'selecting' | 'verifying';
 
 export function useRestoreBackupPage(locale: AppLocale) {
+  const isMountedRef = useRef(true);
   const [errorCode, setErrorCode] = useState<BackupErrorCode | null>(null);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [operation, setOperation] = useState<RestoreOperation>('idle');
@@ -24,6 +25,14 @@ export function useRestoreBackupPage(locale: AppLocale) {
   const passphraseValidation = backupImageModule.validatePassphrase(passphrase);
   const canVerify =
     operation === 'idle' && selectedImage !== null && passphraseValidation === 'valid';
+
+  useEffect(() => {
+    isMountedRef.current = true;
+
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const selectImage = useCallback(async () => {
     if (operationRef.current !== 'idle') {
@@ -37,6 +46,10 @@ export function useRestoreBackupPage(locale: AppLocale) {
     try {
       const selection = await backupImageModule.select();
 
+      if (!isMountedRef.current) {
+        return;
+      }
+
       if (selection) {
         setSelectedImage(selection);
         setVerifiedBackup(null);
@@ -45,10 +58,14 @@ export function useRestoreBackupPage(locale: AppLocale) {
         setHasSubmitted(false);
       }
     } catch (error: unknown) {
-      setErrorCode(backupImageModule.isError(error) ? error.code : 'read-failed');
+      if (isMountedRef.current) {
+        setErrorCode(backupImageModule.isError(error) ? error.code : 'read-failed');
+      }
     } finally {
       operationRef.current = 'idle';
-      setOperation('idle');
+      if (isMountedRef.current) {
+        setOperation('idle');
+      }
     }
   }, []);
 
@@ -65,15 +82,24 @@ export function useRestoreBackupPage(locale: AppLocale) {
 
     try {
       const verified = await backupImageModule.verify(selectedImage.uri, passphrase);
+
+      if (!isMountedRef.current) {
+        return;
+      }
+
       setVerifiedBackup(verified);
       setPassphrase('');
       setHasSubmitted(false);
     } catch (error: unknown) {
-      setVerifiedBackup(null);
-      setErrorCode(backupImageModule.isError(error) ? error.code : 'authentication-failed');
+      if (isMountedRef.current) {
+        setVerifiedBackup(null);
+        setErrorCode(backupImageModule.isError(error) ? error.code : 'authentication-failed');
+      }
     } finally {
       operationRef.current = 'idle';
-      setOperation('idle');
+      if (isMountedRef.current) {
+        setOperation('idle');
+      }
     }
   }, [canVerify, passphrase, selectedImage]);
 
@@ -88,13 +114,22 @@ export function useRestoreBackupPage(locale: AppLocale) {
 
     try {
       const result = await backupImageModule.restore(verifiedBackup, locale);
+
+      if (!isMountedRef.current) {
+        return;
+      }
+
       setRestoreResult(result);
       setVerifiedBackup(null);
     } catch (error: unknown) {
-      setErrorCode(backupImageModule.isError(error) ? error.code : 'restore-failed');
+      if (isMountedRef.current) {
+        setErrorCode(backupImageModule.isError(error) ? error.code : 'restore-failed');
+      }
     } finally {
       operationRef.current = 'idle';
-      setOperation('idle');
+      if (isMountedRef.current) {
+        setOperation('idle');
+      }
     }
   }, [locale, verifiedBackup]);
 

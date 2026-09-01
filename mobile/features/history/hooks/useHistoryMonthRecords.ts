@@ -12,6 +12,7 @@ type HistoryMonthRecordsResult = {
   error: Error | null;
   hasLoadedSnapshot: boolean;
   records: readonly HistoryDayRecord[];
+  reload: () => void;
 };
 
 /** Owns the A12 query for exactly the month currently visible on that screen. */
@@ -33,5 +34,6 @@ export function useHistoryMonthRecords(month: CalendarMonth): HistoryMonthRecord
     error: query.error,
     hasLoadedSnapshot: hasCurrentSnapshot,
     records,
+    reload: query.reload,
   };
 }

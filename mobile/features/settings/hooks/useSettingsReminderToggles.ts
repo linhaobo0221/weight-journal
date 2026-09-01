@@ -37,12 +37,13 @@ export function useSettingsReminderToggles(
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mountedRef.current = true;
+
+    return () => {
       mountedRef.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
 
   useEffect(() => {
     if (!settings) {

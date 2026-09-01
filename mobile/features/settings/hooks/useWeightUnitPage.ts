@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { appDataRepository } from '@/infra/app-data/appDataRepository';
 import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
@@ -7,8 +7,19 @@ import { routes } from '@/shared/constants/routes';
 
 export function useWeightUnitPage(initialWeightUnit: AppWeightUnit) {
   const router = useRouter();
-  const isSaving = useRef(false);
+  const isMounted = useRef(true);
+  const isSavingRef = useRef(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const [selectedWeightUnit, setSelectedWeightUnit] = useState(initialWeightUnit);
+
+  useEffect(() => {
+    isMounted.current = true;
+
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   const navigateBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -20,24 +31,36 @@ export function useWeightUnitPage(initialWeightUnit: AppWeightUnit) {
   }, [router]);
 
   const handleSavePress = useCallback(async () => {
-    if (isSaving.current) {
+    if (isSavingRef.current) {
       return;
     }
 
-    isSaving.current = true;
+    isSavingRef.current = true;
+    setIsSaving(true);
+    setSaveError(false);
 
     try {
       await appDataRepository.saveWeightUnit(selectedWeightUnit);
-      navigateBack();
-    } catch (error: unknown) {
-      isSaving.current = false;
-      throw error;
+      if (isMounted.current) {
+        navigateBack();
+      }
+    } catch {
+      if (isMounted.current) {
+        setSaveError(true);
+      }
+    } finally {
+      isSavingRef.current = false;
+      if (isMounted.current) {
+        setIsSaving(false);
+      }
     }
   }, [navigateBack, selectedWeightUnit]);
 
   return {
     handleBackPress: navigateBack,
     handleSavePress,
+    isSaving,
+    saveError,
     selectedWeightUnit,
     setSelectedWeightUnit,
   };

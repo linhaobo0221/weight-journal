@@ -5,6 +5,7 @@ import { TrendChartCard } from '@/features/trends/ui/TrendChartCard';
 import { TrendInsightCard } from '@/features/trends/ui/TrendInsightCard';
 import { TrendPeriodControl } from '@/features/trends/ui/TrendPeriodControl';
 import { TrendStatsRow } from '@/features/trends/ui/TrendStatsRow';
+import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
@@ -20,11 +21,12 @@ export default function TrendsPage() {
     periodPanHandlers,
     period,
     periodTranslateX,
+    retry,
     viewModel,
   } = useTrendsPage();
 
   if (error) {
-    throw error;
+    return <AppDataErrorView onRetry={retry} variant="tab" />;
   }
 
   if (!viewModel) {

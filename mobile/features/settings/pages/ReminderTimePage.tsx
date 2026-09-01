@@ -1,4 +1,4 @@
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useReminderTimePage } from '@/features/settings/hooks/useReminderTimePage';
@@ -9,6 +9,7 @@ import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppButton } from '@/shared/ui/AppButton';
+import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
@@ -41,7 +42,7 @@ export function ReminderTimePage({ period }: ReminderTimePageProps) {
   const settingsQuery = useAppSettingsQuery();
 
   if (settingsQuery.error) {
-    throw settingsQuery.error;
+    return <AppDataErrorView onRetry={settingsQuery.reload} variant="screen" />;
   }
 
   if (!settingsQuery.data) {
@@ -83,15 +84,7 @@ function ReminderTimeEditorPage({ period, settings }: ReminderTimeEditorPageProp
         title={t(config.titleKey)}
       />
 
-      <ScrollView
-        alwaysBounceVertical={false}
-        bounces={false}
-        contentContainerStyle={styles.content}
-        contentInsetAdjustmentBehavior="never"
-        overScrollMode="never"
-        showsVerticalScrollIndicator={false}
-        style={styles.scrollView}
-      >
+      <View style={styles.content}>
         <ScriptAwareText fonts={fonts} style={styles.heading} weight="medium">
           {t('reminderTime.heading')}
         </ScriptAwareText>
@@ -115,7 +108,7 @@ function ReminderTimeEditorPage({ period, settings }: ReminderTimeEditorPageProp
         <ScriptAwareText fonts={fonts} style={styles.recommendation}>
           {t(config.recommendationKey)}
         </ScriptAwareText>
-      </ScrollView>
+      </View>
 
       <View style={styles.footer}>
         <AppButton

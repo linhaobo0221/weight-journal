@@ -9,7 +9,9 @@ import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppButton } from '@/shared/ui/AppButton';
+import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
+import { AppInlineError } from '@/shared/ui/AppInlineError';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import {
   getAvailableWeightUnits,
@@ -30,7 +32,7 @@ export default function WeightUnitPage() {
   const { systemLanguageCode } = useAppTranslation();
 
   if (settingsQuery.error) {
-    throw settingsQuery.error;
+    return <AppDataErrorView onRetry={settingsQuery.reload} variant="screen" />;
   }
 
   if (!settingsQuery.data) {
@@ -61,8 +63,14 @@ function WeightUnitEditorPage({
   systemLanguageCode,
 }: WeightUnitEditorPageProps) {
   const { fonts, t } = useAppTranslation();
-  const { handleBackPress, handleSavePress, selectedWeightUnit, setSelectedWeightUnit } =
-    useWeightUnitPage(initialWeightUnit);
+  const {
+    handleBackPress,
+    handleSavePress,
+    isSaving,
+    saveError,
+    selectedWeightUnit,
+    setSelectedWeightUnit,
+  } = useWeightUnitPage(initialWeightUnit);
   const availableWeightUnits = getAvailableWeightUnits(systemLanguageCode);
 
   return (
@@ -107,7 +115,15 @@ function WeightUnitEditorPage({
       </ScrollView>
 
       <View style={styles.footer}>
+        {saveError ? (
+          <AppInlineError
+            fonts={fonts}
+            message={t('common.saveFailed')}
+            testID="weight-unit.save-error"
+          />
+        ) : null}
         <AppButton
+          disabled={isSaving}
           fonts={fonts}
           label={t('weightUnit.save')}
           onPress={handleSavePress}

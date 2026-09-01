@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { getRecordingDateKey } from '@/infra/app-data/recordingDay';
 import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
@@ -50,6 +50,10 @@ export function useTrendsPage() {
     onChange: setPeriod,
     value: period,
   });
+  const retry = useCallback(() => {
+    recordsQuery.reload();
+    settingsQuery.reload();
+  }, [recordsQuery.reload, settingsQuery.reload]);
 
   const viewModel = useMemo(() => {
     if (!settingsQuery.data || !recordsQuery.data) {
@@ -85,6 +89,7 @@ export function useTrendsPage() {
     periodPanHandlers,
     period,
     periodTranslateX,
+    retry,
     viewModel,
   };
 }

@@ -26,6 +26,9 @@ export const translations = defineTranslations({
   [APP_LOCALES.CHINESE]: {
     common: {
       loadingData: '正在加载数据',
+      queryFailed: '查询失败，请重试',
+      retry: '重试',
+      saveFailed: '保存失败，请重试',
     },
     initialSetup: {
       brandName: '轻衡',
@@ -347,6 +350,9 @@ export const translations = defineTranslations({
   [APP_LOCALES.JAPANESE]: {
     common: {
       loadingData: 'データを読み込んでいます',
+      queryFailed: 'データを読み込めませんでした。もう一度お試しください',
+      retry: '再試行',
+      saveFailed: '保存できませんでした。もう一度お試しください',
     },
     initialSetup: {
       brandName: '軽衡',

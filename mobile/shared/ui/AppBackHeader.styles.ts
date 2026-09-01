@@ -10,6 +10,9 @@ export const styles = StyleSheet.create({
     paddingLeft: 8,
     width: 44,
   },
+  backButtonDisabled: {
+    opacity: 0.35,
+  },
   backButtonPressed: {
     opacity: 0.5,
   },

@@ -9,6 +9,7 @@ import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery
 import { useLatestWeightRecordQuery } from '@/shared/hooks/app-data/useLatestWeightRecordQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
+import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import {
   formatWeightWithUnit,
@@ -23,7 +24,15 @@ export default function TargetWeightPage() {
   const latestWeightQuery = useLatestWeightRecordQuery();
 
   if (settingsQuery.error || latestWeightQuery.error) {
-    throw settingsQuery.error ?? latestWeightQuery.error;
+    return (
+      <AppDataErrorView
+        onRetry={() => {
+          settingsQuery.reload();
+          latestWeightQuery.reload();
+        }}
+        variant="screen"
+      />
+    );
   }
 
   if (!settingsQuery.data || latestWeightQuery.isLoading) {
@@ -59,6 +68,8 @@ function TargetWeightEditorPage({
     handleDeletePress,
     handleDigitPress,
     handleSavePress,
+    isSaving,
+    saveError,
     targetWeight,
   } = useTargetWeightPage(initialTargetWeight, weightUnit);
 
@@ -104,10 +115,11 @@ function TargetWeightEditorPage({
 
       <TargetWeightFooter
         caption={t('targetWeight.guidance')}
-        disabled={!canSave}
+        disabled={!canSave || isSaving}
         fonts={fonts}
         label={t('targetWeight.save')}
         onPress={handleSavePress}
+        saveErrorMessage={saveError ? t('common.saveFailed') : null}
       />
     </SafeAreaView>
   );

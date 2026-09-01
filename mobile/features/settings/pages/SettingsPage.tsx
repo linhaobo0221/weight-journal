@@ -5,6 +5,7 @@ import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
 import { routes } from '@/shared/constants/routes';
 import { colors, type LocalizedFontFamilies } from '@/shared/constants/theme';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
+import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
@@ -79,7 +80,7 @@ export default function SettingsPage() {
   );
 
   if (settingsSnapshotQuery.error) {
-    throw settingsSnapshotQuery.error;
+    return <AppDataErrorView onRetry={settingsSnapshotQuery.reload} variant="tab" />;
   }
 
   if (!settingsSnapshotQuery.data) {

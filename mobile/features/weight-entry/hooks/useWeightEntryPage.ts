@@ -1,5 +1,5 @@
 import { type Href, useRouter } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { WeightEntrySavePayload } from '@/features/weight-entry/types';
 import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
@@ -27,7 +27,10 @@ export function useWeightEntryPage(
   options: UseWeightEntryPageOptions = {},
 ) {
   const router = useRouter();
-  const isSaving = useRef(false);
+  const isMounted = useRef(true);
+  const isSavingRef = useRef(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const { currentDate, timeZone } = useCurrentDeviceTime();
   const { fallbackRoute = routes.today, initialRecordedAt, initialWeight, onSave } = options;
   const {
@@ -41,6 +44,14 @@ export function useWeightEntryPage(
   const canSave = isValidDisplayWeightInput(weight, weightUnit);
   const timeLabel = formatDeviceTime(initialRecordedAt ?? currentDate, locale, timeZone);
 
+  useEffect(() => {
+    isMounted.current = true;
+
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
   const navigateBack = useCallback(() => {
     if (router.canGoBack()) {
       router.back();
@@ -51,21 +62,31 @@ export function useWeightEntryPage(
   }, [fallbackRoute, router]);
 
   const handleSavePress = useCallback(async () => {
-    if (isSaving.current || !isValidDisplayWeightInput(weight, weightUnit)) {
+    if (isSavingRef.current || !isValidDisplayWeightInput(weight, weightUnit)) {
       return;
     }
 
-    isSaving.current = true;
+    isSavingRef.current = true;
+    setIsSaving(true);
+    setSaveError(false);
 
     try {
       await onSave?.({
         recordedAt: initialRecordedAt ? new Date(initialRecordedAt.getTime()) : new Date(),
         weight: convertDisplayWeightToKilograms(weight, weightUnit),
       });
-      navigateBack();
-    } catch (error: unknown) {
-      isSaving.current = false;
-      throw error;
+      if (isMounted.current) {
+        navigateBack();
+      }
+    } catch {
+      if (isMounted.current) {
+        setSaveError(true);
+      }
+    } finally {
+      isSavingRef.current = false;
+      if (isMounted.current) {
+        setIsSaving(false);
+      }
     }
   }, [initialRecordedAt, navigateBack, onSave, weight, weightUnit]);
 
@@ -76,6 +97,8 @@ export function useWeightEntryPage(
     handleDeletePress,
     handleDigitPress,
     handleSavePress,
+    isSaving,
+    saveError,
     timeLabel,
     weight,
   };
