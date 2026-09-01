@@ -30,4 +30,19 @@ describe('translate', () => {
     expect(translate(APP_LOCALES.CHINESE, 'initialSetup.brandName')).toBe('朝夕体重');
     expect(translate(APP_LOCALES.JAPANESE, 'initialSetup.brandName')).toBe('朝晩体重');
   });
+
+  it('uses natural English and Japanese copy for critical restore and trend messages', () => {
+    expect(translate(APP_LOCALES.ENGLISH, 'dataPrivacy.restoreBody')).toBe(
+      'Choose the original PNG and enter the passphrase you used when creating it. This will restore your entries and settings.',
+    );
+    expect(translate(APP_LOCALES.ENGLISH, 'restoreBackup.restoreFailed')).toContain(
+      'Your existing data remains unchanged.',
+    );
+    expect(translate(APP_LOCALES.JAPANESE, 'trends.weeklyComparisonPrefix')).toBe(
+      '前週の同じ期間と比較',
+    );
+    expect(translate(APP_LOCALES.JAPANESE, 'restoreBackup.restoreFailed')).toContain(
+      '現在のデータは変更されていません。',
+    );
+  });
 });

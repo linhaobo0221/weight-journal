@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 简体中文 `zh-CN` | 朝夕体重 | 朝夕律 |
 | 日语 `ja` | 朝晩体重 | 朝晩リズム |
-| 英语 `en` | Daily Weight | Weight rhythm |
+| 英语 `en` | Daily Weight | Morning-to-evening weight changes |
 
 Bundle Identifier、Android package、Expo slug 与 URL scheme 继续使用既有技术标识，不随品牌名称变化。
 
@@ -17,7 +17,7 @@ Bundle Identifier、Android package、Expo slug 与 URL scheme 继续使用既�
 | 语言 | 名称 | 副标题 |
 | --- | --- | --- |
 | 简体中文 `zh-CN` | 朝夕体重 | 记录晨重晚重，看懂朝夕律 |
-| 日语 `ja` | 朝晩体重 | 朝と夜の記録で、体重リズムが見える |
+| 日语 `ja` | 朝晩体重 | 朝と夜の記録で、体重のリズムが見える |
 | 英语 `en-US` | Daily Weight | Morning & Evening Weight Log |
 
 名称与副标题均不得超过 30 个字符。名称用于明确产品类别，副标题用于表达“早晚两次记录与体重节律”的差异化价值。
@@ -30,7 +30,7 @@ Google Play 没有 App Store 式的副标题字段，使用名称与简短说明
 | --- | --- | --- |
 | 简体中文 `zh-CN` | 朝夕体重 | 每天记录晨重与晚重，看懂体重波动、长期趋势和目标进度。 |
 | 日语 `ja` | 朝晩体重 | 朝と夜の体重を記録し、日々の変化、長期的な推移、目標までの進捗を確認できます。 |
-| 英语 `en-US` | Daily Weight | Log morning and evening weight to understand daily changes and long-term trends. |
+| 英语 `en-US` | Daily Weight | Log your weight morning and evening to track daily changes and long-term trends. |
 
 Google Play 名称不得超过 30 个字符，简短说明不得超过 80 个字符。
 
