@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useReminderTimePage } from '@/features/settings/hooks/useReminderTimePage';
@@ -83,7 +83,15 @@ function ReminderTimeEditorPage({ period, settings }: ReminderTimeEditorPageProp
         title={t(config.titleKey)}
       />
 
-      <View style={styles.content}>
+      <ScrollView
+        alwaysBounceVertical={false}
+        bounces={false}
+        contentContainerStyle={styles.content}
+        contentInsetAdjustmentBehavior="never"
+        overScrollMode="never"
+        showsVerticalScrollIndicator={false}
+        style={styles.scrollView}
+      >
         <ScriptAwareText fonts={fonts} style={styles.heading} weight="medium">
           {t('reminderTime.heading')}
         </ScriptAwareText>
@@ -107,7 +115,7 @@ function ReminderTimeEditorPage({ period, settings }: ReminderTimeEditorPageProp
         <ScriptAwareText fonts={fonts} style={styles.recommendation}>
           {t(config.recommendationKey)}
         </ScriptAwareText>
-      </View>
+      </ScrollView>
 
       <View style={styles.footer}>
         <AppButton

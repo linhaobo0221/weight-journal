@@ -118,7 +118,9 @@ export function InitialSetupFields({
           </ScriptAwareText>
         </View>
         <View style={styles.targetValueGroup}>
-          <Text style={styles.targetValue}>{targetWeightValue}</Text>
+          <ScriptAwareText fonts={fonts} style={styles.targetValue} weight="medium">
+            {targetWeightValue}
+          </ScriptAwareText>
           <ChevronRightBrandIcon aria-hidden height={9} width={5} />
         </View>
       </Pressable>

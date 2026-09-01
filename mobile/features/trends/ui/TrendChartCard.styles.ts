@@ -18,10 +18,18 @@ export const styles = StyleSheet.create({
     width: '100%',
   },
   comparison: {
-    color: colors.brand,
     flexShrink: 0,
     fontSize: 13,
     lineHeight: 18,
+  },
+  comparisonDecrease: {
+    color: colors.decreaseText,
+  },
+  comparisonIncrease: {
+    color: colors.changeText,
+  },
+  comparisonNeutral: {
+    color: colors.textSecondary,
   },
   header: {
     alignItems: 'center',

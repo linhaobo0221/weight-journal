@@ -8,6 +8,7 @@ import { WeightComparisonSummary } from '@/features/today/ui/WeightComparisonSum
 import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import type { WeightDeltaTone } from '@/shared/utils/weightDeltaTone';
 
 import { styles } from './TodayCompletedOverview.styles';
 
@@ -27,6 +28,7 @@ type TodayCompletedOverviewProps = {
   morningWeightKilograms: string;
   overnightFormula: string;
   overnightLabel: string;
+  overnightTone: WeightDeltaTone;
   overnightValue: string;
   onEveningRecordPress: () => void;
   onGoalPress: () => void;
@@ -41,6 +43,7 @@ type TodayCompletedOverviewProps = {
   rhythmTitle: string;
   sameDayFormula: string;
   sameDayLabel: string;
+  sameDayTone: WeightDeltaTone;
   sameDayValue: string;
   previousEveningWeightKilograms: string | null;
   eveningWeightKilograms: string;
@@ -63,6 +66,7 @@ export function TodayCompletedOverview({
   morningWeightKilograms,
   overnightFormula,
   overnightLabel,
+  overnightTone,
   overnightValue,
   onEveningRecordPress,
   onGoalPress,
@@ -77,6 +81,7 @@ export function TodayCompletedOverview({
   rhythmTitle,
   sameDayFormula,
   sameDayLabel,
+  sameDayTone,
   sameDayValue,
   previousEveningWeightKilograms,
   eveningWeightKilograms,
@@ -110,9 +115,11 @@ export function TodayCompletedOverview({
           noteWeight={comparisonNoteWeight}
           overnightFormula={overnightFormula}
           overnightLabel={overnightLabel}
+          overnightTone={overnightTone}
           overnightValue={overnightValue}
           sameDayFormula={sameDayFormula}
           sameDayLabel={sameDayLabel}
+          sameDayTone={sameDayTone}
           sameDayValue={sameDayValue}
         />
 

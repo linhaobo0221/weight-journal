@@ -1,5 +1,6 @@
 import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
-import { formatWeightDelta } from '@/shared/utils/weightUnits';
+
+import { formatWeightDelta } from './weightUnits';
 
 export function formatWeightDifference(
   laterWeight: string,

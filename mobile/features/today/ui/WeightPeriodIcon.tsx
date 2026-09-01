@@ -3,15 +3,14 @@ import type { SvgProps } from 'react-native-svg';
 
 import EveningPeriodIcon from '@/assets/icons/period-evening.svg';
 import MorningPeriodIcon from '@/assets/icons/period-morning.svg';
-
-export type WeightPeriod = 'evening' | 'morning';
+import type { AppWeightPeriod } from '@/infra/app-data/appDataTypes';
 
 type WeightPeriodIconProps = {
-  period: WeightPeriod;
+  period: AppWeightPeriod;
   size?: number;
 };
 
-const periodIcons: Record<WeightPeriod, FunctionComponent<SvgProps>> = {
+const periodIcons: Record<AppWeightPeriod, FunctionComponent<SvgProps>> = {
   evening: EveningPeriodIcon,
   morning: MorningPeriodIcon,
 };

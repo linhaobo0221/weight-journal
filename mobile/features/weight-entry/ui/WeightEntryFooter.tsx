@@ -38,7 +38,7 @@ export function WeightEntryFooter({
         onPress={onPress}
         testID={testID}
       />
-      <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.caption}>
+      <ScriptAwareText fonts={fonts} style={styles.caption}>
         {caption}
       </ScriptAwareText>
     </View>

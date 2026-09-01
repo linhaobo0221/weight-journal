@@ -5,7 +5,7 @@ import {
   DailyRecordProgress,
 } from '@/features/today/ui/DailyRecordProgress';
 import { WeightPeriodBadge } from '@/features/today/ui/WeightPeriodBadge';
-import type { WeightPeriod } from '@/features/today/ui/WeightPeriodIcon';
+import type { AppWeightPeriod } from '@/infra/app-data/appDataTypes';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
@@ -15,7 +15,7 @@ type WeightEntrySectionProps = {
   actionLabel: string;
   fonts: LocalizedFontFamilies;
   onPress: () => void;
-  period: WeightPeriod;
+  period: AppWeightPeriod;
   recommendation: string;
   testID?: string;
   title: string;
@@ -65,6 +65,7 @@ function WeightEntrySection({
         <Pressable
           accessibilityLabel={actionLabel}
           accessibilityRole="button"
+          hitSlop={{ bottom: 6, top: 6 }}
           onPress={onPress}
           style={({ pressed }) => [styles.entryButton, pressed && styles.entryButtonPressed]}
           testID={testID}

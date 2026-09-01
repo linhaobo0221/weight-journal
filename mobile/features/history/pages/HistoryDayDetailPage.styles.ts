@@ -49,26 +49,6 @@ export const styles = StyleSheet.create({
   deletePressed: {
     opacity: 0.6,
   },
-  noteBody: {
-    color: colors.textSecondary,
-    fontSize: 12,
-    lineHeight: 20,
-  },
-  noteCard: {
-    backgroundColor: colors.surfaceMuted,
-    borderColor: colors.divider,
-    borderRadius: 16,
-    borderWidth: 1,
-    gap: 4,
-    minHeight: 80,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  noteTitle: {
-    color: colors.textPrimary,
-    fontSize: 16,
-    lineHeight: 24,
-  },
   safeArea: {
     backgroundColor: colors.background,
     flex: 1,

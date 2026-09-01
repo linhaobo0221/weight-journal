@@ -5,6 +5,8 @@ import type { HistoryDayRecord } from '@/features/history/types';
 import {
   type CalendarMonth,
   createHistoryDateKey,
+  formatHistoryDatePrimary,
+  formatHistoryDateWeekday,
   getCalendarMonthCells,
   getHistoryWeekdayLabels,
 } from '@/features/history/utils/historyDates';
@@ -22,11 +24,13 @@ type HistoryCalendarProps = {
   month: CalendarMonth;
   monthLabel: string;
   morningLegend: string;
+  notRecordedLabel: string;
   nextMonthAccessibilityLabel: string;
   onNextMonth: () => void;
   onPreviousMonth: () => void;
   onSelectDate: (dateKey: string) => void;
   previousMonthAccessibilityLabel: string;
+  recordedLabel: string;
   records: readonly HistoryDayRecord[];
   selectedDateKey: string | null;
   selectedLegend: string;
@@ -59,11 +63,13 @@ export function HistoryCalendar({
   month,
   monthLabel,
   morningLegend,
+  notRecordedLabel,
   nextMonthAccessibilityLabel,
   onNextMonth,
   onPreviousMonth,
   onSelectDate,
   previousMonthAccessibilityLabel,
+  recordedLabel,
   records,
   selectedDateKey,
   selectedLegend,
@@ -108,10 +114,13 @@ export function HistoryCalendar({
           const dateKey = createHistoryDateKey({ day, month: month.month, year: month.year });
           const record = recordByDate.get(dateKey);
           const selected = dateKey === selectedDateKey;
+          const hasMorning = Boolean(record?.morningRecord);
+          const hasEvening = Boolean(record?.eveningRecord);
+          const accessibilityLabel = `${formatHistoryDatePrimary(dateKey, locale)}, ${formatHistoryDateWeekday(dateKey, locale)}, ${morningLegend} ${hasMorning ? recordedLabel : notRecordedLabel}, ${eveningLegend} ${hasEvening ? recordedLabel : notRecordedLabel}`;
 
           return (
             <Pressable
-              accessibilityLabel={String(day)}
+              accessibilityLabel={accessibilityLabel}
               accessibilityRole="button"
               accessibilityState={{ selected }}
               key={dateKey}
@@ -127,10 +136,7 @@ export function HistoryCalendar({
                 >
                   {String(day)}
                 </ScriptAwareText>
-                <RecordMarker
-                  hasEvening={Boolean(record?.eveningRecord)}
-                  hasMorning={Boolean(record?.morningRecord)}
-                />
+                <RecordMarker hasEvening={hasEvening} hasMorning={hasMorning} />
               </View>
             </Pressable>
           );

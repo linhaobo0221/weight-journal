@@ -73,6 +73,7 @@ export default function TrendsPage() {
                 axisLabels={viewModel.axisLabels}
                 chartModel={viewModel.chartModel}
                 comparisonLabel={viewModel.comparisonLabel}
+                comparisonTone={viewModel.comparisonTone}
                 emptyLabel={viewModel.emptyChartLabel}
                 eveningLegend={viewModel.eveningLegend}
                 fonts={fonts}

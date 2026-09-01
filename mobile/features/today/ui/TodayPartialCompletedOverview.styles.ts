@@ -13,10 +13,27 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
+  comparisonBadgeDecrease: {
+    backgroundColor: colors.overnightSubtle,
+  },
+  comparisonBadgeIncrease: {
+    backgroundColor: colors.changeSubtle,
+  },
+  comparisonBadgeNeutral: {
+    backgroundColor: colors.surfaceMuted,
+  },
   comparisonText: {
-    color: colors.decrease,
     fontSize: 12,
     lineHeight: 16,
+  },
+  comparisonTextDecrease: {
+    color: colors.decreaseText,
+  },
+  comparisonTextIncrease: {
+    color: colors.changeText,
+  },
+  comparisonTextNeutral: {
+    color: colors.textSecondary,
   },
   contextRow: {
     alignItems: 'center',

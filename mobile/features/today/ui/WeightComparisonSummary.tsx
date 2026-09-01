@@ -1,9 +1,11 @@
 import { View } from 'react-native';
 
 import ChangeDot from '@/assets/icons/change-dot.svg';
+import NeutralChangeDot from '@/assets/icons/neutral-change-dot.svg';
 import OvernightDot from '@/assets/icons/overnight-dot.svg';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import type { WeightDeltaTone } from '@/shared/utils/weightDeltaTone';
 
 import { styles } from './WeightComparisonSummary.styles';
 
@@ -14,11 +16,36 @@ type WeightComparisonSummaryProps = {
   noteWeight: 'regular' | 'medium';
   overnightFormula: string;
   overnightLabel: string;
+  overnightTone: WeightDeltaTone;
   overnightValue: string;
   sameDayFormula: string;
   sameDayLabel: string;
+  sameDayTone: WeightDeltaTone;
   sameDayValue: string;
 };
+
+function ToneDot({ tone }: { tone: WeightDeltaTone }) {
+  const Dot =
+    tone === 'increase' ? ChangeDot : tone === 'decrease' ? OvernightDot : NeutralChangeDot;
+
+  return <Dot aria-hidden height={6} width={6} />;
+}
+
+function getMetricStyle(tone: WeightDeltaTone) {
+  return tone === 'increase'
+    ? styles.metricIncrease
+    : tone === 'decrease'
+      ? styles.metricDecrease
+      : styles.metricNeutral;
+}
+
+function getValueStyle(tone: WeightDeltaTone) {
+  return tone === 'increase'
+    ? styles.valueIncrease
+    : tone === 'decrease'
+      ? styles.valueDecrease
+      : styles.valueNeutral;
+}
 
 export function WeightComparisonSummary({
   allowNoteWrap = false,
@@ -27,24 +54,26 @@ export function WeightComparisonSummary({
   noteWeight,
   overnightFormula,
   overnightLabel,
+  overnightTone,
   overnightValue,
   sameDayFormula,
   sameDayLabel,
+  sameDayTone,
   sameDayValue,
 }: WeightComparisonSummaryProps) {
   return (
     <View style={[styles.container, allowNoteWrap && styles.containerWithWrappedNote]}>
       <View style={styles.metrics}>
-        <View style={[styles.metric, styles.sameDayMetric]}>
+        <View style={[styles.metric, getMetricStyle(sameDayTone)]}>
           <View style={styles.metricHeader}>
-            <ChangeDot aria-hidden height={6} width={6} />
+            <ToneDot tone={sameDayTone} />
             <ScriptAwareText fonts={fonts} style={styles.metricLabel}>
               {sameDayLabel}
             </ScriptAwareText>
           </View>
           <ScriptAwareText
             fonts={fonts}
-            style={[styles.metricValue, styles.sameDayValue]}
+            style={[styles.metricValue, getValueStyle(sameDayTone)]}
             weight="medium"
           >
             {sameDayValue}
@@ -54,16 +83,16 @@ export function WeightComparisonSummary({
           </ScriptAwareText>
         </View>
 
-        <View style={[styles.metric, styles.overnightMetric]}>
+        <View style={[styles.metric, getMetricStyle(overnightTone)]}>
           <View style={styles.metricHeader}>
-            <OvernightDot aria-hidden height={6} width={6} />
+            <ToneDot tone={overnightTone} />
             <ScriptAwareText fonts={fonts} style={styles.metricLabel}>
               {overnightLabel}
             </ScriptAwareText>
           </View>
           <ScriptAwareText
             fonts={fonts}
-            style={[styles.metricValue, styles.overnightValue]}
+            style={[styles.metricValue, getValueStyle(overnightTone)]}
             weight="medium"
           >
             {overnightValue}

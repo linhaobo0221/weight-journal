@@ -9,7 +9,6 @@ import { HistoryDeleteDialog } from '@/features/history/ui/HistoryDeleteDialog';
 import { HistoryWeightLogCard } from '@/features/history/ui/HistoryWeightLogCard';
 import { formatHistoryDetailTitle } from '@/features/history/utils/historyDates';
 import { WeightComparisonSummary } from '@/features/today/ui/WeightComparisonSummary';
-import { formatWeightDifference } from '@/features/today/utils/formatWeightDifference';
 import { routes } from '@/shared/constants/routes';
 import { APP_LOCALES } from '@/shared/constants/translations';
 import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
@@ -19,6 +18,8 @@ import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { formatDeviceTime } from '@/shared/utils/formatDeviceTime';
+import { formatWeightDifference } from '@/shared/utils/formatWeightDifference';
+import { getWeightDifferenceTone } from '@/shared/utils/weightDeltaTone';
 import { formatEmbeddedKilogramText, getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
 
 import { styles } from './HistoryDayDetailPage.styles';
@@ -106,9 +107,17 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
           noteWeight={locale === APP_LOCALES.CHINESE ? 'medium' : 'regular'}
           overnightFormula={t('today.overnightFormula')}
           overnightLabel={t('today.overnightChange')}
+          overnightTone={getWeightDifferenceTone(
+            morningRecord?.weight ?? null,
+            historyQuery.previousEveningRecord?.weight ?? null,
+          )}
           overnightValue={overnightValue}
           sameDayFormula={t('today.sameDayFormula')}
           sameDayLabel={t('today.sameDayDifference')}
+          sameDayTone={getWeightDifferenceTone(
+            eveningRecord?.weight ?? null,
+            morningRecord?.weight ?? null,
+          )}
           sameDayValue={sameDayValue}
         />
 
@@ -136,15 +145,6 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
             weightUnit={weightUnit}
           />
         ) : null}
-
-        <View style={styles.noteCard}>
-          <ScriptAwareText fonts={fonts} style={styles.noteTitle} weight="medium">
-            {t('historyDetail.noteTitle')}
-          </ScriptAwareText>
-          <ScriptAwareText fonts={fonts} style={styles.noteBody}>
-            {t('historyDetail.noteBody')}
-          </ScriptAwareText>
-        </View>
 
         <View style={styles.actions}>
           <Pressable

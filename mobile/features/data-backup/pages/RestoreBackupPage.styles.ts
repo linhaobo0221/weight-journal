@@ -15,7 +15,7 @@ export const styles = StyleSheet.create({
     padding: 14,
   },
   errorText: {
-    color: colors.changeAccent,
+    color: colors.changeText,
     fontSize: 13,
     lineHeight: 20,
   },
@@ -158,7 +158,7 @@ export const styles = StyleSheet.create({
     width: 38,
   },
   warningBadgeText: {
-    color: colors.changeAccent,
+    color: colors.changeText,
     fontSize: 17,
     lineHeight: 20,
   },
@@ -182,7 +182,7 @@ export const styles = StyleSheet.create({
     gap: 5,
   },
   warningTitle: {
-    color: colors.changeAccent,
+    color: colors.changeText,
     fontSize: 14,
     lineHeight: 21,
   },

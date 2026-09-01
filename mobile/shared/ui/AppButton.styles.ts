@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
     opacity: 0.82,
   },
   label: {
-    color: colors.white,
+    color: colors.textPrimary,
     fontSize: 16,
     letterSpacing: 0,
     lineHeight: 24,

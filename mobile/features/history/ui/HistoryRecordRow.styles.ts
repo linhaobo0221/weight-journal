@@ -16,11 +16,11 @@ export const styles = StyleSheet.create({
   },
   differenceDecrease: {
     backgroundColor: colors.overnightSubtle,
-    color: colors.decrease,
+    color: colors.decreaseText,
   },
   differenceIncrease: {
-    backgroundColor: colors.controlSubtle,
-    color: colors.brand,
+    backgroundColor: colors.changeSubtle,
+    color: colors.changeText,
   },
   differenceNeutral: {
     backgroundColor: colors.surfaceMuted,

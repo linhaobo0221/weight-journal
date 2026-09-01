@@ -7,8 +7,26 @@ export type AppLocale = (typeof APP_LOCALES)[keyof typeof APP_LOCALES];
 
 export const DEFAULT_APP_LOCALE: AppLocale = APP_LOCALES.CHINESE;
 
-export const translations = {
+type TranslationDictionary = Record<string, Record<string, string>>;
+
+type LocalizedTranslation<Schema extends TranslationDictionary> = {
+  [Section in keyof Schema]: {
+    [Key in keyof Schema[Section]]: string;
+  };
+};
+
+function defineTranslations<const Schema extends TranslationDictionary>(value: {
+  [APP_LOCALES.CHINESE]: Schema;
+  [APP_LOCALES.JAPANESE]: LocalizedTranslation<NoInfer<Schema>>;
+}) {
+  return value;
+}
+
+export const translations = defineTranslations({
   [APP_LOCALES.CHINESE]: {
+    common: {
+      loadingData: '正在加载数据',
+    },
     initialSetup: {
       brandName: '轻衡',
       headline: '每天两次，\n轻松看懂体重变化',
@@ -21,7 +39,7 @@ export const translations = {
       weightUnit: '体重单位',
       changeWeightUnit: '设置体重单位',
       startRecording: '开始记录',
-      dataSafety: '数据安全：保存在本地设备中，可随时导出或清除',
+      dataSafety: '数据安全：保存在本地设备中，可随时备份或恢复',
     },
     navigation: {
       today: '今天',
@@ -79,7 +97,7 @@ export const translations = {
       weightPlaceholder: '--.-',
       weightUnit: 'kg',
       enterWeight: '录入体重',
-      goalProgressLabel: '已减重进度 ',
+      goalProgressLabel: '目标进度 ',
       goalProgressUnavailable: '—',
       goalProgressWaitingForRecord: '记录体重后计算',
       goalReached: '已达目标',
@@ -91,7 +109,6 @@ export const translations = {
       eveningSavedHeadline: '晚重已保存，可补录晨重',
       todayEveningWeight: '今日晚重',
       comparisonToYesterday: '较昨天',
-      comparisonToYesterdayValue: '−0.2 kg',
       todayLabel: '今天',
       morningRecordEditable: '已完成晨测 · 可编辑',
       eveningRecordEditable: '已完成晚测 · 可编辑',
@@ -105,7 +122,7 @@ export const translations = {
       sameDayFormula: '今晚 − 今晨',
       overnightChange: '隔夜变化',
       overnightFormula: '今晨 − 昨晚',
-      overnightNote: '隔夜变化受水分与睡眠影响，仅作长期参考',
+      overnightNote: '隔夜变化为昨晚至今晨的记录差值，仅供观察。',
       rhythmTitle: '晨晚节律',
       rhythmPreviousEvening: '昨晚',
       rhythmMorning: '今晨',
@@ -171,14 +188,14 @@ export const translations = {
       morningShort: '晨',
       eveningShort: '晚',
       openRecord: '查看当天记录',
+      recorded: '已记录',
+      notRecorded: '未记录',
     },
     historyDetail: {
       back: '返回历史',
       recorded: '已记录',
       morningHelper: '精度 0.1 kg · 可稍后编辑',
       eveningHelper: '保存后立即计算今日差额',
-      noteTitle: '当日备注',
-      noteBody: '睡眠 7 小时 · 正常饮食 · 无特殊情况',
       editMorning: '编辑晨重',
       editEvening: '编辑晚重',
       recordMorning: '记录晨重',
@@ -203,6 +220,7 @@ export const translations = {
       progressUnavailable: '—',
       recordWeightToCalculate: '记录体重后计算',
       goalReached: '已达目标',
+      setTargetToTrack: '设置目标体重后即可查看进度',
       recordPreferences: '记录偏好',
       morningReminder: '晨间提醒',
       eveningReminder: '晚间提醒',
@@ -213,7 +231,7 @@ export const translations = {
       dataPrivacy: '数据与隐私',
       exportDelete: '备份 / 恢复',
       dataControlTitle: '你的数据由你控制',
-      dataControlBody: '数据默认只保存在本机。你可以生成加密备份图片，也可以随时从原图恢复。',
+      dataControlBody: '数据默认只保存在本机。你可以生成备份图片，也可以随时从原图恢复。',
     },
     dataPrivacy: {
       back: '返回设置',
@@ -327,6 +345,9 @@ export const translations = {
     },
   },
   [APP_LOCALES.JAPANESE]: {
+    common: {
+      loadingData: 'データを読み込んでいます',
+    },
     initialSetup: {
       brandName: '軽衡',
       headline: '1日2回、\n体重変化がよくわかる',
@@ -340,7 +361,7 @@ export const translations = {
       weightUnit: '体重の単位',
       changeWeightUnit: '体重の単位を設定',
       startRecording: '記録を始める',
-      dataSafety: 'データは端末内に保存。いつでも書き出し・削除できます',
+      dataSafety: 'データは端末内に保存。いつでもバックアップ・復元できます',
     },
     navigation: {
       today: '今日',
@@ -410,7 +431,6 @@ export const translations = {
       eveningSavedHeadline: '夜の体重を保存しました',
       todayEveningWeight: '今日の夜の体重',
       comparisonToYesterday: '昨日比',
-      comparisonToYesterdayValue: '−0.2 kg',
       todayLabel: '今日',
       morningRecordEditable: '朝の記録済み・編集できます',
       eveningRecordEditable: '夜の記録済み・編集できます',
@@ -424,7 +444,7 @@ export const translations = {
       sameDayFormula: '今夜 − 今朝',
       overnightChange: '夜間の変化',
       overnightFormula: '今朝 − 昨夜',
-      overnightNote: '水分や睡眠の影響を受けるため、長期的な目安としてご覧ください',
+      overnightNote: '夜間の変化は昨夜から今朝までの記録差です。観察の目安としてご覧ください。',
       rhythmTitle: '朝晩のリズム',
       rhythmPreviousEvening: '昨夜',
       rhythmMorning: '今朝',
@@ -490,14 +510,14 @@ export const translations = {
       morningShort: '朝',
       eveningShort: '夜',
       openRecord: 'この日の記録を見る',
+      recorded: '記録済み',
+      notRecorded: '未記録',
     },
     historyDetail: {
       back: '履歴に戻る',
       recorded: '記録済み',
       morningHelper: '0.1 kg単位 · あとから編集できます',
       eveningHelper: '保存すると当日の差分を計算します',
-      noteTitle: '当日のメモ',
-      noteBody: '睡眠7時間 · 通常の食事 · 特記事項なし',
       editMorning: '朝の体重を編集',
       editEvening: '夜の体重を編集',
       recordMorning: '朝の体重を記録',
@@ -522,6 +542,7 @@ export const translations = {
       progressUnavailable: '—',
       recordWeightToCalculate: '体重を記録すると計算されます',
       goalReached: '目標を達成しました',
+      setTargetToTrack: '目標体重を設定すると進捗を確認できます',
       recordPreferences: '記録設定',
       morningReminder: '朝の通知',
       eveningReminder: '夜の通知',
@@ -533,7 +554,7 @@ export const translations = {
       exportDelete: 'バックアップ / 復元',
       dataControlTitle: 'データは自分で管理できます',
       dataControlBody:
-        'データは端末内だけに保存されます。暗号化画像を作成し、原画像からいつでも復元できます。',
+        'データは端末内だけに保存されます。バックアップ画像を作成し、元の画像からいつでも復元できます。',
     },
     dataPrivacy: {
       back: '設定に戻る',
@@ -658,7 +679,7 @@ export const translations = {
       save: '保存',
     },
   },
-} as const;
+});
 
 type TranslationSchema = (typeof translations)[typeof DEFAULT_APP_LOCALE];
 

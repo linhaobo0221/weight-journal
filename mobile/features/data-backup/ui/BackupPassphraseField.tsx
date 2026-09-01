@@ -3,7 +3,7 @@ import { Pressable, TextInput, View } from 'react-native';
 
 import VisibilityHideIcon from '@/assets/icons/visibility-hide.svg';
 import VisibilityShowIcon from '@/assets/icons/visibility-show.svg';
-import type { LocalizedFontFamilies } from '@/shared/constants/theme';
+import { colors, type LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { BACKUP_PASSPHRASE_MAX_LENGTH } from '../backupImageModule';
@@ -50,9 +50,9 @@ export function BackupPassphraseField({
           maxLength={BACKUP_PASSPHRASE_MAX_LENGTH}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor="#AAA59E"
+          placeholderTextColor={colors.textSecondary}
           secureTextEntry={!isVisible}
-          selectionColor="#5F7D6F"
+          selectionColor={colors.brand}
           style={[styles.input, { fontFamily: fonts.regular }]}
           testID={testID}
           textContentType="none"

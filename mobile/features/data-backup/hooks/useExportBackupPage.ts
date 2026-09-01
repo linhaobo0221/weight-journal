@@ -17,6 +17,7 @@ export function useExportBackupPage() {
   const [operation, setOperation] = useState<ExportOperation>('idle');
   const [passphrase, setPassphrase] = useState('');
   const generatedFileUriRef = useRef<string | null>(null);
+  const isMountedRef = useRef(true);
   const operationRef = useRef<ExportOperation>('idle');
   const passphraseValidation = backupImageModule.validatePassphrase(passphrase);
   const confirmationMatches =
@@ -25,12 +26,15 @@ export function useExportBackupPage() {
   const canGenerate =
     operation === 'idle' && passphraseValidation === 'valid' && confirmationMatches;
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    isMountedRef.current = true;
+
+    return () => {
+      isMountedRef.current = false;
       backupImageModule.deleteTemporaryFile(generatedFileUriRef.current);
-    },
-    [],
-  );
+      generatedFileUriRef.current = null;
+    };
+  }, []);
 
   const generateBackup = useCallback(async () => {
     setHasSubmitted(true);
@@ -46,6 +50,12 @@ export function useExportBackupPage() {
 
     try {
       const nextBackup = await backupImageModule.generate(passphrase);
+
+      if (!isMountedRef.current) {
+        backupImageModule.deleteTemporaryFile(nextBackup.fileUri);
+        return;
+      }
+
       backupImageModule.deleteTemporaryFile(generatedFileUriRef.current);
       generatedFileUriRef.current = nextBackup.fileUri;
       setGeneratedBackup(nextBackup);
@@ -53,10 +63,15 @@ export function useExportBackupPage() {
       setConfirmation('');
       setHasSubmitted(false);
     } catch (error: unknown) {
-      setErrorCode(backupImageModule.isError(error) ? error.code : 'generation-failed');
+      if (isMountedRef.current) {
+        setErrorCode(backupImageModule.isError(error) ? error.code : 'generation-failed');
+      }
     } finally {
       operationRef.current = 'idle';
-      setOperation('idle');
+
+      if (isMountedRef.current) {
+        setOperation('idle');
+      }
     }
   }, [canGenerate, passphrase]);
 
@@ -72,12 +87,20 @@ export function useExportBackupPage() {
 
     try {
       await backupImageModule.saveToPhotoLibrary(generatedBackup.fileUri);
-      setIsSaved(true);
+
+      if (isMountedRef.current) {
+        setIsSaved(true);
+      }
     } catch (error: unknown) {
-      setErrorCode(backupImageModule.isError(error) ? error.code : 'write-failed');
+      if (isMountedRef.current) {
+        setErrorCode(backupImageModule.isError(error) ? error.code : 'write-failed');
+      }
     } finally {
       operationRef.current = 'idle';
-      setOperation('idle');
+
+      if (isMountedRef.current) {
+        setOperation('idle');
+      }
     }
   }, [generatedBackup]);
 

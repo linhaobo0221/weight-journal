@@ -31,7 +31,7 @@ export function useHistoryMonthRecords(month: CalendarMonth): HistoryMonthRecord
 
   return {
     error: query.error,
-    hasLoadedSnapshot: query.data !== null,
+    hasLoadedSnapshot: hasCurrentSnapshot,
     records,
   };
 }

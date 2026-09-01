@@ -42,6 +42,29 @@ function formatMonthDay(date: Date): string {
   return `${date.getUTCMonth() + 1}月${date.getUTCDate()}日`;
 }
 
+function parseDateKey(dateKey: string): Date {
+  return new Date(`${dateKey}T12:00:00.000Z`);
+}
+
+export function formatTrendWeekRange(chartDateKeys: readonly string[], locale: AppLocale): string {
+  const firstDateKey = chartDateKeys[0];
+  const lastDateKey = chartDateKeys[chartDateKeys.length - 1];
+
+  if (!firstDateKey || !lastDateKey) {
+    return '—';
+  }
+
+  const separator = locale === APP_LOCALES.JAPANESE ? '〜' : ' — ';
+
+  return `${formatMonthDay(parseDateKey(firstDateKey))}${separator}${formatMonthDay(parseDateKey(lastDateKey))}`;
+}
+
+export function formatTrendMonth(chartDateKeys: readonly string[], locale: AppLocale): string {
+  const firstDateKey = chartDateKeys[0];
+
+  return firstDateKey ? formatCurrentMonth(parseDateKey(firstDateKey), locale, 'UTC') : '—';
+}
+
 export function formatCurrentWeekRange(
   date: Date,
   locale: AppLocale,

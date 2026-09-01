@@ -22,7 +22,7 @@ const COLORS = {
   brandSubtle: [232, 240, 236] as RgbColor,
   surface: [255, 255, 255] as RgbColor,
   text: [26, 26, 26] as RgbColor,
-  textSecondary: [138, 134, 128] as RgbColor,
+  textSecondary: [115, 106, 97] as RgbColor,
 };
 
 const GLYPHS: Readonly<Record<string, readonly string[]>> = {
@@ -285,6 +285,31 @@ function encodeEnvelopeLength(length: number): Uint8Array {
   return bytes;
 }
 
+function hasExpectedCarrierHeader(pngBytes: Uint8Array): boolean {
+  const PNG_HEADER_BYTES = 33;
+
+  if (pngBytes.byteLength < PNG_HEADER_BYTES) {
+    return false;
+  }
+
+  const view = new DataView(pngBytes.buffer, pngBytes.byteOffset, pngBytes.byteLength);
+
+  return (
+    view.getUint32(8, false) === 13 &&
+    pngBytes[12] === 0x49 &&
+    pngBytes[13] === 0x48 &&
+    pngBytes[14] === 0x44 &&
+    pngBytes[15] === 0x52 &&
+    view.getUint32(16, false) === BACKUP_CARRIER_WIDTH &&
+    view.getUint32(20, false) === BACKUP_CARRIER_HEIGHT &&
+    pngBytes[24] === 8 &&
+    pngBytes[25] === 6 &&
+    pngBytes[26] === 0 &&
+    pngBytes[27] === 0 &&
+    pngBytes[28] === 0
+  );
+}
+
 export function createCarrierPixels(iconPngBytes: Uint8Array, exportedAt: Date): Uint8Array {
   const pixels = new Uint8Array(BACKUP_CARRIER_WIDTH * BACKUP_CARRIER_HEIGHT * CHANNELS);
   fill(pixels, COLORS.background);
@@ -292,7 +317,7 @@ export function createCarrierPixels(iconPngBytes: Uint8Array, exportedAt: Date):
   fillRoundedRectangle(pixels, 72, 72, 880, 700, 48, COLORS.brandSubtle);
   drawImage(pixels, iconPngBytes, 384, 145, 256);
   drawText(pixels, 'WEIGHT JOURNAL', BACKUP_CARRIER_WIDTH / 2, 462, 8, COLORS.brand);
-  drawText(pixels, 'ENCRYPTED BACKUP', BACKUP_CARRIER_WIDTH / 2, 565, 6, COLORS.text);
+  drawText(pixels, 'BACKUP', BACKUP_CARRIER_WIDTH / 2, 565, 6, COLORS.text);
 
   fillRoundedRectangle(pixels, 72, 840, 880, 405, 42, COLORS.surface);
   fillRoundedRectangle(pixels, 154, 910, 716, 8, 4, COLORS.action);
@@ -380,6 +405,11 @@ export function decodeBackupCarrier(pngBytes: Uint8Array): {
   pixels: Uint8Array;
 } {
   if (!hasPngSignature(pngBytes)) {
+    throw new BackupError('invalid-backup');
+  }
+
+  // Reject unexpected dimensions and formats before inflating untrusted PNG data.
+  if (!hasExpectedCarrierHeader(pngBytes)) {
     throw new BackupError('invalid-backup');
   }
 

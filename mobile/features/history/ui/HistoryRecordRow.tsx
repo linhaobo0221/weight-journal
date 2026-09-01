@@ -7,12 +7,13 @@ import {
   formatHistoryDateWeekday,
   formatHistoryListDate,
 } from '@/features/history/utils/historyDates';
-import { formatWeightDifference } from '@/features/today/utils/formatWeightDifference';
-import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
+import type { AppWeightPeriod, AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { colors } from '@/shared/constants/theme';
 import type { AppLocale } from '@/shared/constants/translations';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import { formatWeightDifference } from '@/shared/utils/formatWeightDifference';
+import { getWeightDifferenceTone } from '@/shared/utils/weightDeltaTone';
 import {
   formatWeightValue,
   formatWeightWithUnit,
@@ -23,6 +24,7 @@ import { styles } from './HistoryRecordRow.styles';
 
 type HistoryRecordRowBaseProps = {
   accessibilityAction: string;
+  differenceLabel: string;
   eveningLabel: string;
   fonts: LocalizedFontFamilies;
   isFirst?: boolean;
@@ -62,7 +64,7 @@ function getDifference(record: HistoryDayRecord | null, weightUnit: AppWeightUni
 
 function getWeight(
   record: HistoryDayRecord | null,
-  period: 'morning' | 'evening',
+  period: AppWeightPeriod,
   weightUnit: AppWeightUnit,
 ): string {
   const weightRecord = period === 'morning' ? record?.morningRecord : record?.eveningRecord;
@@ -72,6 +74,7 @@ function getWeight(
 export function HistoryRecordRow(props: HistoryRecordRowProps) {
   const {
     accessibilityAction,
+    differenceLabel,
     fonts,
     isFirst,
     isLast,
@@ -82,13 +85,22 @@ export function HistoryRecordRow(props: HistoryRecordRowProps) {
     weightUnit,
   } = props;
   const difference = getDifference(record, weightUnit);
-  const differenceStyle = difference.startsWith('+')
-    ? styles.differenceIncrease
-    : difference.startsWith('−')
-      ? styles.differenceDecrease
-      : styles.differenceNeutral;
+  const differenceTone = getWeightDifferenceTone(
+    record?.eveningRecord?.weight ?? null,
+    record?.morningRecord?.weight ?? null,
+  );
+  const differenceStyle =
+    differenceTone === 'increase'
+      ? styles.differenceIncrease
+      : differenceTone === 'decrease'
+        ? styles.differenceDecrease
+        : styles.differenceNeutral;
   const dateKey = variant === 'list' ? props.dateKey : record.dateKey;
-  const accessibilityLabel = `${formatHistoryDatePrimary(dateKey, locale)}, ${accessibilityAction}`;
+  const accessibilityDifference =
+    record?.morningRecord && record.eveningRecord
+      ? formatWeightDifference(record.eveningRecord.weight, record.morningRecord.weight, weightUnit)
+      : '—';
+  const accessibilityLabel = `${formatHistoryDatePrimary(dateKey, locale)}, ${formatHistoryDateWeekday(dateKey, locale)}, ${props.morningLabel} ${getWeight(record, 'morning', weightUnit)}, ${props.eveningLabel} ${getWeight(record, 'evening', weightUnit)}, ${differenceLabel} ${accessibilityDifference}, ${accessibilityAction}`;
 
   if (variant === 'selected') {
     return (

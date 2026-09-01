@@ -36,7 +36,6 @@ export const styles = StyleSheet.create({
   },
   targetValue: {
     color: colors.brandText,
-    fontFamily: dataFontFamilies.medium,
     fontSize: 15,
     letterSpacing: 0,
     lineHeight: 22,

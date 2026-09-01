@@ -200,6 +200,7 @@ export default function HistoryPage() {
                     <HistoryRecordRow
                       accessibilityAction={t('history.openRecord')}
                       dateKey={item.dateKey}
+                      differenceLabel={t('history.differenceColumn')}
                       eveningLabel={t('history.eveningShort')}
                       fonts={fonts}
                       isLast={index === monthListItems.length - 1}
@@ -251,11 +252,13 @@ export default function HistoryPage() {
                 month={visibleMonth}
                 monthLabel={monthLabel}
                 morningLegend={t('history.morningLegend')}
+                notRecordedLabel={t('history.notRecorded')}
                 nextMonthAccessibilityLabel={t('history.nextMonth')}
                 onNextMonth={showNextMonth}
                 onPreviousMonth={showPreviousMonth}
                 onSelectDate={setSelectedDateKey}
                 previousMonthAccessibilityLabel={t('history.previousMonth')}
+                recordedLabel={t('history.recorded')}
                 records={visibleRecords}
                 selectedDateKey={activeSelectedDateKey}
                 selectedLegend={t('history.selectedLegend')}
@@ -267,6 +270,7 @@ export default function HistoryPage() {
               {activeSelectedRecord ? (
                 <HistoryRecordRow
                   accessibilityAction={t('history.openRecord')}
+                  differenceLabel={t('history.differenceColumn')}
                   eveningLabel={t('history.eveningShort')}
                   fonts={fonts}
                   locale={locale}

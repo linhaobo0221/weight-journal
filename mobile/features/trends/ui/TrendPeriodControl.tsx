@@ -36,6 +36,7 @@ export function TrendPeriodControl({
             accessibilityLabel={option.label}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
+            hitSlop={{ bottom: 4, top: 4 }}
             key={option.value}
             onPress={() => onChange(option.value)}
             style={({ pressed }) => [

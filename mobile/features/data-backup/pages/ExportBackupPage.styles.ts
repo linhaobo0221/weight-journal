@@ -23,7 +23,7 @@ export const styles = StyleSheet.create({
     padding: 14,
   },
   errorText: {
-    color: colors.changeAccent,
+    color: colors.changeText,
     fontSize: 13,
     lineHeight: 20,
   },
@@ -31,7 +31,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.changeSubtle,
   },
   forbiddenBadgeText: {
-    color: colors.changeAccent,
+    color: colors.changeText,
     fontSize: 17,
     lineHeight: 20,
   },

@@ -2,7 +2,7 @@ import { useCalendars } from 'expo-localization';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-const CLOCK_REFRESH_INTERVAL_MS = 60_000;
+import { getMillisecondsUntilNextMinute } from '@/infra/app-data/recordingDay';
 
 type CurrentDeviceTime = {
   currentDate: Date;
@@ -15,16 +15,30 @@ export function useCurrentDeviceTime(): CurrentDeviceTime {
   const [currentDate, setCurrentDate] = useState(() => new Date());
 
   useEffect(() => {
-    const refreshCurrentDate = () => setCurrentDate(new Date());
-    const intervalId = setInterval(refreshCurrentDate, CLOCK_REFRESH_INTERVAL_MS);
+    let minuteTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const refreshAndSchedule = () => {
+      if (minuteTimer) {
+        clearTimeout(minuteTimer);
+      }
+
+      const nextDate = new Date();
+      setCurrentDate(nextDate);
+      minuteTimer = setTimeout(refreshAndSchedule, getMillisecondsUntilNextMinute(nextDate));
+    };
+
+    refreshAndSchedule();
+
     const appStateSubscription = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'active') {
-        refreshCurrentDate();
+        refreshAndSchedule();
       }
     });
 
     return () => {
-      clearInterval(intervalId);
+      if (minuteTimer) {
+        clearTimeout(minuteTimer);
+      }
       appStateSubscription.remove();
     };
   }, []);

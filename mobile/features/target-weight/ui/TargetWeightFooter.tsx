@@ -30,7 +30,7 @@ export function TargetWeightFooter({
         onPress={onPress}
         testID="target-weight.save"
       />
-      <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.caption}>
+      <ScriptAwareText fonts={fonts} style={styles.caption}>
         {caption}
       </ScriptAwareText>
     </View>

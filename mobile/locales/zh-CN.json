@@ -1,8 +1,8 @@
 {
   "ios": {
     "CFBundleDisplayName": "轻衡",
-    "NSPhotoLibraryAddUsageDescription": "用于将你生成的加密备份图片保存到系统相册。",
-    "NSPhotoLibraryUsageDescription": "用于选择轻衡生成的加密备份图片并恢复数据。"
+    "NSPhotoLibraryAddUsageDescription": "用于将你生成的备份图片保存到系统相册。",
+    "NSPhotoLibraryUsageDescription": "用于选择轻衡生成的备份图片并恢复数据。"
   },
   "android": {
     "app_name": "轻衡"

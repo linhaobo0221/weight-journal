@@ -1,11 +1,12 @@
 import { View } from 'react-native';
 
-import { type WeightPeriod, WeightPeriodIcon } from '@/features/today/ui/WeightPeriodIcon';
+import { WeightPeriodIcon } from '@/features/today/ui/WeightPeriodIcon';
+import type { AppWeightPeriod } from '@/infra/app-data/appDataTypes';
 
 import { styles } from './WeightPeriodBadge.styles';
 
 type WeightPeriodBadgeProps = {
-  period: WeightPeriod;
+  period: AppWeightPeriod;
 };
 
 /** Renders the canonical 32 × 32 semantic badge shared by A02 and A04. */

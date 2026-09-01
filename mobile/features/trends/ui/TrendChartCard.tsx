@@ -4,6 +4,7 @@ import { Circle, Line, Path, Svg, Text as SvgText } from 'react-native-svg';
 import type { TrendChartModel } from '@/features/trends/types';
 import { colors, dataFontFamilies, type LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import type { WeightDeltaTone } from '@/shared/utils/weightDeltaTone';
 
 import { styles } from './TrendChartCard.styles';
 
@@ -11,6 +12,7 @@ type TrendChartCardProps = {
   axisLabels: readonly [string, string, string];
   chartModel: TrendChartModel;
   comparisonLabel: string;
+  comparisonTone: WeightDeltaTone;
   emptyLabel: string;
   eveningLegend: string;
   fonts: LocalizedFontFamilies;
@@ -47,6 +49,7 @@ export function TrendChartCard({
   axisLabels,
   chartModel,
   comparisonLabel,
+  comparisonTone,
   emptyLabel,
   eveningLegend,
   fonts,
@@ -54,18 +57,37 @@ export function TrendChartCard({
   periodLabel,
   recordCountLabel,
 }: TrendChartCardProps) {
+  const comparisonStyle =
+    comparisonTone === 'increase'
+      ? styles.comparisonIncrease
+      : comparisonTone === 'decrease'
+        ? styles.comparisonDecrease
+        : styles.comparisonNeutral;
+  const chartAccessibilityLabel = chartModel.hasRecordedData
+    ? `${periodLabel}。${morningLegend}、${eveningLegend}。${recordCountLabel}`
+    : `${periodLabel}。${emptyLabel}`;
+
   return (
     <View style={styles.card} testID="trends.chart">
       <View style={styles.header}>
         <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.period} weight="medium">
           {periodLabel}
         </ScriptAwareText>
-        <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.comparison}>
+        <ScriptAwareText
+          fonts={fonts}
+          numberOfLines={1}
+          style={[styles.comparison, comparisonStyle]}
+        >
           {comparisonLabel}
         </ScriptAwareText>
       </View>
 
-      <View style={styles.chartArea}>
+      <View
+        accessibilityLabel={chartAccessibilityLabel}
+        accessibilityRole="image"
+        accessible
+        style={styles.chartArea}
+      >
         <Svg
           accessibilityElementsHidden
           height={160}

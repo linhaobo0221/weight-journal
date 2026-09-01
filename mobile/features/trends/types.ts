@@ -1,3 +1,5 @@
+import type { WeightDeltaTone } from '@/shared/utils/weightDeltaTone';
+
 export const TREND_PERIODS = {
   MONTH: 'month',
   WEEK: 'week',
@@ -85,6 +87,7 @@ export type TrendsPageViewModel = {
   axisLabels: readonly [string, string, string];
   chartModel: TrendChartModel;
   comparisonLabel: string;
+  comparisonTone: WeightDeltaTone;
   emptyChartLabel: string;
   eveningLegend: string;
   goalText: string;

@@ -3,16 +3,18 @@ import { Pressable, Text, View } from 'react-native';
 import { GoalWeightChip } from '@/features/target-weight/ui/GoalWeightChip';
 import { DailyRecordProgress } from '@/features/today/ui/DailyRecordProgress';
 import { WeightPeriodBadge } from '@/features/today/ui/WeightPeriodBadge';
-import type { WeightEntryPeriod } from '@/features/weight-entry/types';
+import type { AppWeightPeriod } from '@/infra/app-data/appDataTypes';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import type { WeightDeltaTone } from '@/shared/utils/weightDeltaTone';
 
 import { styles } from './TodayPartialCompletedOverview.styles';
 
 type TodayPartialCompletedOverviewProps = {
   comparisonLabel?: string;
+  comparisonTone?: WeightDeltaTone;
   comparisonValue?: string;
-  completedPeriod: WeightEntryPeriod;
+  completedPeriod: AppWeightPeriod;
   completedSummaryLabel: string;
   completedTimeLabel: string;
   completedWeightLabel: string;
@@ -27,7 +29,7 @@ type TodayPartialCompletedOverviewProps = {
   onPendingWeightPress: () => void;
   pendingActionLabel: string;
   pendingHint: string;
-  pendingPeriod: WeightEntryPeriod;
+  pendingPeriod: AppWeightPeriod;
   pendingTimeRange: string;
   pendingWeightLabel: string;
   progressLabel: string;
@@ -40,6 +42,7 @@ type TodayPartialCompletedOverviewProps = {
 /** Shared one-record state. Morning-first remains the formal A04 visual state. */
 export function TodayPartialCompletedOverview({
   comparisonLabel,
+  comparisonTone = 'neutral',
   comparisonValue,
   completedPeriod,
   completedSummaryLabel,
@@ -71,6 +74,18 @@ export function TodayPartialCompletedOverview({
   const recordTimeText = `${todayLabel} ${completedTimeLabel}`;
   const pendingActionText = `${pendingActionLabel} ›`;
   const editText = `${editLabel} ›`;
+  const comparisonBadgeStyle =
+    comparisonTone === 'increase'
+      ? styles.comparisonBadgeIncrease
+      : comparisonTone === 'decrease'
+        ? styles.comparisonBadgeDecrease
+        : styles.comparisonBadgeNeutral;
+  const comparisonTextStyle =
+    comparisonTone === 'increase'
+      ? styles.comparisonTextIncrease
+      : comparisonTone === 'decrease'
+        ? styles.comparisonTextDecrease
+        : styles.comparisonTextNeutral;
 
   return (
     <View>
@@ -103,8 +118,8 @@ export function TodayPartialCompletedOverview({
             </ScriptAwareText>
           </View>
           {comparisonText ? (
-            <View style={styles.comparisonBadge}>
-              <ScriptAwareText fonts={fonts} style={styles.comparisonText}>
+            <View style={[styles.comparisonBadge, comparisonBadgeStyle]}>
+              <ScriptAwareText fonts={fonts} style={[styles.comparisonText, comparisonTextStyle]}>
                 {comparisonText}
               </ScriptAwareText>
             </View>

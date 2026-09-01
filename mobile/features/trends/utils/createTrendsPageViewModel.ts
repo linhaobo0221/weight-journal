@@ -1,6 +1,7 @@
 import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import type { AppLocale } from '@/shared/constants/translations';
 import type { Translate } from '@/shared/hooks/useAppTranslation';
+import { getWeightDeltaTone } from '@/shared/utils/weightDeltaTone';
 import {
   formatWeightAxisValue,
   formatWeightDelta,
@@ -15,12 +16,12 @@ import {
   type TrendPeriod,
   type TrendsPageViewModel,
 } from '../types';
-import { formatCurrentMonth, formatCurrentWeekRange } from './formatTrendPeriod';
+import { formatTrendMonth, formatTrendWeekRange } from './formatTrendPeriod';
 
 type CreateTrendsPageViewModelInput = {
   analysis: TrendAnalysis;
+  chartDateKeys: readonly string[];
   chartModel: TrendChartModel;
-  currentDate: Date;
   locale: AppLocale;
   period: TrendPeriod;
   t: Translate;
@@ -85,8 +86,8 @@ function createInsightViewModel(
 
 export function createTrendsPageViewModel({
   analysis,
+  chartDateKeys,
   chartModel,
-  currentDate,
   locale,
   period,
   t,
@@ -118,6 +119,7 @@ export function createTrendsPageViewModel({
       analysis.comparisonDeltaKilograms === null
         ? `${comparisonPrefix} —`
         : `${comparisonPrefix} ${formatWeightDelta(analysis.comparisonDeltaKilograms, weightUnit)}`,
+    comparisonTone: getWeightDeltaTone(analysis.comparisonDeltaKilograms),
     emptyChartLabel: t('trends.emptyChart'),
     eveningLegend: t('trends.eveningLegend'),
     goalText: `${t('trends.goalLabel')} ${
@@ -129,8 +131,8 @@ export function createTrendsPageViewModel({
     monthLabel: t('trends.month'),
     morningLegend: t('trends.morningLegend'),
     periodLabel: isWeek
-      ? formatCurrentWeekRange(currentDate, locale, 'UTC')
-      : formatCurrentMonth(currentDate, locale, 'UTC'),
+      ? formatTrendWeekRange(chartDateKeys, locale)
+      : formatTrendMonth(chartDateKeys, locale),
     recordCountLabel: t('trends.recordCount', {
       expected: analysis.expectedRecordCount,
       recorded: analysis.recordCount,

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, Pressable, View } from 'react-native';
 
+import { useReduceMotionEnabled } from '@/shared/hooks/useReduceMotionEnabled';
+
 import { styles } from './AppSwitch.styles';
 
 const THUMB_TRAVEL_DISTANCE = 20;
@@ -21,9 +23,17 @@ export function AppSwitch({
   testID,
 }: AppSwitchProps) {
   const progress = useRef(new Animated.Value(value ? 1 : 0)).current;
+  const reduceMotionEnabled = useReduceMotionEnabled();
 
   useEffect(() => {
     const toValue = value ? 1 : 0;
+
+    if (reduceMotionEnabled) {
+      progress.stopAnimation();
+      progress.setValue(toValue);
+      return;
+    }
+
     const animation =
       Platform.OS === 'ios'
         ? Animated.spring(progress, {
@@ -43,7 +53,7 @@ export function AppSwitch({
     animation.start();
 
     return () => animation.stop();
-  }, [progress, value]);
+  }, [progress, reduceMotionEnabled, value]);
 
   const animatedProgress = progress.interpolate({
     extrapolate: 'clamp',

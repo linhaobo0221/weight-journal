@@ -7,15 +7,15 @@ import { TodayHeader } from '@/features/today/ui/TodayHeader';
 import { TodayLogOverview } from '@/features/today/ui/TodayLogOverview';
 import { TodayPartialCompletedOverview } from '@/features/today/ui/TodayPartialCompletedOverview';
 import { formatTodayCompletionDate } from '@/features/today/utils/formatTodayCompletionDate';
-import { formatWeightDifference } from '@/features/today/utils/formatWeightDifference';
 import { formatWeightRecordLabel } from '@/features/today/utils/formatWeightRecordLabel';
 import { APP_LOCALES } from '@/shared/constants/translations';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
-import { useRecordingDateKey } from '@/shared/hooks/useRecordingDateKey';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { calculateGoalWeightProgress } from '@/shared/utils/calculateGoalWeightProgress';
 import { formatDeviceTime } from '@/shared/utils/formatDeviceTime';
+import { formatWeightDifference } from '@/shared/utils/formatWeightDifference';
+import { getWeightDifferenceTone } from '@/shared/utils/weightDeltaTone';
 import {
   formatWeightValue,
   formatWeightWithUnit,
@@ -27,8 +27,6 @@ import { styles } from './TodayPage.styles';
 
 export default function TodayPage() {
   const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
-  const { dateKey: recordingDateKey } = useRecordingDateKey();
-  const todayQuery = useTodaySnapshotQuery(recordingDateKey);
   const {
     currentDate,
     dateLabel,
@@ -36,9 +34,10 @@ export default function TodayPage() {
     handleEveningWeightPress,
     handleGoalWeightPress,
     handleMorningWeightPress,
-    targetWeight,
+    recordingDateKey,
     timeZone,
-  } = useTodayPage(locale, recordingDateKey, todayQuery.data?.settings.targetWeight ?? null);
+  } = useTodayPage(locale);
+  const todayQuery = useTodaySnapshotQuery(recordingDateKey);
 
   if (todayQuery.error) {
     throw todayQuery.error;
@@ -50,6 +49,7 @@ export default function TodayPage() {
 
   const { eveningRecord, morningRecord } = todayQuery.data.dayRecords;
   const { previousEveningRecord } = todayQuery.data;
+  const { targetWeight } = todayQuery.data.settings;
   const weightUnit = getEffectiveWeightUnit(
     todayQuery.data.settings.weightUnit,
     systemLanguageCode,
@@ -129,6 +129,10 @@ export default function TodayPage() {
             morningWeightKilograms={activeMorningRecord.weight}
             overnightFormula={t('today.overnightFormula')}
             overnightLabel={t('today.overnightChange')}
+            overnightTone={getWeightDifferenceTone(
+              activeMorningRecord.weight,
+              previousEveningRecord?.weight ?? null,
+            )}
             overnightValue={
               previousEveningRecord
                 ? formatWeightDifference(
@@ -152,6 +156,10 @@ export default function TodayPage() {
             rhythmTitle={t('today.rhythmTitle')}
             sameDayFormula={t('today.sameDayFormula')}
             sameDayLabel={t('today.sameDayDifference')}
+            sameDayTone={getWeightDifferenceTone(
+              activeEveningRecord.weight,
+              activeMorningRecord.weight,
+            )}
             sameDayValue={formatWeightDifference(
               activeEveningRecord.weight,
               activeMorningRecord.weight,
@@ -180,6 +188,10 @@ export default function TodayPage() {
           activeMorningRecord ? (
             <TodayPartialCompletedOverview
               comparisonLabel={t('today.comparisonToYesterday')}
+              comparisonTone={getWeightDifferenceTone(
+                activeMorningRecord.weight,
+                previousEveningRecord?.weight ?? null,
+              )}
               comparisonValue={
                 previousEveningRecord
                   ? formatWeightDifference(

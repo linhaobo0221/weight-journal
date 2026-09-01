@@ -72,16 +72,22 @@ export const styles = StyleSheet.create({
   wrappedNote: {
     height: 'auto',
   },
-  overnightMetric: {
+  metricDecrease: {
     backgroundColor: colors.overnightSubtle,
   },
-  overnightValue: {
-    color: colors.decrease,
-  },
-  sameDayMetric: {
+  metricIncrease: {
     backgroundColor: colors.changeSubtle,
   },
-  sameDayValue: {
-    color: colors.changeAccent,
+  metricNeutral: {
+    backgroundColor: colors.surfaceMuted,
+  },
+  valueDecrease: {
+    color: colors.decreaseText,
+  },
+  valueIncrease: {
+    color: colors.changeText,
+  },
+  valueNeutral: {
+    color: colors.textSecondary,
   },
 });

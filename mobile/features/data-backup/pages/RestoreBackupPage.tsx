@@ -108,6 +108,7 @@ export default function RestoreBackupPage() {
                     accessibilityLabel={t('restoreBackup.selectAnother')}
                     accessibilityRole="button"
                     disabled={page.isSelecting || page.isVerifying}
+                    hitSlop={6}
                     onPress={() => void page.selectImage()}
                     style={({ pressed }) => [
                       styles.selectionAction,

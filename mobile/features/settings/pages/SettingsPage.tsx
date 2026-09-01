@@ -116,6 +116,10 @@ export default function SettingsPage() {
               goalProgress.remainingKilograms,
               weightUnit,
             )}`;
+  const goalAccessibilityLabel =
+    targetWeight === null
+      ? `${t('targetWeight.title')}, ${t('settings.currentWeight')} ${currentWeightText}, ${t('settings.targetWeight')} ${targetWeightText}, ${t('settings.setTargetToTrack')}, ${t('settings.edit')}`
+      : `${t('targetWeight.title')}, ${t('settings.currentWeight')} ${currentWeightText}, ${t('settings.targetWeight')} ${targetWeightText}, ${t('settings.completed')} ${goalProgressText}, ${goalRemainingText}, ${t('settings.edit')}`;
 
   return (
     <AppTabScene>
@@ -134,11 +138,15 @@ export default function SettingsPage() {
         </ScriptAwareText>
 
         <Pressable
-          accessibilityLabel={`${t('targetWeight.title')}, ${t('settings.currentWeight')} ${currentWeightText}, ${t('settings.targetWeight')} ${targetWeightText}, ${t('settings.completed')} ${goalProgressText}, ${goalRemainingText}, ${t('settings.edit')}`}
+          accessibilityLabel={goalAccessibilityLabel}
           accessibilityRole="button"
           android_ripple={{ color: colors.controlSubtle }}
           onPress={() => router.push(routes.targetWeight)}
-          style={({ pressed }) => [styles.goalCard, pressed && styles.goalCardPressed]}
+          style={({ pressed }) => [
+            styles.goalCard,
+            targetWeight === null && styles.goalCardUnset,
+            pressed && styles.goalCardPressed,
+          ]}
           testID="settings.target-weight.edit"
         >
           <View style={styles.goalHeader}>
@@ -160,29 +168,39 @@ export default function SettingsPage() {
               {`${t('settings.targetWeight')} ${targetWeightText}`}
             </ScriptAwareText>
           </View>
-          <View
-            accessibilityRole="progressbar"
-            accessibilityValue={{
-              max: 100,
-              min: 0,
-              ...(goalProgress.progressPercent === null
-                ? { text: goalProgressText }
-                : { now: goalProgress.progressPercent }),
-            }}
-            style={styles.progressTrack}
-          >
-            {goalProgress.progressPercent !== null && goalProgress.progressPercent > 0 ? (
-              <View style={[styles.progressFill, { width: `${goalProgress.progressPercent}%` }]} />
-            ) : null}
-          </View>
-          <View style={styles.goalFooter}>
-            <ScriptAwareText fonts={fonts} style={styles.goalMeta}>
-              {`${t('settings.completed')} ${goalProgressText}`}
+          {targetWeight === null ? (
+            <ScriptAwareText fonts={fonts} style={styles.goalEmptyHint}>
+              {t('settings.setTargetToTrack')}
             </ScriptAwareText>
-            <ScriptAwareText fonts={fonts} style={styles.goalMeta}>
-              {goalRemainingText}
-            </ScriptAwareText>
-          </View>
+          ) : (
+            <>
+              <View
+                accessibilityRole="progressbar"
+                accessibilityValue={{
+                  max: 100,
+                  min: 0,
+                  ...(goalProgress.progressPercent === null
+                    ? { text: goalProgressText }
+                    : { now: goalProgress.progressPercent }),
+                }}
+                style={styles.progressTrack}
+              >
+                {goalProgress.progressPercent !== null && goalProgress.progressPercent > 0 ? (
+                  <View
+                    style={[styles.progressFill, { width: `${goalProgress.progressPercent}%` }]}
+                  />
+                ) : null}
+              </View>
+              <View style={styles.goalFooter}>
+                <ScriptAwareText fonts={fonts} style={styles.goalMeta}>
+                  {`${t('settings.completed')} ${goalProgressText}`}
+                </ScriptAwareText>
+                <ScriptAwareText fonts={fonts} style={styles.goalMeta}>
+                  {goalRemainingText}
+                </ScriptAwareText>
+              </View>
+            </>
+          )}
         </Pressable>
 
         <ScriptAwareText fonts={fonts} style={styles.sectionTitle} weight="bold">

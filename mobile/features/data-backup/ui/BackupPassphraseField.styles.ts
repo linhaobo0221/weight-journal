@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
     opacity: 0.55,
   },
   errorText: {
-    color: colors.changeAccent,
+    color: colors.changeText,
     fontSize: 12,
     lineHeight: 18,
   },

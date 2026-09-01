@@ -4,7 +4,7 @@ import { colors, dataFontFamilies } from '@/shared/constants/theme';
 
 export const styles = StyleSheet.create({
   content: {
-    flex: 1,
+    flexGrow: 1,
     gap: 20,
     paddingBottom: 20,
     paddingHorizontal: 24,
@@ -41,6 +41,9 @@ export const styles = StyleSheet.create({
   },
   safeArea: {
     backgroundColor: colors.background,
+    flex: 1,
+  },
+  scrollView: {
     flex: 1,
   },
   timeCard: {

@@ -38,7 +38,7 @@ export const styles = StyleSheet.create({
     lineHeight: 22,
   },
   confirmLabel: {
-    color: colors.white,
+    color: colors.textPrimary,
     fontSize: 15,
     lineHeight: 22,
   },

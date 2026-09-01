@@ -55,6 +55,14 @@ export const styles = StyleSheet.create({
   goalCardPressed: {
     opacity: 0.72,
   },
+  goalCardUnset: {
+    minHeight: 120,
+  },
+  goalEmptyHint: {
+    color: colors.brandText,
+    fontSize: 13,
+    lineHeight: 20,
+  },
   goalFooter: {
     alignItems: 'center',
     flexDirection: 'row',

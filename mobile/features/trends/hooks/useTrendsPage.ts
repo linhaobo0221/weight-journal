@@ -63,27 +63,19 @@ export function useTrendsPage() {
     const targetWeightKilograms = settingsQuery.data.targetWeight;
     const chartModel = createTrendChartModel(analysis.series);
     const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode);
-    const logicalCurrentDate = new Date(`${currentDateKey}T12:00:00.000Z`);
+    const chartDateKeys = recordsQuery.data.dateContext.periods[period].chartDateKeys;
 
     return createTrendsPageViewModel({
       analysis,
+      chartDateKeys,
       chartModel,
-      currentDate: logicalCurrentDate,
       locale,
       period,
       t,
       targetWeightKilograms,
       weightUnit,
     });
-  }, [
-    currentDateKey,
-    locale,
-    period,
-    recordsQuery.data,
-    settingsQuery.data,
-    systemLanguageCode,
-    t,
-  ]);
+  }, [locale, period, recordsQuery.data, settingsQuery.data, systemLanguageCode, t]);
 
   return {
     error: recordsQuery.error ?? settingsQuery.error,
