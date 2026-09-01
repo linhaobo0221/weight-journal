@@ -39,8 +39,8 @@
 
 - Expo Router route groups：`(tabs)` 已用于今天、趋势、历史、设置四个一级入口
 - Root Stack：负责 Tabs 外层全屏页面与路由级 Modal；`/target-weight` 是 A08 目标体重编辑页，可从 A01、A04、A06 与 A11 的目标入口进入；`/morning-reminder-time`、`/evening-reminder-time` 是可从 A01 或 A11 进入的 A11-1 / A11-2 共通提醒时间页；`/weight-unit` 是可从 A01 或 A11 进入的 A11-3 共通体重单位页；`/morning-weight`、`/evening-weight` 分别是从今天页进入的 A03 晨重与 A05 晚重录入页；`/history-day` 是从 A12 月历或月列表进入的 A15 单日详情，`/history-morning-weight` 与 `/history-evening-weight` 是从 A15 进入的历史记录编辑 route。上述全屏页面均使用 push / 原生 back 语义，保留来源页实例与 iOS 返回手势、Android 系统返回；体重录入与历史 route 只允许携带经过校验的 `dateKey` 查询标识，页面随后通过自己的 Hook 查询 Repository，route 不注入数据或 callback
-- 启动入口：`/` 只查询引导完成设置并决定重定向，A01 使用 `/initial-setup`。字体未完成前保持原生 Splash；目标 route 提交后，页面必须在自己的首个完整 SQLite 快照到达前显示与 Splash 同背景、同无文字品牌符号的数据中性占位，不得先渲染 A01、A02、A04 或 A06 的猜测状态
-- Tabs：今天、趋势、历史、设置；底部“趋势 / 推移”固定进入同一个 A09 route，A09 内部只在页面本地切换本周与本月状态，不创建第二个 Tab 或月趋势 route
+- 启动入口：`/` 只查询引导完成设置并决定重定向，A01 使用 `/initial-setup`。字体未完成前保持原生 Splash；Root 全屏目标 route 在自己的首个完整 SQLite 快照到达前显示与 Splash 同背景、同无文字品牌符号的数据中性占位，不得先渲染猜测状态。一级 Tab 的首查占位例外见下条，不得复用启动品牌符号
+- Tabs：今天、趋势、历史、设置；四个一级 Tab 必须通过 Navigator 的 `lazy: false` 在主界面建立时预挂载并提前读取页面快照。Tab 内 `AppDataLoadingView` 只保留同背景、带无障碍进度语义的中性壳层，严禁显示 `BrandMark`，因此首次点击趋势、历史或设置不得产生 App 重启错觉。底部“趋势 / 推移”固定进入同一个 A09 route，A09 内部只在页面本地切换本周与本月状态，不创建第二个 Tab 或月趋势 route
 - 各 tab 对应 Stack：按出现的子流程建立，不预先创建空 Stack
 - 跨 tab 全屏页面：A03 / A05 体重录入、A08 目标体重编辑与 A15 单日详情由 Root Stack 承载，页面内不重复绘制 Bottom Tab Bar
 - 路由级 Modal：未确定
@@ -83,7 +83,7 @@
 - navigation transition：遵守平台默认，最终以 Figma prototype 为准
 - Modal / Sheet：未确定
 - press feedback：必须存在，具体形式未确定
-- loading / skeleton：冷启动 route 判定由原生 Splash 覆盖；目标页面首查使用 `AppDataLoadingView` 的数据中性品牌占位。运行中刷新保留旧的完整快照直到新快照原子就绪；记录日变化时若旧快照不属于新 `dateKey`，继续显示中性占位，不显示逐条恢复或错误页面状态
+- loading / skeleton：冷启动 route 判定由原生 Splash 覆盖；Root 全屏页面首查使用 `AppDataLoadingView` 的数据中性品牌占位，Tab 页面首查只使用无 BrandMark 的同背景中性壳层。运行中刷新保留旧的完整快照直到新快照原子就绪；记录日变化时若旧快照不属于新 `dateKey`，继续显示相应中性占位，不显示逐条恢复或错误页面状态
 - A09 与 A12 的分段内容切换统一由 `mobile/shared/hooks/useHorizontalContentSwitch.ts` 承载，不得在页面散落动画参数。点击切换时旧内容以 150ms cubic-in 向目标方向滑出，新内容从反方向以 220ms cubic-out 滑入；横向手势时内容按位移的 0.24 倍跟手，未达到阈值使用 `stiffness 220 / damping 22 / mass 0.9` 的 spring 回到原位，完成后复用同一滑出 / 滑入。分段控件本身固定，不参与内容位移；A12 通过 `mobile/features/history/hooks/useHistoryViewSwipe.ts` 只配置日历 / 列表状态与行按压抑制，A09 只配置周 / 月状态，两者不得复制手势识别、阈值或动画实现。连续 transform 使用 React Native Animated native driver，并设置为 non-interaction，禁止逐帧 React state 更新
 - A11-1 / A11-2 时间转盘：统一由 `mobile/features/settings/ui/TimeWheelPicker.tsx` 与 `TimeWheelColumn.tsx` 承载。时、分各使用固定 40 pt item 的虚拟化纵向列表、原生惯性滚动、`snapToInterval` 吸附和循环值；透明度、缩放及 3D `rotateX` 转盘效果使用 React Native Animated native driver，React state 只在滚动停稳后提交选中值。每个数字 item 必须只渲染单一 `Animated.Text`，不得通过 Regular / SemiBold 两层相同文字交叉淡入来切换字号或字重，避免滚动到相邻行之间时出现重影。不得在 `onScroll` 中逐帧 `setState`，不得用 JS timer 模拟逐帧滚动，也不得为该控件引入未批准的 Picker 依赖
 - reduce motion：必须尊重系统设置。A12 在系统 Reduce Motion 开启时关闭跟手、spring 与滑入滑出，保留横向手势和分段点击的即时状态切换；不得以动画缺失为由禁用交互
@@ -102,7 +102,7 @@
 - 已有 Image / Avatar：无
 - 已有 Modal / Sheet：无
 - 已有 keyboard-aware 组件：Root 统一使用 `react-native-keyboard-controller` 的 `KeyboardProvider(preload=false)`；表单滚动复用 `mobile/shared/ui/KeyboardAwareFormScrollView.tsx`，固定底部操作区复用 `mobile/shared/ui/KeyboardStickyFooter.tsx`，dismiss mode 与 offset 只在 `mobile/shared/utils/keyboard.ts` 维护。使用粘性 footer 的页面 `SafeAreaView` 不包含 bottom edge，由 footer 在键盘关闭时补足 bottom inset、打开时同步移除，保证操作区背景贴住键盘。业务页面不得再叠加 Core `KeyboardAvoidingView`、keyboard listener、固定大 spacer 或页面专属键盘高度
-- 已有 loading / empty / error 组件：`mobile/shared/ui/AppDataLoadingView.tsx` 是数据库首查的共通中性占位；错误继续向上抛给路由错误边界，不得吞错后伪造空数据
+- 已有 loading / empty / error 组件：`mobile/shared/ui/AppDataLoadingView.tsx` 是数据库首查的共通中性占位；`screen` variant 保留 BrandMark，`tab` variant 禁止 BrandMark。错误继续向上抛给路由错误边界，不得吞错后伪造空数据
 - 已有共通数字键盘：`mobile/shared/ui/NumericKeypad.tsx`，由目标体重、A03 晨重与 A05 晚重共用；按键使用 native driver 的缩放 / 透明度反馈，Android 额外使用系统 Ripple，Reduce Motion 下即时切换按压态；删除键使用 Figma 精确导出的 `mobile/assets/icons/backspace.svg`，不依赖平台字体字形；单小数位输入逻辑由 `mobile/shared/hooks/useSingleDecimalInput.ts` 统一维护
 - 已有共通返回头：`mobile/shared/ui/AppBackHeader.tsx`；返回箭头使用 Figma 精确导出的 `mobile/assets/icons/chevron-left.svg`，不得在各 feature 中使用字体字符近似绘制
 - 已有共通体重时段徽章：`mobile/features/today/ui/WeightPeriodBadge.tsx` 统一组合 32 × 32、10 pt 圆角语义底色与 `WeightPeriodIcon.tsx` 的 20 × 20 SVG；晨间固定使用 `colors.morningSubtle` + 琥珀色太阳，晚间固定使用 `colors.eveningSubtle` + 紫色月亮。A02 与 A04 必须复用完整徽章，不得让页面容器单独补底色或自行重复绘制；A06 紧凑记录继续使用 6 × 6 语义圆点，不替换为时段徽章

@@ -198,7 +198,7 @@
 - 状态：已由产品方明确批准并进入实施。
 - 事实：产品方确认 iOS Bundle ID 与 Android package 相同，均为 `com.weight.journal`，并要求参考 QALINK 的 EAS 流程发布到 TestFlight。正式 Splash 只允许显示 App 图标，不显示英文、中文或日文名称。
 - 构建与提交：产品方提供并确认朝夕体重 / 朝晩体重自有 EAS project ID `131b06f2-dc27-4a38-af74-93d7a93596d6`；EAS 校验其远端 slug 为 `weightjournal`，由 `app.json` 显式对齐并关联，不复用 QALINK 的 project ID。沿用同一 `preview` / `production` profile；iOS preview 是 internal distribution，只能安装到已登记 UDID 的设备，不属于 TestFlight。iOS production 使用 store distribution 并由 remote version source 自动递增 `buildNumber`；仓库根目录先执行 `npm run build:ios:production`，再执行 `npm run submit:ios:production` 选择 production build 上传 App Store Connect。submit profile 使用与 QALINK 相同的 `companyName=JCHunter K.K`，未知的 `ascAppId`、Apple Team ID 与 API key 不得复制或伪造，首次交互流程由 EAS 建立。
-- Splash 边界：`expo-splash-screen` 继续在 `#FAFAF7` 背景中使用 `splash-icon.png` 的 96 pt 无文字品牌图标；同一无文字 `BrandMark` 也用于 React 首查占位。`app.json.name=Daily Weight` 承担英语及其他系统语言的 App 显示名，不得在启动画面中渲染。Expo Go 与 development build 无法完整复现 standalone Splash，正式验收必须使用 preview 或 production build。
+- Splash 边界：`expo-splash-screen` 继续在 `#FAFAF7` 背景中使用 `splash-icon.png` 的 96 pt 无文字品牌图标；同一无文字 `BrandMark` 只用于 Root 全屏 React 首查占位，一级 Tab 首查严禁显示。`app.json.name=Daily Weight` 承担英语及其他系统语言的 App 显示名，不得在启动画面中渲染。Expo Go 与 development build 无法完整复现 standalone Splash，正式验收必须使用 preview 或 production build。
 - 加密合规：本 App 的 AES-256-GCM 备份在 iOS 端通过 Expo Crypto 调用系统 CryptoKit / CommonCrypto，不包含自研或私有 cipher；因此配置 `usesNonExemptEncryption=false`，表示当前实现只使用可豁免的系统标准加密。若 cipher、密码学依赖或备份实现改变，必须重新评估 Apple export compliance，不得沿用该声明。仓库不保存 Apple 登录密码、App Store Connect API private key、distribution certificate 或 provisioning profile。
 
 ### V-024：A06 使用本地三点节律卡替代 A07 明日饮食建议
@@ -225,6 +225,13 @@
 - 当前决定：`mobile/features/startup/hooks/useRecordingDayNavigationLifecycle.ts` 在 Root 统一观察设备当前记录日和导航状态。A04 / A06 正在显示时继续由 Today 原子快照自动切换；跨日时若 A03 / A05 或其他 Root 全屏流程仍打开，保留当前页和已锁定的 `dateKey`，只把底层 Tabs 锚定为 Today，使页面返回、iOS 手势和 Android 系统返回最终到 A02。若用户停留在趋势、历史或设置，不强制打断；点击底部 Today 后清除待处理的跨日重置。正常冷启动丢弃上一进程恢复的 Root 页面栈，从当前记录日 Today 开始；经校验的初始通知仍可随后 push 当前日 A03 / A05。
 - 配置边界：`.env.example` 固定移动到 `mobile/.env.example`，本地测试文件为 `mobile/.env.local`。默认仍按设备本地时间 `00:00`；非午夜 `HH:mm` 仅用于把当天该时刻提前模拟为下一次午夜，切换前映射当天、切换后映射下一自然日，避免真机当天已有记录造成假失败。修改后需要完整 reload；不得使用服务器时间、App 语言或固定国家时区代替设备日历时区。
 - 回归覆盖：纯规则测试覆盖午夜前后、设备时区、开发 cutoff 与非法值；导航测试覆盖 A04 / A06 当前页刷新、A03 / A05 锁定旧日但返回 A02、任意 Root 返回链、底部 Today、冷启动恢复和 A01 无 Tabs 阶段。
+
+### V-027：一级 Tab 首次切换不得复用启动品牌占位
+
+- 状态：已由产品方通过真机问题录屏明确要求修正。
+- 事实：Bottom Tabs 默认懒挂载，趋势、历史与设置在 App 启动后的第一次点击才开始各自 SQLite 首查。旧 `AppDataLoadingView` 的 `tab` variant 在首查间隙绘制 96 pt BrandMark；录屏逐帧确认首次进入三个 Tab 分别出现约 1–5 帧品牌图标，第二次因页面已挂载而消失，造成 App 重启错觉。
+- 当前决定：`mobile/app/(tabs)/_layout.tsx` 固定使用 `lazy: false` 预挂载四个一级 Tab并提前首查；`AppDataLoadingView` 的 `tab` variant 只保留与页面背景一致的无障碍进度壳层，不渲染 BrandMark。Root 全屏首查继续使用品牌占位，不改变真正冷启动体验。
+- 回归边界：冷启动后第一次依次点击今天、趋势、历史、设置不得出现品牌图标；首次查询尚未完成时不得显示猜测业务数据，第二次及后续切换行为保持一致。
 
 ## 后续验证维度
 

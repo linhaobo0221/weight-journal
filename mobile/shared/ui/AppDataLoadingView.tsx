@@ -13,23 +13,24 @@ type AppDataLoadingViewProps = {
 /** Shared data-neutral placeholder used before a screen has its first complete snapshot. */
 export function AppDataLoadingView({ variant }: AppDataLoadingViewProps) {
   const { t } = useAppTranslation();
-  const content = (
-    <View
-      accessibilityLabel={t('common.loadingData')}
-      accessibilityRole="progressbar"
-      style={styles.content}
-    >
-      <BrandMark size={96} />
-    </View>
-  );
+  const loadingAccessibilityProps = {
+    accessibilityLabel: t('common.loadingData'),
+    accessibilityRole: 'progressbar' as const,
+  };
 
   if (variant === 'tab') {
-    return <AppTabScene>{content}</AppTabScene>;
+    return (
+      <AppTabScene>
+        <View {...loadingAccessibilityProps} style={styles.content} />
+      </AppTabScene>
+    );
   }
 
   return (
     <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
-      {content}
+      <View {...loadingAccessibilityProps} style={styles.content}>
+        <BrandMark size={96} />
+      </View>
     </SafeAreaView>
   );
 }

@@ -49,7 +49,7 @@ export default function TabLayout() {
   return (
     <Tabs
       initialRouteName={tabRouteNames.TODAY}
-      screenOptions={{ headerShown: false }}
+      screenOptions={{ headerShown: false, lazy: false }}
       tabBar={({ navigation, state }) => {
         const items = tabDefinitions.flatMap<AppTabBarItem>((definition) => {
           const routeIndex = state.routes.findIndex((route) => route.name === definition.routeName);
