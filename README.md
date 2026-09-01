@@ -41,7 +41,7 @@ npm run expo:doctor
 npm run expo:config
 ```
 
-记录日默认在设备本地时间 `00:00` 切换。开发测试时可复制 `.env.example` 为 `.env.local`，把 `EXPO_PUBLIC_RECORDING_DAY_START_TIME` 改为其他 `HH:mm`；修改后需要完整 reload App。
+记录日默认在设备本地时间 `00:00` 切换。Expo 项目根目录是 `mobile/`；开发测试时从仓库根目录执行 `cp mobile/.env.example mobile/.env.local`，再把 `EXPO_PUBLIC_RECORDING_DAY_START_TIME` 改为其他 `HH:mm`。修改后需要完整 reload App。
 
 本仓库使用 npm workspaces。代码 lint、格式化和 import 整理由根目录 Biome 统一负责；项目不使用 ESLint。Mobile 与未来的 Backend 分别声明各自的运行时、专属开发依赖和适用规约。
 

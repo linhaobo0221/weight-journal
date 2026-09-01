@@ -218,6 +218,14 @@
 - 原生与 EAS 边界：`app.json.name=Daily Weight`，中文与日文原生名继续由 Expo `locales` 覆盖；`slug=weightjournal`、`scheme=weightjournal` 继续彼此一致，并保持远端 EAS project ID `131b06f2-dc27-4a38-af74-93d7a93596d6` 的既有 slug 关联。Bundle Identifier 与 Android package 继续为 `com.weight.journal`，不得因显示名变化而修改。名称和 supported locales 变更必须通过新的原生 build 验收，Expo Go 只能验证 JavaScript 界面语言。
 - Figma 边界：英语暂时没有独立 Figma 节点；产品方批准复用现有中日文页面结构、Token、组件与动效，不要求本次同步回写 Figma。英文长文案必须自然换行，并在 iOS / Android 上检查主要操作不被截断或挤出可视区域。
 
+### V-026：新记录日必须同时重置 Today 数据与全局返回基点
+
+- 状态：已由产品方明确批准并进入实施。
+- 事实：原实现只有 Today 页面自己的分钟计时和回前台校时，能够重新计算 `recordingDateKey`，但没有全局导航生命周期；开发切换时间示例还错误放在仓库根目录，Expo 从 `mobile/` 启动时无法按预期加载测试配置。因此 A03 / A05、其他全屏页面、底部 Tab 历史和恢复页面栈不能保证最终返回新记录日 A02。
+- 当前决定：`mobile/features/startup/hooks/useRecordingDayNavigationLifecycle.ts` 在 Root 统一观察设备当前记录日和导航状态。A04 / A06 正在显示时继续由 Today 原子快照自动切换；跨日时若 A03 / A05 或其他 Root 全屏流程仍打开，保留当前页和已锁定的 `dateKey`，只把底层 Tabs 锚定为 Today，使页面返回、iOS 手势和 Android 系统返回最终到 A02。若用户停留在趋势、历史或设置，不强制打断；点击底部 Today 后清除待处理的跨日重置。正常冷启动丢弃上一进程恢复的 Root 页面栈，从当前记录日 Today 开始；经校验的初始通知仍可随后 push 当前日 A03 / A05。
+- 配置边界：`.env.example` 固定移动到 `mobile/.env.example`，本地测试文件为 `mobile/.env.local`。默认仍按设备本地时间 `00:00`，`HH:mm` 仅用于开发测试并需要完整 reload；不得使用服务器时间、App 语言或固定国家时区代替设备日历时区。
+- 回归覆盖：纯规则测试覆盖午夜前后、设备时区、开发 cutoff 与非法值；导航测试覆盖 A04 / A06 当前页刷新、A03 / A05 锁定旧日但返回 A02、任意 Root 返回链、底部 Today、冷启动恢复和 A01 无 Tabs 阶段。
+
 ## 后续验证维度
 
 - [ ] Figma 节点读取与目录映射是否足够明确。

@@ -16,6 +16,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import 'react-native-reanimated';
 
 import { useNativeSplashController } from '@/features/startup/hooks/useNativeSplashController';
+import { useRecordingDayNavigationLifecycle } from '@/features/startup/hooks/useRecordingDayNavigationLifecycle';
 import { useReminderNotificationLifecycle } from '@/features/startup/hooks/useReminderNotificationLifecycle';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -47,6 +48,7 @@ export default function RootLayout() {
 
 function AppNavigator({ areFontsReady }: { areFontsReady: boolean }) {
   useNativeSplashController(areFontsReady);
+  useRecordingDayNavigationLifecycle(areFontsReady);
   useReminderNotificationLifecycle(areFontsReady);
 
   if (!areFontsReady) {

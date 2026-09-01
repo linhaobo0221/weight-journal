@@ -1,5 +1,9 @@
 import type { Href } from 'expo-router';
 
+export const rootRouteNames = {
+  TABS: '(tabs)',
+} as const;
+
 export const tabRouteNames = {
   HISTORY: 'history',
   SETTINGS: 'settings',
