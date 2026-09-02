@@ -25,7 +25,8 @@
     "production": {
       "ios": {
         "appleTeamId": "L67DUDBM45",
-        "bundleIdentifier": "com.weight.journal"
+        "bundleIdentifier": "com.weight.journal",
+        "metadataPath": "./store.config.json"
       }
     }
   }

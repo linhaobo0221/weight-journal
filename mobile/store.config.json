@@ -1,0 +1,59 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "© 2026 AppDock.link",
+    "release": {
+      "automaticRelease": false
+    },
+    "info": {
+      "zh-Hans": {
+        "title": "朝夕体重",
+        "subtitle": "记录晨重晚重，看懂朝夕律",
+        "description": "朝夕体重帮助你每天分别记录晨间与晚间体重，用清晰的周/月趋势看懂日内波动和长期变化。\n\n核心功能\n• 晨间、晚间分开记录，保留每次记录时间\n• 周趋势与月趋势，直观看见变化\n• 历史日历和单日详情，快速回顾记录\n• 自定义目标体重与本地提醒\n• 加密 PNG 备份与恢复，数据迁移更安心\n• 支持千克和磅，提供简体中文、日语与英语\n\n隐私优先\n无需注册账号。体重记录和设置默认只保存在设备本机。App 不接入广告、追踪、分析或崩溃报告服务，也不会把体重数据上传到业务服务器。备份图片的生成、加密、验证与恢复均在本机完成。\n\n朝夕体重不是医疗器械，不提供诊断、治疗或医疗建议。记录和趋势仅供一般参考。",
+        "keywords": ["体重记录", "晨重", "晚重", "趋势", "目标体重", "本地提醒", "离线", "备份"],
+        "promoText": "每天记录晨重与晚重，用周月趋势看懂朝夕变化；数据保存在本机，并支持加密图片备份与恢复。",
+        "marketingUrl": "https://appdock.link/dailyWeight/",
+        "supportUrl": "https://appdock.link/dailyWeight/",
+        "privacyPolicyUrl": "https://appdock.link/dailyWeight/"
+      },
+      "ja": {
+        "title": "朝晩体重",
+        "subtitle": "朝と夜の記録で、体重のリズムが見える",
+        "description": "朝晩体重は、朝と夜の体重を分けて記録し、1日の変化と長期的な推移を見やすく振り返るためのアプリです。\n\n主な機能\n• 朝と夜の体重を分けて記録し、記録時刻も保存\n• 週間・月間グラフで変化を確認\n• カレンダーと日別詳細から過去の記録を確認\n• 目標体重と端末内のリマインダーを設定\n• 暗号化 PNG によるバックアップと復元\n• kg / lb、簡体字中国語、日本語、英語に対応\n\nプライバシーを優先\nアカウント登録は不要です。体重記録と設定は、初期状態では端末内だけに保存されます。広告、トラッキング、解析、クラッシュレポートのサービスは使用せず、体重データをアプリの業務サーバーへ送信しません。バックアップ画像の生成、暗号化、検証、復元も端末内で行います。\n\n朝晩体重は医療機器ではなく、診断、治療、医療上の助言を提供するものではありません。記録とグラフは一般的な参考情報としてご利用ください。",
+        "keywords": [
+          "体重記録",
+          "朝の体重",
+          "夜の体重",
+          "グラフ",
+          "目標体重",
+          "リマインダー",
+          "オフライン",
+          "バックアップ"
+        ],
+        "promoText": "朝と夜の体重を記録し、週間・月間グラフで変化を確認。データは端末内に保存し、暗号化画像でバックアップできます。",
+        "marketingUrl": "https://appdock.link/dailyWeight/",
+        "supportUrl": "https://appdock.link/dailyWeight/",
+        "privacyPolicyUrl": "https://appdock.link/dailyWeight/"
+      },
+      "en-US": {
+        "title": "Daily Weight",
+        "subtitle": "Morning & Evening Weight Log",
+        "description": "Daily Weight helps you log morning and evening weight separately, so you can understand changes within each day and follow longer-term trends.\n\nKey features\n• Separate morning and evening entries with recorded times\n• Weekly and monthly charts for clear trend review\n• Calendar history and day-by-day details\n• Custom target weight and on-device reminders\n• Encrypted PNG backup and restore\n• Kilograms and pounds, with English, Japanese, and Simplified Chinese\n\nPrivacy first\nNo account is required. Weight entries and settings stay on your device by default. The app does not use advertising, tracking, analytics, or crash-reporting services, and it does not upload weight data to an app service server. Backup image creation, encryption, verification, and restoration happen on your device.\n\nDaily Weight is not a medical device and does not provide diagnosis, treatment, or medical advice. Records and trends are for general reference only.",
+        "keywords": [
+          "weight log",
+          "morning weight",
+          "evening weight",
+          "trends",
+          "target weight",
+          "reminder",
+          "offline",
+          "backup"
+        ],
+        "promoText": "Log morning and evening weight, review weekly and monthly trends, and keep your data on device with encrypted image backups.",
+        "marketingUrl": "https://appdock.link/dailyWeight/",
+        "supportUrl": "https://appdock.link/dailyWeight/",
+        "privacyPolicyUrl": "https://appdock.link/dailyWeight/"
+      }
+    }
+  }
+}
