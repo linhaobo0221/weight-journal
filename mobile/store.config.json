@@ -1,6 +1,7 @@
 {
   "configVersion": 0,
   "apple": {
+    "version": "1.0",
     "copyright": "© 2026 AppDock.link",
     "release": {
       "automaticRelease": false
@@ -36,7 +37,7 @@
         "privacyPolicyUrl": "https://appdock.link/dailyWeight/?legal=privacy"
       },
       "en-US": {
-        "title": "Daily Weight",
+        "title": "Daily Weight: AM & PM",
         "subtitle": "Morning & Evening Weight Log",
         "description": "Daily Weight makes it easy to log separate morning and evening weigh-ins, compare the two, and follow longer-term trends.\n\nKey features\n• Morning and evening weigh-ins with the time of each entry\n• Easy-to-read weekly and monthly charts\n• Calendar history and daily details for reviewing past entries\n• A custom goal weight and on-device reminders\n• Encrypted PNG backups with in-app restore\n• Support for kilograms and pounds, plus English, Japanese, and Simplified Chinese\n\nPrivacy first\nThere’s no account to create. Your weight entries and settings are stored locally on your device. Daily Weight has no ads and does not use tracking, analytics, or crash-reporting services. It never sends your weight data to a backend server. Backups are created, encrypted, verified, and restored entirely on your device.\n\nDaily Weight is not a medical device and does not provide diagnoses, treatment, or medical advice. Your entries and charts are for general informational purposes only.",
         "keywords": [

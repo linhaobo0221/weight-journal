@@ -18,9 +18,10 @@ Bundle Identifier、Android package、Expo slug 与 URL scheme 继续使用既�
 | --- | --- | --- |
 | 简体中文 `zh-CN` | 朝夕体重 | 记录晨重晚重，看懂朝夕律 |
 | 日语 `ja` | 朝晩体重 | 朝と夜の記録で、体重のリズムが見える |
-| 英语 `en-US` | Daily Weight | Morning & Evening Weight Log |
+| 英语 `en-US` | Daily Weight: AM & PM | Morning & Evening Weight Log |
 
 名称与副标题均不得超过 30 个字符。名称用于明确产品类别，副标题用于表达“早晚两次记录与体重节律”的差异化价值。
+英语 App Store 名称使用 `Daily Weight: AM & PM` 以避免与其他开发者已占用的名称冲突；设备上的英语原生显示名仍为 `Daily Weight`。
 
 ## Google Play
 
