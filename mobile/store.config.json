@@ -19,7 +19,7 @@
       "ja": {
         "title": "朝晩体重",
         "subtitle": "朝と夜の記録で、体重のリズムが見える",
-        "description": "朝晩体重は、朝と夜の体重を分けて記録し、1日の変化と長期的な推移を見やすく振り返るためのアプリです。\n\n主な機能\n• 朝と夜の体重を分けて記録し、記録時刻も保存\n• 週間・月間グラフで変化を確認\n• カレンダーと日別詳細から過去の記録を確認\n• 目標体重と端末内のリマインダーを設定\n• 暗号化 PNG によるバックアップと復元\n• kg / lb、簡体字中国語、日本語、英語に対応\n\nプライバシーを優先\nアカウント登録は不要です。体重記録と設定は、初期状態では端末内だけに保存されます。広告、トラッキング、解析、クラッシュレポートのサービスは使用せず、体重データをアプリの業務サーバーへ送信しません。バックアップ画像の生成、暗号化、検証、復元も端末内で行います。\n\n朝晩体重は医療機器ではなく、診断、治療、医療上の助言を提供するものではありません。記録とグラフは一般的な参考情報としてご利用ください。",
+        "description": "朝晩体重は、朝と夜の体重を分けて記録し、1日の変化から長期的な傾向までわかりやすく振り返れるアプリです。\n\n主な機能\n• 朝・夜それぞれの体重を、記録時刻と一緒に保存\n• 体重の変化がひと目でわかる週間・月間グラフ\n• 過去の記録を振り返れるカレンダーと日ごとの詳細\n• 目標体重と朝・夜のリマインダー\n• 暗号化された PNG 画像によるバックアップ・復元\n• kg / lb に対応。日本語、英語、簡体字中国語で利用可能\n\nプライバシーを優先\nアカウント登録は必要ありません。体重記録と設定は端末内に保存されます。広告は表示せず、トラッキング、アクセス解析、クラッシュレポートのサービスも利用していません。体重データを外部サーバーに送信することもありません。バックアップ画像の作成、暗号化、検証、復元も、すべて端末内で処理されます。\n\n朝晩体重は医療機器ではなく、診断や治療、医療上の助言を行うものではありません。記録やグラフは、日々の体重管理の参考としてご利用ください。",
         "keywords": [
           "体重記録",
           "朝の体重",
@@ -30,7 +30,7 @@
           "オフライン",
           "バックアップ"
         ],
-        "promoText": "朝と夜の体重を記録し、週間・月間グラフで変化を確認。データは端末内に保存し、暗号化画像でバックアップできます。",
+        "promoText": "朝と夜の体重を記録して、1日の変化や週間・月間の傾向をチェック。データは端末内に保存され、暗号化された画像でバックアップできます。",
         "marketingUrl": "https://appdock.link/dailyWeight/",
         "supportUrl": "https://appdock.link/dailyWeight/",
         "privacyPolicyUrl": "https://appdock.link/dailyWeight/?legal=privacy"
@@ -38,18 +38,18 @@
       "en-US": {
         "title": "Daily Weight",
         "subtitle": "Morning & Evening Weight Log",
-        "description": "Daily Weight helps you log morning and evening weight separately, so you can understand changes within each day and follow longer-term trends.\n\nKey features\n• Separate morning and evening entries with recorded times\n• Weekly and monthly charts for clear trend review\n• Calendar history and day-by-day details\n• Custom target weight and on-device reminders\n• Encrypted PNG backup and restore\n• Kilograms and pounds, with English, Japanese, and Simplified Chinese\n\nPrivacy first\nNo account is required. Weight entries and settings stay on your device by default. The app does not use advertising, tracking, analytics, or crash-reporting services, and it does not upload weight data to an app service server. Backup image creation, encryption, verification, and restoration happen on your device.\n\nDaily Weight is not a medical device and does not provide diagnosis, treatment, or medical advice. Records and trends are for general reference only.",
+        "description": "Daily Weight makes it easy to log separate morning and evening weigh-ins, compare the two, and follow longer-term trends.\n\nKey features\n• Morning and evening weigh-ins with the time of each entry\n• Easy-to-read weekly and monthly charts\n• Calendar history and daily details for reviewing past entries\n• A custom goal weight and on-device reminders\n• Encrypted PNG backups with in-app restore\n• Support for kilograms and pounds, plus English, Japanese, and Simplified Chinese\n\nPrivacy first\nThere’s no account to create. Your weight entries and settings are stored locally on your device. Daily Weight has no ads and does not use tracking, analytics, or crash-reporting services. It never sends your weight data to a backend server. Backups are created, encrypted, verified, and restored entirely on your device.\n\nDaily Weight is not a medical device and does not provide diagnoses, treatment, or medical advice. Your entries and charts are for general informational purposes only.",
         "keywords": [
           "weight log",
           "morning weight",
           "evening weight",
           "trends",
-          "target weight",
+          "goal weight",
           "reminder",
           "offline",
           "backup"
         ],
-        "promoText": "Log morning and evening weight, review weekly and monthly trends, and keep your data on device with encrypted image backups.",
+        "promoText": "Log morning and evening weigh-ins, follow weekly and monthly trends, and keep your data on your device with encrypted image backups.",
         "marketingUrl": "https://appdock.link/dailyWeight/",
         "supportUrl": "https://appdock.link/dailyWeight/",
         "privacyPolicyUrl": "https://appdock.link/dailyWeight/?legal=privacy"
