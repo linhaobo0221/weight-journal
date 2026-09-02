@@ -99,14 +99,10 @@ export function TrendChartCard({
   return (
     <View style={styles.card} testID="trends.chart">
       <View style={styles.header}>
-        <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.period} weight="medium">
+        <ScriptAwareText fonts={fonts} style={styles.period} weight="medium">
           {periodLabel}
         </ScriptAwareText>
-        <ScriptAwareText
-          fonts={fonts}
-          numberOfLines={1}
-          style={[styles.comparison, comparisonStyle]}
-        >
+        <ScriptAwareText fonts={fonts} style={[styles.comparison, comparisonStyle]}>
           {comparisonLabel}
         </ScriptAwareText>
       </View>

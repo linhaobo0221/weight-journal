@@ -18,9 +18,10 @@ export const styles = StyleSheet.create({
     width: '100%',
   },
   comparison: {
-    flexShrink: 0,
     fontSize: 13,
     lineHeight: 18,
+    textAlign: 'right',
+    width: '100%',
   },
   comparisonDecrease: {
     color: colors.decreaseText,
@@ -32,9 +33,8 @@ export const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: 2,
   },
   legendItem: {
     alignItems: 'center',
@@ -58,9 +58,9 @@ export const styles = StyleSheet.create({
   },
   period: {
     color: colors.textPrimary,
-    flexShrink: 1,
     fontSize: 16,
     lineHeight: 24,
+    width: '100%',
   },
   recordCount: {
     color: colors.textSecondary,

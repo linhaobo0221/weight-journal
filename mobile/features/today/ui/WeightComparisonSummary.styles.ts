@@ -29,7 +29,7 @@ export const styles = StyleSheet.create({
     borderRadius: 12,
     flex: 1,
     gap: 1,
-    height: 84,
+    minHeight: 84,
     overflow: 'hidden',
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -49,8 +49,7 @@ export const styles = StyleSheet.create({
   metrics: {
     flexDirection: 'row',
     gap: 8,
-    height: 84,
-    overflow: 'hidden',
+    minHeight: 84,
     width: '100%',
   },
   metricValue: {

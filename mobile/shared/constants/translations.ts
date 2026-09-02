@@ -129,7 +129,7 @@ export const translations = defineTranslations({
       sameDayDifference: "Today's Change",
       sameDayFormula: 'Tonight − This Morning',
       overnightChange: 'Overnight Change',
-      overnightFormula: 'This Morning − Last Night',
+      overnightFormula: 'Morning − Last Night',
       overnightNote:
         "Overnight change is the difference between last night's weight and this morning's weight. Use it as a reference for long-term patterns.",
       rhythmTitle: 'Daily Rhythm',
