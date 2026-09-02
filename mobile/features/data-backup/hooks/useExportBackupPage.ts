@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import type { AppLocale } from '@/shared/constants/translations';
+
 import {
   type BackupErrorCode,
   backupImageModule,
@@ -8,7 +10,7 @@ import {
 
 type ExportOperation = 'generating' | 'idle' | 'saving';
 
-export function useExportBackupPage() {
+export function useExportBackupPage(locale: AppLocale) {
   const [confirmation, setConfirmation] = useState('');
   const [errorCode, setErrorCode] = useState<BackupErrorCode | null>(null);
   const [generatedBackup, setGeneratedBackup] = useState<GeneratedBackupImage | null>(null);
@@ -49,7 +51,7 @@ export function useExportBackupPage() {
     setOperation('generating');
 
     try {
-      const nextBackup = await backupImageModule.generate(passphrase);
+      const nextBackup = await backupImageModule.generate(passphrase, locale);
 
       if (!isMountedRef.current) {
         backupImageModule.deleteTemporaryFile(nextBackup.fileUri);
@@ -73,7 +75,7 @@ export function useExportBackupPage() {
         setOperation('idle');
       }
     }
-  }, [canGenerate, passphrase]);
+  }, [canGenerate, locale, passphrase]);
 
   const saveBackup = useCallback(async () => {
     if (!generatedBackup || operationRef.current !== 'idle') {

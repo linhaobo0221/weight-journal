@@ -37,7 +37,7 @@ function getOperationErrorKey(errorCode: BackupErrorCode | null): TranslationKey
 export default function ExportBackupPage() {
   const router = useRouter();
   const { fonts, locale, t } = useAppTranslation();
-  const page = useExportBackupPage();
+  const page = useExportBackupPage(locale);
   const passphraseError = page.hasSubmitted
     ? page.passphraseValidation === 'empty'
       ? t('backupCommon.passphraseRequired')

@@ -288,7 +288,7 @@ export const translations = defineTranslations({
         "Local data remains until you delete an individual day's entries, uninstall the app, or clear its data through the operating system. Backup images saved elsewhere remain until you delete them there. Because the developer holds no server copy, the developer cannot retrieve or remotely delete this data for you.",
       privacyChangesTitle: 'Updates and contact',
       privacyChangesBody:
-        "If the app's features or data handling change, this policy will be updated with the app. For questions, use the developer support contact shown on this app's store page.",
+        "If the app's features or data handling change, this policy will be updated with the app. For questions, visit appdock.link/dailyWeight/support/.",
       termsScopeTitle: 'Acceptance and scope',
       termsScopeBody:
         'These terms apply to your use of Daily Weight. By using the app, you agree to them; if you do not agree, stop using the app. Mandatory law and any standard license terms of the marketplace where you obtained the app also apply.',
@@ -309,7 +309,7 @@ export const translations = defineTranslations({
         'To the extent permitted by applicable law, the app is provided as is. Continuous, error-free operation and prevention of all data loss are not guaranteed. The developer is not responsible beyond mandatory legal requirements for loss caused by device failure, operating-system actions, or failure to protect a passphrase or backup.',
       termsChangesTitle: 'Changes and contact',
       termsChangesBody:
-        "These terms may be revised when the app or applicable requirements change. The updated text and effective date will appear here. For questions, use the developer support contact shown on this app's store page.",
+        'These terms may be revised when the app or applicable requirements change. The updated text and effective date will appear here. For questions, visit appdock.link/dailyWeight/support/.',
     },
     backupCommon: {
       showPassphrase: 'Show passphrase',
@@ -672,7 +672,7 @@ export const translations = defineTranslations({
         '本机数据会保留到你删除相关日期的记录、卸载 App，或通过操作系统清除 App 数据。保存在相册、文件或其他位置的备份图片，需要你在相应位置自行删除。由于开发者没有服务器副本，无法替你找回或远程删除这些数据。',
       privacyChangesTitle: '政策更新与联系',
       privacyChangesBody:
-        '如果 App 功能或数据处理方式发生变化，我们会随 App 更新修订本政策。如有疑问，请使用本 App 商店产品页中显示的开发者支持联系方式与我们联系。',
+        '如果 App 功能或数据处理方式发生变化，我们会随 App 更新修订本政策。如有疑问，请访问 appdock.link/dailyWeight/support/。',
       termsScopeTitle: '接受与适用范围',
       termsScopeBody:
         '本条款适用于你对朝夕体重的使用。使用本 App 即表示你同意本条款；如果不同意，请停止使用。适用法律的强制规定，以及你下载本 App 的应用商店标准许可条款，也同时适用。',
@@ -693,7 +693,7 @@ export const translations = defineTranslations({
         '在适用法律允许的范围内，本 App 按现状提供，不保证始终连续、无错误运行，也不保证能够避免所有数据丢失。对于因设备故障、操作系统行为，或未妥善保管口令和备份造成的损失，开发者仅在法律强制规定的范围内承担责任。',
       termsChangesTitle: '条款变更与联系',
       termsChangesBody:
-        '当 App 功能或适用要求发生变化时，我们可能修订本条款；更新后的文本和生效日期会显示在这里。如有疑问，请使用本 App 商店产品页中显示的开发者支持联系方式与我们联系。',
+        '当 App 功能或适用要求发生变化时，我们可能修订本条款；更新后的文本和生效日期会显示在这里。如有疑问，请访问 appdock.link/dailyWeight/support/。',
     },
     backupCommon: {
       showPassphrase: '显示口令',
@@ -1053,7 +1053,7 @@ export const translations = defineTranslations({
         '端末内のデータは、該当日の記録を削除する、本アプリをアンインストールする、またはOSからアプリデータを消去するまで保存されます。写真やファイルなど別の場所に保存したバックアップ画像は、その場所で削除してください。開発者はサーバー上のコピーを保有していないため、データの復旧や遠隔削除はできません。',
       privacyChangesTitle: '改定とお問い合わせ',
       privacyChangesBody:
-        '本アプリの機能またはデータの取扱いが変わる場合、本ポリシーもアプリの更新に合わせて改定します。ご質問は、本アプリのストア製品ページに表示される開発者サポートの連絡先からお問い合わせください。',
+        '本アプリの機能またはデータの取扱いが変わる場合、本ポリシーもアプリの更新に合わせて改定します。ご質問は、appdock.link/dailyWeight/support/ をご覧ください。',
       termsScopeTitle: '同意と適用範囲',
       termsScopeBody:
         '本規約は「朝晩体重」の利用に適用されます。本アプリを利用することで本規約に同意したものとみなされます。同意できない場合は利用を中止してください。適用法の強行規定および本アプリを入手したストアの標準ライセンス条項も適用されます。',
@@ -1074,7 +1074,7 @@ export const translations = defineTranslations({
         '適用法で認められる範囲において、本アプリは現状有姿で提供されます。常に中断や不具合なく動作すること、またはすべてのデータ消失を防止できることを保証しません。端末の故障、OSの動作、パスフレーズやバックアップの管理不備による損失について、開発者は法令で義務付けられる範囲を超える責任を負いません。',
       termsChangesTitle: '規約の変更とお問い合わせ',
       termsChangesBody:
-        '本アプリまたは適用される要件の変更に合わせて、本規約を改定する場合があります。改定後の本文と施行日はここに表示します。ご質問は、本アプリのストア製品ページに表示される開発者サポートの連絡先からお問い合わせください。',
+        '本アプリまたは適用される要件の変更に合わせて、本規約を改定する場合があります。改定後の本文と施行日はここに表示します。ご質問は、appdock.link/dailyWeight/support/ をご覧ください。',
     },
     backupCommon: {
       showPassphrase: 'パスフレーズを表示',

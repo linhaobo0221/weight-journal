@@ -4,6 +4,7 @@ import type { AppLocale } from '@/shared/constants/translations';
 import {
   deleteTemporaryBackupFile,
   loadAppIconPngBytes,
+  loadBackupCarrierOverlayPngBytes,
   readBackupImageFile,
   saveBackupImageToPhotoLibrary,
   selectBackupImage,
@@ -50,18 +51,22 @@ function assertValidPassphrase(passphrase: string): string {
   return normalizeBackupPassphrase(passphrase);
 }
 
-async function generate(passphrase: string): Promise<GeneratedBackupImage> {
+async function generate(passphrase: string, locale: AppLocale): Promise<GeneratedBackupImage> {
   const normalizedPassphrase = assertValidPassphrase(passphrase);
   const exportedAt = new Date();
   const snapshot = await appDataRepository.loadBackupSnapshot();
-  const iconPngBytes = await loadAppIconPngBytes();
+  let iconPngBytes: Uint8Array | null = null;
+  let textOverlayPngBytes: Uint8Array | null = null;
   let pngBytes: Uint8Array | null = null;
 
   try {
+    iconPngBytes = await loadAppIconPngBytes();
+    textOverlayPngBytes = await loadBackupCarrierOverlayPngBytes(locale);
     const encodedImage = await encryptedBackupImageModule.encrypt(
       snapshot,
       normalizedPassphrase,
       iconPngBytes,
+      textOverlayPngBytes,
       exportedAt,
     );
     pngBytes = encodedImage.pngBytes;
@@ -75,7 +80,8 @@ async function generate(passphrase: string): Promise<GeneratedBackupImage> {
 
     throw new BackupError('generation-failed', { cause: error });
   } finally {
-    iconPngBytes.fill(0);
+    iconPngBytes?.fill(0);
+    textOverlayPngBytes?.fill(0);
     pngBytes?.fill(0);
   }
 }

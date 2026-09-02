@@ -145,6 +145,38 @@ function getSourcePixel(
   throw new BackupError('generation-failed');
 }
 
+type RenderablePng = {
+  channels: number;
+  data: Uint8Array;
+  height: number;
+  width: number;
+};
+
+function decodeRenderablePng(pngBytes: Uint8Array): RenderablePng {
+  let image: ReturnType<typeof decodePng>;
+
+  try {
+    image = decodePng(pngBytes, { checkCrc: true });
+  } catch (error: unknown) {
+    throw new BackupError('generation-failed', { cause: error });
+  }
+
+  if (
+    image.depth !== 8 ||
+    (image.channels !== 3 && image.channels !== 4) ||
+    !(image.data instanceof Uint8Array || image.data instanceof Uint8ClampedArray)
+  ) {
+    throw new BackupError('generation-failed');
+  }
+
+  return {
+    channels: image.channels,
+    data: new Uint8Array(image.data.buffer, image.data.byteOffset, image.data.byteLength),
+    height: image.height,
+    width: image.width,
+  };
+}
+
 function drawImage(
   pixels: Uint8Array,
   iconPngBytes: Uint8Array,
@@ -152,23 +184,7 @@ function drawImage(
   destinationY: number,
   destinationSize: number,
 ): void {
-  let icon: ReturnType<typeof decodePng>;
-
-  try {
-    icon = decodePng(iconPngBytes, { checkCrc: true });
-  } catch (error: unknown) {
-    throw new BackupError('generation-failed', { cause: error });
-  }
-
-  if (
-    icon.depth !== 8 ||
-    (icon.channels !== 3 && icon.channels !== 4) ||
-    !(icon.data instanceof Uint8Array || icon.data instanceof Uint8ClampedArray)
-  ) {
-    throw new BackupError('generation-failed');
-  }
-
-  const iconPixels = new Uint8Array(icon.data);
+  const icon = decodeRenderablePng(iconPngBytes);
 
   for (let y = 0; y < destinationSize; y += 1) {
     const sourceY = Math.min(icon.height - 1, Math.floor((y / destinationSize) * icon.height));
@@ -176,7 +192,7 @@ function drawImage(
     for (let x = 0; x < destinationSize; x += 1) {
       const sourceX = Math.min(icon.width - 1, Math.floor((x / destinationSize) * icon.width));
       const [red, green, blue, alpha] = getSourcePixel(
-        iconPixels,
+        icon.data,
         icon.channels,
         icon.width,
         sourceX,
@@ -191,6 +207,44 @@ function drawImage(
         alpha,
       );
     }
+  }
+}
+
+function drawTextOverlay(pixels: Uint8Array, overlayPngBytes: Uint8Array): void {
+  const overlay = decodeRenderablePng(overlayPngBytes);
+
+  if (
+    overlay.channels !== CHANNELS ||
+    overlay.width !== BACKUP_CARRIER_WIDTH ||
+    overlay.height !== BACKUP_CARRIER_HEIGHT
+  ) {
+    throw new BackupError('generation-failed');
+  }
+
+  for (let offset = 0; offset < overlay.data.length; offset += CHANNELS) {
+    const alpha = overlay.data[offset + 3];
+
+    if (alpha === 0) {
+      continue;
+    }
+
+    if (alpha === 255) {
+      pixels[offset] = overlay.data[offset];
+      pixels[offset + 1] = overlay.data[offset + 1];
+      pixels[offset + 2] = overlay.data[offset + 2];
+      continue;
+    }
+
+    const sourceAlpha = alpha / 255;
+    pixels[offset] = Math.round(
+      overlay.data[offset] * sourceAlpha + pixels[offset] * (1 - sourceAlpha),
+    );
+    pixels[offset + 1] = Math.round(
+      overlay.data[offset + 1] * sourceAlpha + pixels[offset + 1] * (1 - sourceAlpha),
+    );
+    pixels[offset + 2] = Math.round(
+      overlay.data[offset + 2] * sourceAlpha + pixels[offset + 2] * (1 - sourceAlpha),
+    );
   }
 }
 
@@ -310,18 +364,20 @@ function hasExpectedCarrierHeader(pngBytes: Uint8Array): boolean {
   );
 }
 
-export function createCarrierPixels(iconPngBytes: Uint8Array, exportedAt: Date): Uint8Array {
+export function createCarrierPixels(
+  iconPngBytes: Uint8Array,
+  textOverlayPngBytes: Uint8Array,
+  exportedAt: Date,
+): Uint8Array {
   const pixels = new Uint8Array(BACKUP_CARRIER_WIDTH * BACKUP_CARRIER_HEIGHT * CHANNELS);
   fill(pixels, COLORS.background);
 
   fillRoundedRectangle(pixels, 72, 72, 880, 700, 48, COLORS.brandSubtle);
   drawImage(pixels, iconPngBytes, 384, 145, 256);
-  drawText(pixels, 'DAILY WEIGHT', BACKUP_CARRIER_WIDTH / 2, 462, 8, COLORS.brand);
-  drawText(pixels, 'BACKUP', BACKUP_CARRIER_WIDTH / 2, 565, 6, COLORS.text);
 
   fillRoundedRectangle(pixels, 72, 840, 880, 405, 42, COLORS.surface);
   fillRoundedRectangle(pixels, 154, 910, 716, 8, 4, COLORS.action);
-  drawText(pixels, 'KEEP ORIGINAL PNG', BACKUP_CARRIER_WIDTH / 2, 982, 5, COLORS.text);
+  drawTextOverlay(pixels, textOverlayPngBytes);
   drawText(
     pixels,
     formatCarrierDate(exportedAt),
@@ -330,7 +386,6 @@ export function createCarrierPixels(iconPngBytes: Uint8Array, exportedAt: Date):
     4,
     COLORS.textSecondary,
   );
-  drawText(pixels, 'DO NOT EDIT', BACKUP_CARRIER_WIDTH / 2, 1162, 4, COLORS.brand);
 
   return pixels;
 }

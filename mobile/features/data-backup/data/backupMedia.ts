@@ -4,10 +4,18 @@ import * as ImagePicker from 'expo-image-picker';
 import { Asset as MediaAsset, requestPermissionsAsync } from 'expo-media-library';
 import { Platform } from 'react-native';
 
+import { APP_LOCALES, type AppLocale } from '@/shared/constants/translations';
+
 import { BackupError, type SelectedBackupImage } from './backupTypes';
 
 const MAX_BACKUP_IMAGE_BYTES = 20 * 1024 * 1024;
 const APP_ICON_MODULE = require('../../../assets/images/icon.png') as number;
+const BACKUP_CARRIER_OVERLAY_MODULES: Readonly<Record<AppLocale, number>> = {
+  [APP_LOCALES.ENGLISH]: require('../../../assets/images/backup-carrier-overlay-en.png') as number,
+  [APP_LOCALES.CHINESE]:
+    require('../../../assets/images/backup-carrier-overlay-zh-cn.png') as number,
+  [APP_LOCALES.JAPANESE]: require('../../../assets/images/backup-carrier-overlay-ja.png') as number,
+};
 
 function assertNativePlatform(): void {
   if (Platform.OS !== 'android' && Platform.OS !== 'ios') {
@@ -23,11 +31,11 @@ function createFile(uri: string): File {
   }
 }
 
-export async function loadAppIconPngBytes(): Promise<Uint8Array> {
+async function loadBundledPngBytes(assetModule: number): Promise<Uint8Array> {
   assertNativePlatform();
 
   try {
-    const [asset] = await BundledAsset.loadAsync(APP_ICON_MODULE);
+    const [asset] = await BundledAsset.loadAsync(assetModule);
     const uri = asset.localUri ?? asset.uri;
     const bytes = await createFile(uri).bytes();
 
@@ -44,6 +52,14 @@ export async function loadAppIconPngBytes(): Promise<Uint8Array> {
 
     throw new BackupError('generation-failed', { cause: error });
   }
+}
+
+export function loadAppIconPngBytes(): Promise<Uint8Array> {
+  return loadBundledPngBytes(APP_ICON_MODULE);
+}
+
+export function loadBackupCarrierOverlayPngBytes(locale: AppLocale): Promise<Uint8Array> {
+  return loadBundledPngBytes(BACKUP_CARRIER_OVERLAY_MODULES[locale]);
 }
 
 export function writeBackupImageFile(pngBytes: Uint8Array, fileName: string): string {

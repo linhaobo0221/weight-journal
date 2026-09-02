@@ -14,6 +14,8 @@ const KDF_SALTED_SHA256 = 2;
 const AES_GCM_NONCE_BYTES = 12;
 const RGBA_CHANNELS = 4;
 const EMBEDDED_CHANNELS_PER_PIXEL = 3;
+const CARRIER_WIDTH = 1024;
+const CARRIER_HEIGHT = 1365;
 
 const snapshot: AppBackupSnapshot = {
   settings: {
@@ -50,6 +52,20 @@ function createIconPng(): Uint8Array {
     depth: 8,
     height: 2,
     width: 2,
+  });
+}
+
+function createTextOverlayPng(): Uint8Array {
+  const data = new Uint8Array(CARRIER_WIDTH * CARRIER_HEIGHT * RGBA_CHANNELS);
+  const markerOffset = (448 * CARRIER_WIDTH + CARRIER_WIDTH / 2) * RGBA_CHANNELS;
+  data.set([95, 125, 111, 255], markerOffset);
+
+  return encode({
+    channels: RGBA_CHANNELS,
+    data,
+    depth: 8,
+    height: CARRIER_HEIGHT,
+    width: CARRIER_WIDTH,
   });
 }
 
@@ -128,6 +144,7 @@ describe.sequential('encryptedBackupImageModule', () => {
       snapshot,
       PASSPHRASE,
       createIconPng(),
+      createTextOverlayPng(),
       EXPORTED_AT,
     );
     encryptedPng = encoded.pngBytes;
@@ -142,6 +159,18 @@ describe.sequential('encryptedBackupImageModule', () => {
     expect(readEmbeddedByte(encryptedPng, LENGTH_PREFIX_BYTES + ENVELOPE_KDF_OFFSET)).toBe(
       KDF_SALTED_SHA256,
     );
+  });
+
+  it('rejects a text overlay that does not match the fixed carrier dimensions', async () => {
+    await expect(
+      encryptedBackupImageModule.encrypt(
+        snapshot,
+        PASSPHRASE,
+        createIconPng(),
+        createIconPng(),
+        EXPORTED_AT,
+      ),
+    ).rejects.toMatchObject({ code: 'generation-failed' });
   });
 
   it('encrypts and decrypts a complete logical snapshot', async () => {

@@ -44,15 +44,18 @@ async function encrypt(
   snapshot: AppBackupSnapshot,
   passphrase: string,
   iconPngBytes: Uint8Array,
+  textOverlayPngBytes: Uint8Array,
   exportedAt = new Date(),
 ): Promise<EncodedBackupImage> {
   const placeholderDocument = createBackupDocument(snapshot, exportedAt, EMPTY_CARRIER_DIGEST);
-  const encryptionContext = await createBackupEncryptionContext(placeholderDocument.length);
-  const carrierPixels = createCarrierPixels(iconPngBytes, exportedAt);
+  let encryptionContext: Awaited<ReturnType<typeof createBackupEncryptionContext>> | null = null;
+  let carrierPixels: Uint8Array | null = null;
   let documentBytes: Uint8Array | null = null;
   let envelope: Uint8Array | null = null;
 
   try {
+    encryptionContext = await createBackupEncryptionContext(placeholderDocument.length);
+    carrierPixels = createCarrierPixels(iconPngBytes, textOverlayPngBytes, exportedAt);
     const carrierDigest = await getCarrierDigest(carrierPixels, encryptionContext.envelopeLength);
     documentBytes = createBackupDocument(snapshot, exportedAt, carrierDigest);
 
@@ -71,8 +74,8 @@ async function encrypt(
     placeholderDocument.fill(0);
     documentBytes?.fill(0);
     envelope?.fill(0);
-    carrierPixels.fill(0);
-    encryptionContext.header.fill(0);
+    carrierPixels?.fill(0);
+    encryptionContext?.header.fill(0);
   }
 }
 
