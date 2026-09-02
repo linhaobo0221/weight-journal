@@ -5,8 +5,20 @@ import { APP_LOCALES } from '@/shared/constants/translations';
 import {
   formatHistoryDetailTitle,
   formatHistoryListDate,
+  getCalendarMonthDateKeysAscending,
   getHistoryWeekdayLabels,
 } from './historyDates';
+
+describe('history month list order', () => {
+  it('returns every calendar day from the first through the end of the month', () => {
+    const dateKeys = getCalendarMonthDateKeysAscending({ month: 2, year: 2024 });
+
+    expect(dateKeys).toHaveLength(29);
+    expect(dateKeys[0]).toBe('2024-02-01');
+    expect(dateKeys[1]).toBe('2024-02-02');
+    expect(dateKeys[dateKeys.length - 1]).toBe('2024-02-29');
+  });
+});
 
 describe('English history date formatting', () => {
   it('uses English date, weekday, and detail-title formats', () => {

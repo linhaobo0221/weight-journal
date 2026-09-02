@@ -53,6 +53,7 @@
     "build:ios:preview": "npx --yes eas-cli@23.0.0 build --platform ios --profile preview",
     "build:ios:production": "npx --yes eas-cli@23.0.0 build --platform ios --profile production",
     "submit:ios:production": "npx --yes eas-cli@23.0.0 submit --platform ios --profile production --latest",
+    "metadata:ios:production": "npx --yes eas-cli@23.0.0 metadata:lint --profile production && npx --yes eas-cli@23.0.0 metadata:push --profile production",
     "lint": "biome lint .",
     "lint:fix": "biome lint --write .",
     "format": "biome format --write .",

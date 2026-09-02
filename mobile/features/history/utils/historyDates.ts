@@ -75,11 +75,11 @@ export function getDaysInCalendarMonth({ month, year }: CalendarMonth): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
-export function getCalendarMonthDateKeysDescending(month: CalendarMonth): readonly string[] {
+export function getCalendarMonthDateKeysAscending(month: CalendarMonth): readonly string[] {
   const dayCount = getDaysInCalendarMonth(month);
 
   return Array.from({ length: dayCount }, (_, index) =>
-    createHistoryDateKey({ day: dayCount - index, month: month.month, year: month.year }),
+    createHistoryDateKey({ day: index + 1, month: month.month, year: month.year }),
   );
 }
 

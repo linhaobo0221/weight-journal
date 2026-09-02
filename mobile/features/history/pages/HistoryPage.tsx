@@ -14,7 +14,7 @@ import {
   type CalendarMonth,
   createHistoryDateKey,
   formatHistoryMonth,
-  getCalendarMonthDateKeysDescending,
+  getCalendarMonthDateKeysAscending,
   getHistoryDateParts,
   isDateKeyInCalendarMonth,
   shiftCalendarMonth,
@@ -104,7 +104,7 @@ export default function HistoryPage() {
   const monthListItems = useMemo(() => {
     const recordByDate = new Map(visibleRecords.map((record) => [record.dateKey, record]));
 
-    return getCalendarMonthDateKeysDescending(visibleMonth).map((dateKey) => ({
+    return getCalendarMonthDateKeysAscending(visibleMonth).map((dateKey) => ({
       dateKey,
       record: recordByDate.get(dateKey) ?? null,
     }));
