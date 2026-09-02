@@ -92,6 +92,23 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
   },
+  legalLink: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    justifyContent: 'center',
+    marginTop: 4,
+    minHeight: 44,
+    paddingHorizontal: 12,
+  },
+  legalLinkLabel: {
+    color: colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 20,
+    textDecorationLine: 'underline',
+  },
+  legalLinkPressed: {
+    opacity: 0.6,
+  },
   safeArea: {
     backgroundColor: colors.background,
     flex: 1,

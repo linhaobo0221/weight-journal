@@ -1,7 +1,8 @@
 {
   "cli": {
     "version": ">= 23.0.0",
-    "appVersionSource": "remote"
+    "appVersionSource": "remote",
+    "promptToConfigurePushNotifications": false
   },
   "build": {
     "preview": {
@@ -17,6 +18,14 @@
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleTeamId": "L67DUDBM45",
+        "bundleIdentifier": "com.weight.journal"
       }
     }
   }

@@ -10,7 +10,7 @@
 - 依赖包名：`@linhaobo0221/react-native-code-rules`
 - 安装来源：`https://github.com/LinHaobo0221/react-native-code-rules/archive/refs/tags/v0.1.0.tar.gz`
 - 规约语言：`zh-CN`
-- Expo：`57.0.18`
+- Expo：`57.0.19`
 - React Native：`0.86.3`
 - React：`19.2.3`
 
@@ -197,7 +197,7 @@
 
 - 状态：已由产品方明确批准并进入实施。
 - 事实：产品方确认 iOS Bundle ID 与 Android package 相同，均为 `com.weight.journal`，并要求参考 QALINK 的 EAS 流程发布到 TestFlight。正式 Splash 只允许显示 App 图标，不显示英文、中文或日文名称。
-- 构建与提交：产品方提供并确认朝夕体重 / 朝晩体重自有 EAS project ID `131b06f2-dc27-4a38-af74-93d7a93596d6`；EAS 校验其远端 slug 为 `weightjournal`，由 `app.json` 显式对齐并关联，不复用 QALINK 的 project ID。沿用同一 `preview` / `production` profile；iOS preview 是 internal distribution，只能安装到已登记 UDID 的设备，不属于 TestFlight。iOS production 使用 store distribution 并由 remote version source 自动递增 `buildNumber`；仓库根目录先执行 `npm run build:ios:production`，再执行 `npm run submit:ios:production` 选择 production build 上传 App Store Connect。submit profile 使用与 QALINK 相同的 `companyName=JCHunter K.K`，未知的 `ascAppId`、Apple Team ID 与 API key 不得复制或伪造，首次交互流程由 EAS 建立。
+- 构建与提交：朝夕体重 / 朝晩体重当前自有 EAS project ID 为 `2ed5c943-3d52-4dd4-b7a8-f8a84a34f3f5`；EAS 校验其远端 slug 为 `weightjournal`，由 `app.json` 显式对齐并关联，不复用 QALINK 的 project ID。沿用同一 `preview` / `production` profile；iOS preview 是 internal distribution，只能安装到已登记 UDID 的设备，不属于 TestFlight。iOS production 使用 store distribution 并由 remote version source 自动递增 `buildNumber`；仓库根目录先执行 `npm run build:ios:production`，再执行 `npm run submit:ios:production` 自动选择最新的可提交 iOS build 上传 App Store Connect。虽然 Expo 登录账户可以与 QALINK 相同，Weight Journal 的 submit profile 必须固定个人 Apple Team `L67DUDBM45` 与 Bundle ID `com.weight.journal`，不得选择或复用 QALINK 的公司 Apple Team、证书、App Store Connect App 或 API Key。当前未知的 `ascAppId` 与 API Key 不得复制或伪造，首次交互流程由 EAS 建立。
 - Splash 边界：`expo-splash-screen` 继续在 `#FAFAF7` 背景中使用 `splash-icon.png` 的 96 pt 无文字品牌图标；同一无文字 `BrandMark` 只用于 Root 全屏 React 首查占位，一级 Tab 首查严禁显示。`app.json.name=Daily Weight` 承担英语及其他系统语言的 App 显示名，不得在启动画面中渲染。Expo Go 与 development build 无法完整复现 standalone Splash，正式验收必须使用 preview 或 production build。
 - 加密合规：本 App 的 AES-256-GCM 备份在 iOS 端通过 Expo Crypto 调用系统 CryptoKit / CommonCrypto，不包含自研或私有 cipher；因此配置 `usesNonExemptEncryption=false`，表示当前实现只使用可豁免的系统标准加密。若 cipher、密码学依赖或备份实现改变，必须重新评估 Apple export compliance，不得沿用该声明。仓库不保存 Apple 登录密码、App Store Connect API private key、distribution certificate 或 provisioning profile。
 
@@ -215,7 +215,7 @@
 - 状态：已由产品方明确批准并进入实施。
 - 事实：原先只有简体中文与日语 UI，任何非日语系统语言都会回退中文，英文默认原生名 `AM/PM Weight` 也过于生硬。产品方确认英文名改为 `Daily Weight`，并要求中文系统使用简体中文、日语系统使用日语，除此之外全部使用英语。
 - 当前决定：`APP_LOCALES` 固定为 `en | zh-CN | ja`，`DEFAULT_APP_LOCALE=en`；locale 路由按基础 language code 识别所有中文与日语区域变体，英语、未知、空值和其他语言都返回英语。英语字典必须与中日文字典保持完整 key 同构，英语全文使用已加载的 `Inter`；日期、历史标题、星期标签、趋势周期、备份摘要和本地通知不得混入中文格式或文案。
-- 原生与 EAS 边界：`app.json.name=Daily Weight`，中文与日文原生名继续由 Expo `locales` 覆盖；`slug=weightjournal`、`scheme=weightjournal` 继续彼此一致，并保持远端 EAS project ID `131b06f2-dc27-4a38-af74-93d7a93596d6` 的既有 slug 关联。Bundle Identifier 与 Android package 继续为 `com.weight.journal`，不得因显示名变化而修改。名称和 supported locales 变更必须通过新的原生 build 验收，Expo Go 只能验证 JavaScript 界面语言。
+- 原生与 EAS 边界：`app.json.name=Daily Weight`，中文与日文原生名继续由 Expo `locales` 覆盖；`slug=weightjournal`、`scheme=weightjournal` 继续彼此一致，并保持远端 EAS project ID `2ed5c943-3d52-4dd4-b7a8-f8a84a34f3f5` 的既有 slug 关联。Bundle Identifier 与 Android package 继续为 `com.weight.journal`，不得因显示名变化而修改。名称和 supported locales 变更必须通过新的原生 build 验收，Expo Go 只能验证 JavaScript 界面语言。
 - Figma 边界：英语暂时没有独立 Figma 节点；产品方批准复用现有中日文页面结构、Token、组件与动效，不要求本次同步回写 Figma。英文长文案必须自然换行，并在 iOS / Android 上检查主要操作不被截断或挤出可视区域。
 
 ### V-026：新记录日必须同时重置 Today 数据与全局返回基点

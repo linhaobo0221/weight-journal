@@ -8,7 +8,7 @@
 - App 名称：简体中文「朝夕体重」、日语「朝晩体重」、英语及其他语言回退 `Daily Weight`
 - mobile workspace 路径：`mobile/`
 - package 名称：`weight-journal-mobile`
-- Expo SDK：`57.0.18`
+- Expo SDK：`57.0.19`
 - React Native：`0.86.3`
 - React：`19.2.3`
 - package manager：npm `11.11.0` workspaces；当前 workspace 为 `mobile`，未来 Backend 建立后再加入
@@ -81,7 +81,7 @@
 
 - motion token 事实源：未确定
 - navigation transition：遵守平台默认，最终以 Figma prototype 为准
-- Modal / Sheet：未确定
+- Modal / Sheet：数据与隐私页的法律文本使用 `LegalDocumentsModal.tsx` 从底部进入；系统 Reduce Motion 开启时不播放位移动画，可通过关闭按钮、背景点击和 Android 系统返回关闭。其他 Modal / Sheet 仍未确定
 - press feedback：必须存在，具体形式未确定
 - loading / skeleton：冷启动 route 判定由原生 Splash 覆盖；Root 全屏页面首查使用 `AppDataLoadingView` 的数据中性品牌占位，Tab 页面首查只使用无 BrandMark 的同背景中性壳层。运行中刷新保留旧的完整快照直到新快照原子就绪；记录日变化时若旧快照不属于新 `dateKey`，继续显示相应中性占位，不显示逐条恢复或错误页面状态
 - A09 与 A12 的分段内容切换统一由 `mobile/shared/hooks/useHorizontalContentSwitch.ts` 承载，不得在页面散落动画参数。点击切换时旧内容以 150ms cubic-in 向目标方向滑出，新内容从反方向以 220ms cubic-out 滑入；横向手势时内容按位移的 0.24 倍跟手，未达到阈值使用 `stiffness 220 / damping 22 / mass 0.9` 的 spring 回到原位，完成后复用同一滑出 / 滑入。分段控件本身固定，不参与内容位移；A12 通过 `mobile/features/history/hooks/useHistoryViewSwipe.ts` 只配置日历 / 列表状态与行按压抑制，A09 只配置周 / 月状态，两者不得复制手势识别、阈值或动画实现。连续 transform 使用 React Native Animated native driver，并设置为 non-interaction，禁止逐帧 React state 更新
@@ -100,7 +100,7 @@
 - 已有 Tabs：`mobile/app/(tabs)/_layout.tsx` 是唯一 Bottom Tabs 所有者，视觉组件为 `mobile/shared/ui/AppTabBar.tsx`；页面不得重复绘制 Tab Bar。按压后先提交非 interaction 的 native-driver 动画再切换路由；单一选中背景在 Tab 间平移，只有起点与终点的双层 SVG / 文本交叉淡入淡出，固定布局避免字体尺寸切换引发布局跳动；系统 Reduce Motion 开启时直接切换终态
 - 已有 Tab 页面壳层：`mobile/shared/ui/AppTabScene.tsx` 统一负责一级页面背景与顶部/横向 safe area，底部 safe area 由 `AppTabBar` 负责
 - 已有 Image / Avatar：无
-- 已有 Modal / Sheet：无
+- 已有 Modal / Sheet：`mobile/features/history/ui/HistoryDeleteDialog.tsx` 承载 A15 浅色删除确认 / 错误弹层；`mobile/features/data-backup/ui/LegalDocumentsModal.tsx` 承载数据与隐私页的隐私政策 / 使用条款底部弹层
 - 已有 keyboard-aware 组件：Root 统一使用 `react-native-keyboard-controller` 的 `KeyboardProvider(preload=false)`；表单滚动复用 `mobile/shared/ui/KeyboardAwareFormScrollView.tsx`，固定底部操作区复用 `mobile/shared/ui/KeyboardStickyFooter.tsx`，dismiss mode 与 offset 只在 `mobile/shared/utils/keyboard.ts` 维护。使用粘性 footer 的页面 `SafeAreaView` 不包含 bottom edge，由 footer 在键盘关闭时补足 bottom inset、打开时同步移除，保证操作区背景贴住键盘。业务页面不得再叠加 Core `KeyboardAvoidingView`、keyboard listener、固定大 spacer 或页面专属键盘高度
 - 已有 loading / empty / error 组件：`mobile/shared/ui/AppDataLoadingView.tsx` 是数据库首查的共通中性占位；`screen` variant 保留 BrandMark，`tab` variant 禁止 BrandMark。错误继续向上抛给路由错误边界，不得吞错后伪造空数据
 - 已有共通数字键盘：`mobile/shared/ui/NumericKeypad.tsx`，由目标体重、A03 晨重与 A05 晚重共用；按键使用 native driver 的缩放 / 透明度反馈，Android 额外使用系统 Ripple，Reduce Motion 下即时切换按压态；删除键使用 Figma 精确导出的 `mobile/assets/icons/backspace.svg`，不依赖平台字体字形；单小数位输入逻辑由 `mobile/shared/hooks/useSingleDecimalInput.ts` 统一维护
@@ -110,11 +110,11 @@
 - A04 与逆序半完成态：`mobile/features/today/ui/TodayPartialCompletedOverview.tsx` 负责组合已完成时段摘要、可编辑记录卡和另一时段任务区；正式晨重优先状态必须保持 A04 视觉，只有晚重时只互换晨晚语义内容。它复用共通日进度与 Bottom Tab Bar，不创建第二份导航或业务事实源
 - A06 今日完成态：`mobile/features/today/ui/TodayCompletedOverview.tsx` 负责页面组合；`WeightComparisonSummary.tsx`、`CompletedWeightLog.tsx`、`DailyRhythmCard.tsx` 分别对应对比摘要、紧凑记录与获批的晨晚节律卡。两条紧凑记录必须保持 6 × 6 时段语义圆点，同时使用白色可编辑表面、品牌色“编辑 / 編集”与尾部箭头明确可操作；整行均为至少 44 pt 的按钮并提供双平台按压反馈，分别进入 A03 / A05 编辑当前记录。节律卡是非点击内容，固定显示昨晚 / 今晨 / 今晚三个真实值和单条折线；缺少昨晚时保留空槽，只连接今晨与今晚。A06 继续复用共通日进度与 Bottom Tab Bar，不创建 A06 route，也不复制导航栏
 - A09 趋势：`mobile/features/trends/pages/TrendsPage.tsx` 只负责组合标题、目标展示、周期控件、折线图、三项指标与趋势洞察；`TrendPeriodControl.tsx`、`TrendChartCard.tsx`、`TrendStatsRow.tsx`、`TrendInsightCard.tsx` 分别对应正式 Figma 子结构。周与月必须复用完全相同的组件树、尺寸、颜色、图例、指标卡和洞察卡，只切换周期 ViewModel；不得恢复“年”入口、年度趋势、去年同期折线或同比表格。页面必须继续使用共通 `AppTabScene` 与唯一 `AppTabBar`
-- A11 设置：`mobile/features/settings/pages/SettingsPage.tsx` 负责设置首页；页面继续使用共通 `AppTabScene` 与唯一 `AppTabBar`。目标体重卡必须通过 `useSettingsSnapshotQuery.ts` 从统一 Repository 原子读取设置、首次体重与最近体重，并与 A02 共用 `mobile/shared/utils/calculateGoalWeightProgress.ts`；不得显示 `61.8 kg`、`39%` 或固定宽度进度条。设置或体重写入成功后的失效事件均使 A11 自行重查；目标卡 push A08。晨间与晚间提醒行分别由 `ReminderSettingRow.tsx` 组合“整块时间入口”和独立 `AppSwitch`：点击文字 / 时间区域分别 push `/morning-reminder-time` 与 `/evening-reminder-time`，点击开关通过 `reminderService` 同步系统本地通知与 SQLite 偏好，操作未完成时禁用该开关，关闭不得清除原时间。两个时间页继续由同一 `ReminderTimePage.tsx`、`useReminderTimePage.ts` 和 `TimeWheelPicker.tsx` 组合 A11-1 / A11-2；停稳后显示选中时间，保存时通过同一服务更新已启用排程与 SQLite 后再原生返回；关闭状态保存时间只更新偏好、不申请权限。体重单位行 push `/weight-unit`，由 `WeightUnitPage.tsx` 与 `WeightUnitOptionCard.tsx` 复用正式 A11-3 视觉；选择后同样先保存再返回。不得使用 Context 转发设置、Repository 或通知方法。数据与隐私行 push `/data-privacy`；该页只提供已批准的加密 PNG 创建与恢复入口，整库删除仍不得伪造行为
+- A11 设置：`mobile/features/settings/pages/SettingsPage.tsx` 负责设置首页；页面继续使用共通 `AppTabScene` 与唯一 `AppTabBar`。目标体重卡必须通过 `useSettingsSnapshotQuery.ts` 从统一 Repository 原子读取设置、首次体重与最近体重，并与 A02 共用 `mobile/shared/utils/calculateGoalWeightProgress.ts`；不得显示 `61.8 kg`、`39%` 或固定宽度进度条。设置或体重写入成功后的失效事件均使 A11 自行重查；目标卡 push A08。晨间与晚间提醒行分别由 `ReminderSettingRow.tsx` 组合“整块时间入口”和独立 `AppSwitch`：点击文字 / 时间区域分别 push `/morning-reminder-time` 与 `/evening-reminder-time`，点击开关通过 `reminderService` 同步系统本地通知与 SQLite 偏好，操作未完成时禁用该开关，关闭不得清除原时间。两个时间页继续由同一 `ReminderTimePage.tsx`、`useReminderTimePage.ts` 和 `TimeWheelPicker.tsx` 组合 A11-1 / A11-2；停稳后显示选中时间，保存时通过同一服务更新已启用排程与 SQLite 后再原生返回；关闭状态保存时间只更新偏好、不申请权限。体重单位行 push `/weight-unit`，由 `WeightUnitPage.tsx` 与 `WeightUnitOptionCard.tsx` 复用正式 A11-3 视觉；选择后同样先保存再返回。不得使用 Context 转发设置、Repository 或通知方法。数据与隐私行 push `/data-privacy`；该页提供已批准的加密 PNG 创建 / 恢复入口和 App 内法律文本入口，整库删除仍不得伪造行为
 - A01 首次引导：目标体重、晨间提醒时间、晚间提醒时间与体重单位均为可进入的独立设置入口；提醒行必须把大面积时间入口与独立 `AppSwitch` 分开，避免进入设置时误切开关。时间页与单位页必须复用 A11 的既有 route、页面和 Repository 接口，原生 back 后回到同一个 A01 实例并由设置查询显示最新值；不得复制 A11-1 / A11-2 / A11-3 页面。A01 的提醒开关保持本地暂存，调整开关或进入时间页时不得提前申请通知权限；只有点击“开始记录”且至少一个开关开启时，才由 `reminderService` 一次完成授权、排程与首次引导提交
 - A12 历史：`mobile/features/history/pages/HistoryPage.tsx` 是唯一历史 Tab 页面，默认进入设备当前月份的日历视图，可在日历与月列表之间切换；不得恢复 A13 周列表或在列表中加入周/月切换。`HistoryCalendar.tsx` 使用同趋势语义色的 SVG 圆点表达晨重、晚重与双记录；日期的 36 × 36 内容框必须同时包含 18 pt 日期文字与 4 pt 记录点，二者固定 2 pt 间距，选中边框不得只包住数字或把记录点推到框外。选中日期下方只显示当天数据。`HistoryRecordRow.tsx` 统一承载选中日记录卡和月列表行；有记录的卡片或行使用 SVG 引导箭头并进入 A15，无记录行显示破折号且在空详情设计获批前不得伪造箭头或可操作状态。月列表固定使用 `FlatList`，页面继续复用 `AppTabScene` 与唯一 `AppTabBar`
 - A15 单日详情：`mobile/features/history/pages/HistoryDayDetailPage.tsx` 组合共通 `WeightComparisonSummary.tsx`、`WeightPeriodBadge.tsx` 与历史记录卡；底部必须始终并列显示晨重与晚重两个操作入口，不得因某个时段缺失而隐藏。已有记录显示“编辑”并保留原记录时间，缺失记录显示“记录”并按新记录使用设备当前时间；两者分别 push 对应历史录入 route、复用 A03 / A05 输入页，保存后写入当前所选日期并原生 back 到同一个 A15。晨晚体重数值统一使用 `colors.textPrimary`，时段只由各自徽章与标题表达，不得把品牌绿色解释为晨重好坏。点击“删除当天记录”必须先显示 `HistoryDeleteDialog.tsx` 的 App 内浅色二次确认，不得使用系统 Alert；确认后通过 Repository 一次删除所选日期的晨晚记录，成功后原生返回 A12；取消不写入，失败留在 A15 并复用同一弹层提示，删除未完成期间禁止重复提交
-- 数据与隐私：`mobile/features/data-backup/pages/DataPrivacyPage.tsx` 组合创建和恢复入口；`ExportBackupPage.tsx` 必须先显示口令、二次确认、原图保管规则，再生成包含正式 App Icon 的备份 PNG 预览，保存按钮才申请相册写入权限；`RestoreBackupPage.tsx` 必须经系统图片选择器选图、口令与整图校验、摘要预览和覆盖警告后才允许整库恢复。两页共用 `BackupPassphraseField.tsx`、`BackupSummaryCard.tsx`、`KeyboardAwareFormScrollView.tsx` 与 `KeyboardStickyFooter.tsx`，键盘出现时输入区域可自动滚动且底部按钮随键盘稳定上移。页面、Hook 与 UI 只能从 feature 根部 `backupImageModule.ts` 导入并调用其公开方法或引用其公开类型 / 常量；`data/encryptedBackupImageModule.ts` 是唯一加密 / 解密编解码边界，只暴露 `encrypt` / `decrypt`，上层不得接触密码学、文件 API、图片选择器、相册 API、SQL、数据库 row 或 `data/*` 实现文件
+- 数据与隐私：`mobile/features/data-backup/pages/DataPrivacyPage.tsx` 组合创建、恢复与底部灰色法律文本入口；`LegalDocumentsModal.tsx` 从底部弹出，默认显示隐私政策，可切换到使用条款，并提供关闭按钮、背景关闭、Android 系统返回、独立滚动和 Reduce Motion 支持。两份法律文本必须保持中英日键完全一致，并准确反映当前无账号、无业务服务器、无远程 Push、无广告 / 追踪 / 分析 / 崩溃报告、本机 SQLite、本地通知、加密 PNG 与系统相册行为；不得因未来设想预先声明不存在的收集或功能。`ExportBackupPage.tsx` 必须先显示口令、二次确认、原图保管规则，再生成包含正式 App Icon 的备份 PNG 预览，保存按钮才申请相册写入权限；`RestoreBackupPage.tsx` 必须经系统图片选择器选图、口令与整图校验、摘要预览和覆盖警告后才允许整库恢复。两页共用 `BackupPassphraseField.tsx`、`BackupSummaryCard.tsx`、`KeyboardAwareFormScrollView.tsx` 与 `KeyboardStickyFooter.tsx`，键盘出现时输入区域可自动滚动且底部按钮随键盘稳定上移。页面、Hook 与 UI 只能从 feature 根部 `backupImageModule.ts` 导入并调用其公开方法或引用其公开类型 / 常量；`data/encryptedBackupImageModule.ts` 是唯一加密 / 解密编解码边界，只暴露 `encrypt` / `decrypt`，上层不得接触密码学、文件 API、图片选择器、相册 API、SQL、数据库 row 或 `data/*` 实现文件
 
 仅在正式 Figma 和交互要求明确后建立基础组件，不把占位页提升为设计事实源。
 
@@ -171,7 +171,8 @@
 
 - Android application ID / Google Play package：固定为 `com.weight.journal`，不得因 preview / production profile 改变；正式上架后不可更换
 - iOS Bundle ID：固定为 `com.weight.journal`，与 Android package 相同；preview / production profile 不得改变
-- Expo EAS project：固定关联 `131b06f2-dc27-4a38-af74-93d7a93596d6`，远端 slug 为 `weightjournal`；不得复用 QALINK 的 project ID
+- Expo EAS project：固定关联 `2ed5c943-3d52-4dd4-b7a8-f8a84a34f3f5`，远端 slug 为 `weightjournal`；不得复用 QALINK 的 project ID
+- iOS App Store Connect：production submit 固定使用个人 Apple Team `L67DUDBM45` 与 Bundle ID `com.weight.journal`；Expo 登录账户可以与 QALINK 相同，但不得选择或复用 QALINK 的公司 Apple Team、证书、App Store Connect App 或 API Key
 - iOS 最低版本：跟随 Expo SDK 57 支持范围，发布前锁定
 - Android 最低版本 / API level：跟随 Expo SDK 57 支持范围，发布前锁定
 - edge-to-edge：跟随 Expo 57 默认配置，双端验收后记录
@@ -305,7 +306,7 @@ npm run build:ios:preview
 # iOS production：App Store Connect / TestFlight IPA
 npm run build:ios:production
 
-# 提交已构建的 iOS production 到 TestFlight
+# 自动选择最新的可提交 iOS build，并上传到个人 Apple Team 的 TestFlight
 npm run submit:ios:production
 ```
 
@@ -335,4 +336,5 @@ npm run submit:ios:production
 - A15 原节点只显示“删除当天记录”文字，未定义确认与失败态；产品方已批准使用 App 内浅色自定义弹层，确认删除所选日晨晚两条记录并返回 A12，取消不修改、失败留页并复用同一弹层提示。弹层固定使用浅色 surface、24 pt 圆角、品牌弱色取消按钮与珊瑚色删除按钮，不跟随系统 Alert 变成深灰面板。本交互补充不要求同步写回 Figma。
 - A06 原正式 Figma 节点 `121:1099` / `166:775` 的明日饮食卡已由产品方明确废止；允许在原位置使用非点击的 `DailyRhythmCard`，以昨晚 / 今晨 / 今晚三个等距阶段、真实一位小数体重、单条折线与中性范围说明替代，不要求本次写回 Figma。卡片只复用现有 surface、border、品牌、晨晚语义色与字体 Token，不新增全局 Token；缺少昨晚时必须保留空槽并断线。A07 route、远端 API、Hosting 和推荐缓存同步移除。
 - 数据与隐私的创建 / 恢复页面尚无 Figma 节点；产品方已在会话中批准按现有 App 浅色视觉体系直接实现，不要求本次写回 Figma。入口、卡片、输入框、按钮、警告、预览和成功态只复用既有 `colors`、`AppBackHeader`、`AppButton` 与中英日三语字体，不新增 Design Token。生成图固定包含正式 App Icon；导出页必须完整说明保留原始 PNG / 修改文件名 / 移动位置可用，以及编辑、裁剪、截图、格式转换和微信 / LINE 普通图片压缩会失效。
+- 数据与隐私页底部法律文本入口与弹层尚无 Figma 节点；产品方已在会话中批准直接增加灰色下划线入口和从底部进入的浅色弹层，不要求本次写回 Figma。弹层只复用现有背景、surface、divider、弱控件、品牌文字与遮罩 Token，隐私政策 / 使用条款使用同构双分段，不新增全局 Design Token；中英日长文必须可滚动，且不得以截断或固定高度隐藏正文。
 - 英语界面尚无独立 Figma 节点；产品方已批准英语复用中日文既有页面结构、Design Token、组件和动效，不要求本次写回 Figma。英文文案必须自然换行，不得因固定单行或截断而隐藏主要信息与操作；英语及未知系统语言统一使用 `Inter` 与英语 fallback。
