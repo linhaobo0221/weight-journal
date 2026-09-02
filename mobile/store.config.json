@@ -14,7 +14,7 @@
         "promoText": "每天记录晨重与晚重，用周月趋势看懂朝夕变化；数据保存在本机，并支持加密图片备份与恢复。",
         "marketingUrl": "https://appdock.link/dailyWeight/",
         "supportUrl": "https://appdock.link/dailyWeight/",
-        "privacyPolicyUrl": "https://appdock.link/dailyWeight/"
+        "privacyPolicyUrl": "https://appdock.link/dailyWeight/?legal=privacy"
       },
       "ja": {
         "title": "朝晩体重",
@@ -33,7 +33,7 @@
         "promoText": "朝と夜の体重を記録し、週間・月間グラフで変化を確認。データは端末内に保存し、暗号化画像でバックアップできます。",
         "marketingUrl": "https://appdock.link/dailyWeight/",
         "supportUrl": "https://appdock.link/dailyWeight/",
-        "privacyPolicyUrl": "https://appdock.link/dailyWeight/"
+        "privacyPolicyUrl": "https://appdock.link/dailyWeight/?legal=privacy"
       },
       "en-US": {
         "title": "Daily Weight",
@@ -52,7 +52,7 @@
         "promoText": "Log morning and evening weight, review weekly and monthly trends, and keep your data on device with encrypted image backups.",
         "marketingUrl": "https://appdock.link/dailyWeight/",
         "supportUrl": "https://appdock.link/dailyWeight/",
-        "privacyPolicyUrl": "https://appdock.link/dailyWeight/"
+        "privacyPolicyUrl": "https://appdock.link/dailyWeight/?legal=privacy"
       }
     }
   }

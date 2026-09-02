@@ -1,5 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  Easing,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { TranslationKey } from '@/shared/constants/translations';
@@ -10,6 +19,11 @@ import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { styles } from './LegalDocumentsModal.styles';
 
 type LegalDocumentId = 'privacy' | 'terms';
+
+const SHEET_ENTER_DURATION_MS = 220;
+const BACKDROP_ENTER_DURATION_MS = 150;
+const BACKDROP_VISIBLE_OPACITY = 0.7;
+const MODAL_EXIT_DURATION_MS = 150;
 
 type LegalSection = {
   bodyKey: TranslationKey;
@@ -27,6 +41,10 @@ const DOCUMENT_SECTIONS: Record<LegalDocumentId, readonly LegalSection[]> = {
       bodyKey: 'legalDocuments.privacyLocalDataBody',
     },
     {
+      titleKey: 'legalDocuments.privacyPurposeTitle',
+      bodyKey: 'legalDocuments.privacyPurposeBody',
+    },
+    {
       titleKey: 'legalDocuments.privacyCollectionTitle',
       bodyKey: 'legalDocuments.privacyCollectionBody',
     },
@@ -39,8 +57,28 @@ const DOCUMENT_SECTIONS: Record<LegalDocumentId, readonly LegalSection[]> = {
       bodyKey: 'legalDocuments.privacyBackupBody',
     },
     {
+      titleKey: 'legalDocuments.privacyWebsiteTitle',
+      bodyKey: 'legalDocuments.privacyWebsiteBody',
+    },
+    {
+      titleKey: 'legalDocuments.privacyThirdPartiesTitle',
+      bodyKey: 'legalDocuments.privacyThirdPartiesBody',
+    },
+    {
       titleKey: 'legalDocuments.privacyRetentionTitle',
       bodyKey: 'legalDocuments.privacyRetentionBody',
+    },
+    {
+      titleKey: 'legalDocuments.privacySecurityTitle',
+      bodyKey: 'legalDocuments.privacySecurityBody',
+    },
+    {
+      titleKey: 'legalDocuments.privacyChildrenTitle',
+      bodyKey: 'legalDocuments.privacyChildrenBody',
+    },
+    {
+      titleKey: 'legalDocuments.privacyRightsTitle',
+      bodyKey: 'legalDocuments.privacyRightsBody',
     },
     {
       titleKey: 'legalDocuments.privacyChangesTitle',
@@ -65,16 +103,52 @@ const DOCUMENT_SECTIONS: Record<LegalDocumentId, readonly LegalSection[]> = {
       bodyKey: 'legalDocuments.termsResponsibilitiesBody',
     },
     {
+      titleKey: 'legalDocuments.termsBackupTitle',
+      bodyKey: 'legalDocuments.termsBackupBody',
+    },
+    {
       titleKey: 'legalDocuments.termsLicenseTitle',
       bodyKey: 'legalDocuments.termsLicenseBody',
+    },
+    {
+      titleKey: 'legalDocuments.termsProhibitedTitle',
+      bodyKey: 'legalDocuments.termsProhibitedBody',
+    },
+    {
+      titleKey: 'legalDocuments.termsThirdPartiesTitle',
+      bodyKey: 'legalDocuments.termsThirdPartiesBody',
     },
     {
       titleKey: 'legalDocuments.termsAvailabilityTitle',
       bodyKey: 'legalDocuments.termsAvailabilityBody',
     },
     {
+      titleKey: 'legalDocuments.termsWarrantyTitle',
+      bodyKey: 'legalDocuments.termsWarrantyBody',
+    },
+    {
+      titleKey: 'legalDocuments.termsLiabilityTitle',
+      bodyKey: 'legalDocuments.termsLiabilityBody',
+    },
+    {
+      titleKey: 'legalDocuments.termsIndemnityTitle',
+      bodyKey: 'legalDocuments.termsIndemnityBody',
+    },
+    {
+      titleKey: 'legalDocuments.termsTerminationTitle',
+      bodyKey: 'legalDocuments.termsTerminationBody',
+    },
+    {
       titleKey: 'legalDocuments.termsChangesTitle',
       bodyKey: 'legalDocuments.termsChangesBody',
+    },
+    {
+      titleKey: 'legalDocuments.termsLawTitle',
+      bodyKey: 'legalDocuments.termsLawBody',
+    },
+    {
+      titleKey: 'legalDocuments.termsGeneralTitle',
+      bodyKey: 'legalDocuments.termsGeneralBody',
     },
   ],
 };
@@ -86,10 +160,106 @@ type LegalDocumentsModalProps = {
 
 export function LegalDocumentsModal({ onDismiss, visible }: LegalDocumentsModalProps) {
   const { bottom: bottomInset } = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const { fonts, t } = useAppTranslation();
   const reduceMotionEnabled = useReduceMotionEnabled();
   const scrollViewRef = useRef<ScrollView>(null);
+  const sheetTranslateY = useRef(new Animated.Value(Math.max(windowHeight, 1))).current;
+  const backdropOpacity = useRef(new Animated.Value(0)).current;
+  const transitionRef = useRef<Animated.CompositeAnimation | null>(null);
+  const visibleRef = useRef(visible);
+  const [isModalMounted, setIsModalMounted] = useState(visible);
   const [selectedDocument, setSelectedDocument] = useState<LegalDocumentId>('privacy');
+  visibleRef.current = visible;
+
+  const requestDismiss = useCallback(() => {
+    if (visibleRef.current) {
+      onDismiss();
+    }
+  }, [onDismiss]);
+
+  useEffect(() => {
+    if (visible && !isModalMounted) {
+      transitionRef.current?.stop();
+      sheetTranslateY.setValue(Math.max(windowHeight, 1));
+      backdropOpacity.setValue(0);
+      setIsModalMounted(true);
+      return;
+    }
+
+    if (!isModalMounted) {
+      return;
+    }
+
+    transitionRef.current?.stop();
+
+    if (reduceMotionEnabled) {
+      sheetTranslateY.setValue(visible ? 0 : Math.max(windowHeight, 1));
+      backdropOpacity.setValue(visible ? BACKDROP_VISIBLE_OPACITY : 0);
+
+      if (!visible) {
+        setIsModalMounted(false);
+      }
+
+      return;
+    }
+
+    const transition = visible
+      ? Animated.sequence([
+          Animated.timing(sheetTranslateY, {
+            duration: SHEET_ENTER_DURATION_MS,
+            easing: Easing.out(Easing.cubic),
+            isInteraction: false,
+            toValue: 0,
+            useNativeDriver: true,
+          }),
+          Animated.timing(backdropOpacity, {
+            duration: BACKDROP_ENTER_DURATION_MS,
+            easing: Easing.linear,
+            isInteraction: false,
+            toValue: BACKDROP_VISIBLE_OPACITY,
+            useNativeDriver: true,
+          }),
+        ])
+      : Animated.parallel([
+          Animated.timing(sheetTranslateY, {
+            duration: MODAL_EXIT_DURATION_MS,
+            easing: Easing.in(Easing.cubic),
+            isInteraction: false,
+            toValue: Math.max(windowHeight, 1),
+            useNativeDriver: true,
+          }),
+          Animated.timing(backdropOpacity, {
+            duration: MODAL_EXIT_DURATION_MS,
+            easing: Easing.linear,
+            isInteraction: false,
+            toValue: 0,
+            useNativeDriver: true,
+          }),
+        ]);
+
+    transitionRef.current = transition;
+    transition.start(({ finished }) => {
+      if (transitionRef.current === transition) {
+        transitionRef.current = null;
+      }
+
+      if (finished && !visibleRef.current) {
+        setIsModalMounted(false);
+      }
+    });
+
+    return () => {
+      transition.stop();
+    };
+  }, [
+    backdropOpacity,
+    isModalMounted,
+    reduceMotionEnabled,
+    sheetTranslateY,
+    visible,
+    windowHeight,
+  ]);
 
   useEffect(() => {
     if (visible) {
@@ -110,18 +280,26 @@ export function LegalDocumentsModal({ onDismiss, visible }: LegalDocumentsModalP
 
   return (
     <Modal
-      animationType={reduceMotionEnabled ? 'none' : 'slide'}
-      onRequestClose={onDismiss}
+      animationType="none"
+      onRequestClose={requestDismiss}
       presentationStyle="overFullScreen"
       statusBarTranslucent
       transparent
-      visible={visible}
+      visible={isModalMounted}
     >
       <View style={styles.modalRoot}>
-        <Pressable accessible={false} onPress={onDismiss} style={styles.backdrop} />
-        <View
+        <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]}>
+          <Pressable accessible={false} onPress={requestDismiss} style={StyleSheet.absoluteFill} />
+        </Animated.View>
+        <Animated.View
           accessibilityViewIsModal
-          style={[styles.sheet, { paddingBottom: Math.max(bottomInset, 8) }]}
+          style={[
+            styles.sheet,
+            {
+              paddingBottom: Math.max(bottomInset, 8),
+              transform: [{ translateY: sheetTranslateY }],
+            },
+          ]}
           testID="data-privacy.legal.modal"
         >
           <View accessible={false} style={styles.handleArea}>
@@ -140,7 +318,7 @@ export function LegalDocumentsModal({ onDismiss, visible }: LegalDocumentsModalP
             <Pressable
               accessibilityRole="button"
               hitSlop={8}
-              onPress={onDismiss}
+              onPress={requestDismiss}
               style={({ pressed }) => [styles.closeButton, pressed && styles.controlPressed]}
               testID="data-privacy.legal.close"
             >
@@ -203,7 +381,7 @@ export function LegalDocumentsModal({ onDismiss, visible }: LegalDocumentsModalP
               </View>
             ))}
           </ScrollView>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
