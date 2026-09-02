@@ -87,6 +87,7 @@
 - A09 与 A12 的分段内容切换统一由 `mobile/shared/hooks/useHorizontalContentSwitch.ts` 承载，不得在页面散落动画参数。点击切换时旧内容以 150ms cubic-in 向目标方向滑出，新内容从反方向以 220ms cubic-out 滑入；横向手势时内容按位移的 0.24 倍跟手，未达到阈值使用 `stiffness 220 / damping 22 / mass 0.9` 的 spring 回到原位，完成后复用同一滑出 / 滑入。分段控件本身固定，不参与内容位移；A12 通过 `mobile/features/history/hooks/useHistoryViewSwipe.ts` 只配置日历 / 列表状态与行按压抑制，A09 只配置周 / 月状态，两者不得复制手势识别、阈值或动画实现。连续 transform 使用 React Native Animated native driver，并设置为 non-interaction，禁止逐帧 React state 更新
 - A11-1 / A11-2 时间转盘：统一由 `mobile/features/settings/ui/TimeWheelPicker.tsx` 与 `TimeWheelColumn.tsx` 承载。时、分各使用固定 40 pt item 的虚拟化纵向列表、原生惯性滚动、`snapToInterval` 吸附和循环值；透明度、缩放及 3D `rotateX` 转盘效果使用 React Native Animated native driver，React state 只在滚动停稳后提交选中值。每个数字 item 必须只渲染单一 `Animated.Text`，不得通过 Regular / SemiBold 两层相同文字交叉淡入来切换字号或字重，避免滚动到相邻行之间时出现重影。不得在 `onScroll` 中逐帧 `setState`，不得用 JS timer 模拟逐帧滚动，也不得为该控件引入未批准的 Picker 依赖
 - reduce motion：必须尊重系统设置。A12 在系统 Reduce Motion 开启时关闭跟手、spring 与滑入滑出，保留横向手势和分段点击的即时状态切换；不得以动画缺失为由禁用交互
+- 备份预览：生成完成后，预览内容与底部保存按钮通过 `mobile/features/data-backup/hooks/useBackupPreviewTransition.ts` 从右侧以 220ms cubic-out 滑入；使用 React Native Animated native driver，系统 Reduce Motion 开启时立即显示终态，业务页面不得复制动画参数
 - A11-1 / A11-2 在系统 Reduce Motion 开启时关闭 3D `rotateX`，保留原生滚动、吸附、单层文字的透明度 / 缩放选中效果和可访问性增减操作；不得禁用时间选择
 - 禁止使用的实现：不得在业务页面散落 duration/easing，不使用逐帧 React state 动画
 
@@ -94,7 +95,7 @@
 
 - 默认 styling system：React Native `StyleSheet.create`
 - 全局 theme 入口：`mobile/shared/constants/theme.ts`
-- 已有通用 Button：`mobile/shared/ui/AppButton.tsx`，当前只包含 `09 · Screens` 已确认的主按钮形态
+- 已有通用 Button：`mobile/shared/ui/AppButton.tsx`，当前只包含 `09 · Screens` 已确认的主按钮形态；杏橙背景固定使用 `colors.action`（`#F28C3A`），标签固定使用 `colors.white`，所有 feature（包括数据与隐私）不得自行复制黑字或另一种橙色主按钮
 - 已有通用 Input：无
 - 已有 Switch / Checkbox / Radio：`mobile/shared/ui/AppSwitch.tsx`，统一实现 44 × 24 轨道、20 × 20 滑块、44 × 44 点击区域与 `colors.switchOn` 杏橙启用态；使用 React Native Animated 的 native driver，并分别匹配 iOS 弹簧与 Android timing 动画。A01 与 A11 必须复用该组件，不得创建绿色 A11 variant、页面专属尺寸或另一套动效
 - 已有 Tabs：`mobile/app/(tabs)/_layout.tsx` 是唯一 Bottom Tabs 所有者，视觉组件为 `mobile/shared/ui/AppTabBar.tsx`；页面不得重复绘制 Tab Bar。按压后先提交非 interaction 的 native-driver 动画再切换路由；单一选中背景在 Tab 间平移，只有起点与终点的双层 SVG / 文本交叉淡入淡出，固定布局避免字体尺寸切换引发布局跳动；系统 Reduce Motion 开启时直接切换终态
@@ -114,7 +115,7 @@
 - A01 首次引导：目标体重、晨间提醒时间、晚间提醒时间与体重单位均为可进入的独立设置入口；提醒行必须把大面积时间入口与独立 `AppSwitch` 分开，避免进入设置时误切开关。时间页与单位页必须复用 A11 的既有 route、页面和 Repository 接口，原生 back 后回到同一个 A01 实例并由设置查询显示最新值；不得复制 A11-1 / A11-2 / A11-3 页面。A01 的提醒开关保持本地暂存，调整开关或进入时间页时不得提前申请通知权限；只有点击“开始记录”且至少一个开关开启时，才由 `reminderService` 一次完成授权、排程与首次引导提交
 - A12 历史：`mobile/features/history/pages/HistoryPage.tsx` 是唯一历史 Tab 页面，默认进入设备当前月份的日历视图，可在日历与月列表之间切换；不得恢复 A13 周列表或在列表中加入周/月切换。`HistoryCalendar.tsx` 使用同趋势语义色的 SVG 圆点表达晨重、晚重与双记录；日期的 36 × 36 内容框必须同时包含 18 pt 日期文字与 4 pt 记录点，二者固定 2 pt 间距，选中边框不得只包住数字或把记录点推到框外。选中日期下方只显示当天数据。`HistoryRecordRow.tsx` 统一承载选中日记录卡和月列表行；有记录的卡片或行使用 SVG 引导箭头并进入 A15，无记录行显示破折号且在空详情设计获批前不得伪造箭头或可操作状态。月列表固定使用 `FlatList`，页面继续复用 `AppTabScene` 与唯一 `AppTabBar`
 - A15 单日详情：`mobile/features/history/pages/HistoryDayDetailPage.tsx` 组合共通 `WeightComparisonSummary.tsx`、`WeightPeriodBadge.tsx` 与历史记录卡；底部必须始终并列显示晨重与晚重两个操作入口，不得因某个时段缺失而隐藏。已有记录显示“编辑”并保留原记录时间，缺失记录显示“记录”并按新记录使用设备当前时间；两者分别 push 对应历史录入 route、复用 A03 / A05 输入页，保存后写入当前所选日期并原生 back 到同一个 A15。晨晚体重数值统一使用 `colors.textPrimary`，时段只由各自徽章与标题表达，不得把品牌绿色解释为晨重好坏。点击“删除当天记录”必须先显示 `HistoryDeleteDialog.tsx` 的 App 内浅色二次确认，不得使用系统 Alert；确认后通过 Repository 一次删除所选日期的晨晚记录，成功后原生返回 A12；取消不写入，失败留在 A15 并复用同一弹层提示，删除未完成期间禁止重复提交
-- 数据与隐私：`mobile/features/data-backup/pages/DataPrivacyPage.tsx` 组合创建、恢复与底部灰色法律文本入口；`LegalDocumentsModal.tsx` 从底部弹出，默认显示隐私政策，可切换到使用条款，并提供关闭按钮、背景关闭、Android 系统返回、独立滚动和 Reduce Motion 支持。两份法律文本必须保持中英日键完全一致，并准确反映当前无账号、无业务服务器、无远程 Push、无广告 / 追踪 / 分析 / 崩溃报告、本机 SQLite、本地通知、加密 PNG 与系统相册行为；不得因未来设想预先声明不存在的收集或功能。`ExportBackupPage.tsx` 必须先显示口令、二次确认、原图保管规则，再生成包含正式 App Icon 的备份 PNG 预览，保存按钮才申请相册写入权限；`RestoreBackupPage.tsx` 必须经系统图片选择器选图、口令与整图校验、摘要预览和覆盖警告后才允许整库恢复。两页共用 `BackupPassphraseField.tsx`、`BackupSummaryCard.tsx`、`KeyboardAwareFormScrollView.tsx` 与 `KeyboardStickyFooter.tsx`，键盘出现时输入区域可自动滚动且底部按钮随键盘稳定上移。页面、Hook 与 UI 只能从 feature 根部 `backupImageModule.ts` 导入并调用其公开方法或引用其公开类型 / 常量；`data/encryptedBackupImageModule.ts` 是唯一加密 / 解密编解码边界，只暴露 `encrypt` / `decrypt`，上层不得接触密码学、文件 API、图片选择器、相册 API、SQL、数据库 row 或 `data/*` 实现文件
+- 数据与隐私：`mobile/features/data-backup/pages/DataPrivacyPage.tsx` 组合创建、恢复与底部灰色法律文本入口；`LegalDocumentsModal.tsx` 从底部弹出，默认显示隐私政策，可切换到使用条款，并提供关闭按钮、背景关闭、Android 系统返回、独立滚动和 Reduce Motion 支持。两份法律文本必须保持中英日键完全一致，并准确反映当前无账号、无业务服务器、无远程 Push、无广告 / 追踪 / 分析 / 崩溃报告、本机 SQLite、本地通知、加密 PNG 与系统相册行为；不得因未来设想预先声明不存在的收集或功能。`ExportBackupPage.tsx` 必须先显示口令、二次确认、原图保管规则；当有效口令的二次输入首次一致、生成按钮变为可用时主动收起键盘；生成包含正式 App Icon 的备份 PNG 后，预览内容与底部保存按钮按第 7 节从右侧滑入，只有保存按钮才申请相册写入权限。`RestoreBackupPage.tsx` 必须经系统图片选择器选图、口令与整图校验、摘要预览和覆盖警告后才允许整库恢复。两页共用 `BackupPassphraseField.tsx`、`BackupSummaryCard.tsx`、`KeyboardAwareFormScrollView.tsx` 与 `KeyboardStickyFooter.tsx`，键盘出现时输入区域可自动滚动且底部按钮随键盘稳定上移。页面、Hook 与 UI 只能从 feature 根部 `backupImageModule.ts` 导入并调用其公开方法或引用其公开类型 / 常量；`data/encryptedBackupImageModule.ts` 是唯一加密 / 解密编解码边界，只暴露 `encrypt` / `decrypt`，上层不得接触密码学、文件 API、图片选择器、相册 API、SQL、数据库 row 或 `data/*` 实现文件
 
 仅在正式 Figma 和交互要求明确后建立基础组件，不把占位页提升为设计事实源。
 
@@ -205,7 +206,7 @@
 - integration test：需覆盖录入、A06 晨晚记录编辑、完整三点节律、缺少昨晚的空槽 / 断线、中英日文长文案与单位切换、A09 周/月点击与横滑切换、短横滑回弹、滑出 / 滑入及 Reduce Motion、A11 目标体重编辑、A01 / A11 晨晚提醒启停、授权允许 / 拒绝 / 撤销、关闭后保留时间、启用态改时替换排程、关闭态改时不申请权限、重启 / 回前台排程核对、通知点击进入 A03 / A05、时间 / 单位入口、A11-1 / A11-2 时间转盘停稳提交、循环边界、Reduce Motion、保存持久化与原生返回、A12 月历/月列表、A12 到 A15，以及 A15 已有时段编辑、缺失时段补录、保存返回、删除取消、确认删除当天晨晚记录、删除失败留页与删除首条记录后目标进度重算；A12 回归必须验证选中边框包含日期和记录点、整月 28–31 行从月末到 1 日、固定表头、纵向滚动可达 1 日、短横滑 spring 回弹、完成横滑与分段点击使用相同滑入滑出、Reduce Motion 即时切换，以及任一横滑不触发详情
 - E2E 工具：未确定
 - native module mock：本地通知自动化测试必须在 service / adapter 边界 mock `expo-notifications`，不得让页面测试直接 mock 原生 API。加密图片 unit 通过 `mobile/test/mocks/expoCrypto.ts` 将 `expo-crypto` 映射为 Node WebCrypto 的真实 SHA-256 与 AES-GCM 语义；不得 mock `encryptedBackupImageModule` 自身的编解码、快速 KDF、当前格式拒绝规则、认证或完整性判断
-- 图片备份测试补充：unit 必须覆盖快照序列化 / 非法值、口令边界、PNG 嵌入往返、错误口令、密文位翻转、嵌入区外像素变化、尺寸 / 格式变化、记录上限与事务恢复失败回滚；integration 必须覆盖未保存口令、生成预览、仅点击保存才申请 write-only 权限、拒绝权限仍保留预览、选择取消、验证摘要、覆盖确认、恢复后全局重查、提醒核对警告及新旧数据不混合。测试在公开 `backupImageModule` / media adapter 边界 mock Expo Crypto、FileSystem、ImagePicker 与 MediaLibrary，不得让页面直接 mock 原生 API
+- 图片备份测试补充：unit 必须覆盖快照序列化 / 非法值、口令边界、PNG 嵌入往返、错误口令、密文位翻转、嵌入区外像素变化、尺寸 / 格式变化、记录上限与事务恢复失败回滚；integration 必须覆盖未保存口令、二次口令匹配时收起键盘、生成预览的滑入与 Reduce Motion 即时终态、仅点击保存才申请 write-only 权限、拒绝权限仍保留预览、选择取消、验证摘要、覆盖确认、恢复后全局重查、提醒核对警告及新旧数据不混合。测试在公开 `backupImageModule` / media adapter 边界 mock Expo Crypto、FileSystem、ImagePicker 与 MediaLibrary，不得让页面直接 mock 原生 API
 - 全局 setup / cleanup：当前无全局 setup；Vitest 每个 test 自动 reset / restore mock，测试自行清理临时字节、timer、listener 与文件
 - 测试文件 include 规则：与被测文件相邻，`*.test.ts(x)`
 - 测试 ID 命名：`<feature>.<control>.<action-or-state>`

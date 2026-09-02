@@ -183,6 +183,7 @@
 - 状态：已由产品方明确批准并进入实施。
 - 事实：导出与恢复页面原先各自使用 React Native Core `KeyboardAvoidingView`，键盘出现和隐藏时会同时触发页面与底部按钮的临时重排，实机可见闪烁。产品方要求改为 QALINK 已验证的键盘方案，并让软键盘稳定把输入区和底部操作按钮顶起。
 - 当前决定：引入 Expo SDK 57 内置版本 `react-native-keyboard-controller@1.21.9`，并显式声明其兼容依赖 `react-native-reanimated@4.5.1` 与 `react-native-worklets@0.10.1`。Root 使用 `KeyboardProvider(preload=false)`；表单滚动统一经 `shared/ui/KeyboardAwareFormScrollView`，固定操作区统一经 `shared/ui/KeyboardStickyFooter`，平台 offset 与 dismiss mode 集中在 `shared/utils/keyboard.ts`。带粘性 footer 的页面壳不再预先占用 bottom safe area；footer 在键盘关闭时自行补足底部 inset，打开过程中同步收敛为 0，避免按钮与键盘之间残留一整段 home-indicator 空隙。导出与恢复页不得再叠加 Core `KeyboardAvoidingView`、页面级 keyboard listener 或手写键盘高度。
+- 导出交互：当口令通过校验且二次输入首次匹配、生成按钮转为可用时，由 `KeyboardController.dismiss()` 主动收起软键盘，不新增键盘监听或页面级高度计算。备份生成完成后，预览内容和底部保存按钮使用 native driver 从右侧以 220ms cubic-out 滑入；系统 Reduce Motion 开启时直接显示终态。
 - 平台边界：Android 明确使用 `softwareKeyboardLayoutMode: resize`；iOS 使用交互式下拉关闭。该库已包含于 Expo SDK 57 的 bundled native modules，但正式验收仍需覆盖 iOS / Android 的打开、切换输入框、拖动关闭、系统返回关闭及生成 / 验证状态切换。
 
 ### V-022：Android 预览与生产构建必须共用唯一商店身份

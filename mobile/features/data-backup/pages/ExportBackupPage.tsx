@@ -1,9 +1,12 @@
 import { useRouter } from 'expo-router';
-import { Image, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, Image, View } from 'react-native';
+import { KeyboardController } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppIcon from '@/assets/brand/app-icon.svg';
 import type { BackupErrorCode } from '@/features/data-backup/backupImageModule';
+import { useBackupPreviewTransition } from '@/features/data-backup/hooks/useBackupPreviewTransition';
 import { useExportBackupPage } from '@/features/data-backup/hooks/useExportBackupPage';
 import { BackupPassphraseField } from '@/features/data-backup/ui/BackupPassphraseField';
 import { BackupSummaryCard } from '@/features/data-backup/ui/BackupSummaryCard';
@@ -38,6 +41,17 @@ export default function ExportBackupPage() {
   const router = useRouter();
   const { fonts, locale, t } = useAppTranslation();
   const page = useExportBackupPage(locale);
+  const wasGenerateEnabledRef = useRef(false);
+  const previewAnimatedStyle = useBackupPreviewTransition(Boolean(page.generatedBackup));
+
+  useEffect(() => {
+    if (page.canGenerate && !wasGenerateEnabledRef.current) {
+      void KeyboardController.dismiss();
+    }
+
+    wasGenerateEnabledRef.current = page.canGenerate;
+  }, [page.canGenerate]);
+
   const passphraseError = page.hasSubmitted
     ? page.passphraseValidation === 'empty'
       ? t('backupCommon.passphraseRequired')
@@ -72,7 +86,7 @@ export default function ExportBackupPage() {
           style={styles.scrollView}
         >
           {page.generatedBackup ? (
-            <View style={styles.previewSection}>
+            <Animated.View style={[styles.previewSection, previewAnimatedStyle]}>
               <Image
                 accessibilityLabel={t('exportBackup.previewTitle')}
                 resizeMode="contain"
@@ -90,7 +104,7 @@ export default function ExportBackupPage() {
               <ScriptAwareText fonts={fonts} style={styles.previewHint}>
                 {t('exportBackup.previewHint')}
               </ScriptAwareText>
-            </View>
+            </Animated.View>
           ) : (
             <>
               <View style={styles.introCard}>
@@ -187,7 +201,9 @@ export default function ExportBackupPage() {
         </KeyboardAwareFormScrollView>
 
         <KeyboardStickyFooter>
-          <View style={styles.footer}>
+          <Animated.View
+            style={[styles.footer, page.generatedBackup ? previewAnimatedStyle : undefined]}
+          >
             {page.generatedBackup ? (
               <AppButton
                 disabled={page.isSaving}
@@ -205,7 +221,7 @@ export default function ExportBackupPage() {
                 testID="export-backup.generate"
               />
             )}
-          </View>
+          </Animated.View>
         </KeyboardStickyFooter>
       </View>
     </SafeAreaView>
