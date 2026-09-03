@@ -16,6 +16,7 @@ type HeightEditorProps = {
   onDecimalPress: () => void;
   onDeletePress: () => void;
   onDigitPress: (digit: string) => void;
+  placeholder: string;
   privacy: string;
   unsetLabel: string;
 };
@@ -30,6 +31,7 @@ export function HeightEditor({
   onDecimalPress,
   onDeletePress,
   onDigitPress,
+  placeholder,
   privacy,
   unsetLabel,
 }: HeightEditorProps) {
@@ -41,12 +43,25 @@ export function HeightEditor({
       <View
         accessible
         accessibilityLabel={`${label}, ${height ? `${height} cm` : unsetLabel}`}
-        style={styles.valueRow}
+        style={[styles.valueRow, !height && styles.valueRowEmpty]}
       >
-        <Text style={[styles.value, !height && styles.emptyValue]} testID="height.input.value">
-          {height || '—'}
-        </Text>
-        <Text style={styles.unit}>cm</Text>
+        {height ? (
+          <>
+            <Text style={styles.value} testID="height.input.value">
+              {height}
+            </Text>
+            <Text style={styles.unit}>cm</Text>
+          </>
+        ) : (
+          <ScriptAwareText
+            fonts={fonts}
+            style={styles.placeholder}
+            testID="height.input.placeholder"
+            weight="medium"
+          >
+            {placeholder}
+          </ScriptAwareText>
+        )}
       </View>
       <ScriptAwareText fonts={fonts} style={styles.privacy}>
         {privacy}

@@ -62,6 +62,7 @@ function HeightEditorPage({ settings }: { settings: AppSettings }) {
           onDecimalPress={editor.handleDecimalPress}
           onDeletePress={editor.handleDeletePress}
           onDigitPress={editor.handleDigitPress}
+          placeholder={t('height.placeholder')}
           privacy={t('height.privacy')}
           unsetLabel={t('targetWeight.unset')}
         />

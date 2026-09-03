@@ -41,6 +41,7 @@ export const translations = defineTranslations({
     height: {
       title: 'Height',
       optional: 'Height (optional)',
+      placeholder: 'Enter height',
       privacy: 'Used to estimate BMI. Stored on this device only.',
       clear: 'Clear current height',
       save: 'Save',
@@ -509,6 +510,7 @@ export const translations = defineTranslations({
     height: {
       title: '身高',
       optional: '身高（选填）',
+      placeholder: '输入身高',
       privacy: '仅用于推测 BMI，保存在本机，不上传。',
       clear: '清除当前身高',
       save: '保存',
@@ -958,6 +960,7 @@ export const translations = defineTranslations({
     height: {
       title: '身長',
       optional: '身長（任意）',
+      placeholder: '身長を入力',
       privacy: '推定 BMI の算出に使用。端末内に保存し、送信しません。',
       clear: '現在の身長を削除',
       save: '保存',

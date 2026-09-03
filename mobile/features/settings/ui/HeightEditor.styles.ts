@@ -10,14 +10,22 @@ export const styles = StyleSheet.create({
     gap: 8,
     justifyContent: 'center',
     minHeight: 56,
+    width: '100%',
   },
+  valueRowEmpty: { alignItems: 'center' },
   value: {
     color: colors.textPrimary,
     fontFamily: dataFontFamilies.medium,
     fontSize: 48,
     lineHeight: 56,
   },
-  emptyValue: { color: colors.textSecondary },
+  placeholder: {
+    color: colors.textSecondary,
+    flexShrink: 1,
+    fontSize: 16,
+    lineHeight: 24,
+    textAlign: 'center',
+  },
   unit: {
     color: colors.textSecondary,
     fontFamily: dataFontFamilies.medium,

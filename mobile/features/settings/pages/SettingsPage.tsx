@@ -184,9 +184,6 @@ export default function SettingsPage() {
           )}
         </Pressable>
 
-        <ScriptAwareText fonts={fonts} style={styles.sectionTitle} weight="bold">
-          {t('settings.recordPreferences')}
-        </ScriptAwareText>
         <View style={styles.settingsCard}>
           <SettingsRow
             fonts={fonts}
