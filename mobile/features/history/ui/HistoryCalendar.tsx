@@ -11,7 +11,7 @@ import {
   getHistoryWeekdayLabels,
 } from '@/features/history/utils/historyDates';
 import { colors, type LocalizedFontFamilies } from '@/shared/constants/theme';
-import { APP_LOCALES, type AppLocale } from '@/shared/constants/translations';
+import type { AppLocale } from '@/shared/constants/translations';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './HistoryCalendar.styles';
@@ -33,7 +33,6 @@ type HistoryCalendarProps = {
   recordedLabel: string;
   records: readonly HistoryDayRecord[];
   selectedDateKey: string | null;
-  selectedLegend: string;
 };
 
 type RecordMarkerProps = {
@@ -74,7 +73,6 @@ export function HistoryCalendar({
   recordedLabel,
   records,
   selectedDateKey,
-  selectedLegend,
 }: HistoryCalendarProps) {
   const recordByDate = new Map(records.map((record) => [record.dateKey, record]));
   const weekdayLabels = getHistoryWeekdayLabels(locale);
@@ -83,15 +81,6 @@ export function HistoryCalendar({
     day,
     key: day === null ? `empty-${month.year}-${month.month}-${position}` : `day-${day}`,
   }));
-  const selectedDay = selectedDateKey?.slice(-2).replace(/^0/u, '') ?? '';
-  let selectedDescription = `${selectedDay} ${selectedLegend}`;
-
-  if (locale === APP_LOCALES.JAPANESE) {
-    selectedDescription = `${selectedDay}${selectedLegend}`;
-  } else if (locale === APP_LOCALES.CHINESE) {
-    selectedDescription = `${selectedDay}日${selectedLegend}`;
-  }
-
   return (
     <View style={styles.container}>
       <HistoryMonthHeader
@@ -161,11 +150,6 @@ export function HistoryCalendar({
             {eveningLegend}
           </ScriptAwareText>
         </View>
-        {selectedDateKey ? (
-          <ScriptAwareText fonts={fonts} style={styles.legendLabel}>
-            {selectedDescription}
-          </ScriptAwareText>
-        ) : null}
       </View>
     </View>
   );

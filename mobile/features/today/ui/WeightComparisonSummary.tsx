@@ -4,6 +4,7 @@ import ChangeDot from '@/assets/icons/change-dot.svg';
 import NeutralChangeDot from '@/assets/icons/neutral-change-dot.svg';
 import OvernightDot from '@/assets/icons/overnight-dot.svg';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
+import { APP_LOCALES, type AppLocale } from '@/shared/constants/translations';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import type { WeightDeltaTone } from '@/shared/utils/weightDeltaTone';
 
@@ -12,6 +13,7 @@ import { styles } from './WeightComparisonSummary.styles';
 type WeightComparisonSummaryProps = {
   allowNoteWrap?: boolean;
   fonts: LocalizedFontFamilies;
+  locale: AppLocale;
   note: string;
   noteWeight: 'regular' | 'medium';
   overnightFormula: string;
@@ -50,6 +52,7 @@ function getValueStyle(tone: WeightDeltaTone) {
 export function WeightComparisonSummary({
   allowNoteWrap = false,
   fonts,
+  locale,
   note,
   noteWeight,
   overnightFormula,
@@ -61,13 +64,32 @@ export function WeightComparisonSummary({
   sameDayTone,
   sameDayValue,
 }: WeightComparisonSummaryProps) {
+  const usesCompactEnglishMetricLabels = locale === APP_LOCALES.ENGLISH;
+
   return (
     <View style={[styles.container, allowNoteWrap && styles.containerWithWrappedNote]}>
       <View style={styles.metrics}>
-        <View style={[styles.metric, getMetricStyle(sameDayTone)]}>
-          <View style={styles.metricHeader}>
+        <View
+          style={[
+            styles.metric,
+            getMetricStyle(sameDayTone),
+            usesCompactEnglishMetricLabels && styles.metricEnglish,
+          ]}
+        >
+          <View
+            style={[
+              styles.metricHeader,
+              usesCompactEnglishMetricLabels && styles.metricHeaderEnglish,
+            ]}
+          >
             <ToneDot tone={sameDayTone} />
-            <ScriptAwareText fonts={fonts} style={styles.metricLabel}>
+            <ScriptAwareText
+              fonts={fonts}
+              style={[
+                styles.metricLabel,
+                usesCompactEnglishMetricLabels && styles.metricLabelEnglish,
+              ]}
+            >
               {sameDayLabel}
             </ScriptAwareText>
           </View>
@@ -83,10 +105,27 @@ export function WeightComparisonSummary({
           </ScriptAwareText>
         </View>
 
-        <View style={[styles.metric, getMetricStyle(overnightTone)]}>
-          <View style={styles.metricHeader}>
+        <View
+          style={[
+            styles.metric,
+            getMetricStyle(overnightTone),
+            usesCompactEnglishMetricLabels && styles.metricEnglish,
+          ]}
+        >
+          <View
+            style={[
+              styles.metricHeader,
+              usesCompactEnglishMetricLabels && styles.metricHeaderEnglish,
+            ]}
+          >
             <ToneDot tone={overnightTone} />
-            <ScriptAwareText fonts={fonts} style={styles.metricLabel}>
+            <ScriptAwareText
+              fonts={fonts}
+              style={[
+                styles.metricLabel,
+                usesCompactEnglishMetricLabels && styles.metricLabelEnglish,
+              ]}
+            >
               {overnightLabel}
             </ScriptAwareText>
           </View>

@@ -12,8 +12,8 @@ export const styles = StyleSheet.create({
     gap: 6,
     height: 30,
     justifyContent: 'center',
+    maxWidth: '100%',
     paddingHorizontal: 10,
-    width: 118,
   },
   chipText: {
     color: colors.brandText,

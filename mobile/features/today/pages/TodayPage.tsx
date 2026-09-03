@@ -103,6 +103,7 @@ export default function TodayPage() {
             }}
             eveningWeightKilograms={activeEveningRecord.weightKilograms}
             fonts={fonts}
+            locale={locale}
             goalLabel={t('today.goalChipLabel')}
             goalValue={goalWeightValue}
             headline={t('today.recordsComplete')}

@@ -10,6 +10,7 @@ import { DailyRhythmCard } from '@/features/today/ui/DailyRhythmCard';
 import { WeightComparisonSummary } from '@/features/today/ui/WeightComparisonSummary';
 import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
+import type { AppLocale } from '@/shared/constants/translations';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import type { WeightDeltaTone } from '@/shared/utils/weightDeltaTone';
 
@@ -24,6 +25,7 @@ type TodayCompletedOverviewProps = {
   estimatedBmiLabel: string;
   eveningRecord: CompletedWeightLogRecord;
   fonts: LocalizedFontFamilies;
+  locale: AppLocale;
   goalLabel: string;
   goalValue: string;
   headline: string;
@@ -63,6 +65,7 @@ export function TodayCompletedOverview({
   estimatedBmiLabel,
   eveningRecord,
   fonts,
+  locale,
   goalLabel,
   goalValue,
   headline,
@@ -113,6 +116,7 @@ export function TodayCompletedOverview({
         <WeightComparisonSummary
           allowNoteWrap
           fonts={fonts}
+          locale={locale}
           note={comparisonNote}
           noteWeight={comparisonNoteWeight}
           overnightFormula={overnightFormula}

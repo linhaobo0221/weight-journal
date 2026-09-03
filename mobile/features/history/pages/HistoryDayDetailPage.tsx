@@ -101,6 +101,7 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
         <WeightComparisonSummary
           allowNoteWrap
           fonts={fonts}
+          locale={locale}
           note={t('today.overnightNote')}
           noteWeight={locale === APP_LOCALES.CHINESE ? 'medium' : 'regular'}
           overnightFormula={t('today.overnightFormula')}

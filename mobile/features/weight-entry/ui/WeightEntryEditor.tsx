@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import type { WeightEntryPeriod } from '@/features/weight-entry/types';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
+import { APP_LOCALES, type AppLocale } from '@/shared/constants/translations';
 import { NumericKeypad } from '@/shared/ui/NumericKeypad';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
@@ -12,6 +13,7 @@ type WeightEntryEditorProps = {
   deleteAccessibilityLabel: string;
   fonts: LocalizedFontFamilies;
   helperText: string;
+  locale: AppLocale;
   onDecimalPress: () => void;
   onDeletePress: () => void;
   onDigitPress: (digit: string) => void;
@@ -28,6 +30,7 @@ export function WeightEntryEditor({
   deleteAccessibilityLabel,
   fonts,
   helperText,
+  locale,
   onDecimalPress,
   onDeletePress,
   onDigitPress,
@@ -71,7 +74,10 @@ export function WeightEntryEditor({
         )}
       </View>
 
-      <ScriptAwareText fonts={fonts} style={styles.helperText}>
+      <ScriptAwareText
+        fonts={fonts}
+        style={[styles.helperText, locale !== APP_LOCALES.CHINESE && styles.helperTextLeftAligned]}
+      >
         {helperText}
       </ScriptAwareText>
 

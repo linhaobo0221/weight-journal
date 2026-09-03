@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { colors, dataFontFamilies } from '@/shared/constants/theme';
+import { NUMERIC_KEYPAD_MAX_WIDTH } from '@/shared/ui/NumericKeypad.styles';
 
 export const styles = StyleSheet.create({
   container: {
@@ -14,11 +15,16 @@ export const styles = StyleSheet.create({
     color: colors.eveningAccent,
   },
   helperText: {
+    alignSelf: 'center',
     color: colors.textSecondary,
     fontSize: 12,
     lineHeight: 16,
+    maxWidth: NUMERIC_KEYPAD_MAX_WIDTH,
     textAlign: 'center',
     width: '100%',
+  },
+  helperTextLeftAligned: {
+    textAlign: 'left',
   },
   morningChip: {
     backgroundColor: colors.controlSubtle,

@@ -110,6 +110,7 @@ export default function WeightEntryPage({
           deleteAccessibilityLabel={t('weightEntry.deleteKey')}
           fonts={fonts}
           helperText={t(copyKeys.helper)}
+          locale={locale}
           onDecimalPress={handleDecimalPress}
           onDeletePress={handleDeletePress}
           onDigitPress={handleDigitPress}

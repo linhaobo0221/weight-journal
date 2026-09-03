@@ -272,7 +272,6 @@ export default function HistoryPage() {
                 recordedLabel={t('history.recorded')}
                 records={visibleRecords}
                 selectedDateKey={activeSelectedDateKey}
-                selectedLegend={t('history.selectedLegend')}
               />
 
               <ScriptAwareText fonts={fonts} style={styles.sectionTitle} weight="bold">
