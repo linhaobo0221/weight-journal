@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { colors } from '@/shared/constants/theme';
 
@@ -18,10 +18,13 @@ export const styles = StyleSheet.create({
     color: colors.textPrimary,
     flex: 1,
     fontSize: 15,
-    height: 52,
+    // Android's empty-input caret follows the content box, so reserve space with padding.
+    height: Platform.OS === 'android' ? undefined : 52,
+    includeFontPadding: false,
     lineHeight: 22,
     paddingHorizontal: 14,
-    paddingVertical: 0,
+    paddingVertical: Platform.OS === 'android' ? 15 : 0,
+    textAlignVertical: 'center',
   },
   inputShell: {
     alignItems: 'center',
@@ -30,6 +33,7 @@ export const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     flexDirection: 'row',
+    minHeight: 52,
     overflow: 'hidden',
   },
   inputShellError: {

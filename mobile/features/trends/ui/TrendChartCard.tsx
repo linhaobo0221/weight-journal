@@ -29,7 +29,6 @@ type LegendItemProps = {
 
 type TrendPointSeriesProps = {
   color: string;
-  opacity?: number;
   points: readonly TrendChartCoordinate[];
   radius: number;
   strokeWidth: number;
@@ -53,20 +52,13 @@ function LegendItem({ color, fonts, label }: LegendItemProps) {
   );
 }
 
-function TrendPointSeries({
-  color,
-  opacity = 1,
-  points,
-  radius,
-  strokeWidth,
-}: TrendPointSeriesProps) {
+function TrendPointSeries({ color, points, radius, strokeWidth }: TrendPointSeriesProps) {
   return points.map((point) => (
     <Circle
       cx={point.x}
       cy={point.y}
       fill={color}
       key={`${point.x}-${point.y}`}
-      opacity={opacity}
       r={radius}
       stroke={colors.background}
       strokeWidth={strokeWidth}
@@ -148,8 +140,7 @@ export function TrendChartCard({
               d={path}
               fill="none"
               key={`evening-${path}`}
-              opacity={0.6}
-              stroke={colors.textSecondary}
+              stroke={colors.eveningAccent}
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeWidth={1.5}
@@ -160,21 +151,20 @@ export function TrendChartCard({
               d={path}
               fill="none"
               key={`morning-${path}`}
-              stroke={colors.brand}
+              stroke={colors.morningAccent}
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeWidth={2.5}
             />
           ))}
           <TrendPointSeries
-            color={colors.textSecondary}
-            opacity={0.6}
+            color={colors.eveningAccent}
             points={chartModel.evening.points}
             radius={chartModel.pointMetrics.eveningRadius}
             strokeWidth={chartModel.pointMetrics.strokeWidth}
           />
           <TrendPointSeries
-            color={colors.brand}
+            color={colors.morningAccent}
             points={chartModel.morning.points}
             radius={chartModel.pointMetrics.morningRadius}
             strokeWidth={chartModel.pointMetrics.strokeWidth}
@@ -196,8 +186,8 @@ export function TrendChartCard({
 
       <View style={styles.legendRow}>
         <View style={styles.legendItems}>
-          <LegendItem color={colors.brand} fonts={fonts} label={morningLegend} />
-          <LegendItem color={colors.textSecondary} fonts={fonts} label={eveningLegend} />
+          <LegendItem color={colors.morningAccent} fonts={fonts} label={morningLegend} />
+          <LegendItem color={colors.eveningAccent} fonts={fonts} label={eveningLegend} />
         </View>
         <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.recordCount}>
           {recordCountLabel}

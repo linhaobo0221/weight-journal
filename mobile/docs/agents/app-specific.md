@@ -333,6 +333,8 @@ npm run metadata:ios:production
 
 ## 19. 已批准例外 【MUST｜必须遵守】
 
+- 2026-09-03：产品方要求修正 Android 桌面图标、备份 / 恢复口令的过长光标及 A09 晨晚配色。A09 周 / 月的圆点、折线和图例统一复用 `colors.morningAccent` / `colors.eveningAccent`，不再使用旧设计的品牌绿 / 半透明灰。Android 图标继续从正式品牌 SVG 机械导出透明白色前景及单色层，让 64 单位品牌画布占据 108 dp 图层中央的 72 dp，并保证图形位于 66 dp 圆形安全区；外框和主题着色仍由系统负责。口令框只针对 Android 改为内容自适应高度与上下内边距，保留 iOS 原有输入高度。实施与验证见 `../../../docs/design/android-trend-fixes-2026-09-03/README.md`。
+
 - 2026-09-03：产品方在非 UI 代码评审后要求先为当前行为补测试，再实施重构。基线通过后允许把原 `sqliteAppDataRepository.ts` 的内部 SQL、迁移、row 映射和连接职责拆到 `infra/app-data/sqlite/`，该目录仍是私有实现，上层 Repository 接口、串行操作、事务、失效事件、schema 与备份格式保持原合同；共享的纯数值校验不拥有存储。测试使用已有 React / React DOM 和 Vitest 的 Vite 服务补充真实浏览器 Hook 回归，仅替换原生、Repository 与导航边界，不增加依赖，不以浏览器测试替代原生验收。详见 `docs/non-ui-refactor-2026-09-03.md`。
 
 - 2026-09-03 BMI 排版复审后，产品方确认第 10 页的双指标记录卡与合并完成标题，并明确要求修改 App。A06 采用中文 `415:286`、日文 `418:170`、英文 `418:283`；完成区域 `416:176` 通过 `DailyRecordProgress` 的 `headline` variant 组合 24/32 pt 标题、15/22 pt 计数和下方 8 pt 间隔的进度条，只显示一次完成文案，A02 / A04 保持原默认样式。记录组件 `413:49` / `413:82` 上行分别显示时段、原记录时间与编辑，下方体重和推测 BMI 分成两个等宽指标区，标签 12/16 pt、体重 22/28 pt、单位 12 pt、BMI 18/28 pt；保留原晨晚 SVG、整卡编辑、16 pt 圆角和内边距，卡片随长文本及大字体自然增高。字段分别传入，不切割翻译字符串；缺少身高依据时显示未计算 / 未算出 / —，继续保留推测标签。数据计算、快照、备份及本次范围外的 UI 沿用现有实现。此条替代下方首次 BMI 布局修正的旧 A06 排版，实施与验收记录见 `docs/design/bmi-layout-review-2026-09-03/implementation/README.md`。
