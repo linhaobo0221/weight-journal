@@ -37,6 +37,12 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
   },
+  listEmptyDifference: {
+    flex: 0.72,
+  },
+  listEmptyWeight: {
+    flex: 1,
+  },
   listDifference: {
     backgroundColor: 'transparent',
     flex: 0.72,
@@ -100,6 +106,11 @@ export const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: 12,
     lineHeight: 18,
+  },
+  selectedMetricItem: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
   },
   selectedMetrics: {
     alignItems: 'flex-end',

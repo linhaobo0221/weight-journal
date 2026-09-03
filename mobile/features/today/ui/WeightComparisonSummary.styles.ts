@@ -68,6 +68,11 @@ export const styles = StyleSheet.create({
     lineHeight: 28,
     width: '100%',
   },
+  metricValueSlot: {
+    height: 28,
+    justifyContent: 'center',
+    width: '100%',
+  },
   note: {
     color: colors.tabInactiveForeground,
     fontSize: 12,

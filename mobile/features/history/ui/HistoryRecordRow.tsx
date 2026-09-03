@@ -11,7 +11,9 @@ import type { AppWeightPeriod, AppWeightUnit } from '@/infra/app-data/appDataTyp
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { colors } from '@/shared/constants/theme';
 import type { AppLocale } from '@/shared/constants/translations';
+import { UNAVAILABLE_NUMERIC_VALUE } from '@/shared/constants/valuePresentation';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import { UnavailableNumericValue } from '@/shared/ui/UnavailableNumericValue';
 import { formatWeightDifference } from '@/shared/utils/formatWeightDifference';
 import { getWeightDifferenceTone } from '@/shared/utils/weightDeltaTone';
 import {
@@ -52,7 +54,7 @@ type HistoryRecordRowProps = HistoryRecordRowBaseProps &
 
 function getDifference(record: HistoryDayRecord | null, weightUnit: AppWeightUnit): string {
   if (!record?.morningRecord || !record.eveningRecord) {
-    return '—';
+    return UNAVAILABLE_NUMERIC_VALUE;
   }
 
   return formatWeightDifference(
@@ -68,7 +70,9 @@ function getWeight(
   weightUnit: AppWeightUnit,
 ): string {
   const weightRecord = period === 'morning' ? record?.morningRecord : record?.eveningRecord;
-  return weightRecord ? formatWeightWithUnit(weightRecord.weight, weightUnit) : '—';
+  return weightRecord
+    ? formatWeightWithUnit(weightRecord.weight, weightUnit)
+    : UNAVAILABLE_NUMERIC_VALUE;
 }
 
 export function HistoryRecordRow(props: HistoryRecordRowProps) {
@@ -95,11 +99,14 @@ export function HistoryRecordRow(props: HistoryRecordRowProps) {
       : differenceTone === 'decrease'
         ? styles.differenceDecrease
         : styles.differenceNeutral;
+  const differenceUnavailable = difference === UNAVAILABLE_NUMERIC_VALUE;
+  const morningWeight = getWeight(record, 'morning', weightUnit);
+  const eveningWeight = getWeight(record, 'evening', weightUnit);
   const dateKey = variant === 'list' ? props.dateKey : record.dateKey;
   const accessibilityDifference =
     record?.morningRecord && record.eveningRecord
       ? formatWeightDifference(record.eveningRecord.weight, record.morningRecord.weight, weightUnit)
-      : '—';
+      : UNAVAILABLE_NUMERIC_VALUE;
   const accessibilityLabel = `${formatHistoryDatePrimary(dateKey, locale)}, ${formatHistoryDateWeekday(dateKey, locale)}, ${props.morningLabel} ${getWeight(record, 'morning', weightUnit)}, ${props.eveningLabel} ${getWeight(record, 'evening', weightUnit)}, ${differenceLabel} ${accessibilityDifference}, ${accessibilityAction}`;
 
   if (variant === 'selected') {
@@ -121,23 +128,37 @@ export function HistoryRecordRow(props: HistoryRecordRowProps) {
           </ScriptAwareText>
         </View>
         <View style={styles.selectedMetrics}>
-          <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.selectedMetric}>
-            {`${props.morningLabel} ${
-              record.morningRecord
-                ? formatWeightValue(record.morningRecord.weight, weightUnit)
-                : '—'
-            }`}
-          </ScriptAwareText>
-          <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.selectedMetric}>
-            {`${props.eveningLabel} ${
-              record.eveningRecord
-                ? formatWeightValue(record.eveningRecord.weight, weightUnit)
-                : '—'
-            }`}
-          </ScriptAwareText>
+          <View style={styles.selectedMetricItem}>
+            <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.selectedMetric}>
+              {props.morningLabel}
+            </ScriptAwareText>
+            {record.morningRecord ? (
+              <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.selectedMetric}>
+                {formatWeightValue(record.morningRecord.weight, weightUnit)}
+              </ScriptAwareText>
+            ) : (
+              <UnavailableNumericValue style={styles.selectedMetric} />
+            )}
+          </View>
+          <View style={styles.selectedMetricItem}>
+            <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.selectedMetric}>
+              {props.eveningLabel}
+            </ScriptAwareText>
+            {record.eveningRecord ? (
+              <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.selectedMetric}>
+                {formatWeightValue(record.eveningRecord.weight, weightUnit)}
+              </ScriptAwareText>
+            ) : (
+              <UnavailableNumericValue style={styles.selectedMetric} />
+            )}
+          </View>
         </View>
         <View style={[styles.differenceChip, differenceStyle]}>
-          <Text style={[styles.differenceText, differenceStyle]}>{difference}</Text>
+          {differenceUnavailable ? (
+            <UnavailableNumericValue style={[styles.differenceText, differenceStyle]} />
+          ) : (
+            <Text style={[styles.differenceText, differenceStyle]}>{difference}</Text>
+          )}
         </View>
         <ChevronRightBrandIcon aria-hidden height={9} width={5} />
       </Pressable>
@@ -149,15 +170,27 @@ export function HistoryRecordRow(props: HistoryRecordRowProps) {
       <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.listDate}>
         {formatHistoryListDate(dateKey, locale)}
       </ScriptAwareText>
-      <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.listWeight}>
-        {getWeight(record, 'morning', weightUnit)}
-      </ScriptAwareText>
-      <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.listWeight}>
-        {getWeight(record, 'evening', weightUnit)}
-      </ScriptAwareText>
-      <Text numberOfLines={1} style={[differenceStyle, styles.listDifference]}>
-        {difference}
-      </Text>
+      {morningWeight === UNAVAILABLE_NUMERIC_VALUE ? (
+        <View style={styles.listEmptyWeight} />
+      ) : (
+        <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.listWeight}>
+          {morningWeight}
+        </ScriptAwareText>
+      )}
+      {eveningWeight === UNAVAILABLE_NUMERIC_VALUE ? (
+        <View style={styles.listEmptyWeight} />
+      ) : (
+        <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.listWeight}>
+          {eveningWeight}
+        </ScriptAwareText>
+      )}
+      {differenceUnavailable ? (
+        <View style={styles.listEmptyDifference} />
+      ) : (
+        <Text numberOfLines={1} style={[differenceStyle, styles.listDifference]}>
+          {difference}
+        </Text>
+      )}
     </>
   );
   const rowStyles = [

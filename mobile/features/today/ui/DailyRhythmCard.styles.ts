@@ -20,6 +20,9 @@ export const styles = StyleSheet.create({
     paddingVertical: 12,
     width: '100%',
   },
+  containerWithoutDescription: {
+    minHeight: 132,
+  },
   description: {
     color: colors.textSecondary,
     fontSize: 12,

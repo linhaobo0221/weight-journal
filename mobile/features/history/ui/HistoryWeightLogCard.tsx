@@ -53,6 +53,7 @@ export function HistoryWeightLogCard({
         <ScriptAwareText
           fonts={fonts}
           style={styles.estimatedBmi}
+          standardizeUnavailableValue
           testID={`history-detail.${period}.estimated-bmi`}
         >
           {estimatedBmiText}

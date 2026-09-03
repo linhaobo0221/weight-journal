@@ -124,7 +124,6 @@ export default function TodayPage() {
             previousEveningWeightKilograms={previousEveningRecord?.weight ?? null}
             rhythmCompleteDescription={t('today.rhythmCompleteDescription')}
             rhythmEveningLabel={t('today.rhythmEvening')}
-            rhythmMissingDescription={t('today.rhythmMissingDescription')}
             rhythmMissingValueLabel={t('today.rhythmMissingValue')}
             rhythmMorningLabel={t('today.rhythmMorning')}
             rhythmPreviousEveningLabel={t('today.rhythmPreviousEvening')}

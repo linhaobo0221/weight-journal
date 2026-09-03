@@ -94,7 +94,11 @@ export function TrendChartCard({
         <ScriptAwareText fonts={fonts} style={styles.period} weight="medium">
           {periodLabel}
         </ScriptAwareText>
-        <ScriptAwareText fonts={fonts} style={[styles.comparison, comparisonStyle]}>
+        <ScriptAwareText
+          fonts={fonts}
+          standardizeUnavailableValue
+          style={[styles.comparison, comparisonStyle]}
+        >
           {comparisonLabel}
         </ScriptAwareText>
       </View>

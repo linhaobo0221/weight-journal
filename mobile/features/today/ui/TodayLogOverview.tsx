@@ -124,7 +124,7 @@ export function TodayLogOverview({
   const goalCardContent = (
     <>
       <View style={styles.goalHeader}>
-        <ScriptAwareText fonts={fonts} style={styles.goalLabel}>
+        <ScriptAwareText fonts={fonts} standardizeUnavailableValue style={styles.goalLabel}>
           {goalProgressText}
         </ScriptAwareText>
         <ScriptAwareText

@@ -144,7 +144,12 @@ export default function SettingsPage() {
             </View>
           </View>
           <View style={styles.goalValues}>
-            <ScriptAwareText fonts={fonts} style={styles.goalValue} weight="medium">
+            <ScriptAwareText
+              fonts={fonts}
+              standardizeUnavailableValue
+              style={styles.goalValue}
+              weight="medium"
+            >
               {`${t('settings.currentWeight')} ${currentWeightText}`}
             </ScriptAwareText>
             <ScriptAwareText fonts={fonts} style={styles.goalValue} weight="medium">
@@ -173,7 +178,7 @@ export default function SettingsPage() {
                 ) : null}
               </View>
               <View style={styles.goalFooter}>
-                <ScriptAwareText fonts={fonts} style={styles.goalMeta}>
+                <ScriptAwareText fonts={fonts} standardizeUnavailableValue style={styles.goalMeta}>
                   {`${t('settings.completed')} ${goalProgressText}`}
                 </ScriptAwareText>
                 <ScriptAwareText fonts={fonts} style={styles.goalMeta}>

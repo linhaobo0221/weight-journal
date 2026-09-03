@@ -6,6 +6,7 @@ import EveningRecordDot from '@/assets/icons/evening-record-dot.svg';
 import MorningRecordDot from '@/assets/icons/morning-record-dot.svg';
 import { colors, type LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import { UnavailableNumericValue } from '@/shared/ui/UnavailableNumericValue';
 
 import { styles } from './CompletedWeightLog.styles';
 
@@ -104,14 +105,21 @@ function CompletedWeightLogRow({
           <ScriptAwareText fonts={fonts} style={styles.metricLabel}>
             {estimatedBmiLabel}
           </ScriptAwareText>
-          <ScriptAwareText
-            fonts={fonts}
-            style={[styles.estimatedBmi, record.estimatedBmi === null && styles.unavailableBmi]}
-            testID={`${testID}.estimated-bmi`}
-            weight={record.estimatedBmi === null ? 'regular' : 'medium'}
-          >
-            {bmiValue}
-          </ScriptAwareText>
+          {record.estimatedBmi === null ? (
+            <UnavailableNumericValue
+              style={[styles.estimatedBmi, styles.unavailableBmi]}
+              testID={`${testID}.estimated-bmi`}
+            />
+          ) : (
+            <ScriptAwareText
+              fonts={fonts}
+              style={styles.estimatedBmi}
+              testID={`${testID}.estimated-bmi`}
+              weight="medium"
+            >
+              {bmiValue}
+            </ScriptAwareText>
+          )}
         </View>
       </View>
     </Pressable>

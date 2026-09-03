@@ -40,7 +40,6 @@ type TodayCompletedOverviewProps = {
   onMorningRecordPress: () => void;
   rhythmCompleteDescription: string;
   rhythmEveningLabel: string;
-  rhythmMissingDescription: string;
   rhythmMissingValueLabel: string;
   rhythmMorningLabel: string;
   rhythmPreviousEveningLabel: string;
@@ -80,7 +79,6 @@ export function TodayCompletedOverview({
   onMorningRecordPress,
   rhythmCompleteDescription,
   rhythmEveningLabel,
-  rhythmMissingDescription,
   rhythmMissingValueLabel,
   rhythmMorningLabel,
   rhythmPreviousEveningLabel,
@@ -134,7 +132,6 @@ export function TodayCompletedOverview({
           eveningLabel={rhythmEveningLabel}
           eveningWeight={eveningWeightKilograms}
           fonts={fonts}
-          missingDescription={rhythmMissingDescription}
           missingValueLabel={rhythmMissingValueLabel}
           morningLabel={rhythmMorningLabel}
           morningWeight={morningWeightKilograms}

@@ -57,8 +57,8 @@ describe('weight record presentation shared by today and history', () => {
   );
 
   it.each([
-    ['zh-CN', '推测 BMI 未计算', '未保存当时身高'],
-    ['ja', '推定 BMI 未算出', '記録時の身長なし'],
+    ['zh-CN', '推测 BMI —', '未保存当时身高'],
+    ['ja', '推定 BMI —', '記録時の身長なし'],
     ['en', 'Estimated BMI —', 'Height at entry not set'],
   ] as const)('keeps missing-height and missing-period states in %s', (locale, bmi, height) => {
     const model = createWeightDayViewModel(

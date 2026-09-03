@@ -1,5 +1,6 @@
 import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import type { AppLocale } from '@/shared/constants/translations';
+import { UNAVAILABLE_NUMERIC_VALUE } from '@/shared/constants/valuePresentation';
 import type { Translate } from '@/shared/hooks/useAppTranslation';
 import { getWeightDeltaTone } from '@/shared/utils/weightDeltaTone';
 import {
@@ -100,16 +101,16 @@ export function createTrendsPageViewModel({
   );
   const averageValue =
     analysis.averageMorningKilograms === null
-      ? '—'
+      ? UNAVAILABLE_NUMERIC_VALUE
       : formatWeightWithUnit(analysis.averageMorningKilograms, weightUnit);
   const fluctuationValue =
     analysis.fluctuationKilograms === null
-      ? '—'
+      ? UNAVAILABLE_NUMERIC_VALUE
       : formatWeightWithUnit(analysis.fluctuationKilograms, weightUnit);
   const axisLabels = (
     chartModel.hasRecordedData
       ? chartModel.ticks.map((tick) => formatWeightAxisValue(tick.valueKilograms, weightUnit))
-      : ['—', '—', '—']
+      : [UNAVAILABLE_NUMERIC_VALUE, UNAVAILABLE_NUMERIC_VALUE, UNAVAILABLE_NUMERIC_VALUE]
   ) as [string, string, string];
 
   return {
@@ -117,7 +118,7 @@ export function createTrendsPageViewModel({
     chartModel,
     comparisonLabel:
       analysis.comparisonDeltaKilograms === null
-        ? `${comparisonPrefix} —`
+        ? `${comparisonPrefix} ${UNAVAILABLE_NUMERIC_VALUE}`
         : `${comparisonPrefix} ${formatWeightDelta(analysis.comparisonDeltaKilograms, weightUnit)}`,
     comparisonTone: getWeightDeltaTone(analysis.comparisonDeltaKilograms),
     emptyChartLabel: t('trends.emptyChart'),

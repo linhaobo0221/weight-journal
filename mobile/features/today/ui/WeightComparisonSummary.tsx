@@ -5,7 +5,9 @@ import NeutralChangeDot from '@/assets/icons/neutral-change-dot.svg';
 import OvernightDot from '@/assets/icons/overnight-dot.svg';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { APP_LOCALES, type AppLocale } from '@/shared/constants/translations';
+import { UNAVAILABLE_NUMERIC_VALUE } from '@/shared/constants/valuePresentation';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import { UnavailableNumericValue } from '@/shared/ui/UnavailableNumericValue';
 import type { WeightDeltaTone } from '@/shared/utils/weightDeltaTone';
 
 import { styles } from './WeightComparisonSummary.styles';
@@ -72,42 +74,6 @@ export function WeightComparisonSummary({
         <View
           style={[
             styles.metric,
-            getMetricStyle(sameDayTone),
-            usesCompactEnglishMetricLabels && styles.metricEnglish,
-          ]}
-        >
-          <View
-            style={[
-              styles.metricHeader,
-              usesCompactEnglishMetricLabels && styles.metricHeaderEnglish,
-            ]}
-          >
-            <ToneDot tone={sameDayTone} />
-            <ScriptAwareText
-              fonts={fonts}
-              style={[
-                styles.metricLabel,
-                usesCompactEnglishMetricLabels && styles.metricLabelEnglish,
-              ]}
-            >
-              {sameDayLabel}
-            </ScriptAwareText>
-          </View>
-          <ScriptAwareText
-            fonts={fonts}
-            style={[styles.metricValue, getValueStyle(sameDayTone)]}
-            weight="medium"
-          >
-            {sameDayValue}
-          </ScriptAwareText>
-          <ScriptAwareText fonts={fonts} style={styles.formula} weight="medium">
-            {sameDayFormula}
-          </ScriptAwareText>
-        </View>
-
-        <View
-          style={[
-            styles.metric,
             getMetricStyle(overnightTone),
             usesCompactEnglishMetricLabels && styles.metricEnglish,
           ]}
@@ -129,15 +95,59 @@ export function WeightComparisonSummary({
               {overnightLabel}
             </ScriptAwareText>
           </View>
-          <ScriptAwareText
-            fonts={fonts}
-            style={[styles.metricValue, getValueStyle(overnightTone)]}
-            weight="medium"
-          >
-            {overnightValue}
-          </ScriptAwareText>
+          {overnightValue === UNAVAILABLE_NUMERIC_VALUE ? (
+            <UnavailableNumericValue style={[styles.metricValue, getValueStyle(overnightTone)]} />
+          ) : (
+            <ScriptAwareText
+              fonts={fonts}
+              style={[styles.metricValue, getValueStyle(overnightTone)]}
+              weight="medium"
+            >
+              {overnightValue}
+            </ScriptAwareText>
+          )}
           <ScriptAwareText fonts={fonts} style={styles.formula} weight="medium">
             {overnightFormula}
+          </ScriptAwareText>
+        </View>
+
+        <View
+          style={[
+            styles.metric,
+            getMetricStyle(sameDayTone),
+            usesCompactEnglishMetricLabels && styles.metricEnglish,
+          ]}
+        >
+          <View
+            style={[
+              styles.metricHeader,
+              usesCompactEnglishMetricLabels && styles.metricHeaderEnglish,
+            ]}
+          >
+            <ToneDot tone={sameDayTone} />
+            <ScriptAwareText
+              fonts={fonts}
+              style={[
+                styles.metricLabel,
+                usesCompactEnglishMetricLabels && styles.metricLabelEnglish,
+              ]}
+            >
+              {sameDayLabel}
+            </ScriptAwareText>
+          </View>
+          {sameDayValue === UNAVAILABLE_NUMERIC_VALUE ? (
+            <UnavailableNumericValue style={[styles.metricValue, getValueStyle(sameDayTone)]} />
+          ) : (
+            <ScriptAwareText
+              fonts={fonts}
+              style={[styles.metricValue, getValueStyle(sameDayTone)]}
+              weight="medium"
+            >
+              {sameDayValue}
+            </ScriptAwareText>
+          )}
+          <ScriptAwareText fonts={fonts} style={styles.formula} weight="medium">
+            {sameDayFormula}
           </ScriptAwareText>
         </View>
       </View>

@@ -80,7 +80,6 @@ export const styles = StyleSheet.create({
   },
   unavailableBmi: {
     color: colors.textSecondary,
-    fontSize: 13,
   },
   weight: {
     color: colors.textPrimary,

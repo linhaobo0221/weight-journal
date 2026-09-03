@@ -1,8 +1,10 @@
 import { Text, View } from 'react-native';
 
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
+import { UNAVAILABLE_NUMERIC_VALUE } from '@/shared/constants/valuePresentation';
 import { NumericKeypad } from '@/shared/ui/NumericKeypad';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import { UnavailableNumericValue } from '@/shared/ui/UnavailableNumericValue';
 
 import { styles } from './TargetWeightEditor.styles';
 
@@ -38,9 +40,13 @@ export function TargetWeightEditor({
   return (
     <View style={styles.container}>
       <View style={styles.chip}>
-        <ScriptAwareText fonts={fonts} style={styles.chipText}>
-          {currentWeightText}
-        </ScriptAwareText>
+        {currentWeightText === UNAVAILABLE_NUMERIC_VALUE ? (
+          <UnavailableNumericValue style={styles.chipText} />
+        ) : (
+          <ScriptAwareText fonts={fonts} style={styles.chipText}>
+            {currentWeightText}
+          </ScriptAwareText>
+        )}
       </View>
 
       <View style={[styles.targetRow, !hasTargetWeight && styles.targetRowEmpty]}>

@@ -1,11 +1,14 @@
 import { Text, type TextProps } from 'react-native';
 
 import { dataFontFamilies, type LocalizedFontFamilies } from '@/shared/constants/theme';
+import { UNAVAILABLE_NUMERIC_VALUE } from '@/shared/constants/valuePresentation';
+
+import { unavailableNumericValueTextStyle } from './UnavailableNumericValue';
 
 type AppFontWeight = keyof LocalizedFontFamilies;
 
 type TypographyRun = {
-  kind: 'data' | 'localized';
+  kind: 'data' | 'localized' | 'unavailable';
   start: number;
   text: string;
 };
@@ -13,10 +16,11 @@ type TypographyRun = {
 type ScriptAwareTextProps = Omit<TextProps, 'children'> & {
   children: string;
   fonts: LocalizedFontFamilies;
+  standardizeUnavailableValue?: boolean;
   weight?: AppFontWeight;
 };
 
-const LATIN_OR_NUMBER_PATTERN = /[\p{Script=Latin}\p{Number}]/u;
+const LATIN_NUMBER_OR_UNAVAILABLE_VALUE_PATTERN = /[\p{Script=Latin}\p{Number}—]/u;
 
 function isDataConnector(character: string): boolean {
   const codePoint = character.codePointAt(0);
@@ -33,9 +37,11 @@ function isDataConnector(character: string): boolean {
   );
 }
 
-function splitTypographyRuns(value: string): TypographyRun[] {
+function splitTypographyRuns(value: string, standardizeUnavailableValue: boolean): TypographyRun[] {
   const characters = Array.from(value);
-  const dataMask = characters.map((character) => LATIN_OR_NUMBER_PATTERN.test(character));
+  const dataMask = characters.map((character) =>
+    LATIN_NUMBER_OR_UNAVAILABLE_VALUE_PATTERN.test(character),
+  );
 
   for (let index = 0; index < characters.length; index += 1) {
     if (!dataMask[index]) {
@@ -58,11 +64,18 @@ function splitTypographyRuns(value: string): TypographyRun[] {
   const runs: TypographyRun[] = [];
   let runStart = 0;
 
+  const getRunKind = (index: number): TypographyRun['kind'] =>
+    standardizeUnavailableValue && characters[index] === UNAVAILABLE_NUMERIC_VALUE
+      ? 'unavailable'
+      : dataMask[index]
+        ? 'data'
+        : 'localized';
+
   while (runStart < characters.length) {
-    const kind = dataMask[runStart] ? 'data' : 'localized';
+    const kind = getRunKind(runStart);
     let runEnd = runStart + 1;
 
-    while (runEnd < characters.length && dataMask[runEnd] === dataMask[runStart]) {
+    while (runEnd < characters.length && getRunKind(runEnd) === kind) {
       runEnd += 1;
     }
 
@@ -81,16 +94,21 @@ function splitTypographyRuns(value: string): TypographyRun[] {
 export function ScriptAwareText({
   children,
   fonts,
+  standardizeUnavailableValue = false,
   style,
   weight = 'regular',
   ...textProps
 }: ScriptAwareTextProps) {
-  const runs = splitTypographyRuns(children);
+  const runs = splitTypographyRuns(children, standardizeUnavailableValue);
 
   return (
     <Text {...textProps} style={[style, { fontFamily: fonts[weight] }]}>
       {runs.map((run) =>
-        run.kind === 'data' ? (
+        run.kind === 'unavailable' ? (
+          <Text key={`${run.kind}-${run.start}`} style={unavailableNumericValueTextStyle}>
+            {run.text}
+          </Text>
+        ) : run.kind === 'data' ? (
           <Text key={`${run.kind}-${run.start}`} style={{ fontFamily: dataFontFamilies[weight] }}>
             {run.text}
           </Text>

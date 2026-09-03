@@ -6,6 +6,7 @@ import { createDailyRhythmChartModel } from '@/features/today/utils/createDailyR
 import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import { colors, type LocalizedFontFamilies } from '@/shared/constants/theme';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import { UnavailableNumericValue } from '@/shared/ui/UnavailableNumericValue';
 
 import { styles } from './DailyRhythmCard.styles';
 
@@ -14,7 +15,6 @@ type DailyRhythmCardProps = {
   eveningLabel: string;
   eveningWeight: string;
   fonts: LocalizedFontFamilies;
-  missingDescription: string;
   missingValueLabel: string;
   morningLabel: string;
   morningWeight: string;
@@ -29,7 +29,6 @@ export function DailyRhythmCard({
   eveningLabel,
   eveningWeight,
   fonts,
-  missingDescription,
   missingValueLabel,
   morningLabel,
   morningWeight,
@@ -47,16 +46,16 @@ export function DailyRhythmCard({
     [eveningWeight, morningWeight, previousEveningWeight, weightUnit],
   );
   const labels = [previousEveningLabel, morningLabel, eveningLabel] as const;
-  const description = previousEveningWeight === null ? missingDescription : completeDescription;
+  const description = previousEveningWeight === null ? null : completeDescription;
   const accessibilityLabel = `${title}。${chartModel.points
     .map((point, index) => `${labels[index]} ${point.displayValue ?? missingValueLabel}`)
-    .join('。')}。${description}`;
+    .join('。')}${description ? `。${description}` : ''}`;
 
   return (
     <View
       accessibilityLabel={accessibilityLabel}
       accessible
-      style={styles.container}
+      style={[styles.container, description === null && styles.containerWithoutDescription]}
       testID="today.daily-rhythm"
     >
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -65,7 +64,7 @@ export function DailyRhythmCard({
         </ScriptAwareText>
 
         <View style={styles.chartArea}>
-          <Svg height={48} viewBox="0 0 300 48" width="100%">
+          <Svg height={48} preserveAspectRatio="none" viewBox="0 0 300 48" width="100%">
             {chartModel.paths.map((path) => (
               <Path
                 d={path}
@@ -111,16 +110,22 @@ export function DailyRhythmCard({
               <ScriptAwareText fonts={fonts} style={styles.stageLabel}>
                 {labels[index]}
               </ScriptAwareText>
-              <ScriptAwareText fonts={fonts} style={styles.valueLabel} weight="medium">
-                {point.displayValue ?? '—'}
-              </ScriptAwareText>
+              {point.displayValue === null ? (
+                <UnavailableNumericValue style={styles.valueLabel} />
+              ) : (
+                <ScriptAwareText fonts={fonts} style={styles.valueLabel} weight="medium">
+                  {point.displayValue}
+                </ScriptAwareText>
+              )}
             </View>
           ))}
         </View>
 
-        <ScriptAwareText fonts={fonts} style={styles.description}>
-          {description}
-        </ScriptAwareText>
+        {description ? (
+          <ScriptAwareText fonts={fonts} style={styles.description}>
+            {description}
+          </ScriptAwareText>
+        ) : null}
       </View>
     </View>
   );

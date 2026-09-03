@@ -1,5 +1,6 @@
 import type { AppWeightRecord, AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import type { AppLocale } from '@/shared/constants/translations';
+import { UNAVAILABLE_NUMERIC_VALUE } from '@/shared/constants/valuePresentation';
 import type { Translate } from '@/shared/hooks/useAppTranslation';
 
 import { calculateEstimatedBmi } from './calculateEstimatedBmi';
@@ -62,7 +63,9 @@ function createComparison(
   return {
     tone: getWeightDifferenceTone(later?.weight ?? null, earlier?.weight ?? null),
     value:
-      later && earlier ? formatWeightDifference(later.weight, earlier.weight, weightUnit) : '—',
+      later && earlier
+        ? formatWeightDifference(later.weight, earlier.weight, weightUnit)
+        : UNAVAILABLE_NUMERIC_VALUE,
   };
 }
 

@@ -1,4 +1,5 @@
 import { APP_LOCALES, type AppLocale } from '@/shared/constants/translations';
+import { UNAVAILABLE_NUMERIC_VALUE } from '@/shared/constants/valuePresentation';
 import { createDeviceDateFormatter } from '@/shared/utils/deviceDateTime';
 import { getIntlLocale } from '@/shared/utils/getIntlLocale';
 
@@ -19,7 +20,7 @@ export function formatTrendWeekRange(chartDateKeys: readonly string[], locale: A
   const lastDateKey = chartDateKeys[chartDateKeys.length - 1];
 
   if (!firstDateKey || !lastDateKey) {
-    return '—';
+    return UNAVAILABLE_NUMERIC_VALUE;
   }
 
   const separator = locale === APP_LOCALES.JAPANESE ? '〜' : ' — ';
@@ -30,7 +31,9 @@ export function formatTrendWeekRange(chartDateKeys: readonly string[], locale: A
 export function formatTrendMonth(chartDateKeys: readonly string[], locale: AppLocale): string {
   const firstDateKey = chartDateKeys[0];
 
-  return firstDateKey ? formatCurrentMonth(parseDateKey(firstDateKey), locale, 'UTC') : '—';
+  return firstDateKey
+    ? formatCurrentMonth(parseDateKey(firstDateKey), locale, 'UTC')
+    : UNAVAILABLE_NUMERIC_VALUE;
 }
 
 export function formatCurrentMonth(

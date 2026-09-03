@@ -121,6 +121,7 @@ export function TodayPartialCompletedOverview({
             <ScriptAwareText
               fonts={fonts}
               style={styles.estimatedBmi}
+              standardizeUnavailableValue
               testID="today.partial.estimated-bmi"
             >
               {estimatedBmiText}
