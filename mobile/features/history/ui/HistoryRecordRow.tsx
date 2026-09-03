@@ -171,21 +171,24 @@ export function HistoryRecordRow(props: HistoryRecordRowProps) {
         {formatHistoryListDate(dateKey, locale)}
       </ScriptAwareText>
       {morningWeight === UNAVAILABLE_NUMERIC_VALUE ? (
-        <View style={styles.listEmptyWeight} />
+        <UnavailableNumericValue numberOfLines={1} style={styles.listWeight} />
       ) : (
         <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.listWeight}>
           {morningWeight}
         </ScriptAwareText>
       )}
       {eveningWeight === UNAVAILABLE_NUMERIC_VALUE ? (
-        <View style={styles.listEmptyWeight} />
+        <UnavailableNumericValue numberOfLines={1} style={styles.listWeight} />
       ) : (
         <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.listWeight}>
           {eveningWeight}
         </ScriptAwareText>
       )}
       {differenceUnavailable ? (
-        <View style={styles.listEmptyDifference} />
+        <UnavailableNumericValue
+          numberOfLines={1}
+          style={[differenceStyle, styles.listDifference]}
+        />
       ) : (
         <Text numberOfLines={1} style={[differenceStyle, styles.listDifference]}>
           {difference}

@@ -37,12 +37,6 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
   },
-  listEmptyDifference: {
-    flex: 0.72,
-  },
-  listEmptyWeight: {
-    flex: 1,
-  },
   listDifference: {
     backgroundColor: 'transparent',
     flex: 0.72,
