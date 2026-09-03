@@ -14,13 +14,19 @@
 ## 2. 模块边界 【MUST｜必须遵守】
 
 - `mobile/infra/app-data/appDataRepository.ts` 是业务代码唯一允许依赖的本地数据接口；Repository 属于项目级 infrastructure，不属于任何产品 feature。
-- `mobile/infra/app-data/sqliteAppDataRepository.ts` 是唯一允许导入 `expo-sqlite`、持有数据库名、schema、migration 和 SQL 的文件。
+- `mobile/infra/app-data/sqliteAppDataRepository.ts` 负责实现领域 Repository；`mobile/infra/app-data/sqlite/` 是其唯一私有 SQLite 实现目录，只有这里允许导入 `expo-sqlite`、持有数据库连接、数据库名、schema、migration、row 和 SQL。业务代码不得直接依赖这两层实现，只调用公开 `appDataRepository`。这是 2026-09-03 产品方要求先补测试再重构后，对原单文件边界的职责拆分，不新增持久化方式。
 - `mobile/infra/app-data/appDataTypes.ts` 保存 Repository 对外的跨 feature 领域类型；`mobile/infra/app-data/recordingDay.ts` 保存记录日纯规则。`mobile/infra/reminders/reminderService.ts` 是页面 Hook 唯一允许调用的提醒协调接口，负责让 SQLite 偏好与系统排程保持一致；`mobile/infra/reminders/expoReminderNotificationAdapter.ts` 是唯一允许导入 `expo-notifications` 和接触其原生 API 的文件。上述 infra 文件禁止依赖 `features/*`、页面与 UI。
 - 页面、route、Hook、Context、UI 组件及其他 feature 禁止直接导入 `expo-sqlite` 或 `expo-notifications`，禁止拼写 SQL、操作系统排程或依赖 SQLite row / 原生通知结构；React Context 还禁止承载或转发数据库事实、Repository 方法与通知方法。
 - 上层只使用 Repository 暴露的类型化方法与领域对象。固定依赖方向为 `Page → shared / feature-specific query Hook → typed AppDataRepository → SQLite implementation`；跨 feature 查询 Hook 位于 `mobile/shared/hooks/app-data/`，单一 feature 语义 Hook 留在对应 feature。未来替换 SQLite 时，只替换 infra 内的 Repository 实现，不改变页面查询接口。
 - 数据库初始化、migration、读取和写入错误必须向上抛出；禁止静默吞掉错误后伪造成功状态。
 
 ## 3. 数据范围 【MUST｜必须遵守】
+
+2026-09-03 扩展：`app_settings` 增加 `language_preference`（默认 `system`，枚举 `system | zh-CN | ja | en`）和可选 `height_cm`。身高为 cm、单小数，未设置 / 清除以缺少 key 表达。schema v4 为 `weight_records` 增加可空 `height_cm_snapshot`；每次正常录入、补录或显式编辑保存时，在同一事务读取当前身高并写入该条快照。迁移旧记录保持 NULL，修改 / 清除设置不回填旧记录。成年人推测 BMI 由 kg 和该条快照按需计算，不保存派生结果，不采集性别或年龄。
+
+语言随页面自己的设置快照派生；不引入 Context、全局设置副本或新的存储方式。失效事件仍只携带 scope。语言切换与备份恢复后无提示核对提醒文案；斤的可用性由当前解析后的 App locale 决定；非中文界面把已保存的 jin 偏好临时显示为 kg，不覆盖该偏好，不改写体重与身高快照。身高与快照遵守体重同样的本机、路由与日志边界。
+
+加密逻辑文档 dataVersion 升至 2，包含语言、当前身高和逐条身高快照；支持当前加密 envelope 内 dataVersion 1 文档，新增字段按 `system` / NULL 缺省，不将当前身高填入旧记录。恢复逐条保留文档快照；旧 KDF 的拒绝规则不变。
 
 首版只持久化完成已批准流程所需的最小字段：
 
@@ -104,7 +110,7 @@ A02 与 A11 设置页目标卡共用同一目标进度派生，不新增起始�
 - 导出使用至少 12、最多 128 个 Unicode 字符的口令，并要求二次输入一致。口令只在当前生成 / 验证操作的内存中使用；成功后页面立即清空输入。UI 不提供找回或重置口令，因为 App 从未保存口令。
 - 生成后的 PNG 先写入 App cache 供页面预览；离开页面或生成新备份时尽力删除旧 cache 文件。只有用户点击保存按钮后才调用系统相册写入接口并申请 write-only 权限。选择恢复图片使用系统图片选择器，不为浏览整个相册申请广泛读取权限。
 - 恢复先限制文件大小、PNG 类型、固定尺寸和格式版本，再执行 KDF；口令错误、密文损坏或嵌入像素被改动不得泄露更细的认证原因。验证成功后展示摘要和覆盖警告，只有二次确认才调用 Repository。恢复事务成功后重新协调本地提醒；提醒协调失败不得回滚已经完整提交的数据，但必须向用户显示提醒需重新确认的警告。
-- `mobile/features/data-backup/backupImageModule.ts` 是页面、Hook 与 UI 唯一允许依赖的备份公开模块；上层只调用它暴露的生成、验证、恢复、选择、保存、清理、口令校验和错误判定方法，所需类型与口令长度常量也只从该公开模块导入。`mobile/features/data-backup/data/encryptedBackupImageModule.ts` 是逻辑快照与加密 PNG 之间唯一的编解码边界，只暴露 `encrypt` / `decrypt`，其密码学、文档、载体与 PNG helper 均为实现细节。只有 `sqliteAppDataRepository.ts` 可以为导出 / 恢复编写 SQL，图片模块不得导入 `expo-sqlite`。
+- `mobile/features/data-backup/backupImageModule.ts` 是页面、Hook 与 UI 唯一允许依赖的备份公开模块；上层只调用它暴露的生成、验证、恢复、选择、保存、清理、口令校验和错误判定方法，所需类型与口令长度常量也只从该公开模块导入。`mobile/features/data-backup/data/encryptedBackupImageModule.ts` 是逻辑快照与加密 PNG 之间唯一的编解码边界，只暴露 `encrypt` / `decrypt`，其密码学、文档、载体与 PNG helper 均为实现细节。只有 `infra/app-data/sqlite/` 私有实现目录可以为导出 / 恢复编写 SQL，图片模块不得导入 `expo-sqlite`。
 
 ## 10. 开发期数据库检查 【MUST｜必须遵守】
 

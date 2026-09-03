@@ -69,7 +69,6 @@ function HistoryPageHeader({
 
 export default function HistoryPage() {
   const router = useRouter();
-  const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
   const { currentDate, timeZone } = useCurrentDeviceTime();
   const {
     day: currentDay,
@@ -86,6 +85,7 @@ export default function HistoryPage() {
   );
   const historyQuery = useHistoryMonthRecords(visibleMonth);
   const settingsQuery = useAppSettingsQuery();
+  const { fonts, locale, t } = useAppTranslation(settingsQuery.data?.languagePreference);
 
   useEffect(() => {
     setVisibleMonth({ month: currentMonth, year: currentYear });
@@ -147,6 +147,7 @@ export default function HistoryPage() {
   if (historyQuery.error || settingsQuery.error) {
     return (
       <AppDataErrorView
+        languagePreference={settingsQuery.data?.languagePreference}
         onRetry={() => {
           historyQuery.reload();
           settingsQuery.reload();
@@ -157,10 +158,15 @@ export default function HistoryPage() {
   }
 
   if (!historyQuery.hasLoadedSnapshot || !settingsQuery.data) {
-    return <AppDataLoadingView variant="tab" />;
+    return (
+      <AppDataLoadingView
+        languagePreference={settingsQuery.data?.languagePreference}
+        variant="tab"
+      />
+    );
   }
 
-  const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode);
+  const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, locale);
 
   if (view === 'list') {
     return (

@@ -5,6 +5,7 @@ import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import type { AppLocale } from '@/shared/constants/translations';
 import type { Translate } from '@/shared/hooks/useAppTranslation';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
+import { getIntlLocale } from '@/shared/utils/getIntlLocale';
 
 import { styles } from './BackupSummaryCard.styles';
 
@@ -17,7 +18,7 @@ type BackupSummaryCardProps = {
 };
 
 function formatExportedAt(value: Date, locale: AppLocale): string {
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(getIntlLocale(locale), {
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',

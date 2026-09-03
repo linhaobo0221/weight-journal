@@ -11,23 +11,9 @@ export const styles = StyleSheet.create({
   },
   controlBody: {
     color: colors.textSecondary,
-    fontSize: 13,
-    lineHeight: 20,
-  },
-  controlCard: {
-    backgroundColor: colors.surfaceMuted,
-    borderColor: colors.divider,
-    borderRadius: 18,
-    borderWidth: 1,
-    gap: 6,
-    minHeight: 98,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-  },
-  controlTitle: {
-    color: colors.textPrimary,
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 12,
+    lineHeight: 18,
+    paddingHorizontal: 4,
   },
   divider: {
     backgroundColor: colors.divider,
@@ -133,6 +119,7 @@ export const styles = StyleSheet.create({
     marginTop: 2,
   },
   settingLabel: {
+    flexShrink: 1,
     color: colors.textPrimary,
     fontSize: 15,
     lineHeight: 22,
@@ -140,7 +127,9 @@ export const styles = StyleSheet.create({
   settingRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    height: 64,
+    minHeight: 56,
+    gap: 12,
+    paddingVertical: 8,
     justifyContent: 'space-between',
     paddingHorizontal: 16,
   },
@@ -148,11 +137,14 @@ export const styles = StyleSheet.create({
     opacity: 0.72,
   },
   settingValue: {
+    flexShrink: 1,
+    textAlign: 'right',
     color: colors.brand,
     fontSize: 13,
     lineHeight: 18,
   },
   settingValueGroup: {
+    flexShrink: 1,
     alignItems: 'center',
     flexDirection: 'row',
     gap: 6,

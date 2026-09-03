@@ -12,6 +12,8 @@ export const tabRouteNames = {
 } as const;
 
 export const routes = {
+  appLanguage: '/app-language' as Href,
+  height: '/height' as Href,
   dataPrivacy: '/data-privacy' as Href,
   eveningReminderTime: '/evening-reminder-time' as Href,
   eveningWeight: (dateKey: string) =>

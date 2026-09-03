@@ -5,9 +5,16 @@ import type {
   AppBackupSnapshot,
   AppSettings,
   AppWeightPeriod,
-  AppWeightUnit,
 } from '@/infra/app-data/appDataTypes';
+import { MAX_BACKUP_WEIGHT_RECORDS } from '@/infra/app-data/appDataValidation';
+import {
+  isAppLanguagePreference,
+  isHeightCm,
+  normalizeHeightCm,
+} from '@/infra/app-data/profileSettings';
 import { isRecordingDateKey } from '@/infra/app-data/recordingDay';
+import { isReminderTime } from '@/infra/app-data/reminderTime';
+import { isStoredKilograms, isWeightPeriod, isWeightUnit } from '@/infra/app-data/weightValues';
 
 import {
   BACKUP_DATA_VERSION,
@@ -18,11 +25,11 @@ import {
 } from './backupTypes';
 
 const MAX_DOCUMENT_BYTES = 1_048_576;
-const MAX_WEIGHT_RECORDS = 10_000;
 export const EMPTY_CARRIER_DIGEST = '0'.repeat(64);
 
 type BackupDocumentRecord = {
   dateKey: string;
+  heightCmSnapshot: string | null;
   period: AppWeightPeriod;
   recordedAt: string;
   weight: string;
@@ -52,34 +59,6 @@ function isBoolean(value: unknown): value is boolean {
   return typeof value === 'boolean';
 }
 
-function isWeightUnit(value: unknown): value is AppWeightUnit {
-  return value === 'jin' || value === 'kg' || value === 'lb';
-}
-
-function isWeightPeriod(value: unknown): value is AppWeightPeriod {
-  return value === 'morning' || value === 'evening';
-}
-
-function isNormalizedWeight(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\d{1,3}(?:\.\d{1,4})?$/u.test(value)) {
-    return false;
-  }
-
-  const numericValue = Number(value);
-  return Number.isFinite(numericValue) && numericValue > 0 && numericValue <= 999.9;
-}
-
-function isReminderTime(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\d{2}:\d{2}$/u.test(value)) {
-    return false;
-  }
-
-  const [hourText, minuteText] = value.split(':');
-  const hour = Number(hourText);
-  const minute = Number(minuteText);
-  return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
-}
-
 function parseIsoDate(value: unknown): Date {
   if (typeof value !== 'string') {
     throw new BackupError('invalid-backup');
@@ -94,12 +73,14 @@ function parseIsoDate(value: unknown): Date {
   return date;
 }
 
-function parseSettings(value: unknown): AppSettings {
+function parseSettings(value: unknown, dataVersion: number): AppSettings {
   if (!isRecord(value)) {
     throw new BackupError('invalid-backup');
   }
 
   const targetWeight = value.targetWeight;
+  const heightCm = dataVersion === 1 ? null : value.heightCm;
+  const languagePreference = dataVersion === 1 ? 'system' : value.languagePreference;
 
   if (
     !isBoolean(value.eveningReminderEnabled) ||
@@ -107,13 +88,17 @@ function parseSettings(value: unknown): AppSettings {
     !isBoolean(value.morningReminderEnabled) ||
     !isReminderTime(value.morningReminderTime) ||
     !isBoolean(value.onboardingCompleted) ||
-    !(targetWeight === null || isNormalizedWeight(targetWeight)) ||
+    !(heightCm === null || isHeightCm(heightCm)) ||
+    !isAppLanguagePreference(languagePreference) ||
+    !(targetWeight === null || isStoredKilograms(targetWeight)) ||
     !isWeightUnit(value.weightUnit)
   ) {
     throw new BackupError('invalid-backup');
   }
 
   return {
+    heightCm: normalizeHeightCm(heightCm),
+    languagePreference,
     eveningReminderEnabled: value.eveningReminderEnabled,
     eveningReminderTime: value.eveningReminderTime,
     morningReminderEnabled: value.morningReminderEnabled,
@@ -124,8 +109,8 @@ function parseSettings(value: unknown): AppSettings {
   };
 }
 
-function parseWeightRecords(value: unknown): readonly AppBackupRecord[] {
-  if (!Array.isArray(value) || value.length > MAX_WEIGHT_RECORDS) {
+function parseWeightRecords(value: unknown, dataVersion: number): readonly AppBackupRecord[] {
+  if (!Array.isArray(value) || value.length > MAX_BACKUP_WEIGHT_RECORDS) {
     throw new BackupError('invalid-backup');
   }
 
@@ -136,7 +121,7 @@ function parseWeightRecords(value: unknown): readonly AppBackupRecord[] {
       typeof recordValue.dateKey !== 'string' ||
       !isRecordingDateKey(recordValue.dateKey) ||
       !isWeightPeriod(recordValue.period) ||
-      !isNormalizedWeight(recordValue.weight)
+      !isStoredKilograms(recordValue.weight)
     ) {
       throw new BackupError('invalid-backup');
     }
@@ -149,8 +134,15 @@ function parseWeightRecords(value: unknown): readonly AppBackupRecord[] {
 
     uniqueKeys.add(uniqueKey);
 
+    const heightCmSnapshot = dataVersion === 1 ? null : recordValue.heightCmSnapshot;
+
+    if (!(heightCmSnapshot === null || isHeightCm(heightCmSnapshot))) {
+      throw new BackupError('invalid-backup');
+    }
+
     return {
       dateKey: recordValue.dateKey,
+      heightCmSnapshot: normalizeHeightCm(heightCmSnapshot),
       period: recordValue.period,
       recordedAt: parseIsoDate(recordValue.recordedAt),
       weight: recordValue.weight,
@@ -194,6 +186,7 @@ export function createBackupDocument(
     settings: snapshot.settings,
     weightRecords: snapshot.weightRecords.map((record) => ({
       dateKey: record.dateKey,
+      heightCmSnapshot: record.heightCmSnapshot,
       period: record.period,
       recordedAt: record.recordedAt.toISOString(),
       weight: record.weight,
@@ -225,7 +218,7 @@ export function parseBackupDocument(bytes: Uint8Array): ParsedBackupDocument {
     !isRecord(value) ||
     value.kind !== BACKUP_KIND ||
     value.formatVersion !== BACKUP_FORMAT_VERSION ||
-    value.dataVersion !== BACKUP_DATA_VERSION ||
+    (value.dataVersion !== 1 && value.dataVersion !== BACKUP_DATA_VERSION) ||
     typeof value.carrierDigest !== 'string' ||
     !/^[0-9a-f]{64}$/u.test(value.carrierDigest)
   ) {
@@ -234,8 +227,8 @@ export function parseBackupDocument(bytes: Uint8Array): ParsedBackupDocument {
 
   const exportedAt = parseIsoDate(value.exportedAt);
   const snapshot: AppBackupSnapshot = {
-    settings: parseSettings(value.settings),
-    weightRecords: parseWeightRecords(value.weightRecords),
+    settings: parseSettings(value.settings, value.dataVersion),
+    weightRecords: parseWeightRecords(value.weightRecords, value.dataVersion),
   };
 
   return {

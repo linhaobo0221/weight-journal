@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
     color: colors.brand,
   },
   eveningDot: {
-    backgroundColor: colors.textSecondary,
+    backgroundColor: colors.eveningAccent,
   },
   grid: {
     flexDirection: 'row',
@@ -80,7 +80,7 @@ export const styles = StyleSheet.create({
     width: 14,
   },
   morningDot: {
-    backgroundColor: colors.brand,
+    backgroundColor: colors.morningAccent,
   },
   weekday: {
     color: colors.textSecondary,

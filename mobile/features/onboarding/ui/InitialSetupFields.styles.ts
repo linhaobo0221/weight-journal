@@ -4,14 +4,14 @@ import { colors, dataFontFamilies } from '@/shared/constants/theme';
 
 export const styles = StyleSheet.create({
   container: {
-    gap: 16,
+    gap: 12,
   },
   targetRow: {
     alignItems: 'center',
     borderBottomColor: colors.divider,
     borderBottomWidth: 1,
     flexDirection: 'row',
-    height: 56,
+    minHeight: 56,
     justifyContent: 'space-between',
     paddingVertical: 16,
   },
@@ -44,7 +44,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     flexDirection: 'row',
-    height: 44,
+    minHeight: 44,
     justifyContent: 'space-between',
     paddingRight: 8,
   },
@@ -63,7 +63,7 @@ export const styles = StyleSheet.create({
   reminderRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    height: 44,
+    minHeight: 44,
     justifyContent: 'space-between',
   },
   reminderLabel: {
@@ -97,7 +97,7 @@ export const styles = StyleSheet.create({
     borderBottomColor: colors.divider,
     borderBottomWidth: 1,
     flexDirection: 'row',
-    height: 56,
+    minHeight: 56,
     justifyContent: 'space-between',
   },
   unitValue: {

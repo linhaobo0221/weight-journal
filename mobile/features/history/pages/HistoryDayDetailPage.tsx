@@ -1,5 +1,4 @@
 import { Redirect, useRouter } from 'expo-router';
-import { useCallback } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -13,15 +12,14 @@ import { routes } from '@/shared/constants/routes';
 import { APP_LOCALES } from '@/shared/constants/translations';
 import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
-import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
+import { useBackNavigation } from '@/shared/hooks/useBackNavigation';
+import { useDeviceTimeZone } from '@/shared/hooks/useDeviceTimeZone';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
-import { formatDeviceTime } from '@/shared/utils/formatDeviceTime';
-import { formatWeightDifference } from '@/shared/utils/formatWeightDifference';
-import { getWeightDifferenceTone } from '@/shared/utils/weightDeltaTone';
-import { formatEmbeddedKilogramText, getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
+import { createWeightDayViewModel } from '@/shared/utils/createWeightDayViewModel';
+import { getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
 
 import { styles } from './HistoryDayDetailPage.styles';
 
@@ -31,18 +29,11 @@ type HistoryDayDetailPageProps = {
 
 export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPageProps) {
   const router = useRouter();
-  const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
-  const { timeZone } = useCurrentDeviceTime();
+  const timeZone = useDeviceTimeZone();
   const historyQuery = useHistoryDayDetail(dateKey);
   const settingsQuery = useAppSettingsQuery();
-  const navigateBack = useCallback(() => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-
-    router.replace(routes.history);
-  }, [router]);
+  const { fonts, locale, t } = useAppTranslation(settingsQuery.data?.languagePreference);
+  const navigateBack = useBackNavigation(routes.history);
   const { confirmDelete, dialogMode, dismissDialog, isDeleting, requestDelete } =
     useDeleteHistoryDay({
       dateKey,
@@ -53,6 +44,7 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
   if (historyQuery.error || settingsQuery.error) {
     return (
       <AppDataErrorView
+        languagePreference={settingsQuery.data?.languagePreference}
         onRetry={() => {
           historyQuery.reload();
           settingsQuery.reload();
@@ -63,27 +55,28 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
   }
 
   if ((historyQuery.isLoading && !historyQuery.record) || !settingsQuery.data) {
-    return <AppDataLoadingView variant="screen" />;
+    return (
+      <AppDataLoadingView
+        languagePreference={settingsQuery.data?.languagePreference}
+        variant="screen"
+      />
+    );
   }
 
   if (!historyQuery.record) {
     return <Redirect href={routes.history} />;
   }
 
-  const { eveningRecord, morningRecord } = historyQuery.record;
-  const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode);
-  const sameDayValue =
-    morningRecord && eveningRecord
-      ? formatWeightDifference(eveningRecord.weight, morningRecord.weight, weightUnit)
-      : '—';
-  const overnightValue =
-    morningRecord && historyQuery.previousEveningRecord
-      ? formatWeightDifference(
-          morningRecord.weight,
-          historyQuery.previousEveningRecord.weight,
-          weightUnit,
-        )
-      : '—';
+  const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, locale);
+  const {
+    morning: morningRecord,
+    evening: eveningRecord,
+    overnight,
+    sameDay,
+  } = createWeightDayViewModel(
+    { ...historyQuery.record, previousEveningRecord: historyQuery.previousEveningRecord },
+    { locale, t, timeZone, weightUnit },
+  );
 
   return (
     <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
@@ -112,41 +105,38 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
           noteWeight={locale === APP_LOCALES.CHINESE ? 'medium' : 'regular'}
           overnightFormula={t('today.overnightFormula')}
           overnightLabel={t('today.overnightChange')}
-          overnightTone={getWeightDifferenceTone(
-            morningRecord?.weight ?? null,
-            historyQuery.previousEveningRecord?.weight ?? null,
-          )}
-          overnightValue={overnightValue}
+          overnightTone={overnight.tone}
+          overnightValue={overnight.value}
           sameDayFormula={t('today.sameDayFormula')}
           sameDayLabel={t('today.sameDayDifference')}
-          sameDayTone={getWeightDifferenceTone(
-            eveningRecord?.weight ?? null,
-            morningRecord?.weight ?? null,
-          )}
-          sameDayValue={sameDayValue}
+          sameDayTone={sameDay.tone}
+          sameDayValue={sameDay.value}
         />
 
         {morningRecord ? (
           <HistoryWeightLogCard
+            estimatedBmiText={morningRecord.estimatedBmiText}
+            heightAtEntryText={morningRecord.heightAtEntryText}
             fonts={fonts}
-            helper={formatEmbeddedKilogramText(t('historyDetail.morningHelper'), weightUnit)}
             period="morning"
             status={t('historyDetail.recorded')}
-            timeLabel={formatDeviceTime(morningRecord.recordedAt, locale, timeZone)}
+            timeLabel={morningRecord.timeLabel}
             title={t('today.morningWeight')}
-            weight={morningRecord.weight}
+            weight={morningRecord.weightKilograms}
             weightUnit={weightUnit}
           />
         ) : null}
         {eveningRecord ? (
           <HistoryWeightLogCard
+            estimatedBmiText={eveningRecord.estimatedBmiText}
+            heightAtEntryText={eveningRecord.heightAtEntryText}
             fonts={fonts}
             helper={t('historyDetail.eveningHelper')}
             period="evening"
             status={t('historyDetail.recorded')}
-            timeLabel={formatDeviceTime(eveningRecord.recordedAt, locale, timeZone)}
+            timeLabel={eveningRecord.timeLabel}
             title={t('today.eveningWeight')}
-            weight={eveningRecord.weight}
+            weight={eveningRecord.weightKilograms}
             weightUnit={weightUnit}
           />
         ) : null}

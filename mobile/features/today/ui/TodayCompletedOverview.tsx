@@ -1,7 +1,10 @@
 import { View } from 'react-native';
 
 import { GoalWeightChip } from '@/features/target-weight/ui/GoalWeightChip';
-import { CompletedWeightLog } from '@/features/today/ui/CompletedWeightLog';
+import {
+  CompletedWeightLog,
+  type CompletedWeightLogRecord,
+} from '@/features/today/ui/CompletedWeightLog';
 import { DailyRecordProgress } from '@/features/today/ui/DailyRecordProgress';
 import { DailyRhythmCard } from '@/features/today/ui/DailyRhythmCard';
 import { WeightComparisonSummary } from '@/features/today/ui/WeightComparisonSummary';
@@ -13,18 +16,18 @@ import type { WeightDeltaTone } from '@/shared/utils/weightDeltaTone';
 import { styles } from './TodayCompletedOverview.styles';
 
 type TodayCompletedOverviewProps = {
+  bmiUnavailableLabel: string;
   comparisonNote: string;
   comparisonNoteWeight: 'regular' | 'medium';
   dateLabel: string;
   editLabel: string;
-  eveningRecordLabel: string;
-  eveningWeight: string;
+  estimatedBmiLabel: string;
+  eveningRecord: CompletedWeightLogRecord;
   fonts: LocalizedFontFamilies;
   goalLabel: string;
   goalValue: string;
   headline: string;
-  morningRecordLabel: string;
-  morningWeight: string;
+  morningRecord: CompletedWeightLogRecord;
   morningWeightKilograms: string;
   overnightFormula: string;
   overnightLabel: string;
@@ -33,7 +36,6 @@ type TodayCompletedOverviewProps = {
   onEveningRecordPress: () => void;
   onGoalPress: () => void;
   onMorningRecordPress: () => void;
-  progressLabel: string;
   rhythmCompleteDescription: string;
   rhythmEveningLabel: string;
   rhythmMissingDescription: string;
@@ -47,22 +49,24 @@ type TodayCompletedOverviewProps = {
   sameDayValue: string;
   previousEveningWeightKilograms: string | null;
   eveningWeightKilograms: string;
+  weightLabel: string;
   weightUnit: AppWeightUnit;
+  weightUnitSymbol: string;
 };
 
 export function TodayCompletedOverview({
+  bmiUnavailableLabel,
   comparisonNote,
   comparisonNoteWeight,
   dateLabel,
   editLabel,
-  eveningRecordLabel,
-  eveningWeight,
+  estimatedBmiLabel,
+  eveningRecord,
   fonts,
   goalLabel,
   goalValue,
   headline,
-  morningRecordLabel,
-  morningWeight,
+  morningRecord,
   morningWeightKilograms,
   overnightFormula,
   overnightLabel,
@@ -71,7 +75,6 @@ export function TodayCompletedOverview({
   onEveningRecordPress,
   onGoalPress,
   onMorningRecordPress,
-  progressLabel,
   rhythmCompleteDescription,
   rhythmEveningLabel,
   rhythmMissingDescription,
@@ -85,7 +88,9 @@ export function TodayCompletedOverview({
   sameDayValue,
   previousEveningWeightKilograms,
   eveningWeightKilograms,
+  weightLabel,
   weightUnit,
+  weightUnitSymbol,
 }: TodayCompletedOverviewProps) {
   return (
     <View>
@@ -97,15 +102,12 @@ export function TodayCompletedOverview({
       </View>
 
       <View style={styles.body}>
-        <ScriptAwareText fonts={fonts} style={styles.headline} weight="bold">
-          {headline}
-        </ScriptAwareText>
-
         <DailyRecordProgress
           completedCount={2}
           fonts={fonts}
-          label={progressLabel}
+          label={headline}
           testID="today.record-progress"
+          variant="headline"
         />
 
         <WeightComparisonSummary
@@ -139,14 +141,16 @@ export function TodayCompletedOverview({
         />
 
         <CompletedWeightLog
+          bmiUnavailableLabel={bmiUnavailableLabel}
           editLabel={editLabel}
-          eveningLabel={eveningRecordLabel}
-          eveningWeight={eveningWeight}
+          estimatedBmiLabel={estimatedBmiLabel}
+          eveningRecord={eveningRecord}
           fonts={fonts}
-          morningLabel={morningRecordLabel}
-          morningWeight={morningWeight}
+          morningRecord={morningRecord}
           onEveningPress={onEveningRecordPress}
           onMorningPress={onMorningRecordPress}
+          weightLabel={weightLabel}
+          weightUnit={weightUnitSymbol}
         />
       </View>
     </View>

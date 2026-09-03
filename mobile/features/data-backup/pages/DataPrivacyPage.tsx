@@ -7,14 +7,19 @@ import BackupExportIcon from '@/assets/icons/backup-export.svg';
 import BackupRestoreIcon from '@/assets/icons/backup-restore.svg';
 import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
 import { routes } from '@/shared/constants/routes';
+import type { LocalizedFontFamilies } from '@/shared/constants/theme';
+import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
+import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
+import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { LegalDocumentsModal } from '../ui/LegalDocumentsModal';
 import { styles } from './DataPrivacyPage.styles';
 
 type ActionCardProps = {
+  fonts: LocalizedFontFamilies;
   action: string;
   body: string;
   icon: ReactNode;
@@ -23,9 +28,7 @@ type ActionCardProps = {
   title: string;
 };
 
-function ActionCard({ action, body, icon, onPress, testID, title }: ActionCardProps) {
-  const { fonts } = useAppTranslation();
-
+function ActionCard({ action, body, fonts, icon, onPress, testID, title }: ActionCardProps) {
   return (
     <Pressable
       accessibilityLabel={`${title}。${body}`}
@@ -55,8 +58,19 @@ function ActionCard({ action, body, icon, onPress, testID, title }: ActionCardPr
 
 export default function DataPrivacyPage() {
   const router = useRouter();
-  const { fonts, t } = useAppTranslation();
+  const settingsQuery = useAppSettingsQuery();
+  const { fonts, t } = useAppTranslation(settingsQuery.data?.languagePreference);
   const [isLegalModalVisible, setIsLegalModalVisible] = useState(false);
+
+  if (settingsQuery.error)
+    return (
+      <AppDataErrorView
+        languagePreference={settingsQuery.data?.languagePreference}
+        onRetry={settingsQuery.reload}
+        variant="screen"
+      />
+    );
+  if (!settingsQuery.data) return <AppDataLoadingView variant="screen" />;
 
   return (
     <>
@@ -81,6 +95,7 @@ export default function DataPrivacyPage() {
             {t('dataPrivacy.description')}
           </ScriptAwareText>
           <ActionCard
+            fonts={fonts}
             action={t('dataPrivacy.exportAction')}
             body={t('dataPrivacy.exportBody')}
             icon={<BackupExportIcon aria-hidden height={24} width={24} />}
@@ -89,6 +104,7 @@ export default function DataPrivacyPage() {
             title={t('dataPrivacy.exportTitle')}
           />
           <ActionCard
+            fonts={fonts}
             action={t('dataPrivacy.restoreAction')}
             body={t('dataPrivacy.restoreBody')}
             icon={<BackupRestoreIcon aria-hidden height={24} width={24} />}
@@ -120,6 +136,8 @@ export default function DataPrivacyPage() {
         </ScrollView>
       </SafeAreaView>
       <LegalDocumentsModal
+        fonts={fonts}
+        t={t}
         onDismiss={() => setIsLegalModalVisible(false)}
         visible={isLegalModalVisible}
       />

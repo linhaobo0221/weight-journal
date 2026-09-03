@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { AppLanguagePreference } from '@/infra/app-data/appDataTypes';
 
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppButton } from '@/shared/ui/AppButton';
@@ -9,13 +10,14 @@ import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { styles } from './AppDataErrorView.styles';
 
 type AppDataErrorViewProps = {
+  languagePreference?: AppLanguagePreference;
   onRetry: () => void;
   variant: 'screen' | 'tab';
 };
 
 /** Recoverable first-load error shared by Repository-backed screens. */
-export function AppDataErrorView({ onRetry, variant }: AppDataErrorViewProps) {
-  const { fonts, t } = useAppTranslation();
+export function AppDataErrorView({ languagePreference, onRetry, variant }: AppDataErrorViewProps) {
+  const { fonts, t } = useAppTranslation(languagePreference);
   const content = (
     <View style={styles.content}>
       <View accessibilityRole="alert" style={styles.card}>

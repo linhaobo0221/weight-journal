@@ -26,6 +26,34 @@ function defineTranslations<const Schema extends TranslationDictionary>(value: {
 
 export const translations = defineTranslations({
   [APP_LOCALES.ENGLISH]: {
+    appLanguage: {
+      title: 'Language',
+      label: 'Language',
+      entry: 'Language',
+      description: 'Choose the language for the app.',
+      system: 'Follow system',
+      systemCurrent: 'Current: %{language}',
+      systemValue: 'System · %{language}',
+      appliesImmediately: 'Applies immediately and returns to the previous screen.',
+      saving: 'Changing language…',
+      reminderUpdateFailed: 'Language changed, but reminders could not be updated. Try again.',
+    },
+    height: {
+      title: 'Height',
+      optional: 'Height (optional)',
+      privacy: 'Used to estimate BMI. Stored on this device only.',
+      clear: 'Clear current height',
+      save: 'Save',
+      saving: 'Saving…',
+    },
+    estimatedBmi: {
+      label: 'Estimated BMI',
+      unavailableValue: '—',
+      value: 'Estimated BMI %{value}',
+      unavailable: 'Estimated BMI —',
+      heightAtEntry: 'Height at entry %{height} cm',
+      missingHeight: 'Height at entry not set',
+    },
     common: {
       loadingData: 'Loading data',
       queryFailed: "Couldn't load your data. Try again.",
@@ -98,6 +126,7 @@ export const translations = defineTranslations({
       recordsRemainingOne: '1 weigh-in left today',
       recordsComplete: "You're all set for today",
       completionStatus: 'Complete',
+      recordWeightLabel: 'Weight',
       morningWeight: 'Morning weight',
       morningRecommendation: 'Suggested: 06:00–10:00',
       eveningWeight: 'Evening weight',
@@ -205,7 +234,6 @@ export const translations = defineTranslations({
     historyDetail: {
       back: 'Back to history',
       recorded: 'Logged',
-      morningHelper: 'Recorded to the nearest 0.1 kg · Edit anytime',
       eveningHelper: 'When both weights are logged, the morning-to-evening change is shown.',
       editMorning: 'Edit morning weight',
       editEvening: 'Edit evening weight',
@@ -222,6 +250,7 @@ export const translations = defineTranslations({
       deleteErrorDismiss: 'Close',
     },
     settings: {
+      localDataNote: 'Stored on this device. Back up or restore anytime.',
       title: 'Settings',
       edit: 'Edit',
       currentWeight: 'Current',
@@ -267,16 +296,16 @@ export const translations = defineTranslations({
       close: 'Close',
       privacyTab: 'Privacy policy',
       termsTab: 'Terms of use',
-      effectiveDate: 'Effective September 2, 2026',
+      effectiveDate: 'Effective September 3, 2026',
       privacyOverviewTitle: 'Provider, scope, and contact',
       privacyOverviewBody:
         "Daily Weight (the 'App') and its public product page at https://appdock.link/dailyWeight/ (the 'Site') are operated by the individual seller or developer identified in the app-store listing, using AppDock.link as an operating name (the 'Developer'). This Policy covers the App's on-device processing and the limited data handling that may occur when you use the Site or contact support. Contact: support@appdock.link.",
       privacyLocalDataTitle: 'Data stored on your device',
       privacyLocalDataBody:
-        "The App stores the following in a local SQLite database inside its sandbox: morning and evening weight values, each entry's date and period, the time it was saved, goal weight, display unit, whether morning and evening reminders are enabled and their times, and onboarding status. Charts, comparisons, and goal progress are calculated from that data. Depending on your settings, the operating system may include the database in a device backup.",
+        "The App stores the following in a local SQLite database inside its sandbox: morning and evening weight values, each entry's date and period, the time it was saved, optional height, height saved with each entry, app language preference, goal weight, display unit, whether morning and evening reminders are enabled and their times, and onboarding status. Charts, comparisons, goal progress, and estimated adult BMI are calculated from that data. Height is optional; the App does not ask for gender or age. Depending on your settings, the operating system may include the database in a device backup.",
       privacyPurposeTitle: 'On-device processing and purposes',
       privacyPurposeBody:
-        'The App processes local data only to save, display, edit, and delete entries; calculate charts, comparisons, and goal progress; schedule reminders; and create, verify, and restore backups at your request. It also reads the current date and time, system locale and calendar time zone, notification and photo permission status, and reduced-motion preference as needed for formatting, scheduling, permissions, and accessibility. These values are not sent to the Developer.',
+        "The App processes local data only to save, display, edit, and delete entries; calculate charts, comparisons, goal progress, and estimated adult BMI from each entry's weight and saved height; schedule reminders; and create, verify, and restore backups at your request. It also reads the current date and time, system locale and calendar time zone, notification and photo permission status, and reduced-motion preference as needed for formatting, scheduling, permissions, and accessibility. These values are not sent to the Developer.",
       privacyCollectionTitle: 'Data the App does not transmit',
       privacyCollectionBody:
         'Except for information you choose to send in a support email, the Developer does not receive personal data through the App. The App does not upload weight entries, settings, backup images, or passphrases; create an account; obtain a remote push token; or include ads, tracking, analytics, or crash reporting. The Developer does not sell personal data and does not disclose support data except to providers needed to handle the request, at your direction, or when legally required.',
@@ -300,7 +329,7 @@ export const translations = defineTranslations({
         "Local App data is protected by the operating system's app sandbox and your device security; the SQLite database is not separately encrypted by the App. Backup PNGs use authenticated encryption, but encryption cannot guarantee confidentiality against device compromise, a weak passphrase, or future attacks. No storage or transmission method is completely secure. Keep your device protected, keep the original PNG unchanged, and keep its passphrase separate and confidential.",
       privacyChildrenTitle: "Children's and minors' privacy",
       privacyChildrenBody:
-        "The App does not ask for age and does not create accounts. A parent or guardian should supervise a minor's use where required by applicable law. If the Developer learns that personal data was submitted through support or the Site by a child in a way that requires parental consent or deletion, a parent or guardian may contact support@appdock.link.",
+        "The App is designed for adults. It does not ask for age and does not create accounts. A parent or guardian should supervise a minor's use where required by applicable law. If the Developer learns that personal data was submitted through support or the Site by a child in a way that requires parental consent or deletion, a parent or guardian may contact support@appdock.link.",
       privacyRightsTitle: 'Your choices and privacy rights',
       privacyRightsBody:
         "You can view and correct local data in the App, delete a selected day's entries, create an encrypted export, or erase all data held in the installed App by using the operating system's clear-data control or uninstalling the App. You can withdraw notification or photo access in system settings; this does not delete images or device backups already created. Depending on your location, you may have rights concerning Site or support data actually held by the Developer, such as access, correction, deletion, restriction, objection, portability, withdrawal of consent, or a complaint to a regulator. Email support@appdock.link to exercise an applicable right; identity verification may be required. These rights do not give the Developer access to local App data it does not possess.",
@@ -420,7 +449,7 @@ export const translations = defineTranslations({
       summaryTitle: 'Backup verified',
       replaceTitle: 'Your current data will be replaced',
       replaceBody:
-        "Restoring this backup will replace the weight entries, goal weight, unit, and reminder settings on this device. This can't be undone.",
+        "Restoring this backup will replace the weight entries, height, language, goal weight, unit, and reminder settings on this device. This can't be undone.",
       restore: 'Restore and replace data',
       restoring: 'Restoring…',
       restoreFailed:
@@ -465,6 +494,34 @@ export const translations = defineTranslations({
     },
   },
   [APP_LOCALES.CHINESE]: {
+    appLanguage: {
+      title: '语言 / Language',
+      label: '语言',
+      entry: 'Language',
+      description: '选择 App 的显示语言',
+      system: '跟随系统',
+      systemCurrent: '当前：%{language}',
+      systemValue: '跟随系统 · %{language}',
+      appliesImmediately: '选择后立即生效，并返回上一页。',
+      saving: '正在切换语言…',
+      reminderUpdateFailed: '语言已切换，但提醒更新失败。请重试。',
+    },
+    height: {
+      title: '身高',
+      optional: '身高（选填）',
+      privacy: '仅用于推测 BMI，保存在本机，不上传。',
+      clear: '清除当前身高',
+      save: '保存',
+      saving: '保存中…',
+    },
+    estimatedBmi: {
+      label: '推测 BMI',
+      unavailableValue: '未计算',
+      value: '推测 BMI %{value}',
+      unavailable: '推测 BMI 未计算',
+      heightAtEntry: '录入时身高 %{height} cm',
+      missingHeight: '未保存当时身高',
+    },
     common: {
       loadingData: '正在加载数据',
       queryFailed: '查询失败，请重试',
@@ -534,6 +591,7 @@ export const translations = defineTranslations({
       recordsRemainingOne: '今日记录还差 1 次',
       recordsComplete: '今日记录已完成',
       completionStatus: '已完成',
+      recordWeightLabel: '体重',
       morningWeight: '晨间体重',
       morningRecommendation: '建议 06:00 – 10:00',
       eveningWeight: '晚间体重',
@@ -638,7 +696,6 @@ export const translations = defineTranslations({
     historyDetail: {
       back: '返回历史',
       recorded: '已记录',
-      morningHelper: '精度 0.1 kg · 可稍后编辑',
       eveningHelper: '保存后立即计算今日差额',
       editMorning: '编辑晨重',
       editEvening: '编辑晚重',
@@ -655,6 +712,7 @@ export const translations = defineTranslations({
       deleteErrorDismiss: '知道了',
     },
     settings: {
+      localDataNote: '数据保存在本机。你可以随时备份、恢复或删除。',
       title: '设置',
       edit: '编辑',
       currentWeight: '当前',
@@ -696,16 +754,16 @@ export const translations = defineTranslations({
       close: '关闭',
       privacyTab: '隐私政策',
       termsTab: '使用条款',
-      effectiveDate: '生效日期：2026年9月2日',
+      effectiveDate: '生效日期：2026年9月3日',
       privacyOverviewTitle: '提供者、适用范围与联系方式',
       privacyOverviewBody:
         '朝夕体重（“App”）及其公开产品页面 https://appdock.link/dailyWeight/（“网站”），由应用商店商品页所列的个人销售者或开发者运营，并使用 AppDock.link 作为运营名称（“开发者”）。本政策说明 App 在本机进行的数据处理，以及你访问网站或联系支持时可能发生的有限数据处理。联系方式：support@appdock.link。',
       privacyLocalDataTitle: '保存在本机的数据',
       privacyLocalDataBody:
-        'App 会在其沙盒内的本机 SQLite 数据库中保存：晨间与晚间体重数值、每条记录的日期和时段、保存时间、目标体重、显示单位、晨间/晚间提醒是否开启及其时间，以及新手引导完成状态。图表、比较结果和目标进度由这些数据计算得出。根据你的设置，操作系统可能会把该数据库包含在设备备份中。',
+        'App 会在其沙盒内的本机 SQLite 数据库中保存：晨间与晚间体重数值、每条记录的日期和时段、保存时间、选填身高、每条体重记录对应的身高、App 语言偏好、目标体重、显示单位、晨间/晚间提醒是否开启及其时间，以及新手引导完成状态。图表、比较结果、目标进度和成人推测 BMI 由这些数据计算得出。身高可以不填，App 不询问性别或年龄。根据你的设置，操作系统可能会把该数据库包含在设备备份中。',
       privacyPurposeTitle: '本机处理与用途',
       privacyPurposeBody:
-        'App 仅为以下目的在本机处理数据：保存、显示、编辑和删除记录；计算图表、比较结果和目标进度；安排提醒；以及按你的请求创建、验证和恢复备份。为完成格式化、定时、权限和无障碍功能，App 还会按需读取当前日期与时间、系统语言区域和日历时区、通知及照片权限状态，以及“减少动态效果”偏好。这些信息不会发送给开发者。',
+        'App 仅为以下目的在本机处理数据：保存、显示、编辑和删除记录；计算图表、比较结果和目标进度，并根据每条体重及当时保存的身高计算成人推测 BMI；安排提醒；以及按你的请求创建、验证和恢复备份。为完成格式化、定时、权限和无障碍功能，App 还会按需读取当前日期与时间、系统语言区域和日历时区、通知及照片权限状态，以及“减少动态效果”偏好。这些信息不会发送给开发者。',
       privacyCollectionTitle: 'App 不传输的数据',
       privacyCollectionBody:
         '除你自行选择通过支持邮件发送的信息外，开发者不会通过 App 接收个人数据。App 不会上传体重记录、设置、备份图片或口令，不会创建账号或获取远程推送令牌，也未接入广告、追踪、分析或崩溃报告服务。开发者不会出售个人数据，也不会披露支持数据，但处理请求所必需的服务商、依你的指示或法律要求披露的情形除外。',
@@ -729,7 +787,7 @@ export const translations = defineTranslations({
         'App 本机数据受操作系统的应用沙盒和你的设备安全措施保护；SQLite 数据库没有由 App 另行加密。备份 PNG 使用经认证加密，但面对设备被攻破、弱口令或未来攻击时，加密并不能绝对保证保密性。任何存储或传输方式都无法保证百分之百安全。请保护好设备，保持原始 PNG 未经修改，并将口令与图片分开且保密保存。',
       privacyChildrenTitle: '儿童与未成年人的隐私',
       privacyChildrenBody:
-        'App 不询问年龄，也不创建账号。在适用法律要求的情况下，未成年人应在父母或监护人监督下使用。如果开发者得知儿童通过支持联系或网站提交了依法需要监护人同意或删除的个人数据，父母或监护人可通过 support@appdock.link 联系我们。',
+        'App 面向成年人，不询问年龄，也不创建账号。在适用法律要求的情况下，未成年人应在父母或监护人监督下使用。如果开发者得知儿童通过支持联系或网站提交了依法需要监护人同意或删除的个人数据，父母或监护人可通过 support@appdock.link 联系我们。',
       privacyRightsTitle: '你的选择与隐私权利',
       privacyRightsBody:
         '你可以在 App 内查看和更正本机数据、删除所选日期的记录、创建加密导出，也可以使用操作系统的清除数据功能或卸载 App 来删除当前已安装 App 中持有的全部数据。你可以在系统设置中撤回通知或照片权限，但这不会删除已经生成的图片或设备备份。根据你所在地区的法律，对于开发者实际持有的网站或支持数据，你可能享有访问、更正、删除、限制处理、反对、数据可携、撤回同意或向监管机构投诉等权利。请发送邮件至 support@appdock.link 行使适用权利；我们可能需要核实身份。这些权利不会使开发者取得其本来并不持有的 App 本机数据。',
@@ -842,7 +900,7 @@ export const translations = defineTranslations({
       summaryTitle: '备份验证成功',
       replaceTitle: '将覆盖本机现有数据',
       replaceBody:
-        '恢复后，本机当前的体重记录、目标体重、单位和提醒设置都会被这份备份替换。此操作无法撤销。',
+        '恢复后，本机当前的体重记录、身高、语言、目标体重、单位和提醒设置都会被这份备份替换。此操作无法撤销。',
       restore: '覆盖并恢复数据',
       restoring: '正在恢复…',
       restoreFailed: '备份已验证，但写入本机数据库失败。现有数据未被部分替换，请重试。',
@@ -884,6 +942,35 @@ export const translations = defineTranslations({
     },
   },
   [APP_LOCALES.JAPANESE]: {
+    appLanguage: {
+      title: '言語 / Language',
+      label: '言語',
+      entry: 'Language',
+      description: 'アプリの表示言語を選択',
+      system: 'システムに従う',
+      systemCurrent: '現在：%{language}',
+      systemValue: 'システム · %{language}',
+      appliesImmediately: '選択するとすぐに反映され、前の画面に戻ります。',
+      saving: '言語を変更中…',
+      reminderUpdateFailed:
+        '言語は変更されましたが、通知を更新できませんでした。再試行してください。',
+    },
+    height: {
+      title: '身長',
+      optional: '身長（任意）',
+      privacy: '推定 BMI の算出に使用。端末内に保存し、送信しません。',
+      clear: '現在の身長を削除',
+      save: '保存',
+      saving: '保存中…',
+    },
+    estimatedBmi: {
+      label: '推定 BMI',
+      unavailableValue: '未算出',
+      value: '推定 BMI %{value}',
+      unavailable: '推定 BMI 未算出',
+      heightAtEntry: '記録時の身長 %{height} cm',
+      missingHeight: '記録時の身長なし',
+    },
     common: {
       loadingData: 'データを読み込み中',
       queryFailed: 'データを読み込めませんでした。もう一度お試しください。',
@@ -956,6 +1043,7 @@ export const translations = defineTranslations({
       recordsRemainingOne: '今日の記録はあと1回',
       recordsComplete: '今日の記録は完了です',
       completionStatus: '記録完了',
+      recordWeightLabel: '体重',
       morningWeight: '朝の体重',
       morningRecommendation: '記録の目安：6:00〜10:00',
       eveningWeight: '夜の体重',
@@ -1061,7 +1149,6 @@ export const translations = defineTranslations({
     historyDetail: {
       back: '履歴に戻る',
       recorded: '記録済み',
-      morningHelper: '0.1 kg単位で記録。あとから編集できます。',
       eveningHelper: '朝と夜の両方を記録すると、1日の変化が表示されます。',
       editMorning: '朝の体重を編集',
       editEvening: '夜の体重を編集',
@@ -1078,6 +1165,7 @@ export const translations = defineTranslations({
       deleteErrorDismiss: '閉じる',
     },
     settings: {
+      localDataNote: '端末内に保存。バックアップ・復元・削除が可能です。',
       title: '設定',
       edit: '編集',
       currentWeight: '現在',
@@ -1123,16 +1211,16 @@ export const translations = defineTranslations({
       close: '閉じる',
       privacyTab: 'プライバシーポリシー',
       termsTab: '利用規約',
-      effectiveDate: '施行日：2026年9月2日',
+      effectiveDate: '施行日：2026年9月3日',
       privacyOverviewTitle: '提供者、適用範囲、お問い合わせ先',
       privacyOverviewBody:
         '「朝晩体重」（以下「本アプリ」）および公開プロダクトページ https://appdock.link/dailyWeight/（以下「本サイト」）は、アプリストアの商品ページに表示される個人の販売者またはデベロッパが、AppDock.linkを運営上の名称として提供します（以下「開発者」）。本ポリシーは、本アプリ内の端末上での処理と、本サイトの利用またはサポートへの連絡時に生じ得る限定的なデータ処理を説明します。お問い合わせ先：support@appdock.link。',
       privacyLocalDataTitle: '端末内に保存されるデータ',
       privacyLocalDataBody:
-        '本アプリは、端末のアプリ専用領域にあるSQLiteデータベースへ、朝・夜の体重、各記録の日付と区分、保存時刻、目標体重、表示単位、朝・夜のリマインダーの有効状態と時刻、および初期設定の完了状態を保存します。グラフ、比較結果、目標の進捗は、これらのデータから計算されます。端末の設定によっては、OSの端末バックアップにデータベースが含まれることがあります。',
+        '本アプリは、端末のアプリ専用領域にあるSQLiteデータベースへ、朝・夜の体重、各記録の日付と区分、保存時刻、任意の身長、各体重記録に保存した身長、アプリの言語設定、目標体重、表示単位、朝・夜のリマインダーの有効状態と時刻、および初期設定の完了状態を保存します。グラフ、比較結果、目標の進捗、成人の推定 BMI は、これらのデータから計算されます。身長は任意で、性別や年齢は尋ねません。端末の設定によっては、OSの端末バックアップにデータベースが含まれることがあります。',
       privacyPurposeTitle: '端末内での処理と利用目的',
       privacyPurposeBody:
-        '本アプリは、記録の保存・表示・編集・削除、グラフ・比較結果・目標進捗の計算、リマインダーの設定、および利用者の操作によるバックアップの作成・検証・復元のためだけに、ローカルデータを処理します。また、表示形式、通知時刻、権限、アクセシビリティに必要な範囲で、現在の日時、システムの言語・地域とカレンダーのタイムゾーン、通知・写真の権限状態、「視差効果を減らす」設定を参照します。これらは開発者へ送信されません。',
+        '本アプリは、記録の保存・表示・編集・削除、グラフ・比較結果・目標進捗および各記録の体重と身長に基づく成人の推定 BMI の計算、リマインダーの設定、および利用者の操作によるバックアップの作成・検証・復元のためだけに、ローカルデータを処理します。また、表示形式、通知時刻、権限、アクセシビリティに必要な範囲で、現在の日時、システムの言語・地域とカレンダーのタイムゾーン、通知・写真の権限状態、「視差効果を減らす」設定を参照します。これらは開発者へ送信されません。',
       privacyCollectionTitle: '本アプリが送信しないデータ',
       privacyCollectionBody:
         '利用者がサポートメールで自ら送信する情報を除き、開発者が本アプリを通じて個人データを受け取ることはありません。本アプリは、体重記録、設定、バックアップ画像、パスフレーズをアップロードせず、アカウントの作成、リモートプッシュ通知用トークンの取得、広告、トラッキング、アクセス解析、クラッシュレポートも行いません。開発者は個人データを販売せず、問い合わせ処理に必要な事業者、利用者の指示、または法令上必要な場合を除き、サポートデータを開示しません。',
@@ -1156,7 +1244,7 @@ export const translations = defineTranslations({
         '本アプリのローカルデータは、OSのアプリ専用領域と利用者の端末セキュリティによって保護されます。SQLiteデータベースは、本アプリによって別途暗号化されていません。バックアップPNGには認証付き暗号を使用しますが、端末の侵害、弱いパスフレーズ、将来の攻撃に対して機密性を絶対に保証するものではありません。完全に安全な保存・送信方法はありません。端末を保護し、元のPNGを変更せず、パスフレーズを画像とは別に秘密に保管してください。',
       privacyChildrenTitle: '子ども・未成年者のプライバシー',
       privacyChildrenBody:
-        '本アプリは年齢を尋ねず、アカウントも作成しません。適用法で必要な場合、未成年者は親権者または法定代理人の監督の下で利用してください。子どもがサポートまたは本サイトを通じ、親権者の同意または削除が法令上必要となる個人データを送信したことを開発者が把握した場合、親権者または法定代理人は support@appdock.link へ連絡できます。',
+        '本アプリは成人向けです。年齢は尋ねず、アカウントも作成しません。適用法で必要な場合、未成年者は親権者または法定代理人の監督の下で利用してください。子どもがサポートまたは本サイトを通じ、親権者の同意または削除が法令上必要となる個人データを送信したことを開発者が把握した場合、親権者または法定代理人は support@appdock.link へ連絡できます。',
       privacyRightsTitle: '利用者の選択とプライバシー上の権利',
       privacyRightsBody:
         '本アプリ内でローカルデータを確認・訂正し、選択した日の記録を削除し、暗号化されたバックアップを作成できます。現在インストールされている本アプリ内の全データは、OSのデータ消去機能または本アプリのアンインストールで消去できます。通知または写真の権限はOSの設定から取り消せますが、作成済みの画像や端末バックアップは削除されません。居住地の法令により、開発者が実際に保有する本サイトまたはサポートのデータについて、開示、訂正、削除、処理制限、異議申立て、データポータビリティ、同意撤回、監督機関への苦情申立て等の権利が認められる場合があります。該当する権利の行使は support@appdock.link へご連絡ください。本人確認を求める場合があります。これらの権利により、開発者が保有していない本アプリのローカルデータへアクセスできるようになるものではありません。',
@@ -1275,7 +1363,7 @@ export const translations = defineTranslations({
       summaryTitle: 'バックアップを確認しました',
       replaceTitle: '現在のデータを置き換えます',
       replaceBody:
-        '復元すると、この端末の体重記録、目標体重、単位、通知設定がバックアップの内容に置き換わります。この操作は元に戻せません。',
+        '復元すると、この端末の体重記録、身長、言語、目標体重、単位、通知設定がバックアップの内容に置き換わります。この操作は元に戻せません。',
       restore: '置き換えて復元',
       restoring: '復元中…',
       restoreFailed:

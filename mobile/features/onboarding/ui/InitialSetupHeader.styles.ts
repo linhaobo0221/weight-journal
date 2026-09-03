@@ -1,18 +1,26 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/shared/constants/theme';
+import { colors, dataFontFamilies } from '@/shared/constants/theme';
 
 export const styles = StyleSheet.create({
   container: {
-    gap: 28,
+    gap: 24,
   },
   brandRow: {
     alignItems: 'center',
     flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'space-between',
+    minHeight: 48,
+  },
+  brandGroup: {
+    alignItems: 'center',
+    flexDirection: 'row',
     gap: 16,
-    height: 48,
+    flexShrink: 1,
   },
   brandName: {
+    flexShrink: 1,
     color: colors.brandText,
     fontSize: 20,
     letterSpacing: 0,
@@ -21,6 +29,14 @@ export const styles = StyleSheet.create({
   hero: {
     gap: 12,
   },
+  languageAction: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 44 },
+  languageLabel: {
+    color: colors.brandText,
+    fontFamily: dataFontFamilies.medium,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  languagePressed: { opacity: 0.72 },
   headline: {
     color: colors.textPrimary,
     fontSize: 32,

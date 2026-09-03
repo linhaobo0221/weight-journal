@@ -10,7 +10,13 @@ export default function InitialSetupRoute() {
   const settingsQuery = useAppSettingsQuery();
 
   if (settingsQuery.error) {
-    return <AppDataErrorView onRetry={settingsQuery.reload} variant="screen" />;
+    return (
+      <AppDataErrorView
+        languagePreference={settingsQuery.data?.languagePreference}
+        onRetry={settingsQuery.reload}
+        variant="screen"
+      />
+    );
   }
 
   if (!settingsQuery.data) {

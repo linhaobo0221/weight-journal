@@ -18,6 +18,7 @@ export default function TrendsPage() {
     fonts,
     handlePeriodChange,
     isPeriodSwitching,
+    languagePreference,
     periodPanHandlers,
     period,
     periodTranslateX,
@@ -26,11 +27,13 @@ export default function TrendsPage() {
   } = useTrendsPage();
 
   if (error) {
-    return <AppDataErrorView onRetry={retry} variant="tab" />;
+    return (
+      <AppDataErrorView languagePreference={languagePreference} onRetry={retry} variant="tab" />
+    );
   }
 
   if (!viewModel) {
-    return <AppDataLoadingView variant="tab" />;
+    return <AppDataLoadingView languagePreference={languagePreference} variant="tab" />;
   }
 
   return (

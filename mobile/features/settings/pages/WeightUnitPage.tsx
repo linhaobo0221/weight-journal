@@ -2,8 +2,8 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useWeightUnitPage } from '@/features/settings/hooks/useWeightUnitPage';
-import { WeightUnitOptionCard } from '@/features/settings/ui/WeightUnitOptionCard';
-import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
+import { PreferenceOptionCard } from '@/features/settings/ui/PreferenceOptionCard';
+import type { AppLanguagePreference, AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import type { TranslationKey } from '@/shared/constants/translations';
 import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
@@ -29,40 +29,43 @@ const LABEL_KEYS: Record<AppWeightUnit, TranslationKey> = {
 
 export default function WeightUnitPage() {
   const settingsQuery = useAppSettingsQuery();
-  const { systemLanguageCode } = useAppTranslation();
+  const { locale } = useAppTranslation(settingsQuery.data?.languagePreference);
 
   if (settingsQuery.error) {
-    return <AppDataErrorView onRetry={settingsQuery.reload} variant="screen" />;
+    return (
+      <AppDataErrorView
+        languagePreference={settingsQuery.data?.languagePreference}
+        onRetry={settingsQuery.reload}
+        variant="screen"
+      />
+    );
   }
 
   if (!settingsQuery.data) {
     return <AppDataLoadingView variant="screen" />;
   }
 
-  const initialWeightUnit = getEffectiveWeightUnit(
-    settingsQuery.data.weightUnit,
-    systemLanguageCode,
-  );
+  const initialWeightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, locale);
 
   return (
     <WeightUnitEditorPage
+      languagePreference={settingsQuery.data.languagePreference}
       initialWeightUnit={initialWeightUnit}
-      key={`${systemLanguageCode ?? 'fallback'}-${initialWeightUnit}`}
-      systemLanguageCode={systemLanguageCode}
+      key={`${locale}-${initialWeightUnit}`}
     />
   );
 }
 
 type WeightUnitEditorPageProps = {
+  languagePreference: AppLanguagePreference;
   initialWeightUnit: AppWeightUnit;
-  systemLanguageCode: string | null;
 };
 
 function WeightUnitEditorPage({
+  languagePreference,
   initialWeightUnit,
-  systemLanguageCode,
 }: WeightUnitEditorPageProps) {
-  const { fonts, t } = useAppTranslation();
+  const { fonts, locale, t } = useAppTranslation(languagePreference);
   const {
     handleBackPress,
     handleSavePress,
@@ -71,7 +74,7 @@ function WeightUnitEditorPage({
     selectedWeightUnit,
     setSelectedWeightUnit,
   } = useWeightUnitPage(initialWeightUnit);
-  const availableWeightUnits = getAvailableWeightUnits(systemLanguageCode);
+  const availableWeightUnits = getAvailableWeightUnits(locale);
 
   return (
     <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
@@ -98,7 +101,7 @@ function WeightUnitEditorPage({
         </ScriptAwareText>
         <View accessibilityRole="radiogroup" style={styles.cards}>
           {availableWeightUnits.map((weightUnit) => (
-            <WeightUnitOptionCard
+            <PreferenceOptionCard
               fonts={fonts}
               key={weightUnit}
               label={t(LABEL_KEYS[weightUnit])}

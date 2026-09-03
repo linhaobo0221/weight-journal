@@ -1,9 +1,9 @@
-import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-
+import { useCallback } from 'react';
 import { appDataRepository } from '@/infra/app-data/appDataRepository';
 import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import { routes } from '@/shared/constants/routes';
+import { useAsyncOperation } from '@/shared/hooks/useAsyncOperation';
+import { useBackNavigation } from '@/shared/hooks/useBackNavigation';
 import { useSingleDecimalInput } from '@/shared/hooks/useSingleDecimalInput';
 import {
   convertDisplayWeightToKilograms,
@@ -12,11 +12,7 @@ import {
 } from '@/shared/utils/weightUnits';
 
 export function useTargetWeightPage(initialTargetWeight: string | null, weightUnit: AppWeightUnit) {
-  const router = useRouter();
-  const isMounted = useRef(true);
-  const isSavingRef = useRef(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
+  const { isRunning: isSaving, hasError: saveError, run } = useAsyncOperation();
   const {
     displayValue: targetWeight,
     handleDecimalPress,
@@ -27,50 +23,19 @@ export function useTargetWeightPage(initialTargetWeight: string | null, weightUn
   );
   const canSave = isValidDisplayWeightInput(targetWeight, weightUnit);
 
-  useEffect(() => {
-    isMounted.current = true;
-
-    return () => {
-      isMounted.current = false;
-    };
-  }, []);
-
-  const navigateBack = useCallback(() => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-
-    router.replace(routes.initialSetup);
-  }, [router]);
+  const navigateBack = useBackNavigation(routes.initialSetup);
 
   const handleSavePress = useCallback(async () => {
-    if (isSavingRef.current || !isValidDisplayWeightInput(targetWeight, weightUnit)) {
-      return;
-    }
-
-    isSavingRef.current = true;
-    setIsSaving(true);
-    setSaveError(false);
-
-    try {
-      await appDataRepository.saveTargetWeight(
-        convertDisplayWeightToKilograms(targetWeight, weightUnit),
-      );
-      if (isMounted.current) {
-        navigateBack();
-      }
-    } catch {
-      if (isMounted.current) {
-        setSaveError(true);
-      }
-    } finally {
-      isSavingRef.current = false;
-      if (isMounted.current) {
-        setIsSaving(false);
-      }
-    }
-  }, [navigateBack, targetWeight, weightUnit]);
+    if (!isValidDisplayWeightInput(targetWeight, weightUnit)) return;
+    await run(
+      'saving',
+      () =>
+        appDataRepository.saveTargetWeight(
+          convertDisplayWeightToKilograms(targetWeight, weightUnit),
+        ),
+      { onSuccess: navigateBack },
+    );
+  }, [navigateBack, run, targetWeight, weightUnit]);
 
   return {
     canSave,

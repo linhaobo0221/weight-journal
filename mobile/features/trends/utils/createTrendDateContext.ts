@@ -1,111 +1,38 @@
-import { isRecordingDateKey } from '@/infra/app-data/recordingDay';
+import { CalendarDay } from '@/shared/utils/calendarDay';
 
 import { TREND_PERIODS, type TrendDateContext, type TrendPeriodDateContext } from '../types';
 
-type DateParts = {
-  day: number;
-  month: number;
-  year: number;
-};
-
-function parseDateKey(dateKey: string): DateParts {
-  if (!isRecordingDateKey(dateKey)) {
-    throw new Error('Invalid trend date key');
-  }
-
-  const [year, month, day] = dateKey.split('-').map(Number);
-  return { day, month, year };
-}
-
-function createDateKey(date: Date): string {
-  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(
-    date.getUTCDate(),
-  ).padStart(2, '0')}`;
-}
-
-function createCalendarDate({ day, month, year }: DateParts): Date {
-  return new Date(Date.UTC(year, month - 1, day, 12));
-}
-
-function shiftDateKey(dateKey: string, dayOffset: number): string {
-  const date = createCalendarDate(parseDateKey(dateKey));
-  date.setUTCDate(date.getUTCDate() + dayOffset);
-  return createDateKey(date);
-}
-
-function getMonthDayCount(year: number, month: number): number {
-  return new Date(Date.UTC(year, month, 0, 12)).getUTCDate();
-}
-
-function getMonthStartDateKey(year: number, month: number): string {
-  return createDateKey(new Date(Date.UTC(year, month - 1, 1, 12)));
-}
-
-function getMonthEndDateKey(year: number, month: number): string {
-  return createDateKey(new Date(Date.UTC(year, month - 1, getMonthDayCount(year, month), 12)));
-}
-
-function listDateKeys(startDateKey: string, endDateKey: string): readonly string[] {
-  const keys: string[] = [];
-  let currentDateKey = startDateKey;
-
-  while (currentDateKey <= endDateKey) {
-    keys.push(currentDateKey);
-    currentDateKey = shiftDateKey(currentDateKey, 1);
-  }
-
-  return keys;
-}
-
-function createWeekContext(currentDateKey: string): TrendPeriodDateContext {
-  const currentDate = createCalendarDate(parseDateKey(currentDateKey));
-  const daysSinceMonday = (currentDate.getUTCDay() + 6) % 7;
-  const weekStartDateKey = shiftDateKey(currentDateKey, -daysSinceMonday);
-  const weekEndDateKey = shiftDateKey(weekStartDateKey, 6);
-  const previousWeekStartDateKey = shiftDateKey(weekStartDateKey, -7);
-  const previousComparableEndDateKey = shiftDateKey(previousWeekStartDateKey, daysSinceMonday);
-
+function createWeekContext(current: CalendarDay): TrendPeriodDateContext {
+  const daysSinceMonday = (current.weekday + 6) % 7;
+  const start = current.shiftDays(-daysSinceMonday);
+  const previousStart = start.shiftDays(-7);
   return {
-    chartDateKeys: listDateKeys(weekStartDateKey, weekEndDateKey),
-    comparisonCurrentDateKeys: listDateKeys(weekStartDateKey, currentDateKey),
-    elapsedDateKeys: listDateKeys(weekStartDateKey, currentDateKey),
-    previousDateKeys: listDateKeys(previousWeekStartDateKey, previousComparableEndDateKey),
+    chartDateKeys: start.keysThrough(start.shiftDays(6)),
+    comparisonCurrentDateKeys: start.keysThrough(current),
+    elapsedDateKeys: start.keysThrough(current),
+    previousDateKeys: previousStart.keysThrough(previousStart.shiftDays(daysSinceMonday)),
   };
 }
 
-function createMonthContext(currentDateKey: string): TrendPeriodDateContext {
-  const { day, month, year } = parseDateKey(currentDateKey);
-  const currentMonthStartDateKey = getMonthStartDateKey(year, month);
-  const currentMonthEndDateKey = getMonthEndDateKey(year, month);
-  const previousMonthDate = new Date(Date.UTC(year, month - 2, 1, 12));
-  const previousMonth = previousMonthDate.getUTCMonth() + 1;
-  const previousYear = previousMonthDate.getUTCFullYear();
-  const comparableDayCount = Math.min(day, getMonthDayCount(previousYear, previousMonth));
-  const currentComparableEndDateKey = createDateKey(
-    new Date(Date.UTC(year, month - 1, comparableDayCount, 12)),
-  );
-  const previousMonthStartDateKey = getMonthStartDateKey(previousYear, previousMonth);
-  const previousComparableEndDateKey = createDateKey(
-    new Date(Date.UTC(previousYear, previousMonth - 1, comparableDayCount, 12)),
-  );
-
+function createMonthContext(current: CalendarDay): TrendPeriodDateContext {
+  const start = current.monthStart;
+  const previousStart = current.monthAtOffset(-1);
+  const comparableDayCount = Math.min(current.day, previousStart.daysInMonth);
   return {
-    chartDateKeys: listDateKeys(currentMonthStartDateKey, currentMonthEndDateKey),
-    comparisonCurrentDateKeys: listDateKeys(currentMonthStartDateKey, currentComparableEndDateKey),
-    elapsedDateKeys: listDateKeys(currentMonthStartDateKey, currentDateKey),
-    previousDateKeys: listDateKeys(previousMonthStartDateKey, previousComparableEndDateKey),
+    chartDateKeys: start.keysThrough(current.monthEnd),
+    comparisonCurrentDateKeys: start.keysThrough(start.shiftDays(comparableDayCount - 1)),
+    elapsedDateKeys: start.keysThrough(current),
+    previousDateKeys: previousStart.keysThrough(previousStart.shiftDays(comparableDayCount - 1)),
   };
 }
 
 export function createTrendDateContext(currentDateKey: string): TrendDateContext {
-  const week = createWeekContext(currentDateKey);
-  const month = createMonthContext(currentDateKey);
-
+  const current = CalendarDay.parse(currentDateKey);
+  if (!current) throw new Error('Invalid trend date key');
+  const week = createWeekContext(current);
+  const month = createMonthContext(current);
   return {
-    periods: {
-      [TREND_PERIODS.MONTH]: month,
-      [TREND_PERIODS.WEEK]: week,
-    },
+    periods: { [TREND_PERIODS.MONTH]: month, [TREND_PERIODS.WEEK]: week },
     queryRange: {
       endDateKey: currentDateKey,
       startDateKey:

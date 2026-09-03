@@ -42,7 +42,13 @@ export function ReminderTimePage({ period }: ReminderTimePageProps) {
   const settingsQuery = useAppSettingsQuery();
 
   if (settingsQuery.error) {
-    return <AppDataErrorView onRetry={settingsQuery.reload} variant="screen" />;
+    return (
+      <AppDataErrorView
+        languagePreference={settingsQuery.data?.languagePreference}
+        onRetry={settingsQuery.reload}
+        variant="screen"
+      />
+    );
   }
 
   if (!settingsQuery.data) {
@@ -69,7 +75,7 @@ type ReminderTimeEditorPageProps = {
 };
 
 function ReminderTimeEditorPage({ period, settings }: ReminderTimeEditorPageProps) {
-  const { fonts, locale, t } = useAppTranslation();
+  const { fonts, locale, t } = useAppTranslation(settings.languagePreference);
   const config = PAGE_CONFIG[period];
   const { handleBackPress, handleSavePress, hour, minute, reminderTime, setHour, setMinute } =
     useReminderTimePage(period, settings, locale);

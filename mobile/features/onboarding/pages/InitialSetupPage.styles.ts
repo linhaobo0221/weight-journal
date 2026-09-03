@@ -11,8 +11,8 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    gap: 28,
-    paddingBottom: 24,
+    gap: 24,
+    paddingBottom: 12,
     paddingHorizontal: 32,
     paddingTop: 24,
   },

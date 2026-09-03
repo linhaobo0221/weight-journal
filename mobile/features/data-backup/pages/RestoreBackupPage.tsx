@@ -10,9 +10,12 @@ import { useRestoreBackupPage } from '@/features/data-backup/hooks/useRestoreBac
 import { BackupPassphraseField } from '@/features/data-backup/ui/BackupPassphraseField';
 import { BackupSummaryCard } from '@/features/data-backup/ui/BackupSummaryCard';
 import type { TranslationKey } from '@/shared/constants/translations';
+import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppButton } from '@/shared/ui/AppButton';
+import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
+import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import KeyboardAwareFormScrollView from '@/shared/ui/KeyboardAwareFormScrollView';
 import KeyboardStickyFooter from '@/shared/ui/KeyboardStickyFooter';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
@@ -40,8 +43,11 @@ function getOperationErrorKey(errorCode: BackupErrorCode | null): TranslationKey
 
 export default function RestoreBackupPage() {
   const router = useRouter();
-  const { fonts, locale, t } = useAppTranslation();
-  const page = useRestoreBackupPage(locale);
+  const settingsQuery = useAppSettingsQuery();
+  const { fonts, locale, systemLanguageCode, t } = useAppTranslation(
+    settingsQuery.data?.languagePreference,
+  );
+  const page = useRestoreBackupPage(systemLanguageCode);
   const handleBackPress = useCallback(() => {
     if (!page.isRestoring) {
       router.back();
@@ -67,6 +73,16 @@ export default function RestoreBackupPage() {
           : null
     : null;
   const operationErrorKey = getOperationErrorKey(page.errorCode);
+
+  if (settingsQuery.error)
+    return (
+      <AppDataErrorView
+        languagePreference={settingsQuery.data?.languagePreference}
+        onRetry={settingsQuery.reload}
+        variant="screen"
+      />
+    );
+  if (!settingsQuery.data) return <AppDataLoadingView variant="screen" />;
 
   return (
     <>

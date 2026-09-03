@@ -3,17 +3,14 @@ import { useCallback } from 'react';
 
 import { getRecordingDateKey } from '@/infra/app-data/recordingDay';
 import { routes } from '@/shared/constants/routes';
-import type { AppLocale } from '@/shared/constants/translations';
 import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
 
-import { formatTodayDate } from '../utils/formatTodayDate';
 import { getTodayGreetingKey } from '../utils/getTodayGreetingKey';
 
-export function useTodayPage(locale: AppLocale) {
+export function useTodayPage() {
   const router = useRouter();
   const { currentDate, timeZone } = useCurrentDeviceTime();
   const recordingDateKey = getRecordingDateKey(currentDate, timeZone);
-  const dateLabel = formatTodayDate(currentDate, locale, timeZone);
   const greetingKey = getTodayGreetingKey(currentDate, timeZone);
 
   const handleMorningWeightPress = useCallback(() => {
@@ -30,7 +27,6 @@ export function useTodayPage(locale: AppLocale) {
 
   return {
     currentDate,
-    dateLabel,
     greetingKey,
     handleEveningWeightPress,
     handleGoalWeightPress,

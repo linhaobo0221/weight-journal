@@ -6,82 +6,67 @@ import { TodayCompletedOverview } from '@/features/today/ui/TodayCompletedOvervi
 import { TodayHeader } from '@/features/today/ui/TodayHeader';
 import { TodayLogOverview } from '@/features/today/ui/TodayLogOverview';
 import { TodayPartialCompletedOverview } from '@/features/today/ui/TodayPartialCompletedOverview';
+import { createTodayGoalViewModel } from '@/features/today/utils/createTodayGoalViewModel';
 import { formatTodayCompletionDate } from '@/features/today/utils/formatTodayCompletionDate';
-import { formatWeightRecordLabel } from '@/features/today/utils/formatWeightRecordLabel';
+import { formatTodayDate } from '@/features/today/utils/formatTodayDate';
 import { APP_LOCALES } from '@/shared/constants/translations';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
-import { calculateGoalWeightProgress } from '@/shared/utils/calculateGoalWeightProgress';
-import { formatDeviceTime } from '@/shared/utils/formatDeviceTime';
-import { formatWeightDifference } from '@/shared/utils/formatWeightDifference';
-import { getWeightDifferenceTone } from '@/shared/utils/weightDeltaTone';
-import {
-  formatWeightValue,
-  formatWeightWithUnit,
-  getEffectiveWeightUnit,
-  getWeightUnitSymbol,
-} from '@/shared/utils/weightUnits';
+import { createWeightDayViewModel } from '@/shared/utils/createWeightDayViewModel';
+import { getEffectiveWeightUnit, getWeightUnitSymbol } from '@/shared/utils/weightUnits';
 
 import { styles } from './TodayPage.styles';
 
 export default function TodayPage() {
-  const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
   const {
     currentDate,
-    dateLabel,
     greetingKey,
     handleEveningWeightPress,
     handleGoalWeightPress,
     handleMorningWeightPress,
     recordingDateKey,
     timeZone,
-  } = useTodayPage(locale);
+  } = useTodayPage();
   const todayQuery = useTodaySnapshotQuery(recordingDateKey);
+  const { fonts, locale, t } = useAppTranslation(todayQuery.data?.settings.languagePreference);
+  const dateLabel = formatTodayDate(currentDate, locale, timeZone);
 
   if (todayQuery.error) {
-    return <AppDataErrorView onRetry={todayQuery.reload} variant="tab" />;
+    return (
+      <AppDataErrorView
+        languagePreference={todayQuery.data?.settings.languagePreference}
+        onRetry={todayQuery.reload}
+        variant="tab"
+      />
+    );
   }
 
   if (!todayQuery.data || todayQuery.data.dayRecords.dateKey !== recordingDateKey) {
-    return <AppDataLoadingView variant="tab" />;
+    return (
+      <AppDataLoadingView
+        languagePreference={todayQuery.data?.settings.languagePreference}
+        variant="tab"
+      />
+    );
   }
 
-  const { eveningRecord, morningRecord } = todayQuery.data.dayRecords;
   const { previousEveningRecord } = todayQuery.data;
   const { targetWeight } = todayQuery.data.settings;
-  const weightUnit = getEffectiveWeightUnit(
-    todayQuery.data.settings.weightUnit,
-    systemLanguageCode,
-  );
+  const weightUnit = getEffectiveWeightUnit(todayQuery.data.settings.weightUnit, locale);
   const weightUnitSymbol = getWeightUnitSymbol(weightUnit);
-  const goalWeightValue =
-    targetWeight === null
-      ? t('targetWeight.unset')
-      : formatWeightWithUnit(targetWeight, weightUnit);
-  const goalProgress = calculateGoalWeightProgress({
-    currentWeight: todayQuery.data.latestWeightRecord?.weight ?? null,
-    startWeight: todayQuery.data.firstWeightRecord?.weight ?? null,
-    targetWeight,
-  });
-  const goalProgressValue =
-    goalProgress.progressPercent === null
-      ? t('today.goalProgressUnavailable')
-      : `${goalProgress.progressPercent}%`;
-  const goalStatusText =
-    targetWeight === null
-      ? t('today.setGoalWeight')
-      : goalProgress.remainingKilograms === null
-        ? t('today.goalProgressWaitingForRecord')
-        : goalProgress.isReached
-          ? t('today.goalReached')
-          : `${t('today.goalRemainingLabel')}${formatWeightWithUnit(
-              goalProgress.remainingKilograms,
-              weightUnit,
-            )}`;
-  const activeMorningRecord = morningRecord;
-  const activeEveningRecord = eveningRecord;
+  const { goalProgressPercent, goalProgressValue, goalStatusText, goalWeightValue } =
+    createTodayGoalViewModel(todayQuery.data, weightUnit, t);
+  const {
+    morning: activeMorningRecord,
+    evening: activeEveningRecord,
+    overnight,
+    sameDay,
+  } = createWeightDayViewModel(
+    { ...todayQuery.data.dayRecords, previousEveningRecord },
+    { locale, t, timeZone, weightUnit },
+  );
 
   if (activeMorningRecord && activeEveningRecord) {
     const completionDateLabel = formatTodayCompletionDate(
@@ -90,15 +75,13 @@ export default function TodayPage() {
       t('today.completionStatus'),
       timeZone,
     );
-    const morningTimeLabel = formatDeviceTime(activeMorningRecord.recordedAt, locale, timeZone);
-    const eveningTimeLabel = formatDeviceTime(activeEveningRecord.recordedAt, locale, timeZone);
 
     return (
       <AppTabScene>
         <ScrollView
           alwaysBounceVertical={false}
           bounces={false}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={styles.completedContent}
           contentInsetAdjustmentBehavior="never"
           directionalLockEnabled
           overScrollMode="never"
@@ -106,48 +89,38 @@ export default function TodayPage() {
           style={styles.scrollView}
         >
           <TodayCompletedOverview
+            bmiUnavailableLabel={t('estimatedBmi.unavailableValue')}
             comparisonNote={t('today.overnightNote')}
             comparisonNoteWeight={locale === APP_LOCALES.CHINESE ? 'medium' : 'regular'}
             dateLabel={completionDateLabel}
             editLabel={t('today.editRecord')}
-            eveningRecordLabel={formatWeightRecordLabel(
-              t('today.eveningWeight'),
-              eveningTimeLabel,
-              locale,
-            )}
-            eveningWeight={formatWeightWithUnit(activeEveningRecord.weight, weightUnit)}
-            eveningWeightKilograms={activeEveningRecord.weight}
+            estimatedBmiLabel={t('estimatedBmi.label')}
+            eveningRecord={{
+              estimatedBmi: activeEveningRecord.estimatedBmi,
+              periodLabel: t('weightEntry.eveningPeriod'),
+              timeLabel: activeEveningRecord.timeLabel,
+              weightValue: activeEveningRecord.weightValue,
+            }}
+            eveningWeightKilograms={activeEveningRecord.weightKilograms}
             fonts={fonts}
             goalLabel={t('today.goalChipLabel')}
             goalValue={goalWeightValue}
             headline={t('today.recordsComplete')}
-            morningRecordLabel={formatWeightRecordLabel(
-              t('today.morningWeight'),
-              morningTimeLabel,
-              locale,
-            )}
-            morningWeight={formatWeightWithUnit(activeMorningRecord.weight, weightUnit)}
-            morningWeightKilograms={activeMorningRecord.weight}
+            morningRecord={{
+              estimatedBmi: activeMorningRecord.estimatedBmi,
+              periodLabel: t('weightEntry.morningPeriod'),
+              timeLabel: activeMorningRecord.timeLabel,
+              weightValue: activeMorningRecord.weightValue,
+            }}
+            morningWeightKilograms={activeMorningRecord.weightKilograms}
             overnightFormula={t('today.overnightFormula')}
             overnightLabel={t('today.overnightChange')}
-            overnightTone={getWeightDifferenceTone(
-              activeMorningRecord.weight,
-              previousEveningRecord?.weight ?? null,
-            )}
-            overnightValue={
-              previousEveningRecord
-                ? formatWeightDifference(
-                    activeMorningRecord.weight,
-                    previousEveningRecord.weight,
-                    weightUnit,
-                  )
-                : '—'
-            }
+            overnightTone={overnight.tone}
+            overnightValue={overnight.value}
             onEveningRecordPress={handleEveningWeightPress}
             onGoalPress={handleGoalWeightPress}
             onMorningRecordPress={handleMorningWeightPress}
             previousEveningWeightKilograms={previousEveningRecord?.weight ?? null}
-            progressLabel={t('today.recordsComplete')}
             rhythmCompleteDescription={t('today.rhythmCompleteDescription')}
             rhythmEveningLabel={t('today.rhythmEvening')}
             rhythmMissingDescription={t('today.rhythmMissingDescription')}
@@ -157,16 +130,11 @@ export default function TodayPage() {
             rhythmTitle={t('today.rhythmTitle')}
             sameDayFormula={t('today.sameDayFormula')}
             sameDayLabel={t('today.sameDayDifference')}
-            sameDayTone={getWeightDifferenceTone(
-              activeEveningRecord.weight,
-              activeMorningRecord.weight,
-            )}
-            sameDayValue={formatWeightDifference(
-              activeEveningRecord.weight,
-              activeMorningRecord.weight,
-              weightUnit,
-            )}
+            sameDayTone={sameDay.tone}
+            sameDayValue={sameDay.value}
+            weightLabel={t('today.recordWeightLabel')}
             weightUnit={weightUnit}
+            weightUnitSymbol={weightUnitSymbol}
           />
         </ScrollView>
       </AppTabScene>
@@ -188,27 +156,13 @@ export default function TodayPage() {
         {activeMorningRecord || activeEveningRecord ? (
           activeMorningRecord ? (
             <TodayPartialCompletedOverview
+              estimatedBmiText={activeMorningRecord.estimatedBmiText}
               comparisonLabel={t('today.comparisonToYesterday')}
-              comparisonTone={getWeightDifferenceTone(
-                activeMorningRecord.weight,
-                previousEveningRecord?.weight ?? null,
-              )}
-              comparisonValue={
-                previousEveningRecord
-                  ? formatWeightDifference(
-                      activeMorningRecord.weight,
-                      previousEveningRecord.weight,
-                      weightUnit,
-                    )
-                  : '—'
-              }
+              comparisonTone={overnight.tone}
+              comparisonValue={overnight.value}
               completedPeriod="morning"
               completedSummaryLabel={t('today.todayMorningWeight')}
-              completedTimeLabel={formatDeviceTime(
-                activeMorningRecord.recordedAt,
-                locale,
-                timeZone,
-              )}
+              completedTimeLabel={activeMorningRecord.timeLabel}
               completedWeightLabel={t('today.morningWeight')}
               dateLabel={dateLabel}
               editLabel={t('today.morningRecordEditable')}
@@ -226,19 +180,16 @@ export default function TodayPage() {
               pendingWeightLabel={t('today.eveningWeight')}
               progressLabel={t('today.recordsRemainingOne')}
               todayLabel={t('today.todayLabel')}
-              weight={formatWeightValue(activeMorningRecord.weight, weightUnit)}
+              weight={activeMorningRecord.weightValue}
               weightPlaceholder={t('today.weightPlaceholder')}
               weightUnit={weightUnitSymbol}
             />
           ) : activeEveningRecord ? (
             <TodayPartialCompletedOverview
+              estimatedBmiText={activeEveningRecord.estimatedBmiText}
               completedPeriod="evening"
               completedSummaryLabel={t('today.todayEveningWeight')}
-              completedTimeLabel={formatDeviceTime(
-                activeEveningRecord.recordedAt,
-                locale,
-                timeZone,
-              )}
+              completedTimeLabel={activeEveningRecord.timeLabel}
               completedWeightLabel={t('today.eveningWeight')}
               dateLabel={dateLabel}
               editLabel={t('today.eveningRecordEditable')}
@@ -256,7 +207,7 @@ export default function TodayPage() {
               pendingWeightLabel={t('today.morningWeight')}
               progressLabel={t('today.recordsRemainingOne')}
               todayLabel={t('today.todayLabel')}
-              weight={formatWeightValue(activeEveningRecord.weight, weightUnit)}
+              weight={activeEveningRecord.weightValue}
               weightPlaceholder={t('today.weightPlaceholder')}
               weightUnit={weightUnitSymbol}
             />
@@ -271,7 +222,7 @@ export default function TodayPage() {
               eveningWeightLabel={t('today.eveningWeight')}
               fonts={fonts}
               goalProgressLabel={t('today.goalProgressLabel')}
-              goalProgressPercent={goalProgress.progressPercent}
+              goalProgressPercent={goalProgressPercent}
               goalProgressValue={goalProgressValue}
               goalStatusText={goalStatusText}
               morningRecommendation={t('today.morningRecommendation')}

@@ -1,5 +1,5 @@
 import type { FunctionComponent } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { SvgProps } from 'react-native-svg';
 import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
 import EveningRecordDot from '@/assets/icons/evening-record-dot.svg';
@@ -9,106 +9,149 @@ import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './CompletedWeightLog.styles';
 
-type CompletedWeightLogProps = {
-  editLabel: string;
-  eveningLabel: string;
-  eveningWeight: string;
-  fonts: LocalizedFontFamilies;
-  morningLabel: string;
-  morningWeight: string;
-  onEveningPress: () => void;
-  onMorningPress: () => void;
+export type CompletedWeightLogRecord = {
+  estimatedBmi: string | null;
+  periodLabel: string;
+  timeLabel: string;
+  weightValue: string;
 };
 
-type CompletedWeightLogRowProps = {
-  Dot: FunctionComponent<SvgProps>;
-  fonts: LocalizedFontFamilies;
-  label: string;
+type CompletedWeightLogProps = {
+  bmiUnavailableLabel: string;
   editLabel: string;
+  estimatedBmiLabel: string;
+  eveningRecord: CompletedWeightLogRecord;
+  fonts: LocalizedFontFamilies;
+  morningRecord: CompletedWeightLogRecord;
+  onEveningPress: () => void;
+  onMorningPress: () => void;
+  weightLabel: string;
+  weightUnit: string;
+};
+
+type CompletedWeightLogRowProps = Pick<
+  CompletedWeightLogProps,
+  'bmiUnavailableLabel' | 'editLabel' | 'estimatedBmiLabel' | 'fonts' | 'weightLabel' | 'weightUnit'
+> & {
+  Dot: FunctionComponent<SvgProps>;
   onPress: () => void;
+  record: CompletedWeightLogRecord;
   testID: string;
-  weight: string;
 };
 
 function CompletedWeightLogRow({
+  bmiUnavailableLabel,
   Dot,
   editLabel,
+  estimatedBmiLabel,
   fonts,
-  label,
   onPress,
+  record,
   testID,
-  weight,
+  weightLabel,
+  weightUnit,
 }: CompletedWeightLogRowProps) {
-  const weightText = weight;
+  const bmiValue = record.estimatedBmi ?? bmiUnavailableLabel;
 
   return (
     <Pressable
-      accessibilityLabel={`${label}, ${weightText}, ${editLabel}`}
+      accessibilityLabel={`${record.periodLabel}, ${record.timeLabel}, ${weightLabel} ${record.weightValue} ${weightUnit}, ${estimatedBmiLabel} ${bmiValue}, ${editLabel}`}
       accessibilityRole="button"
+      accessible
       android_ripple={{ color: colors.controlSubtle }}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
       testID={testID}
     >
-      <View style={styles.meta}>
-        <Dot
-          accessibilityElementsHidden
-          height={6}
-          importantForAccessibility="no-hide-descendants"
-          width={6}
-        />
-        <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.label} weight="medium">
-          {label}
-        </ScriptAwareText>
+      <View style={styles.header}>
+        <View style={styles.meta}>
+          <Dot
+            accessibilityElementsHidden
+            height={6}
+            importantForAccessibility="no-hide-descendants"
+            width={6}
+          />
+          <ScriptAwareText fonts={fonts} style={styles.label} weight="medium">
+            {record.periodLabel}
+          </ScriptAwareText>
+          <Text style={styles.time}>{record.timeLabel}</Text>
+        </View>
+        <View style={styles.action}>
+          <ScriptAwareText fonts={fonts} style={styles.editLabel}>
+            {editLabel}
+          </ScriptAwareText>
+          <ChevronRightBrandIcon
+            accessibilityElementsHidden
+            height={9}
+            importantForAccessibility="no-hide-descendants"
+            width={5}
+          />
+        </View>
       </View>
-      <View style={styles.action}>
-        <ScriptAwareText fonts={fonts} style={styles.weight} weight="medium">
-          {weightText}
-        </ScriptAwareText>
-        <ScriptAwareText fonts={fonts} style={styles.editLabel}>
-          {editLabel}
-        </ScriptAwareText>
-        <ChevronRightBrandIcon
-          accessibilityElementsHidden
-          height={9}
-          importantForAccessibility="no-hide-descendants"
-          width={5}
-        />
+      <View style={styles.metrics}>
+        <View style={styles.metric}>
+          <ScriptAwareText fonts={fonts} style={styles.metricLabel}>
+            {weightLabel}
+          </ScriptAwareText>
+          <Text style={styles.weight}>
+            {record.weightValue}
+            <ScriptAwareText fonts={fonts} style={styles.weightUnit}>
+              {` ${weightUnit}`}
+            </ScriptAwareText>
+          </Text>
+        </View>
+        <View style={styles.metric}>
+          <ScriptAwareText fonts={fonts} style={styles.metricLabel}>
+            {estimatedBmiLabel}
+          </ScriptAwareText>
+          <ScriptAwareText
+            fonts={fonts}
+            style={[styles.estimatedBmi, record.estimatedBmi === null && styles.unavailableBmi]}
+            testID={`${testID}.estimated-bmi`}
+            weight={record.estimatedBmi === null ? 'regular' : 'medium'}
+          >
+            {bmiValue}
+          </ScriptAwareText>
+        </View>
       </View>
     </Pressable>
   );
 }
 
 export function CompletedWeightLog({
+  bmiUnavailableLabel,
   editLabel,
-  eveningLabel,
-  eveningWeight,
+  estimatedBmiLabel,
+  eveningRecord,
   fonts,
-  morningLabel,
-  morningWeight,
+  morningRecord,
   onEveningPress,
   onMorningPress,
+  weightLabel,
+  weightUnit,
 }: CompletedWeightLogProps) {
+  const rows = [
+    { Dot: MorningRecordDot, onPress: onMorningPress, period: 'morning', record: morningRecord },
+    { Dot: EveningRecordDot, onPress: onEveningPress, period: 'evening', record: eveningRecord },
+  ];
+
   return (
     <View style={styles.container}>
-      <CompletedWeightLogRow
-        Dot={MorningRecordDot}
-        editLabel={editLabel}
-        fonts={fonts}
-        label={morningLabel}
-        onPress={onMorningPress}
-        testID="today.morning-weight.edit"
-        weight={morningWeight}
-      />
-      <CompletedWeightLogRow
-        Dot={EveningRecordDot}
-        editLabel={editLabel}
-        fonts={fonts}
-        label={eveningLabel}
-        onPress={onEveningPress}
-        testID="today.evening-weight.edit"
-        weight={eveningWeight}
-      />
+      {rows.map(({ Dot, onPress, period, record }) => (
+        <CompletedWeightLogRow
+          bmiUnavailableLabel={bmiUnavailableLabel}
+          Dot={Dot}
+          editLabel={editLabel}
+          estimatedBmiLabel={estimatedBmiLabel}
+          fonts={fonts}
+          key={period}
+          onPress={onPress}
+          record={record}
+          testID={`today.${period}-weight.edit`}
+          weightLabel={weightLabel}
+          weightUnit={weightUnit}
+        />
+      ))}
     </View>
   );
 }

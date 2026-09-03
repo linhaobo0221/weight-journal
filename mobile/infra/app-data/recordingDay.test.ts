@@ -73,5 +73,51 @@ describe('recording day rules', () => {
 
   it('schedules the next clock refresh just after the minute boundary', () => {
     expect(getMillisecondsUntilNextMinute(new Date('2026-09-01T00:00:30.250Z'))).toBe(29_775);
+    expect(getMillisecondsUntilNextMinute(new Date('2026-09-01T00:00:00.000Z'))).toBe(60_025);
+    expect(getMillisecondsUntilNextMinute(new Date('2026-09-01T00:00:59.999Z'))).toBe(26);
+  });
+
+  it.each([
+    ['2024-03-01', '2024-02-29'],
+    ['2025-03-01', '2025-02-28'],
+    ['2000-03-01', '2000-02-29'],
+    ['2100-03-01', '2100-02-28'],
+    ['2026-01-01', '2025-12-31'],
+  ])('finds the exact previous day for %s', (date, expected) => {
+    expect(getPreviousRecordingDateKey(date)).toBe(expected);
+  });
+
+  it.each([
+    '0000-01-01',
+    '0099-01-01',
+    '2026-00-01',
+    '2026-13-01',
+    '2026-04-31',
+    '2026-1-01',
+    ' 2026-01-01 ',
+  ])('retains the persisted date-key acceptance boundary for %s', (date) =>
+    expect(isRecordingDateKey(date)).toBe(false),
+  );
+
+  it('does not shift the day during the skipped or repeated daylight-saving hour', () => {
+    const midnight = parseRecordingDayStartTime('00:00');
+    for (const instant of ['2026-03-08T06:59:59Z', '2026-03-08T07:00:00Z']) {
+      expect(getRecordingDateKey(new Date(instant), 'America/New_York', midnight)).toBe(
+        '2026-03-08',
+      );
+    }
+    for (const instant of ['2026-11-01T05:30:00Z', '2026-11-01T06:30:00Z']) {
+      expect(getRecordingDateKey(new Date(instant), 'America/New_York', midnight)).toBe(
+        '2026-11-01',
+      );
+    }
+    const instant = new Date('2026-01-01T10:00:00Z');
+    expect(getRecordingDateKey(instant, 'Pacific/Kiritimati', midnight)).toBe('2026-01-02');
+    expect(getRecordingDateKey(instant, 'Pacific/Pago_Pago', midnight)).toBe('2025-12-31');
+  });
+
+  it('uses the device zone fallback when a supplied zone is invalid', () => {
+    const date = new Date('2026-09-03T23:30:00Z');
+    expect(getRecordingDateKey(date, 'Invalid/Zone')).toBe(getRecordingDateKey(date, null));
   });
 });

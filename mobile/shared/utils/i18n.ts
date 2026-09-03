@@ -1,7 +1,8 @@
 import { I18n } from 'i18n-js';
+import type { AppLanguagePreference } from '@/infra/app-data/appDataTypes';
+import { resolveAppLanguage } from '@/infra/app-data/profileSettings';
 
 import {
-  APP_LOCALES,
   type AppLocale,
   DEFAULT_APP_LOCALE,
   type TranslationKey,
@@ -14,18 +15,11 @@ i18n.defaultLocale = DEFAULT_APP_LOCALE;
 i18n.enableFallback = true;
 i18n.missingBehavior = 'error';
 
-export function resolveAppLocale(languageCode: string | null | undefined): AppLocale {
-  const baseLanguageCode = languageCode?.trim().toLowerCase().split(/[-_]/u)[0];
-
-  if (baseLanguageCode === 'zh') {
-    return APP_LOCALES.CHINESE;
-  }
-
-  if (baseLanguageCode === APP_LOCALES.JAPANESE) {
-    return APP_LOCALES.JAPANESE;
-  }
-
-  return DEFAULT_APP_LOCALE;
+export function resolveAppLocale(
+  languageCode: string | null | undefined,
+  preference: AppLanguagePreference = 'system',
+): AppLocale {
+  return resolveAppLanguage(languageCode, preference);
 }
 
 export type TranslationOptions = Record<string, number | string>;

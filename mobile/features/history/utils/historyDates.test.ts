@@ -5,8 +5,13 @@ import { APP_LOCALES } from '@/shared/constants/translations';
 import {
   formatHistoryDetailTitle,
   formatHistoryListDate,
+  getCalendarMonthCells,
   getCalendarMonthDateKeysAscending,
+  getHistoryDateParts,
   getHistoryWeekdayLabels,
+  getPreviousHistoryDateKey,
+  parseHistoryDateKey,
+  shiftCalendarMonth,
 } from './historyDates';
 
 describe('history month list order', () => {
@@ -17,6 +22,39 @@ describe('history month list order', () => {
     expect(dateKeys[0]).toBe('2024-02-01');
     expect(dateKeys[1]).toBe('2024-02-02');
     expect(dateKeys[dateKeys.length - 1]).toBe('2024-02-29');
+  });
+
+  it('keeps a six-week Sunday-first grid with only the current month days', () => {
+    const cells = getCalendarMonthCells({ month: 2, year: 2024 });
+    expect(cells).toHaveLength(42);
+    expect(cells.slice(0, 5)).toEqual([null, null, null, null, 1]);
+    expect(cells.slice(33)).toEqual(Array(9).fill(null));
+    expect(cells.filter((day) => day !== null)).toEqual(
+      Array.from({ length: 29 }, (_, i) => i + 1),
+    );
+    expect(shiftCalendarMonth({ month: 1, year: 2026 }, -1)).toEqual({ month: 12, year: 2025 });
+    expect(shiftCalendarMonth({ month: 12, year: 2026 }, 2)).toEqual({ month: 2, year: 2027 });
+  });
+
+  it('validates leap dates and preserves the legacy history-only early-year parser', () => {
+    expect(parseHistoryDateKey('2024-02-29')).toEqual({ day: 29, month: 2, year: 2024 });
+    expect(parseHistoryDateKey('2100-02-29')).toBeNull();
+    expect(parseHistoryDateKey('2026-04-31')).toBeNull();
+    // History parsing used to accept these, while the persistence boundary rejects them.
+    expect(parseHistoryDateKey('0099-01-01')).toEqual({ day: 1, month: 1, year: 99 });
+    expect(getPreviousHistoryDateKey('2024-03-01')).toBe('2024-02-29');
+    expect(getPreviousHistoryDateKey('invalid')).toBeNull();
+  });
+
+  it('reads date parts from the supplied zone and falls back to device time for invalid zones', () => {
+    const instant = new Date('2026-01-01T02:00:00Z');
+    expect(getHistoryDateParts(instant, 'America/New_York')).toEqual({
+      day: 31,
+      month: 12,
+      year: 2025,
+    });
+    expect(getHistoryDateParts(instant, 'Asia/Tokyo')).toEqual({ day: 1, month: 1, year: 2026 });
+    expect(getHistoryDateParts(instant, 'Invalid/Zone')).toEqual(getHistoryDateParts(instant));
   });
 });
 

@@ -3,13 +3,26 @@ import { StyleSheet } from 'react-native';
 import { colors, dataFontFamilies } from '@/shared/constants/theme';
 
 export const styles = StyleSheet.create({
+  bmiRow: {
+    alignItems: 'center',
+    columnGap: 12,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 4,
+  },
+  estimatedBmi: {
+    color: colors.textSecondary,
+    fontSize: 14,
+    lineHeight: 20,
+  },
   container: {
     backgroundColor: colors.surface,
     borderColor: colors.tabBorder,
     borderRadius: 16,
     borderWidth: 1,
     gap: 6,
-    minHeight: 146,
+    minHeight: 164,
     padding: 14,
   },
   header: {

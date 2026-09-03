@@ -99,7 +99,7 @@ async function verify(fileUri: string, passphrase: string): Promise<VerifiedBack
 
 async function restore(
   verifiedBackup: VerifiedBackupImage,
-  locale: AppLocale,
+  systemLanguageCode: string | null,
 ): Promise<BackupRestoreResult> {
   try {
     await appDataRepository.restoreBackupSnapshot(verifiedBackup.snapshot);
@@ -108,7 +108,7 @@ async function restore(
   }
 
   try {
-    await reminderService.reconcile(locale);
+    await reminderService.reconcile(systemLanguageCode);
     return { reminderReconciliationFailed: false };
   } catch {
     return { reminderReconciliationFailed: true };

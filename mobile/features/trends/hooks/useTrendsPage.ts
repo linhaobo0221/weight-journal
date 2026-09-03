@@ -33,10 +33,10 @@ function getTrendPeriodAfterSwipe(
 }
 
 export function useTrendsPage() {
-  const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
   const { currentDate, timeZone } = useCurrentDeviceTime();
   const currentDateKey = getRecordingDateKey(currentDate, timeZone);
   const settingsQuery = useAppSettingsQuery();
+  const { fonts, locale, t } = useAppTranslation(settingsQuery.data?.languagePreference);
   const recordsQuery = useTrendRecords(currentDateKey);
   const [period, setPeriod] = useState<TrendPeriod>(TREND_PERIODS.WEEK);
   const {
@@ -66,7 +66,7 @@ export function useTrendsPage() {
     );
     const targetWeightKilograms = settingsQuery.data.targetWeight;
     const chartModel = createTrendChartModel(analysis.series);
-    const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode);
+    const weightUnit = getEffectiveWeightUnit(settingsQuery.data.weightUnit, locale);
     const chartDateKeys = recordsQuery.data.dateContext.periods[period].chartDateKeys;
 
     return createTrendsPageViewModel({
@@ -79,9 +79,10 @@ export function useTrendsPage() {
       targetWeightKilograms,
       weightUnit,
     });
-  }, [locale, period, recordsQuery.data, settingsQuery.data, systemLanguageCode, t]);
+  }, [locale, period, recordsQuery.data, settingsQuery.data, t]);
 
   return {
+    languagePreference: settingsQuery.data?.languagePreference,
     error: recordsQuery.error ?? settingsQuery.error,
     fonts,
     handlePeriodChange,

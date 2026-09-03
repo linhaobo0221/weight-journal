@@ -1,4 +1,5 @@
 import type { AppDayRecords } from '@/infra/app-data/appDataTypes';
+import { parsePositiveKilograms } from '@/infra/app-data/weightValues';
 
 import type {
   TrendAnalysis,
@@ -12,11 +13,6 @@ const MINIMUM_COMPARISON_COVERAGE = 0.5;
 const STABLE_DELTA_KILOGRAMS = 0.2;
 const NOTABLE_DELTA_KILOGRAMS = 1;
 const SLOPE_CHANGE_TOLERANCE_KILOGRAMS = 0.2;
-
-function toKilograms(weight: string): number | null {
-  const value = Number(weight);
-  return Number.isFinite(value) && value > 0 ? value : null;
-}
 
 function average(values: readonly number[]): number | null {
   if (values.length === 0) {
@@ -32,7 +28,7 @@ function getMorningValues(
 ): readonly number[] {
   return dateKeys.flatMap((dateKey) => {
     const weight = recordsByDate.get(dateKey)?.morningRecord?.weight;
-    const kilograms = weight ? toKilograms(weight) : null;
+    const kilograms = weight ? parsePositiveKilograms(weight) : null;
     return kilograms === null ? [] : [kilograms];
   });
 }
@@ -43,7 +39,7 @@ function calculateMorningSlopeChange(
 ): number | null {
   const observations = dateKeys.flatMap((dateKey, index) => {
     const weight = recordsByDate.get(dateKey)?.morningRecord?.weight;
-    const kilograms = weight ? toKilograms(weight) : null;
+    const kilograms = weight ? parsePositiveKilograms(weight) : null;
     return kilograms === null ? [] : [{ kilograms, x: index }];
   });
 
@@ -127,10 +123,10 @@ function createSeries(
     return {
       dateKey,
       eveningKilograms: dayRecords?.eveningRecord
-        ? toKilograms(dayRecords.eveningRecord.weight)
+        ? parsePositiveKilograms(dayRecords.eveningRecord.weight)
         : null,
       morningKilograms: dayRecords?.morningRecord
-        ? toKilograms(dayRecords.morningRecord.weight)
+        ? parsePositiveKilograms(dayRecords.morningRecord.weight)
         : null,
     };
   });

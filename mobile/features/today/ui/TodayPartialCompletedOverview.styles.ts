@@ -3,6 +3,11 @@ import { StyleSheet } from 'react-native';
 import { colors, dataFontFamilies } from '@/shared/constants/theme';
 
 export const styles = StyleSheet.create({
+  estimatedBmi: {
+    color: colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 18,
+  },
   body: {
     gap: 28,
     paddingHorizontal: 24,
@@ -166,6 +171,7 @@ export const styles = StyleSheet.create({
     lineHeight: 16,
   },
   summaryStats: {
+    flexShrink: 1,
     gap: 4,
   },
   summaryWeight: {

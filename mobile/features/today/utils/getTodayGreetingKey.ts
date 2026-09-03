@@ -3,7 +3,6 @@ const MORNING_START_HOUR = 9;
 const NOON_START_HOUR = 12;
 const AFTERNOON_START_HOUR = 14;
 const EVENING_START_HOUR = 18;
-const HOUR_FORMAT_LOCALE = 'en-US';
 
 export type TodayGreetingKey =
   | 'today.greetingEarlyMorning'
@@ -18,14 +17,7 @@ function getHourInTimeZone(date: Date, timeZone?: string | null): number {
   }
 
   try {
-    const hourPart = new Intl.DateTimeFormat(HOUR_FORMAT_LOCALE, {
-      hour: 'numeric',
-      hourCycle: 'h23',
-      timeZone,
-    })
-      .formatToParts(date)
-      .find((part) => part.type === 'hour');
-    const hour = Number(hourPart?.value);
+    const hour = getDeviceDateTimeParts(date, timeZone).hour;
 
     return Number.isInteger(hour) ? hour : date.getHours();
   } catch {
@@ -54,3 +46,5 @@ export function getTodayGreetingKey(date: Date, timeZone?: string | null): Today
 
   return 'today.greetingEvening';
 }
+
+import { getDeviceDateTimeParts } from '@/shared/utils/deviceDateTime';

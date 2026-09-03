@@ -2,7 +2,7 @@ import type { AppBackupSnapshot, AppWeightUnit } from '@/infra/app-data/appDataT
 
 export const BACKUP_KIND = 'weight-journal-encrypted-image';
 export const BACKUP_FORMAT_VERSION = 1;
-export const BACKUP_DATA_VERSION = 1;
+export const BACKUP_DATA_VERSION = 2;
 
 export type BackupErrorCode =
   | 'authentication-failed'

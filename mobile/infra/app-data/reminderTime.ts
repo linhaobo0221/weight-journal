@@ -12,6 +12,10 @@ export type ReminderTimeParts = {
   minute: number;
 };
 
+export function isReminderTime(value: unknown): value is string {
+  return typeof value === 'string' && REMINDER_TIME_PATTERN.test(value);
+}
+
 export function formatReminderTime({ hour, minute }: ReminderTimeParts): string {
   if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
     throw new Error('Invalid reminder hour');

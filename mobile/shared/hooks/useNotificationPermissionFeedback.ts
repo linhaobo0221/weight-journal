@@ -1,11 +1,11 @@
 import { useCallback } from 'react';
 import { Alert, Linking, Platform } from 'react-native';
-
 import type { ReminderNotificationPermissionState } from '@/infra/reminders/reminderService';
+import type { AppLocale } from '@/shared/constants/translations';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 
-export function useNotificationPermissionFeedback() {
-  const { t } = useAppTranslation();
+export function useNotificationPermissionFeedback(locale: AppLocale) {
+  const { t } = useAppTranslation(locale);
 
   const showPermissionUnavailable = useCallback(
     (permissionState: ReminderNotificationPermissionState | null) => {

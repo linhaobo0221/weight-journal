@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { AppReminderPeriod, AppSettings } from '@/infra/app-data/appDataTypes';
+import { getReminderEnabled } from '@/infra/app-data/reminderPreferences';
 import {
   type ReminderNotificationLocale,
   reminderService,
@@ -20,16 +21,13 @@ const EMPTY_PENDING_STATE: ReminderPendingState = {
   morning: false,
 };
 
-function getPersistedEnabled(settings: AppSettings, period: AppReminderPeriod): boolean {
-  return period === 'morning' ? settings.morningReminderEnabled : settings.eveningReminderEnabled;
-}
-
 /** Coordinates A11 reminder switches without exposing SQLite or notification APIs to the page. */
 export function useSettingsReminderToggles(
   settings: AppSettings | null,
   locale: ReminderNotificationLocale,
 ) {
-  const { showPermissionUnavailable, showSchedulingError } = useNotificationPermissionFeedback();
+  const { showPermissionUnavailable, showSchedulingError } =
+    useNotificationPermissionFeedback(locale);
   const [override, setOverride] = useState<ReminderOverride>(EMPTY_OVERRIDE);
   const [pending, setPending] = useState<ReminderPendingState>(EMPTY_PENDING_STATE);
   const mountedRef = useRef(true);
@@ -58,7 +56,7 @@ export function useSettingsReminderToggles(
         if (
           !pendingRef.current[period] &&
           current[period] !== null &&
-          current[period] === getPersistedEnabled(settings, period)
+          current[period] === getReminderEnabled(settings, period)
         ) {
           next[period] = null;
           changed = true;

@@ -1,10 +1,11 @@
-import { type Href, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-
+import type { Href } from 'expo-router';
+import { useCallback } from 'react';
 import type { WeightEntrySavePayload } from '@/features/weight-entry/types';
 import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import { routes } from '@/shared/constants/routes';
 import type { AppLocale } from '@/shared/constants/translations';
+import { useAsyncOperation } from '@/shared/hooks/useAsyncOperation';
+import { useBackNavigation } from '@/shared/hooks/useBackNavigation';
 import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
 import { useSingleDecimalInput } from '@/shared/hooks/useSingleDecimalInput';
 import { formatDeviceTime } from '@/shared/utils/formatDeviceTime';
@@ -26,11 +27,7 @@ export function useWeightEntryPage(
   weightUnit: AppWeightUnit,
   options: UseWeightEntryPageOptions = {},
 ) {
-  const router = useRouter();
-  const isMounted = useRef(true);
-  const isSavingRef = useRef(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
+  const { isRunning: isSaving, hasError: saveError, run } = useAsyncOperation();
   const { currentDate, timeZone } = useCurrentDeviceTime();
   const { fallbackRoute = routes.today, initialRecordedAt, initialWeight, onSave } = options;
   const {
@@ -44,51 +41,20 @@ export function useWeightEntryPage(
   const canSave = isValidDisplayWeightInput(weight, weightUnit);
   const timeLabel = formatDeviceTime(initialRecordedAt ?? currentDate, locale, timeZone);
 
-  useEffect(() => {
-    isMounted.current = true;
-
-    return () => {
-      isMounted.current = false;
-    };
-  }, []);
-
-  const navigateBack = useCallback(() => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-
-    router.replace(fallbackRoute);
-  }, [fallbackRoute, router]);
+  const navigateBack = useBackNavigation(fallbackRoute);
 
   const handleSavePress = useCallback(async () => {
-    if (isSavingRef.current || !isValidDisplayWeightInput(weight, weightUnit)) {
-      return;
-    }
-
-    isSavingRef.current = true;
-    setIsSaving(true);
-    setSaveError(false);
-
-    try {
-      await onSave?.({
-        recordedAt: initialRecordedAt ? new Date(initialRecordedAt.getTime()) : new Date(),
-        weight: convertDisplayWeightToKilograms(weight, weightUnit),
-      });
-      if (isMounted.current) {
-        navigateBack();
-      }
-    } catch {
-      if (isMounted.current) {
-        setSaveError(true);
-      }
-    } finally {
-      isSavingRef.current = false;
-      if (isMounted.current) {
-        setIsSaving(false);
-      }
-    }
-  }, [initialRecordedAt, navigateBack, onSave, weight, weightUnit]);
+    if (!isValidDisplayWeightInput(weight, weightUnit)) return;
+    await run(
+      'saving',
+      () =>
+        onSave?.({
+          recordedAt: initialRecordedAt ? new Date(initialRecordedAt.getTime()) : new Date(),
+          weight: convertDisplayWeightToKilograms(weight, weightUnit),
+        }),
+      { onSuccess: navigateBack },
+    );
+  }, [initialRecordedAt, navigateBack, onSave, run, weight, weightUnit]);
 
   return {
     canSave,

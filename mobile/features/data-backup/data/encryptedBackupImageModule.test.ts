@@ -19,6 +19,8 @@ const CARRIER_HEIGHT = 1365;
 
 const snapshot: AppBackupSnapshot = {
   settings: {
+    heightCm: '170.0',
+    languagePreference: 'ja',
     eveningReminderEnabled: true,
     eveningReminderTime: '21:30',
     morningReminderEnabled: false,
@@ -30,12 +32,14 @@ const snapshot: AppBackupSnapshot = {
   weightRecords: [
     {
       dateKey: '2026-08-30',
+      heightCmSnapshot: null,
       period: 'morning',
       recordedAt: new Date('2026-08-30T00:15:00.000Z'),
       weight: '63.4',
     },
     {
       dateKey: '2026-08-31',
+      heightCmSnapshot: '168.0',
       period: 'evening',
       recordedAt: new Date('2026-08-31T11:20:00.000Z'),
       weight: '63.1',

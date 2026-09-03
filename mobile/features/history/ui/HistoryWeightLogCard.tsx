@@ -9,8 +9,10 @@ import { formatWeightWithUnit } from '@/shared/utils/weightUnits';
 import { styles } from './HistoryWeightLogCard.styles';
 
 type HistoryWeightLogCardProps = {
+  estimatedBmiText: string;
+  heightAtEntryText: string;
   fonts: LocalizedFontFamilies;
-  helper: string;
+  helper?: string;
   period: AppWeightPeriod;
   status: string;
   timeLabel: string;
@@ -20,6 +22,8 @@ type HistoryWeightLogCardProps = {
 };
 
 export function HistoryWeightLogCard({
+  estimatedBmiText,
+  heightAtEntryText,
   fonts,
   helper,
   period,
@@ -45,9 +49,23 @@ export function HistoryWeightLogCard({
       <ScriptAwareText fonts={fonts} style={styles.weight} weight="bold">
         {formatWeightWithUnit(weight, weightUnit)}
       </ScriptAwareText>
-      <ScriptAwareText fonts={fonts} style={styles.helper}>
-        {helper}
-      </ScriptAwareText>
+      <View style={styles.bmiRow}>
+        <ScriptAwareText
+          fonts={fonts}
+          style={styles.estimatedBmi}
+          testID={`history-detail.${period}.estimated-bmi`}
+        >
+          {estimatedBmiText}
+        </ScriptAwareText>
+        <ScriptAwareText fonts={fonts} style={styles.helper}>
+          {heightAtEntryText}
+        </ScriptAwareText>
+      </View>
+      {helper ? (
+        <ScriptAwareText fonts={fonts} style={styles.helper}>
+          {helper}
+        </ScriptAwareText>
+      ) : null}
     </View>
   );
 }

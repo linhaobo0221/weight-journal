@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
 import { APP_LOCALES } from '@/shared/constants/translations';
-
 import { resolveAppLocale, translate } from './i18n';
 
 describe('resolveAppLocale', () => {
+  it.each(['zh-CN', 'ja', 'en', 'fr-FR'])(
+    'honors all manual choices on a %s system',
+    (systemLanguage) => {
+      expect(resolveAppLocale(systemLanguage, 'en')).toBe('en');
+      expect(resolveAppLocale(systemLanguage, 'ja')).toBe('ja');
+      expect(resolveAppLocale(systemLanguage, 'zh-CN')).toBe('zh-CN');
+      expect(resolveAppLocale(systemLanguage, 'system')).toBe(resolveAppLocale(systemLanguage));
+    },
+  );
+
   it.each(['zh', 'zh-CN', 'zh-Hans', 'ZH_hant'])(
     'routes the Chinese language code %s to Simplified Chinese',
     (languageCode) => {
@@ -25,6 +34,14 @@ describe('resolveAppLocale', () => {
 });
 
 describe('translate', () => {
+  it.each([
+    ['zh-CN', '推测 BMI 21.4'],
+    ['ja', '推定 BMI 21.4'],
+    ['en', 'Estimated BMI 21.4'],
+  ] as const)('labels the estimate explicitly in %s', (locale, label) => {
+    expect(translate(locale, 'estimatedBmi.value', { value: '21.4' })).toBe(label);
+    expect(translate(locale, 'estimatedBmi.unavailable')).not.toContain('0.0');
+  });
   it('provides the localized product name in every supported language', () => {
     expect(translate(APP_LOCALES.ENGLISH, 'initialSetup.brandName')).toBe('Daily Weight');
     expect(translate(APP_LOCALES.CHINESE, 'initialSetup.brandName')).toBe('朝夕体重');

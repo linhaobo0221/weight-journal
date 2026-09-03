@@ -20,7 +20,7 @@ type InitialSetupPageProps = {
 };
 
 export default function InitialSetupPage({ initialSettings }: InitialSetupPageProps) {
-  const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
+  const { fonts, locale, t } = useAppTranslation(initialSettings.languagePreference);
   const {
     eveningReminderEnabled,
     handleEveningReminderTimePress,
@@ -28,12 +28,14 @@ export default function InitialSetupPage({ initialSettings }: InitialSetupPagePr
     handleStartRecordingPress,
     handleTargetWeightPress,
     handleWeightUnitPress,
+    handleHeightPress,
+    handleLanguagePress,
     morningReminderEnabled,
     setEveningReminderEnabled,
     setMorningReminderEnabled,
     targetWeight,
   } = useInitialSetupPage(initialSettings, locale);
-  const weightUnit = getEffectiveWeightUnit(initialSettings.weightUnit, systemLanguageCode);
+  const weightUnit = getEffectiveWeightUnit(initialSettings.weightUnit, locale);
 
   return (
     <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
@@ -48,12 +50,22 @@ export default function InitialSetupPage({ initialSettings }: InitialSetupPagePr
         style={styles.scrollView}
       >
         <InitialSetupHeader
+          languageLabel={t('appLanguage.entry')}
+          onLanguagePress={handleLanguagePress}
           brandName={t('initialSetup.brandName')}
           description={t('initialSetup.description')}
           fonts={fonts}
           headline={t('initialSetup.headline')}
         />
         <InitialSetupFields
+          heightLabel={t('height.optional')}
+          heightPrivacy={t('height.privacy')}
+          heightValue={
+            initialSettings.heightCm === null
+              ? t('targetWeight.unset')
+              : `${initialSettings.heightCm} cm`
+          }
+          onHeightPress={handleHeightPress}
           eveningReminderEnabled={eveningReminderEnabled}
           eveningReminderLabel={t('initialSetup.eveningReminder')}
           eveningReminderTime={initialSettings.eveningReminderTime}

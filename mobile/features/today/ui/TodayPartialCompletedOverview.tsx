@@ -11,6 +11,7 @@ import type { WeightDeltaTone } from '@/shared/utils/weightDeltaTone';
 import { styles } from './TodayPartialCompletedOverview.styles';
 
 type TodayPartialCompletedOverviewProps = {
+  estimatedBmiText: string;
   comparisonLabel?: string;
   comparisonTone?: WeightDeltaTone;
   comparisonValue?: string;
@@ -41,6 +42,7 @@ type TodayPartialCompletedOverviewProps = {
 
 /** Shared one-record state. Morning-first remains the formal A04 visual state. */
 export function TodayPartialCompletedOverview({
+  estimatedBmiText,
   comparisonLabel,
   comparisonTone = 'neutral',
   comparisonValue,
@@ -115,6 +117,13 @@ export function TodayPartialCompletedOverview({
             </ScriptAwareText>
             <ScriptAwareText fonts={fonts} style={styles.summaryWeight} weight="bold">
               {weightText}
+            </ScriptAwareText>
+            <ScriptAwareText
+              fonts={fonts}
+              style={styles.estimatedBmi}
+              testID="today.partial.estimated-bmi"
+            >
+              {estimatedBmiText}
             </ScriptAwareText>
           </View>
           {comparisonText ? (

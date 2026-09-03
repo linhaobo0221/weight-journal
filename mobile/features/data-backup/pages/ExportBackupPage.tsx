@@ -11,9 +11,12 @@ import { useExportBackupPage } from '@/features/data-backup/hooks/useExportBacku
 import { BackupPassphraseField } from '@/features/data-backup/ui/BackupPassphraseField';
 import { BackupSummaryCard } from '@/features/data-backup/ui/BackupSummaryCard';
 import type { TranslationKey } from '@/shared/constants/translations';
+import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppButton } from '@/shared/ui/AppButton';
+import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
+import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import KeyboardAwareFormScrollView from '@/shared/ui/KeyboardAwareFormScrollView';
 import KeyboardStickyFooter from '@/shared/ui/KeyboardStickyFooter';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
@@ -39,7 +42,8 @@ function getOperationErrorKey(errorCode: BackupErrorCode | null): TranslationKey
 
 export default function ExportBackupPage() {
   const router = useRouter();
-  const { fonts, locale, t } = useAppTranslation();
+  const settingsQuery = useAppSettingsQuery();
+  const { fonts, locale, t } = useAppTranslation(settingsQuery.data?.languagePreference);
   const page = useExportBackupPage(locale);
   const wasGenerateEnabledRef = useRef(false);
   const previewAnimatedStyle = useBackupPreviewTransition(Boolean(page.generatedBackup));
@@ -66,6 +70,16 @@ export default function ExportBackupPage() {
       ? t('backupCommon.passphraseMismatch')
       : null;
   const operationErrorKey = getOperationErrorKey(page.errorCode);
+
+  if (settingsQuery.error)
+    return (
+      <AppDataErrorView
+        languagePreference={settingsQuery.data?.languagePreference}
+        onRetry={settingsQuery.reload}
+        variant="screen"
+      />
+    );
+  if (!settingsQuery.data) return <AppDataLoadingView variant="screen" />;
 
   return (
     <SafeAreaView edges={['top', 'right', 'left']} style={styles.safeArea}>

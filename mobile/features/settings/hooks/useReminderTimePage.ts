@@ -1,13 +1,14 @@
-import { useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
-
+import { useCallback, useState } from 'react';
 import type { AppReminderPeriod, AppSettings } from '@/infra/app-data/appDataTypes';
+import { getReminderTime } from '@/infra/app-data/reminderPreferences';
 import { formatReminderTime, parseReminderTime } from '@/infra/app-data/reminderTime';
 import {
   type ReminderNotificationLocale,
   reminderService,
 } from '@/infra/reminders/reminderService';
 import { routes } from '@/shared/constants/routes';
+import { useAsyncOperation } from '@/shared/hooks/useAsyncOperation';
+import { useBackNavigation } from '@/shared/hooks/useBackNavigation';
 import { useNotificationPermissionFeedback } from '@/shared/hooks/useNotificationPermissionFeedback';
 
 export function useReminderTimePage(
@@ -15,45 +16,35 @@ export function useReminderTimePage(
   settings: AppSettings,
   locale: ReminderNotificationLocale,
 ) {
-  const router = useRouter();
-  const { showPermissionUnavailable, showSchedulingError } = useNotificationPermissionFeedback();
-  const isSaving = useRef(false);
-  const initialReminderTime =
-    period === 'morning' ? settings.morningReminderTime : settings.eveningReminderTime;
+  const { run } = useAsyncOperation();
+  const { showPermissionUnavailable, showSchedulingError } =
+    useNotificationPermissionFeedback(locale);
+  const initialReminderTime = getReminderTime(settings, period);
   const initialTime = parseReminderTime(initialReminderTime);
   const [hour, setHour] = useState(initialTime.hour);
   const [minute, setMinute] = useState(initialTime.minute);
   const reminderTime = formatReminderTime({ hour, minute });
 
-  const navigateBack = useCallback(() => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-
-    router.replace(routes.settings);
-  }, [router]);
+  const navigateBack = useBackNavigation(routes.settings);
 
   const handleSavePress = useCallback(async () => {
-    if (isSaving.current) {
-      return;
-    }
-
-    isSaving.current = true;
-
-    try {
-      const result = await reminderService.saveReminderTime({
-        locale,
-        period,
-        reminderTime,
-      });
-      showPermissionUnavailable(result.permissionState);
-      navigateBack();
-    } catch {
-      isSaving.current = false;
-      showSchedulingError();
-    }
-  }, [locale, navigateBack, period, reminderTime, showPermissionUnavailable, showSchedulingError]);
+    await run('saving', () => reminderService.saveReminderTime({ locale, period, reminderTime }), {
+      lockOnSuccess: true,
+      onSuccess: (result) => {
+        showPermissionUnavailable(result.permissionState);
+        navigateBack();
+      },
+      onError: showSchedulingError,
+    });
+  }, [
+    locale,
+    navigateBack,
+    period,
+    reminderTime,
+    run,
+    showPermissionUnavailable,
+    showSchedulingError,
+  ]);
 
   return {
     handleBackPress: navigateBack,

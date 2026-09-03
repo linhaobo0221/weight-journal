@@ -13,6 +13,7 @@ type DailyRecordProgressProps = {
   fonts: LocalizedFontFamilies;
   label: string;
   testID?: string;
+  variant?: 'compact' | 'headline';
 };
 
 /** Displays the shared A02/A04/A06 two-record daily completion state. */
@@ -21,7 +22,9 @@ export function DailyRecordProgress({
   fonts,
   label,
   testID,
+  variant = 'compact',
 }: DailyRecordProgressProps) {
+  const isHeadline = variant === 'headline';
   const countLabel = `${completedCount} / ${TOTAL_DAILY_RECORDS}`;
   const progressWidth =
     completedCount === 1 ? ('50%' as const) : completedCount === 2 ? ('100%' as const) : null;
@@ -32,11 +35,15 @@ export function DailyRecordProgress({
       accessibilityRole="progressbar"
       accessibilityValue={{ max: TOTAL_DAILY_RECORDS, min: 0, now: completedCount }}
       accessible
-      style={styles.container}
+      style={[styles.container, isHeadline && styles.headlineContainer]}
       testID={testID}
     >
-      <View style={styles.header}>
-        <ScriptAwareText fonts={fonts} style={styles.label} weight="medium">
+      <View style={[styles.header, isHeadline && styles.headlineHeader]}>
+        <ScriptAwareText
+          fonts={fonts}
+          style={[styles.label, isHeadline && styles.headlineLabel]}
+          weight={isHeadline ? 'bold' : 'medium'}
+        >
           {label}
         </ScriptAwareText>
         <Text style={[styles.value, { fontFamily: dataFontFamilies.medium }]}>{countLabel}</Text>

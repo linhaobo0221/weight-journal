@@ -1,3 +1,5 @@
+import { parsePositiveKilograms } from '@/infra/app-data/weightValues';
+
 type GoalWeightProgressInput = {
   currentWeight: string | null;
   startWeight: string | null;
@@ -10,15 +12,6 @@ export type GoalWeightProgress = {
   remainingKilograms: number | null;
 };
 
-function parsePositiveWeight(weight: string | null): number | null {
-  if (weight === null) {
-    return null;
-  }
-
-  const value = Number(weight);
-  return Number.isFinite(value) && value > 0 ? value : null;
-}
-
 function clampProgress(progress: number): number {
   return Math.min(1, Math.max(0, progress));
 }
@@ -29,9 +22,9 @@ export function calculateGoalWeightProgress({
   startWeight,
   targetWeight,
 }: GoalWeightProgressInput): GoalWeightProgress {
-  const current = parsePositiveWeight(currentWeight);
-  const start = parsePositiveWeight(startWeight);
-  const target = parsePositiveWeight(targetWeight);
+  const current = parsePositiveKilograms(currentWeight);
+  const start = parsePositiveKilograms(startWeight);
+  const target = parsePositiveKilograms(targetWeight);
 
   if (current === null || start === null || target === null) {
     return {

@@ -34,4 +34,31 @@ describe('createTrendDateContext', () => {
     ]);
     expect(context.chartDateKeys).toHaveLength(7);
   });
+
+  it.each([
+    ['2024-03-31', 31, 29, '2024-02-01', '2024-02-29', '2024-03-29'],
+    ['2025-03-31', 31, 28, '2025-02-01', '2025-02-28', '2025-03-28'],
+    ['2026-01-31', 31, 31, '2025-12-01', '2025-12-31', '2026-01-31'],
+    ['2024-02-29', 29, 29, '2024-01-01', '2024-01-29', '2024-02-29'],
+  ] as const)(
+    'compares equally many calendar days at %s without truncating the chart',
+    (today, dayCount, comparisonCount, previousStart, previousEnd, currentEnd) => {
+      const context = createTrendDateContext(today);
+      const month = context.periods.month;
+      expect(month.chartDateKeys).toHaveLength(dayCount);
+      expect(month.elapsedDateKeys).toHaveLength(dayCount);
+      expect(month.previousDateKeys).toHaveLength(comparisonCount);
+      expect(month.comparisonCurrentDateKeys).toHaveLength(comparisonCount);
+      expect(month.previousDateKeys[0]).toBe(previousStart);
+      expect(month.previousDateKeys.at(-1)).toBe(previousEnd);
+      expect(month.comparisonCurrentDateKeys.at(-1)).toBe(currentEnd);
+      expect(context.queryRange).toEqual({ startDateKey: previousStart, endDateKey: today });
+    },
+  );
+
+  it('rejects malformed and impossible recording dates', () => {
+    for (const date of ['invalid', '2025-02-29', '2026-04-31', '2026-1-01']) {
+      expect(() => createTrendDateContext(date)).toThrow('Invalid trend date key');
+    }
+  });
 });

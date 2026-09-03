@@ -10,9 +10,9 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
+import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import type { TranslationKey } from '@/shared/constants/translations';
-import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
+import type { Translate } from '@/shared/hooks/useAppTranslation';
 import { useReduceMotionEnabled } from '@/shared/hooks/useReduceMotionEnabled';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
@@ -154,14 +154,15 @@ const DOCUMENT_SECTIONS: Record<LegalDocumentId, readonly LegalSection[]> = {
 };
 
 type LegalDocumentsModalProps = {
+  fonts: LocalizedFontFamilies;
+  t: Translate;
   onDismiss: () => void;
   visible: boolean;
 };
 
-export function LegalDocumentsModal({ onDismiss, visible }: LegalDocumentsModalProps) {
+export function LegalDocumentsModal({ fonts, onDismiss, t, visible }: LegalDocumentsModalProps) {
   const { bottom: bottomInset } = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const { fonts, t } = useAppTranslation();
   const reduceMotionEnabled = useReduceMotionEnabled();
   const scrollViewRef = useRef<ScrollView>(null);
   const sheetTranslateY = useRef(new Animated.Value(Math.max(windowHeight, 1))).current;

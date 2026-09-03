@@ -48,9 +48,11 @@ function RecordMarker({ hasEvening, hasMorning }: RecordMarkerProps) {
 
   return (
     <Svg aria-hidden height={4} viewBox="0 0 14 4" width={14}>
-      {hasMorning ? <Circle cx={hasEvening ? 4 : 7} cy={2} fill={colors.brand} r={2} /> : null}
+      {hasMorning ? (
+        <Circle cx={hasEvening ? 4 : 7} cy={2} fill={colors.morningAccent} r={2} />
+      ) : null}
       {hasEvening ? (
-        <Circle cx={hasMorning ? 10 : 7} cy={2} fill={colors.textSecondary} r={2} />
+        <Circle cx={hasMorning ? 10 : 7} cy={2} fill={colors.eveningAccent} r={2} />
       ) : null}
     </Svg>
   );

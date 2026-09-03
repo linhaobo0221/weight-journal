@@ -1,4 +1,6 @@
 import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
+import { formatCanonicalKilograms } from '@/infra/app-data/weightValues';
+import { APP_LOCALES, type AppLocale } from '@/shared/constants/translations';
 
 const CHINESE_WEIGHT_UNITS = ['kg', 'jin', 'lb'] as const satisfies readonly AppWeightUnit[];
 const DEFAULT_WEIGHT_UNITS = ['kg', 'lb'] as const satisfies readonly AppWeightUnit[];
@@ -15,7 +17,6 @@ const UNIT_SYMBOLS: Record<AppWeightUnit, string> = {
   lb: 'lb',
 };
 
-const EMBEDDED_KILOGRAM_PATTERN = /([+−-]?)(\d+(?:\.\d+)?)\s*kg/gu;
 const SINGLE_DECIMAL_WEIGHT_INPUT_PATTERN = /^\d{1,3}(?:\.\d?)?$/u;
 
 function parseWeight(value: string | number): number {
@@ -28,30 +29,15 @@ function parseWeight(value: string | number): number {
   return numericValue;
 }
 
-function formatCanonicalKilograms(value: number): string {
-  const normalizedValue = value.toFixed(4).replace(/0+$/u, '').replace(/\.$/u, '');
-  return normalizedValue.includes('.') ? normalizedValue : `${normalizedValue}.0`;
-}
-
-function getLanguageCodeBase(languageCode: string | null | undefined): string | null {
-  return languageCode?.trim().toLowerCase().split(/[-_]/u)[0] ?? null;
-}
-
-export function getAvailableWeightUnits(
-  systemLanguageCode: string | null | undefined,
-): readonly AppWeightUnit[] {
-  return getLanguageCodeBase(systemLanguageCode) === 'zh'
-    ? CHINESE_WEIGHT_UNITS
-    : DEFAULT_WEIGHT_UNITS;
+export function getAvailableWeightUnits(appLocale: AppLocale): readonly AppWeightUnit[] {
+  return appLocale === APP_LOCALES.CHINESE ? CHINESE_WEIGHT_UNITS : DEFAULT_WEIGHT_UNITS;
 }
 
 export function getEffectiveWeightUnit(
   storedWeightUnit: AppWeightUnit,
-  systemLanguageCode: string | null | undefined,
+  appLocale: AppLocale,
 ): AppWeightUnit {
-  return getAvailableWeightUnits(systemLanguageCode).includes(storedWeightUnit)
-    ? storedWeightUnit
-    : 'kg';
+  return getAvailableWeightUnits(appLocale).includes(storedWeightUnit) ? storedWeightUnit : 'kg';
 }
 
 export function getWeightUnitSymbol(weightUnit: AppWeightUnit): string {
@@ -114,13 +100,4 @@ export function formatWeightDelta(
   const displayDelta = Math.abs(numericDelta) / KILOGRAMS_PER_UNIT[weightUnit];
 
   return `${sign}${displayDelta.toFixed(1)} ${getWeightUnitSymbol(weightUnit)}`;
-}
-
-export function formatEmbeddedKilogramText(text: string, weightUnit: AppWeightUnit): string {
-  return text.replace(EMBEDDED_KILOGRAM_PATTERN, (_match, sign: string, magnitude: string) => {
-    const normalizedSign = sign === '−' || sign === '-' ? '−' : sign;
-    return `${normalizedSign}${formatWeightValue(magnitude, weightUnit)} ${getWeightUnitSymbol(
-      weightUnit,
-    )}`;
-  });
 }

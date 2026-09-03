@@ -6,7 +6,7 @@ import { useWeightEntryPage } from '@/features/weight-entry/hooks/useWeightEntry
 import type { WeightEntryPeriod, WeightEntrySavePayload } from '@/features/weight-entry/types';
 import { WeightEntryEditor } from '@/features/weight-entry/ui/WeightEntryEditor';
 import { WeightEntryFooter } from '@/features/weight-entry/ui/WeightEntryFooter';
-import type { AppWeightUnit } from '@/infra/app-data/appDataTypes';
+import type { AppLanguagePreference, AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import type { TranslationKey } from '@/shared/constants/translations';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
@@ -15,6 +15,7 @@ import { getWeightUnitSymbol } from '@/shared/utils/weightUnits';
 import { styles } from './WeightEntryPage.styles';
 
 type WeightEntryPageProps = {
+  languagePreference: AppLanguagePreference;
   fallbackRoute?: Href;
   initialRecordedAt?: Date;
   initialWeight?: string;
@@ -53,6 +54,7 @@ const COPY_KEYS_BY_PERIOD: Record<WeightEntryPeriod, PeriodCopyKeys> = {
 };
 
 export default function WeightEntryPage({
+  languagePreference,
   fallbackRoute,
   initialRecordedAt,
   initialWeight,
@@ -60,7 +62,7 @@ export default function WeightEntryPage({
   period,
   weightUnit,
 }: WeightEntryPageProps) {
-  const { fonts, locale, t } = useAppTranslation();
+  const { fonts, locale, t } = useAppTranslation(languagePreference);
   const {
     canSave,
     handleBackPress,

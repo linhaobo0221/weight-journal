@@ -1,4 +1,5 @@
 import { APP_LOCALES, type AppLocale } from '@/shared/constants/translations';
+import { getIntlLocale } from '@/shared/utils/getIntlLocale';
 
 export function formatTodayCompletionDate(
   date: Date,
@@ -7,7 +8,7 @@ export function formatTodayCompletionDate(
   timeZone?: string | null,
 ): string {
   const timeZoneOption = timeZone ? { timeZone } : {};
-  const monthAndDay = new Intl.DateTimeFormat(locale, {
+  const monthAndDay = new Intl.DateTimeFormat(getIntlLocale(locale), {
     day: 'numeric',
     month: 'long',
     ...timeZoneOption,

@@ -2,23 +2,20 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
+import { APP_LANGUAGE_NAMES } from '@/shared/constants/appLanguages';
 import { routes } from '@/shared/constants/routes';
 import { colors, type LocalizedFontFamilies } from '@/shared/constants/theme';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
+import { HeightSettingRow } from '@/shared/ui/HeightSettingRow';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
-import { calculateGoalWeightProgress } from '@/shared/utils/calculateGoalWeightProgress';
-import {
-  formatWeightWithUnit,
-  getEffectiveWeightUnit,
-  getWeightUnitSymbol,
-} from '@/shared/utils/weightUnits';
-
+import { getEffectiveWeightUnit, getWeightUnitSymbol } from '@/shared/utils/weightUnits';
 import { useSettingsReminderToggles } from '../hooks/useSettingsReminderToggles';
 import { useSettingsSnapshotQuery } from '../hooks/useSettingsSnapshotQuery';
 import { ReminderSettingRow } from '../ui/ReminderSettingRow';
+import { createSettingsGoalViewModel } from '../utils/createSettingsGoalViewModel';
 import { styles } from './SettingsPage.styles';
 
 type SettingsRowProps = {
@@ -44,7 +41,7 @@ function SettingsRow({
         {label}
       </ScriptAwareText>
       <View style={styles.settingValueGroup}>
-        <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.settingValue}>
+        <ScriptAwareText fonts={fonts} style={styles.settingValue}>
           {value}
         </ScriptAwareText>
         <ChevronRightBrandIcon aria-hidden height={9} width={5} />
@@ -73,54 +70,39 @@ function SettingsRow({
 export default function SettingsPage() {
   const router = useRouter();
   const settingsSnapshotQuery = useSettingsSnapshotQuery();
-  const { fonts, locale, systemLanguageCode, t } = useAppTranslation();
+  const { fonts, locale, t } = useAppTranslation(
+    settingsSnapshotQuery.data?.settings.languagePreference,
+  );
   const reminderToggles = useSettingsReminderToggles(
     settingsSnapshotQuery.data?.settings ?? null,
     locale,
   );
 
   if (settingsSnapshotQuery.error) {
-    return <AppDataErrorView onRetry={settingsSnapshotQuery.reload} variant="tab" />;
+    return (
+      <AppDataErrorView
+        languagePreference={settingsSnapshotQuery.data?.settings.languagePreference}
+        onRetry={settingsSnapshotQuery.reload}
+        variant="tab"
+      />
+    );
   }
 
   if (!settingsSnapshotQuery.data) {
     return <AppDataLoadingView variant="tab" />;
   }
 
-  const { firstWeightRecord, latestWeightRecord, settings } = settingsSnapshotQuery.data;
+  const { settings } = settingsSnapshotQuery.data;
   const { targetWeight } = settings;
-  const weightUnit = getEffectiveWeightUnit(settings.weightUnit, systemLanguageCode);
-  const currentWeightText = latestWeightRecord
-    ? formatWeightWithUnit(latestWeightRecord.weight, weightUnit)
-    : t('targetWeight.noCurrentWeight');
-  const targetWeightText =
-    targetWeight === null
-      ? t('targetWeight.unset')
-      : formatWeightWithUnit(targetWeight, weightUnit);
-  const goalProgress = calculateGoalWeightProgress({
-    currentWeight: latestWeightRecord?.weight ?? null,
-    startWeight: firstWeightRecord?.weight ?? null,
-    targetWeight,
-  });
-  const goalProgressText =
-    goalProgress.progressPercent === null
-      ? t('settings.progressUnavailable')
-      : `${goalProgress.progressPercent}%`;
-  const goalRemainingText =
-    targetWeight === null
-      ? `${t('settings.remaining')} ${t('targetWeight.unset')}`
-      : goalProgress.remainingKilograms === null
-        ? t('settings.recordWeightToCalculate')
-        : goalProgress.isReached
-          ? t('settings.goalReached')
-          : `${t('settings.remaining')} ${formatWeightWithUnit(
-              goalProgress.remainingKilograms,
-              weightUnit,
-            )}`;
-  const goalAccessibilityLabel =
-    targetWeight === null
-      ? `${t('targetWeight.title')}, ${t('settings.currentWeight')} ${currentWeightText}, ${t('settings.targetWeight')} ${targetWeightText}, ${t('settings.setTargetToTrack')}, ${t('settings.edit')}`
-      : `${t('targetWeight.title')}, ${t('settings.currentWeight')} ${currentWeightText}, ${t('settings.targetWeight')} ${targetWeightText}, ${t('settings.completed')} ${goalProgressText}, ${goalRemainingText}, ${t('settings.edit')}`;
+  const weightUnit = getEffectiveWeightUnit(settings.weightUnit, locale);
+  const {
+    currentWeightText,
+    targetWeightText,
+    goalAccessibilityLabel,
+    goalProgressPercent,
+    goalProgressText,
+    goalRemainingText,
+  } = createSettingsGoalViewModel(settingsSnapshotQuery.data, weightUnit, t);
 
   return (
     <AppTabScene>
@@ -180,16 +162,14 @@ export default function SettingsPage() {
                 accessibilityValue={{
                   max: 100,
                   min: 0,
-                  ...(goalProgress.progressPercent === null
+                  ...(goalProgressPercent === null
                     ? { text: goalProgressText }
-                    : { now: goalProgress.progressPercent }),
+                    : { now: goalProgressPercent }),
                 }}
                 style={styles.progressTrack}
               >
-                {goalProgress.progressPercent !== null && goalProgress.progressPercent > 0 ? (
-                  <View
-                    style={[styles.progressFill, { width: `${goalProgress.progressPercent}%` }]}
-                  />
+                {goalProgressPercent !== null && goalProgressPercent > 0 ? (
+                  <View style={[styles.progressFill, { width: `${goalProgressPercent}%` }]} />
                 ) : null}
               </View>
               <View style={styles.goalFooter}>
@@ -208,6 +188,36 @@ export default function SettingsPage() {
           {t('settings.recordPreferences')}
         </ScriptAwareText>
         <View style={styles.settingsCard}>
+          <SettingsRow
+            fonts={fonts}
+            label={t('appLanguage.label')}
+            onPress={() => router.push(routes.appLanguage)}
+            testID="settings.language.open"
+            value={
+              settings.languagePreference === 'system'
+                ? t('appLanguage.systemValue', { language: APP_LANGUAGE_NAMES[locale] })
+                : APP_LANGUAGE_NAMES[locale]
+            }
+          />
+          <View style={styles.divider} />
+          <HeightSettingRow
+            fonts={fonts}
+            label={t('height.optional')}
+            onPress={() => router.push(routes.height)}
+            privacy={t('height.privacy')}
+            testID="settings.height.open"
+            value={settings.heightCm === null ? t('targetWeight.unset') : `${settings.heightCm} cm`}
+            variant="settings"
+          />
+          <View style={styles.divider} />
+          <SettingsRow
+            fonts={fonts}
+            label={t('settings.weightUnit')}
+            onPress={() => router.push(routes.weightUnit)}
+            testID="settings.weight-unit.open"
+            value={getWeightUnitSymbol(weightUnit)}
+          />
+          <View style={styles.divider} />
           <ReminderSettingRow
             enabled={reminderToggles.morningReminderEnabled}
             enabledStateLabel={t(
@@ -237,14 +247,6 @@ export default function SettingsPage() {
             testIDPrefix="settings.evening-reminder"
             time={settings.eveningReminderTime}
           />
-          <View style={styles.divider} />
-          <SettingsRow
-            fonts={fonts}
-            label={t('settings.weightUnit')}
-            onPress={() => router.push(routes.weightUnit)}
-            testID="settings.weight-unit.open"
-            value={getWeightUnitSymbol(weightUnit)}
-          />
         </View>
 
         <Pressable
@@ -266,14 +268,9 @@ export default function SettingsPage() {
           </View>
         </Pressable>
 
-        <View style={styles.controlCard}>
-          <ScriptAwareText fonts={fonts} style={styles.controlTitle} weight="medium">
-            {t('settings.dataControlTitle')}
-          </ScriptAwareText>
-          <ScriptAwareText fonts={fonts} style={styles.controlBody}>
-            {t('settings.dataControlBody')}
-          </ScriptAwareText>
-        </View>
+        <ScriptAwareText fonts={fonts} style={styles.controlBody}>
+          {t('settings.localDataNote')}
+        </ScriptAwareText>
       </ScrollView>
     </AppTabScene>
   );

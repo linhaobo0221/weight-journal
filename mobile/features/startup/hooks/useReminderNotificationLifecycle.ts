@@ -7,7 +7,6 @@ import { appDataRepository } from '@/infra/app-data/appDataRepository';
 import { getRecordingDateKey } from '@/infra/app-data/recordingDay';
 import { type ReminderNotificationOpen, reminderService } from '@/infra/reminders/reminderService';
 import { routes } from '@/shared/constants/routes';
-import { resolveAppLocale } from '@/shared/utils/i18n';
 
 /** Keeps OS schedules aligned and routes validated reminder taps into today's entry flow. */
 export function useReminderNotificationLifecycle(enabled: boolean): void {
@@ -15,11 +14,15 @@ export function useReminderNotificationLifecycle(enabled: boolean): void {
   const router = useRouter();
   const [primaryCalendar] = useCalendars();
   const [primaryLocale] = useLocales();
-  const locale = resolveAppLocale(primaryLocale?.languageCode);
+  const systemLanguageCode = primaryLocale?.languageCode ?? null;
   const timeZone = primaryCalendar?.timeZone ?? null;
   const pathnameRef = useRef(pathname);
   const pendingNotificationOpenRef = useRef<ReminderNotificationOpen | null>(null);
   pathnameRef.current = pathname;
+
+  useEffect(() => {
+    reminderService.initialize();
+  }, []);
 
   const openReminder = useCallback(
     async ({ period }: ReminderNotificationOpen) => {
@@ -48,7 +51,7 @@ export function useReminderNotificationLifecycle(enabled: boolean): void {
 
     const reconcile = async () => {
       if (active) {
-        await reminderService.reconcile(locale);
+        await reminderService.reconcile(systemLanguageCode);
       }
     };
 
@@ -64,7 +67,7 @@ export function useReminderNotificationLifecycle(enabled: boolean): void {
       active = false;
       appStateSubscription.remove();
     };
-  }, [enabled, locale]);
+  }, [enabled, systemLanguageCode]);
 
   useEffect(() => {
     if (!enabled) {

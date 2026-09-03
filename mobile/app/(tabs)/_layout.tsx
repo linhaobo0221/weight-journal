@@ -9,7 +9,9 @@ import TodayInactiveIcon from '@/assets/icons/navigation/today-inactive.svg';
 import TrendsActiveIcon from '@/assets/icons/navigation/trends-active.svg';
 import TrendsInactiveIcon from '@/assets/icons/navigation/trends-inactive.svg';
 import { tabRouteNames } from '@/shared/constants/routes';
+import { useAppSettingsQuery } from '@/shared/hooks/app-data/useAppSettingsQuery';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
+import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppTabBar, type AppTabBarItem } from '@/shared/ui/AppTabBar';
 
 const tabDefinitions = [
@@ -44,7 +46,14 @@ const tabDefinitions = [
 ] as const;
 
 export default function TabLayout() {
-  const { fonts, t } = useAppTranslation();
+  const settingsQuery = useAppSettingsQuery();
+  const { fonts, t } = useAppTranslation(settingsQuery.data?.languagePreference);
+
+  if (!settingsQuery.data) {
+    return settingsQuery.error ? (
+      <AppDataErrorView onRetry={settingsQuery.reload} variant="tab" />
+    ) : null;
+  }
 
   return (
     <Tabs

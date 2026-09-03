@@ -31,6 +31,10 @@ export type AppDataRepository = {
   loadSettings: () => Promise<AppSettings>;
   loadTodaySnapshot: (recordingDateKey: string) => Promise<AppTodaySnapshot>;
   restoreBackupSnapshot: (snapshot: AppBackupSnapshot) => Promise<void>;
+  saveHeightCm: (heightCm: string | null) => Promise<string | null>;
+  saveLanguagePreference: (
+    preference: AppSettings['languagePreference'],
+  ) => Promise<AppSettings['languagePreference']>;
   saveReminderPreference: (
     period: AppReminderPeriod,
     input: SaveReminderPreferenceInput,
@@ -80,6 +84,18 @@ export const appDataRepository: AppDataRepository = {
     const savedReminderPreference = await persistence.saveReminderPreference(period, input);
     publish({ type: 'settings' });
     return savedReminderPreference;
+  },
+
+  async saveHeightCm(heightCm) {
+    const savedHeight = await persistence.saveHeightCm(heightCm);
+    publish({ type: 'settings' });
+    return savedHeight;
+  },
+
+  async saveLanguagePreference(preference) {
+    const savedPreference = await persistence.saveLanguagePreference(preference);
+    publish({ type: 'settings' });
+    return savedPreference;
   },
 
   async saveTargetWeight(targetWeight) {

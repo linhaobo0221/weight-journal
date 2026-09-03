@@ -4,11 +4,16 @@ import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
 import TargetIcon from '@/assets/icons/icon-target.svg';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { AppSwitch } from '@/shared/ui/AppSwitch';
+import { HeightSettingRow } from '@/shared/ui/HeightSettingRow';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './InitialSetupFields.styles';
 
 type InitialSetupFieldsProps = {
+  heightLabel: string;
+  heightPrivacy: string;
+  heightValue: string;
+  onHeightPress: () => void;
   eveningReminderEnabled: boolean;
   eveningReminderLabel: string;
   eveningReminderTime: string;
@@ -62,7 +67,7 @@ function ReminderPreferenceRow({
         style={({ pressed }) => [styles.reminderAction, pressed && styles.rowPressed]}
         testID={`${testIDPrefix}.time.open`}
       >
-        <ScriptAwareText fonts={fonts} numberOfLines={1} style={styles.reminderLabel}>
+        <ScriptAwareText fonts={fonts} style={styles.reminderLabel}>
           {label}
         </ScriptAwareText>
         <View style={styles.reminderTimeValueGroup}>
@@ -81,6 +86,10 @@ function ReminderPreferenceRow({
 }
 
 export function InitialSetupFields({
+  heightLabel,
+  heightPrivacy,
+  heightValue,
+  onHeightPress,
   eveningReminderEnabled,
   eveningReminderLabel,
   eveningReminderTime,
@@ -125,6 +134,35 @@ export function InitialSetupFields({
         </View>
       </Pressable>
 
+      <HeightSettingRow
+        fonts={fonts}
+        label={heightLabel}
+        onPress={onHeightPress}
+        privacy={heightPrivacy}
+        testID="initial-setup.height.open"
+        value={heightValue}
+        variant="setup"
+      />
+
+      <Pressable
+        accessibilityHint={weightUnitActionLabel}
+        accessibilityLabel={`${weightUnitLabel}: ${weightUnitValue}`}
+        accessibilityRole="button"
+        onPress={onWeightUnitPress}
+        style={({ pressed }) => [styles.unitRow, pressed && styles.rowPressed]}
+        testID="initial-setup.weight-unit.open"
+      >
+        <ScriptAwareText fonts={fonts} style={styles.unitLabel} weight="medium">
+          {weightUnitLabel}
+        </ScriptAwareText>
+        <View style={styles.unitValueGroup}>
+          <ScriptAwareText fonts={fonts} style={styles.unitValue}>
+            {weightUnitValue}
+          </ScriptAwareText>
+          <ChevronRightBrandIcon aria-hidden height={9} width={5} />
+        </View>
+      </Pressable>
+
       <View style={styles.reminderSection}>
         <ScriptAwareText fonts={fonts} style={styles.reminderTitle}>
           {reminderPreferenceLabel}
@@ -152,25 +190,6 @@ export function InitialSetupFields({
           timeActionLabel={reminderTimeActionLabel}
         />
       </View>
-
-      <Pressable
-        accessibilityHint={weightUnitActionLabel}
-        accessibilityLabel={`${weightUnitLabel}: ${weightUnitValue}`}
-        accessibilityRole="button"
-        onPress={onWeightUnitPress}
-        style={({ pressed }) => [styles.unitRow, pressed && styles.rowPressed]}
-        testID="initial-setup.weight-unit.open"
-      >
-        <ScriptAwareText fonts={fonts} style={styles.unitLabel} weight="medium">
-          {weightUnitLabel}
-        </ScriptAwareText>
-        <View style={styles.unitValueGroup}>
-          <ScriptAwareText fonts={fonts} style={styles.unitValue}>
-            {weightUnitValue}
-          </ScriptAwareText>
-          <ChevronRightBrandIcon aria-hidden height={9} width={5} />
-        </View>
-      </Pressable>
     </View>
   );
 }

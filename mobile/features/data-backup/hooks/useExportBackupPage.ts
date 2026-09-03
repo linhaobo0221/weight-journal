@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { AppLocale } from '@/shared/constants/translations';
+import { useAsyncOperation } from '@/shared/hooks/useAsyncOperation';
 
 import {
   type BackupErrorCode,
@@ -8,103 +9,65 @@ import {
   type GeneratedBackupImage,
 } from '../backupImageModule';
 
-type ExportOperation = 'generating' | 'idle' | 'saving';
+type ExportOperation = 'generating' | 'saving';
 
 export function useExportBackupPage(locale: AppLocale) {
+  const { operation, run } = useAsyncOperation<ExportOperation>();
   const [confirmation, setConfirmation] = useState('');
   const [errorCode, setErrorCode] = useState<BackupErrorCode | null>(null);
   const [generatedBackup, setGeneratedBackup] = useState<GeneratedBackupImage | null>(null);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
-  const [operation, setOperation] = useState<ExportOperation>('idle');
   const [passphrase, setPassphrase] = useState('');
-  const generatedFileUriRef = useRef<string | null>(null);
-  const isMountedRef = useRef(true);
-  const operationRef = useRef<ExportOperation>('idle');
+  const generatedFileUri = useRef<string | null>(null);
   const passphraseValidation = backupImageModule.validatePassphrase(passphrase);
   const confirmationMatches =
     backupImageModule.normalizePassphrase(passphrase) ===
     backupImageModule.normalizePassphrase(confirmation);
-  const canGenerate =
-    operation === 'idle' && passphraseValidation === 'valid' && confirmationMatches;
+  const canGenerate = operation === null && passphraseValidation === 'valid' && confirmationMatches;
 
-  useEffect(() => {
-    isMountedRef.current = true;
-
-    return () => {
-      isMountedRef.current = false;
-      backupImageModule.deleteTemporaryFile(generatedFileUriRef.current);
-      generatedFileUriRef.current = null;
-    };
-  }, []);
+  useEffect(
+    () => () => {
+      backupImageModule.deleteTemporaryFile(generatedFileUri.current);
+      generatedFileUri.current = null;
+    },
+    [],
+  );
 
   const generateBackup = useCallback(async () => {
     setHasSubmitted(true);
-
-    if (!canGenerate || operationRef.current !== 'idle') {
-      return;
-    }
-
-    operationRef.current = 'generating';
-    setErrorCode(null);
-    setIsSaved(false);
-    setOperation('generating');
-
-    try {
-      const nextBackup = await backupImageModule.generate(passphrase, locale);
-
-      if (!isMountedRef.current) {
-        backupImageModule.deleteTemporaryFile(nextBackup.fileUri);
-        return;
-      }
-
-      backupImageModule.deleteTemporaryFile(generatedFileUriRef.current);
-      generatedFileUriRef.current = nextBackup.fileUri;
-      setGeneratedBackup(nextBackup);
-      setPassphrase('');
-      setConfirmation('');
-      setHasSubmitted(false);
-    } catch (error: unknown) {
-      if (isMountedRef.current) {
-        setErrorCode(backupImageModule.isError(error) ? error.code : 'generation-failed');
-      }
-    } finally {
-      operationRef.current = 'idle';
-
-      if (isMountedRef.current) {
-        setOperation('idle');
-      }
-    }
-  }, [canGenerate, locale, passphrase]);
+    if (!canGenerate) return;
+    await run('generating', () => backupImageModule.generate(passphrase, locale), {
+      onStart: () => {
+        setErrorCode(null);
+        setIsSaved(false);
+      },
+      onSuccess: (nextBackup) => {
+        backupImageModule.deleteTemporaryFile(generatedFileUri.current);
+        generatedFileUri.current = nextBackup.fileUri;
+        setGeneratedBackup(nextBackup);
+        setPassphrase('');
+        setConfirmation('');
+        setHasSubmitted(false);
+      },
+      onDiscard: (nextBackup) => backupImageModule.deleteTemporaryFile(nextBackup.fileUri),
+      onError: (error) =>
+        setErrorCode(backupImageModule.isError(error) ? error.code : 'generation-failed'),
+    });
+  }, [canGenerate, locale, passphrase, run]);
 
   const saveBackup = useCallback(async () => {
-    if (!generatedBackup || operationRef.current !== 'idle') {
-      return;
-    }
-
-    operationRef.current = 'saving';
-    setErrorCode(null);
-    setIsSaved(false);
-    setOperation('saving');
-
-    try {
-      await backupImageModule.saveToPhotoLibrary(generatedBackup.fileUri);
-
-      if (isMountedRef.current) {
-        setIsSaved(true);
-      }
-    } catch (error: unknown) {
-      if (isMountedRef.current) {
-        setErrorCode(backupImageModule.isError(error) ? error.code : 'write-failed');
-      }
-    } finally {
-      operationRef.current = 'idle';
-
-      if (isMountedRef.current) {
-        setOperation('idle');
-      }
-    }
-  }, [generatedBackup]);
+    if (!generatedBackup) return;
+    await run('saving', () => backupImageModule.saveToPhotoLibrary(generatedBackup.fileUri), {
+      onStart: () => {
+        setErrorCode(null);
+        setIsSaved(false);
+      },
+      onSuccess: () => setIsSaved(true),
+      onError: (error) =>
+        setErrorCode(backupImageModule.isError(error) ? error.code : 'write-failed'),
+    });
+  }, [generatedBackup, run]);
 
   return {
     canGenerate,

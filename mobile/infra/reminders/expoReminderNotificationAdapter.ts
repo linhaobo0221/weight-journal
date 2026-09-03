@@ -92,7 +92,7 @@ export async function configureReminderNotificationChannel(
     lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
     name: channelCopy.name,
     showBadge: false,
-    sound: 'default',
+    // Omit sound to use Android's default; a string is treated as a custom resource filename.
     vibrationPattern: [0, 250],
   });
 }

@@ -16,6 +16,19 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+  headlineContainer: {
+    gap: 8,
+  },
+  headlineHeader: {
+    alignItems: 'baseline',
+    gap: 12,
+  },
+  headlineLabel: {
+    flex: 1,
+    fontSize: 24,
+    letterSpacing: -0.3,
+    lineHeight: 32,
+  },
   label: {
     color: colors.textPrimary,
     fontSize: 15,

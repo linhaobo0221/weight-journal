@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { AppLanguagePreference } from '@/infra/app-data/appDataTypes';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { BrandMark } from '@/shared/ui/BrandMark';
@@ -7,12 +8,13 @@ import { BrandMark } from '@/shared/ui/BrandMark';
 import { styles } from './AppDataLoadingView.styles';
 
 type AppDataLoadingViewProps = {
+  languagePreference?: AppLanguagePreference;
   variant: 'screen' | 'tab';
 };
 
 /** Shared data-neutral placeholder used before a screen has its first complete snapshot. */
-export function AppDataLoadingView({ variant }: AppDataLoadingViewProps) {
-  const { t } = useAppTranslation();
+export function AppDataLoadingView({ languagePreference, variant }: AppDataLoadingViewProps) {
+  const { t } = useAppTranslation(languagePreference);
   const loadingAccessibilityProps = {
     accessibilityLabel: t('common.loadingData'),
     accessibilityRole: 'progressbar' as const,

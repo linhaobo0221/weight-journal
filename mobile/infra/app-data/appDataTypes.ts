@@ -7,8 +7,14 @@ export type AppReminderPeriod = 'evening' | 'morning';
 /** Persisted display/input preference. All stored weight facts remain kilograms. */
 export type AppWeightUnit = 'jin' | 'kg' | 'lb';
 
+/** App language preference; its resolved locale also controls available weight units. */
+export type AppLanguagePreference = 'system' | 'zh-CN' | 'ja' | 'en';
+
 export type AppWeightRecord = {
+  /** Centimetres at this record's last explicit save; independent of current settings. */
+  heightCmSnapshot: string | null;
   recordedAt: Date;
+  /** Canonical kilograms, up to four decimals; display rounding never changes this fact. */
   weight: string;
 };
 
@@ -19,6 +25,8 @@ export type AppDayRecords = {
 };
 
 export type AppSettings = {
+  heightCm: string | null;
+  languagePreference: AppLanguagePreference;
   eveningReminderEnabled: boolean;
   eveningReminderTime: string;
   morningReminderEnabled: boolean;
@@ -45,6 +53,7 @@ export type AppGoalProgressSnapshot = {
 /** Logical app facts used by the encrypted image backup flow. */
 export type AppBackupRecord = {
   dateKey: string;
+  heightCmSnapshot: string | null;
   period: AppWeightPeriod;
   recordedAt: Date;
   weight: string;
@@ -88,5 +97,5 @@ export type SavedReminderPreference = SaveReminderPreferenceInput;
 export type SaveWeightRecordInput = {
   dateKey: string;
   period: AppWeightPeriod;
-  record: AppWeightRecord;
+  record: Omit<AppWeightRecord, 'heightCmSnapshot'>;
 };

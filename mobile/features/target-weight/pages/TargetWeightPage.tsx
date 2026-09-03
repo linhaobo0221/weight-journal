@@ -26,6 +26,7 @@ export default function TargetWeightPage() {
   if (settingsQuery.error || latestWeightQuery.error) {
     return (
       <AppDataErrorView
+        languagePreference={settingsQuery.data?.languagePreference}
         onRetry={() => {
           settingsQuery.reload();
           latestWeightQuery.reload();
@@ -36,11 +37,17 @@ export default function TargetWeightPage() {
   }
 
   if (!settingsQuery.data || latestWeightQuery.isLoading) {
-    return <AppDataLoadingView variant="screen" />;
+    return (
+      <AppDataLoadingView
+        languagePreference={settingsQuery.data?.languagePreference}
+        variant="screen"
+      />
+    );
   }
 
   return (
     <TargetWeightEditorPage
+      languagePreference={settingsQuery.data.languagePreference}
       currentWeight={latestWeightQuery.data?.weight ?? null}
       initialTargetWeight={settingsQuery.data.targetWeight}
       storedWeightUnit={settingsQuery.data.weightUnit}
@@ -49,18 +56,20 @@ export default function TargetWeightPage() {
 }
 
 type TargetWeightEditorPageProps = {
+  languagePreference: AppSettings['languagePreference'];
   currentWeight: string | null;
   initialTargetWeight: string | null;
   storedWeightUnit: AppSettings['weightUnit'];
 };
 
 function TargetWeightEditorPage({
+  languagePreference,
   currentWeight,
   initialTargetWeight,
   storedWeightUnit,
 }: TargetWeightEditorPageProps) {
-  const { fonts, systemLanguageCode, t } = useAppTranslation();
-  const weightUnit = getEffectiveWeightUnit(storedWeightUnit, systemLanguageCode);
+  const { fonts, locale, t } = useAppTranslation(languagePreference);
+  const weightUnit = getEffectiveWeightUnit(storedWeightUnit, locale);
   const {
     canSave,
     handleBackPress,

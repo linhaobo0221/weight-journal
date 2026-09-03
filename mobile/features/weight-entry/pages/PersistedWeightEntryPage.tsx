@@ -27,7 +27,7 @@ export default function PersistedWeightEntryPage({
 }: PersistedWeightEntryPageProps) {
   const dayQuery = useAppDayRecordsQuery(dateKey);
   const settingsQuery = useAppSettingsQuery();
-  const { systemLanguageCode } = useAppTranslation();
+  const { locale } = useAppTranslation(settingsQuery.data?.languagePreference);
   const handleSave = useCallback(
     async (record: WeightEntrySavePayload) => {
       await appDataRepository.saveWeightRecord({ dateKey, period, record });
@@ -38,6 +38,7 @@ export default function PersistedWeightEntryPage({
   if (dayQuery.error || settingsQuery.error) {
     return (
       <AppDataErrorView
+        languagePreference={settingsQuery.data?.languagePreference}
         onRetry={() => {
           dayQuery.reload();
           settingsQuery.reload();
@@ -48,17 +49,23 @@ export default function PersistedWeightEntryPage({
   }
 
   if (!dayQuery.data || dayQuery.data.dateKey !== dateKey || !settingsQuery.data) {
-    return <AppDataLoadingView variant="screen" />;
+    return (
+      <AppDataLoadingView
+        languagePreference={settingsQuery.data?.languagePreference}
+        variant="screen"
+      />
+    );
   }
 
   const existingRecord =
     period === 'morning' ? dayQuery.data.morningRecord : dayQuery.data.eveningRecord;
   const pageProps = {
+    languagePreference: settingsQuery.data.languagePreference,
     fallbackRoute,
     initialRecordedAt: existingRecord?.recordedAt,
     initialWeight: existingRecord?.weight,
     onSave: handleSave,
-    weightUnit: getEffectiveWeightUnit(settingsQuery.data.weightUnit, systemLanguageCode),
+    weightUnit: getEffectiveWeightUnit(settingsQuery.data.weightUnit, locale),
   };
 
   return period === 'morning' ? (

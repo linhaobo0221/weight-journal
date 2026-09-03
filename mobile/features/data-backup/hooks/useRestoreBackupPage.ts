@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
-import type { AppLocale } from '@/shared/constants/translations';
+import { useAsyncOperation } from '@/shared/hooks/useAsyncOperation';
 
 import {
   type BackupErrorCode,
@@ -10,128 +10,65 @@ import {
   type VerifiedBackupImage,
 } from '../backupImageModule';
 
-type RestoreOperation = 'idle' | 'restoring' | 'selecting' | 'verifying';
+type RestoreOperation = 'restoring' | 'selecting' | 'verifying';
 
-export function useRestoreBackupPage(locale: AppLocale) {
-  const isMountedRef = useRef(true);
+export function useRestoreBackupPage(systemLanguageCode: string | null) {
+  const { operation, run } = useAsyncOperation<RestoreOperation>();
   const [errorCode, setErrorCode] = useState<BackupErrorCode | null>(null);
   const [hasSubmitted, setHasSubmitted] = useState(false);
-  const [operation, setOperation] = useState<RestoreOperation>('idle');
   const [passphrase, setPassphrase] = useState('');
   const [restoreResult, setRestoreResult] = useState<BackupRestoreResult | null>(null);
   const [selectedImage, setSelectedImage] = useState<SelectedBackupImage | null>(null);
   const [verifiedBackup, setVerifiedBackup] = useState<VerifiedBackupImage | null>(null);
-  const operationRef = useRef<RestoreOperation>('idle');
   const passphraseValidation = backupImageModule.validatePassphrase(passphrase);
   const canVerify =
-    operation === 'idle' && selectedImage !== null && passphraseValidation === 'valid';
-
-  useEffect(() => {
-    isMountedRef.current = true;
-
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
+    operation === null && selectedImage !== null && passphraseValidation === 'valid';
 
   const selectImage = useCallback(async () => {
-    if (operationRef.current !== 'idle') {
-      return;
-    }
-
-    operationRef.current = 'selecting';
-    setErrorCode(null);
-    setOperation('selecting');
-
-    try {
-      const selection = await backupImageModule.select();
-
-      if (!isMountedRef.current) {
-        return;
-      }
-
-      if (selection) {
+    await run('selecting', () => backupImageModule.select(), {
+      onStart: () => setErrorCode(null),
+      onSuccess: (selection) => {
+        if (!selection) return;
         setSelectedImage(selection);
         setVerifiedBackup(null);
         setRestoreResult(null);
         setPassphrase('');
         setHasSubmitted(false);
-      }
-    } catch (error: unknown) {
-      if (isMountedRef.current) {
-        setErrorCode(backupImageModule.isError(error) ? error.code : 'read-failed');
-      }
-    } finally {
-      operationRef.current = 'idle';
-      if (isMountedRef.current) {
-        setOperation('idle');
-      }
-    }
-  }, []);
+      },
+      onError: (error) =>
+        setErrorCode(backupImageModule.isError(error) ? error.code : 'read-failed'),
+    });
+  }, [run]);
 
   const verifyBackup = useCallback(async () => {
     setHasSubmitted(true);
-
-    if (!canVerify || !selectedImage || operationRef.current !== 'idle') {
-      return;
-    }
-
-    operationRef.current = 'verifying';
-    setErrorCode(null);
-    setOperation('verifying');
-
-    try {
-      const verified = await backupImageModule.verify(selectedImage.uri, passphrase);
-
-      if (!isMountedRef.current) {
-        return;
-      }
-
-      setVerifiedBackup(verified);
-      setPassphrase('');
-      setHasSubmitted(false);
-    } catch (error: unknown) {
-      if (isMountedRef.current) {
+    if (!canVerify || !selectedImage) return;
+    await run('verifying', () => backupImageModule.verify(selectedImage.uri, passphrase), {
+      onStart: () => setErrorCode(null),
+      onSuccess: (verified) => {
+        setVerifiedBackup(verified);
+        setPassphrase('');
+        setHasSubmitted(false);
+      },
+      onError: (error) => {
         setVerifiedBackup(null);
         setErrorCode(backupImageModule.isError(error) ? error.code : 'authentication-failed');
-      }
-    } finally {
-      operationRef.current = 'idle';
-      if (isMountedRef.current) {
-        setOperation('idle');
-      }
-    }
-  }, [canVerify, passphrase, selectedImage]);
+      },
+    });
+  }, [canVerify, passphrase, run, selectedImage]);
 
   const restoreBackup = useCallback(async () => {
-    if (!verifiedBackup || operationRef.current !== 'idle') {
-      return;
-    }
-
-    operationRef.current = 'restoring';
-    setErrorCode(null);
-    setOperation('restoring');
-
-    try {
-      const result = await backupImageModule.restore(verifiedBackup, locale);
-
-      if (!isMountedRef.current) {
-        return;
-      }
-
-      setRestoreResult(result);
-      setVerifiedBackup(null);
-    } catch (error: unknown) {
-      if (isMountedRef.current) {
-        setErrorCode(backupImageModule.isError(error) ? error.code : 'restore-failed');
-      }
-    } finally {
-      operationRef.current = 'idle';
-      if (isMountedRef.current) {
-        setOperation('idle');
-      }
-    }
-  }, [locale, verifiedBackup]);
+    if (!verifiedBackup) return;
+    await run('restoring', () => backupImageModule.restore(verifiedBackup, systemLanguageCode), {
+      onStart: () => setErrorCode(null),
+      onSuccess: (result) => {
+        setRestoreResult(result);
+        setVerifiedBackup(null);
+      },
+      onError: (error) =>
+        setErrorCode(backupImageModule.isError(error) ? error.code : 'restore-failed'),
+    });
+  }, [run, systemLanguageCode, verifiedBackup]);
 
   return {
     canVerify,

@@ -20,10 +20,4 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
   },
-  headline: {
-    color: colors.textPrimary,
-    fontSize: 24,
-    letterSpacing: -0.3,
-    lineHeight: 32,
-  },
 });
