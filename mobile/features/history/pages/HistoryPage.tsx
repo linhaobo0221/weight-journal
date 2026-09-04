@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, FlatList, View } from 'react-native';
 import { useHistoryMonthRecords } from '@/features/history/hooks/useHistoryMonthRecords';
 import { useHistoryViewSwipe } from '@/features/history/hooks/useHistoryViewSwipe';
@@ -76,19 +76,20 @@ export default function HistoryPage() {
     year: currentYear,
   } = getHistoryDateParts(currentDate, timeZone);
   const [view, setView] = useState<HistoryView>('calendar');
-  const [visibleMonth, setVisibleMonth] = useState<CalendarMonth>(() => ({
+  const [requestedMonth, setRequestedMonth] = useState<CalendarMonth>(() => ({
     month: currentMonth,
     year: currentYear,
   }));
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(() =>
     createHistoryDateKey({ day: currentDay, month: currentMonth, year: currentYear }),
   );
-  const historyQuery = useHistoryMonthRecords(visibleMonth);
+  const historyQuery = useHistoryMonthRecords(requestedMonth);
+  const visibleMonth = historyQuery.visibleMonth;
   const settingsQuery = useAppSettingsQuery();
   const { fonts, locale, t } = useAppTranslation(settingsQuery.data?.languagePreference);
 
   useEffect(() => {
-    setVisibleMonth({ month: currentMonth, year: currentYear });
+    setRequestedMonth({ month: currentMonth, year: currentYear });
     setSelectedDateKey(
       createHistoryDateKey({ day: currentDay, month: currentMonth, year: currentYear }),
     );
@@ -109,6 +110,19 @@ export default function HistoryPage() {
       record: recordByDate.get(dateKey) ?? null,
     }));
   }, [visibleMonth, visibleRecords]);
+  const monthListRef = useRef<FlatList<(typeof monthListItems)[number]>>(null);
+  const previousVisibleMonth = useRef(visibleMonth);
+
+  useLayoutEffect(() => {
+    if (
+      previousVisibleMonth.current.month !== visibleMonth.month ||
+      previousVisibleMonth.current.year !== visibleMonth.year
+    ) {
+      // Start a newly committed month at day 1 without remounting the list or page shell.
+      monthListRef.current?.scrollToOffset({ animated: false, offset: 0 });
+      previousVisibleMonth.current = visibleMonth;
+    }
+  }, [visibleMonth]);
   const activeSelectedDateKey =
     selectedDateKey && isDateKeyInCalendarMonth(selectedDateKey, visibleMonth)
       ? selectedDateKey
@@ -130,8 +144,8 @@ export default function HistoryPage() {
 
     router.push(routes.historyDay(record.dateKey));
   };
-  const showPreviousMonth = () => setVisibleMonth((month) => shiftCalendarMonth(month, -1));
-  const showNextMonth = () => setVisibleMonth((month) => shiftCalendarMonth(month, 1));
+  const showPreviousMonth = () => setRequestedMonth((month) => shiftCalendarMonth(month, -1));
+  const showNextMonth = () => setRequestedMonth((month) => shiftCalendarMonth(month, 1));
 
   const pageHeader = (
     <HistoryPageHeader
@@ -203,6 +217,7 @@ export default function HistoryPage() {
               initialNumToRender={12}
               keyExtractor={(item) => item.dateKey}
               overScrollMode="never"
+              ref={monthListRef}
               renderItem={({ index, item }) => {
                 const record = item.record;
 

@@ -5,6 +5,7 @@ import {
   type CalendarMonth,
   createHistoryDateKey,
   getDaysInCalendarMonth,
+  parseHistoryDateKey,
 } from '@/features/history/utils/historyDates';
 import { useAppDateRangeRecordsQuery } from '@/shared/hooks/app-data/useAppDateRangeRecordsQuery';
 
@@ -13,9 +14,10 @@ type HistoryMonthRecordsResult = {
   hasLoadedSnapshot: boolean;
   records: readonly HistoryDayRecord[];
   reload: () => void;
+  visibleMonth: CalendarMonth;
 };
 
-/** Owns the A12 query for exactly the month currently visible on that screen. */
+/** Keeps the displayed month paired with its complete snapshot while the requested month loads. */
 export function useHistoryMonthRecords(month: CalendarMonth): HistoryMonthRecordsResult {
   const startDateKey = createHistoryDateKey({ day: 1, ...month });
   const endDateKey = createHistoryDateKey({
@@ -23,17 +25,18 @@ export function useHistoryMonthRecords(month: CalendarMonth): HistoryMonthRecord
     ...month,
   });
   const query = useAppDateRangeRecordsQuery(startDateKey, endDateKey);
-  const hasCurrentSnapshot =
-    query.data?.startDateKey === startDateKey && query.data.endDateKey === endDateKey;
-  const records = useMemo(
-    () => (hasCurrentSnapshot ? (query.data?.records ?? []) : []),
-    [hasCurrentSnapshot, query.data?.records],
-  );
+  const snapshotStartDateKey = query.data?.startDateKey;
+  const snapshotMonth = useMemo(() => {
+    const parts = snapshotStartDateKey ? parseHistoryDateKey(snapshotStartDateKey) : null;
+    return parts ? { month: parts.month, year: parts.year } : null;
+  }, [snapshotStartDateKey]);
+  const records = useMemo(() => query.data?.records ?? [], [query.data?.records]);
 
   return {
     error: query.error,
-    hasLoadedSnapshot: hasCurrentSnapshot,
+    hasLoadedSnapshot: query.data !== null,
     records,
     reload: query.reload,
+    visibleMonth: snapshotMonth ?? month,
   };
 }
