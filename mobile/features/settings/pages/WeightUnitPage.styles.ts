@@ -29,10 +29,6 @@ export const styles = StyleSheet.create({
     lineHeight: 18,
     textAlign: 'center',
   },
-  safeArea: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
   scrollView: {
     flex: 1,
   },

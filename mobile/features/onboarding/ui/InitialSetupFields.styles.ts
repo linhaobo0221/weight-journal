@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, dataFontFamilies } from '@/shared/constants/theme';
+import { colors } from '@/shared/constants/theme';
 
 export const styles = StyleSheet.create({
   container: {
@@ -40,14 +40,6 @@ export const styles = StyleSheet.create({
     letterSpacing: 0,
     lineHeight: 22,
   },
-  reminderAction: {
-    alignItems: 'center',
-    flex: 1,
-    flexDirection: 'row',
-    minHeight: 44,
-    justifyContent: 'space-between',
-    paddingRight: 8,
-  },
   reminderSection: {
     borderBottomColor: colors.divider,
     borderBottomWidth: 1,
@@ -59,56 +51,5 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     letterSpacing: 0,
     lineHeight: 16,
-  },
-  reminderRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    minHeight: 44,
-    justifyContent: 'space-between',
-  },
-  reminderLabel: {
-    color: colors.textPrimary,
-    flexShrink: 1,
-    fontSize: 15,
-    letterSpacing: 0,
-    lineHeight: 22,
-  },
-  reminderTime: {
-    color: colors.brandText,
-    fontFamily: dataFontFamilies.regular,
-    fontSize: 13,
-    letterSpacing: 0,
-    lineHeight: 18,
-  },
-  reminderTimeValueGroup: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 6,
-    paddingHorizontal: 8,
-  },
-  unitLabel: {
-    color: colors.textPrimary,
-    fontSize: 15,
-    letterSpacing: 0,
-    lineHeight: 22,
-  },
-  unitRow: {
-    alignItems: 'center',
-    borderBottomColor: colors.divider,
-    borderBottomWidth: 1,
-    flexDirection: 'row',
-    minHeight: 56,
-    justifyContent: 'space-between',
-  },
-  unitValue: {
-    color: colors.brandText,
-    fontSize: 15,
-    letterSpacing: 0,
-    lineHeight: 22,
-  },
-  unitValueGroup: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 8,
   },
 });

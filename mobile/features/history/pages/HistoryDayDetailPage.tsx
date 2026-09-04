@@ -1,7 +1,5 @@
 import { Redirect, useRouter } from 'expo-router';
-import { Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
+import { Pressable, View } from 'react-native';
 import { useDeleteHistoryDay } from '@/features/history/hooks/useDeleteHistoryDay';
 import { useHistoryDayDetail } from '@/features/history/hooks/useHistoryDayDetail';
 import { HistoryDeleteDialog } from '@/features/history/ui/HistoryDeleteDialog';
@@ -17,6 +15,8 @@ import { useDeviceTimeZone } from '@/shared/hooks/useDeviceTimeZone';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
+import { AppScreen } from '@/shared/ui/AppScreen';
+import { AppScrollView } from '@/shared/ui/AppScrollView';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { createWeightDayViewModel } from '@/shared/utils/createWeightDayViewModel';
 import { getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
@@ -79,7 +79,7 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
   );
 
   return (
-    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
+    <AppScreen>
       <AppBackHeader
         accessibilityLabel={t('historyDetail.back')}
         fonts={fonts}
@@ -88,14 +88,9 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
         title={formatHistoryDetailTitle(dateKey, locale)}
         variant="leading"
       />
-      <ScrollView
-        alwaysBounceVertical={false}
-        bounces={false}
+      <AppScrollView
         contentContainerStyle={styles.content}
-        contentInsetAdjustmentBehavior="never"
         directionalLockEnabled
-        overScrollMode="never"
-        showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >
         <WeightComparisonSummary
@@ -182,7 +177,7 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
             {t(isDeleting ? 'historyDetail.deletingRecord' : 'historyDetail.deleteRecord')}
           </ScriptAwareText>
         </Pressable>
-      </ScrollView>
+      </AppScrollView>
       <HistoryDeleteDialog
         body={t(
           isDeleteError ? 'historyDetail.deleteErrorBody' : 'historyDetail.deleteConfirmationBody',
@@ -206,6 +201,6 @@ export default function HistoryDayDetailPage({ dateKey }: HistoryDayDetailPagePr
             : 'historyDetail.deleteConfirmationTitle',
         )}
       />
-    </SafeAreaView>
+    </AppScreen>
   );
 }

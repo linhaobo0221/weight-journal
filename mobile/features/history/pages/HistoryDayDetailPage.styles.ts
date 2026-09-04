@@ -49,10 +49,6 @@ export const styles = StyleSheet.create({
   deletePressed: {
     opacity: 0.6,
   },
-  safeArea: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
   scrollView: {
     backgroundColor: colors.background,
     flex: 1,

@@ -2,8 +2,6 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Animated, Image, View } from 'react-native';
 import { KeyboardController } from 'react-native-keyboard-controller';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
 import AppIcon from '@/assets/brand/app-icon.svg';
 import type { BackupErrorCode } from '@/features/data-backup/backupImageModule';
 import { useBackupPreviewTransition } from '@/features/data-backup/hooks/useBackupPreviewTransition';
@@ -17,6 +15,7 @@ import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppButton } from '@/shared/ui/AppButton';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
+import { AppScreen } from '@/shared/ui/AppScreen';
 import KeyboardAwareFormScrollView from '@/shared/ui/KeyboardAwareFormScrollView';
 import KeyboardStickyFooter from '@/shared/ui/KeyboardStickyFooter';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
@@ -82,7 +81,7 @@ export default function ExportBackupPage() {
   if (!settingsQuery.data) return <AppDataLoadingView variant="screen" />;
 
   return (
-    <SafeAreaView edges={['top', 'right', 'left']} style={styles.safeArea}>
+    <AppScreen bottomInset="footer">
       <AppBackHeader
         accessibilityLabel={t('exportBackup.back')}
         fonts={fonts}
@@ -238,6 +237,6 @@ export default function ExportBackupPage() {
           </Animated.View>
         </KeyboardStickyFooter>
       </View>
-    </SafeAreaView>
+    </AppScreen>
   );
 }

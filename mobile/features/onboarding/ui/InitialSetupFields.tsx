@@ -1,9 +1,10 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
 import TargetIcon from '@/assets/icons/icon-target.svg';
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
-import { AppSwitch } from '@/shared/ui/AppSwitch';
+import { AppSettingLinkRow } from '@/shared/ui/AppSettingLinkRow';
+import { AppToggleRow } from '@/shared/ui/AppToggleRow';
 import { HeightSettingRow } from '@/shared/ui/HeightSettingRow';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
@@ -35,55 +36,6 @@ type InitialSetupFieldsProps = {
   weightUnitLabel: string;
   weightUnitValue: string;
 };
-
-type ReminderPreferenceRowProps = {
-  enabled: boolean;
-  fonts: LocalizedFontFamilies;
-  label: string;
-  onEnabledChange: (value: boolean) => void;
-  onTimePress: () => void;
-  testIDPrefix: string;
-  time: string;
-  timeActionLabel: string;
-};
-
-function ReminderPreferenceRow({
-  enabled,
-  fonts,
-  label,
-  onEnabledChange,
-  onTimePress,
-  testIDPrefix,
-  time,
-  timeActionLabel,
-}: ReminderPreferenceRowProps) {
-  return (
-    <View style={styles.reminderRow}>
-      <Pressable
-        accessibilityHint={timeActionLabel}
-        accessibilityLabel={`${label}, ${time}`}
-        accessibilityRole="button"
-        onPress={onTimePress}
-        style={({ pressed }) => [styles.reminderAction, pressed && styles.rowPressed]}
-        testID={`${testIDPrefix}.time.open`}
-      >
-        <ScriptAwareText fonts={fonts} style={styles.reminderLabel}>
-          {label}
-        </ScriptAwareText>
-        <View style={styles.reminderTimeValueGroup}>
-          <Text style={styles.reminderTime}>{time}</Text>
-          <ChevronRightBrandIcon aria-hidden height={9} width={5} />
-        </View>
-      </Pressable>
-      <AppSwitch
-        accessibilityLabel={label}
-        onValueChange={onEnabledChange}
-        testID={`${testIDPrefix}.toggle`}
-        value={enabled}
-      />
-    </View>
-  );
-}
 
 export function InitialSetupFields({
   heightLabel,
@@ -144,50 +96,50 @@ export function InitialSetupFields({
         variant="setup"
       />
 
-      <Pressable
+      <AppSettingLinkRow
         accessibilityHint={weightUnitActionLabel}
         accessibilityLabel={`${weightUnitLabel}: ${weightUnitValue}`}
-        accessibilityRole="button"
+        fonts={fonts}
+        label={weightUnitLabel}
+        layout="inline"
         onPress={onWeightUnitPress}
-        style={({ pressed }) => [styles.unitRow, pressed && styles.rowPressed]}
         testID="initial-setup.weight-unit.open"
-      >
-        <ScriptAwareText fonts={fonts} style={styles.unitLabel} weight="medium">
-          {weightUnitLabel}
-        </ScriptAwareText>
-        <View style={styles.unitValueGroup}>
-          <ScriptAwareText fonts={fonts} style={styles.unitValue}>
-            {weightUnitValue}
-          </ScriptAwareText>
-          <ChevronRightBrandIcon aria-hidden height={9} width={5} />
-        </View>
-      </Pressable>
+        value={weightUnitValue}
+      />
 
       <View style={styles.reminderSection}>
         <ScriptAwareText fonts={fonts} style={styles.reminderTitle}>
           {reminderPreferenceLabel}
         </ScriptAwareText>
 
-        <ReminderPreferenceRow
-          enabled={morningReminderEnabled}
+        <AppToggleRow
+          accessibilityHint={reminderTimeActionLabel}
+          accessibilityLabel={`${morningReminderLabel}, ${morningReminderTime}`}
+          actionTestID="initial-setup.morning-reminder.time.open"
+          detail={morningReminderTime}
           fonts={fonts}
           label={morningReminderLabel}
-          onEnabledChange={onMorningReminderChange}
-          onTimePress={onMorningReminderTimePress}
-          testIDPrefix="initial-setup.morning-reminder"
-          time={morningReminderTime}
-          timeActionLabel={reminderTimeActionLabel}
+          layout="compact"
+          onValueChange={onMorningReminderChange}
+          onPress={onMorningReminderTimePress}
+          switchAccessibilityLabel={morningReminderLabel}
+          switchTestID="initial-setup.morning-reminder.toggle"
+          value={morningReminderEnabled}
         />
 
-        <ReminderPreferenceRow
-          enabled={eveningReminderEnabled}
+        <AppToggleRow
+          accessibilityHint={reminderTimeActionLabel}
+          accessibilityLabel={`${eveningReminderLabel}, ${eveningReminderTime}`}
+          actionTestID="initial-setup.evening-reminder.time.open"
+          detail={eveningReminderTime}
           fonts={fonts}
           label={eveningReminderLabel}
-          onEnabledChange={onEveningReminderChange}
-          onTimePress={onEveningReminderTimePress}
-          testIDPrefix="initial-setup.evening-reminder"
-          time={eveningReminderTime}
-          timeActionLabel={reminderTimeActionLabel}
+          layout="compact"
+          onValueChange={onEveningReminderChange}
+          onPress={onEveningReminderTimePress}
+          switchAccessibilityLabel={eveningReminderLabel}
+          switchTestID="initial-setup.evening-reminder.toggle"
+          value={eveningReminderEnabled}
         />
       </View>
     </View>

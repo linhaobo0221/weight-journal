@@ -1,5 +1,3 @@
-import { ScrollView } from 'react-native';
-
 import { useTodayPage } from '@/features/today/hooks/useTodayPage';
 import { useTodaySnapshotQuery } from '@/features/today/hooks/useTodaySnapshotQuery';
 import { TodayCompletedOverview } from '@/features/today/ui/TodayCompletedOverview';
@@ -13,6 +11,7 @@ import { APP_LOCALES } from '@/shared/constants/translations';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
+import { AppScrollView } from '@/shared/ui/AppScrollView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { createWeightDayViewModel } from '@/shared/utils/createWeightDayViewModel';
 import { getEffectiveWeightUnit, getWeightUnitSymbol } from '@/shared/utils/weightUnits';
@@ -78,14 +77,9 @@ export default function TodayPage() {
 
     return (
       <AppTabScene>
-        <ScrollView
-          alwaysBounceVertical={false}
-          bounces={false}
+        <AppScrollView
           contentContainerStyle={styles.completedContent}
-          contentInsetAdjustmentBehavior="never"
           directionalLockEnabled
-          overScrollMode="never"
-          showsVerticalScrollIndicator={false}
           style={styles.scrollView}
         >
           <TodayCompletedOverview
@@ -136,21 +130,16 @@ export default function TodayPage() {
             weightUnit={weightUnit}
             weightUnitSymbol={weightUnitSymbol}
           />
-        </ScrollView>
+        </AppScrollView>
       </AppTabScene>
     );
   }
 
   return (
     <AppTabScene>
-      <ScrollView
-        alwaysBounceVertical={false}
-        bounces={false}
+      <AppScrollView
         contentContainerStyle={styles.content}
-        contentInsetAdjustmentBehavior="never"
         directionalLockEnabled
-        overScrollMode="never"
-        showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >
         {activeMorningRecord || activeEveningRecord ? (
@@ -236,7 +225,7 @@ export default function TodayPage() {
             />
           </>
         )}
-      </ScrollView>
+      </AppScrollView>
     </AppTabScene>
   );
 }

@@ -1,6 +1,4 @@
-import { ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
+import { View } from 'react-native';
 import { useWeightUnitPage } from '@/features/settings/hooks/useWeightUnitPage';
 import { PreferenceOptionCard } from '@/features/settings/ui/PreferenceOptionCard';
 import type { AppLanguagePreference, AppWeightUnit } from '@/infra/app-data/appDataTypes';
@@ -12,6 +10,8 @@ import { AppButton } from '@/shared/ui/AppButton';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppInlineError } from '@/shared/ui/AppInlineError';
+import { AppScreen } from '@/shared/ui/AppScreen';
+import { AppScrollView } from '@/shared/ui/AppScrollView';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import {
   getAvailableWeightUnits,
@@ -77,7 +77,7 @@ function WeightUnitEditorPage({
   const availableWeightUnits = getAvailableWeightUnits(locale);
 
   return (
-    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
+    <AppScreen>
       <AppBackHeader
         accessibilityLabel={t('weightUnit.back')}
         fonts={fonts}
@@ -86,14 +86,9 @@ function WeightUnitEditorPage({
         title={t('weightUnit.title')}
       />
 
-      <ScrollView
-        alwaysBounceVertical={false}
-        bounces={false}
+      <AppScrollView
         contentContainerStyle={styles.content}
-        contentInsetAdjustmentBehavior="never"
         directionalLockEnabled
-        overScrollMode="never"
-        showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >
         <ScriptAwareText fonts={fonts} style={styles.description}>
@@ -115,7 +110,7 @@ function WeightUnitEditorPage({
         <ScriptAwareText fonts={fonts} style={styles.note}>
           {t('weightUnit.unchangedNote')}
         </ScriptAwareText>
-      </ScrollView>
+      </AppScrollView>
 
       <View style={styles.footer}>
         {saveError ? (
@@ -133,6 +128,6 @@ function WeightUnitEditorPage({
           testID="weight-unit.save"
         />
       </View>
-    </SafeAreaView>
+    </AppScreen>
   );
 }

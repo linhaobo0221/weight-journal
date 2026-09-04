@@ -1,7 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Animated, FlatList, ScrollView, View } from 'react-native';
-
+import { Animated, FlatList, View } from 'react-native';
 import { useHistoryMonthRecords } from '@/features/history/hooks/useHistoryMonthRecords';
 import { useHistoryViewSwipe } from '@/features/history/hooks/useHistoryViewSwipe';
 import type { HistoryDayRecord } from '@/features/history/types';
@@ -26,6 +25,7 @@ import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { useCurrentDeviceTime } from '@/shared/hooks/useCurrentDeviceTime';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
+import { AppScrollView } from '@/shared/ui/AppScrollView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { getEffectiveWeightUnit } from '@/shared/utils/weightUnits';
@@ -245,14 +245,9 @@ export default function HistoryPage() {
           style={[styles.transitionContent, { transform: [{ translateX }] }]}
           {...panHandlers}
         >
-          <ScrollView
-            alwaysBounceVertical={false}
-            bounces={false}
+          <AppScrollView
             contentContainerStyle={styles.calendarContent}
-            contentInsetAdjustmentBehavior="never"
             directionalLockEnabled
-            overScrollMode="never"
-            showsVerticalScrollIndicator={false}
             style={styles.scrollView}
           >
             <View style={styles.calendarBody}>
@@ -298,7 +293,7 @@ export default function HistoryPage() {
                 </View>
               )}
             </View>
-          </ScrollView>
+          </AppScrollView>
         </Animated.View>
       </View>
     </AppTabScene>

@@ -130,10 +130,6 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
   },
-  safeArea: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
   scrollView: {
     flex: 1,
   },

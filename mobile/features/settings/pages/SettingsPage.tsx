@@ -1,71 +1,23 @@
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, View } from 'react-native';
-
+import { Pressable, View } from 'react-native';
 import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
 import { APP_LANGUAGE_NAMES } from '@/shared/constants/appLanguages';
 import { routes } from '@/shared/constants/routes';
-import { colors, type LocalizedFontFamilies } from '@/shared/constants/theme';
+import { colors } from '@/shared/constants/theme';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
+import { AppScrollView } from '@/shared/ui/AppScrollView';
+import { AppSettingLinkRow } from '@/shared/ui/AppSettingLinkRow';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
+import { AppToggleRow } from '@/shared/ui/AppToggleRow';
 import { HeightSettingRow } from '@/shared/ui/HeightSettingRow';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { getEffectiveWeightUnit, getWeightUnitSymbol } from '@/shared/utils/weightUnits';
 import { useSettingsReminderToggles } from '../hooks/useSettingsReminderToggles';
 import { useSettingsSnapshotQuery } from '../hooks/useSettingsSnapshotQuery';
-import { ReminderSettingRow } from '../ui/ReminderSettingRow';
 import { createSettingsGoalViewModel } from '../utils/createSettingsGoalViewModel';
 import { styles } from './SettingsPage.styles';
-
-type SettingsRowProps = {
-  accessibilityLabel?: string;
-  fonts: LocalizedFontFamilies;
-  label: string;
-  onPress?: () => void;
-  testID?: string;
-  value: string;
-};
-
-function SettingsRow({
-  accessibilityLabel,
-  fonts,
-  label,
-  onPress,
-  testID,
-  value,
-}: SettingsRowProps) {
-  const contents = (
-    <>
-      <ScriptAwareText fonts={fonts} style={styles.settingLabel} weight="medium">
-        {label}
-      </ScriptAwareText>
-      <View style={styles.settingValueGroup}>
-        <ScriptAwareText fonts={fonts} style={styles.settingValue}>
-          {value}
-        </ScriptAwareText>
-        <ChevronRightBrandIcon aria-hidden height={9} width={5} />
-      </View>
-    </>
-  );
-
-  if (onPress) {
-    return (
-      <Pressable
-        accessibilityLabel={accessibilityLabel ?? `${label}, ${value}`}
-        accessibilityRole="button"
-        android_ripple={{ color: colors.controlSubtle }}
-        onPress={onPress}
-        style={({ pressed }) => [styles.settingRow, pressed && styles.settingRowPressed]}
-        testID={testID}
-      >
-        {contents}
-      </Pressable>
-    );
-  }
-
-  return <View style={styles.settingRow}>{contents}</View>;
-}
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -106,14 +58,9 @@ export default function SettingsPage() {
 
   return (
     <AppTabScene>
-      <ScrollView
-        alwaysBounceVertical={false}
-        bounces={false}
+      <AppScrollView
         contentContainerStyle={styles.content}
-        contentInsetAdjustmentBehavior="never"
         directionalLockEnabled
-        overScrollMode="never"
-        showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >
         <ScriptAwareText fonts={fonts} style={styles.title} weight="bold">
@@ -190,7 +137,7 @@ export default function SettingsPage() {
         </Pressable>
 
         <View style={styles.settingsCard}>
-          <SettingsRow
+          <AppSettingLinkRow
             fonts={fonts}
             label={t('appLanguage.label')}
             onPress={() => router.push(routes.appLanguage)}
@@ -212,7 +159,7 @@ export default function SettingsPage() {
             variant="settings"
           />
           <View style={styles.divider} />
-          <SettingsRow
+          <AppSettingLinkRow
             fonts={fonts}
             label={t('settings.weightUnit')}
             onPress={() => router.push(routes.weightUnit)}
@@ -220,60 +167,51 @@ export default function SettingsPage() {
             value={getWeightUnitSymbol(weightUnit)}
           />
           <View style={styles.divider} />
-          <ReminderSettingRow
-            enabled={reminderToggles.morningReminderEnabled}
-            enabledStateLabel={t(
-              reminderToggles.morningReminderEnabled ? 'settings.enabled' : 'settings.disabled',
-            )}
+          <AppToggleRow
+            accessibilityLabel={`${t('settings.morningReminder')}, ${settings.morningReminderTime}, ${t('settings.setReminderTime')}`}
+            actionTestID="settings.morning-reminder.time.open"
+            detail={settings.morningReminderTime}
             fonts={fonts}
             label={t('settings.morningReminder')}
-            onEnabledChange={reminderToggles.setMorningReminderEnabled}
-            onTimePress={() => router.push(routes.morningReminderTime)}
-            setTimeLabel={t('settings.setReminderTime')}
+            layout="inset"
+            onValueChange={reminderToggles.setMorningReminderEnabled}
+            onPress={() => router.push(routes.morningReminderTime)}
+            switchAccessibilityLabel={`${t('settings.morningReminder')}, ${t(reminderToggles.morningReminderEnabled ? 'settings.enabled' : 'settings.disabled')}`}
             switchDisabled={reminderToggles.morningReminderPending}
-            testIDPrefix="settings.morning-reminder"
-            time={settings.morningReminderTime}
+            switchTestID="settings.morning-reminder.toggle"
+            value={reminderToggles.morningReminderEnabled}
           />
           <View style={styles.divider} />
-          <ReminderSettingRow
-            enabled={reminderToggles.eveningReminderEnabled}
-            enabledStateLabel={t(
-              reminderToggles.eveningReminderEnabled ? 'settings.enabled' : 'settings.disabled',
-            )}
+          <AppToggleRow
+            accessibilityLabel={`${t('settings.eveningReminder')}, ${settings.eveningReminderTime}, ${t('settings.setReminderTime')}`}
+            actionTestID="settings.evening-reminder.time.open"
+            detail={settings.eveningReminderTime}
             fonts={fonts}
             label={t('settings.eveningReminder')}
-            onEnabledChange={reminderToggles.setEveningReminderEnabled}
-            onTimePress={() => router.push(routes.eveningReminderTime)}
-            setTimeLabel={t('settings.setReminderTime')}
+            layout="inset"
+            onValueChange={reminderToggles.setEveningReminderEnabled}
+            onPress={() => router.push(routes.eveningReminderTime)}
+            switchAccessibilityLabel={`${t('settings.eveningReminder')}, ${t(reminderToggles.eveningReminderEnabled ? 'settings.enabled' : 'settings.disabled')}`}
             switchDisabled={reminderToggles.eveningReminderPending}
-            testIDPrefix="settings.evening-reminder"
-            time={settings.eveningReminderTime}
+            switchTestID="settings.evening-reminder.toggle"
+            value={reminderToggles.eveningReminderEnabled}
           />
         </View>
 
-        <Pressable
+        <AppSettingLinkRow
           accessibilityLabel={`${t('settings.dataPrivacy')}, ${t('settings.exportDelete')}`}
-          accessibilityRole="button"
-          android_ripple={{ color: colors.controlSubtle }}
+          fonts={fonts}
+          label={t('settings.dataPrivacy')}
+          layout="card"
           onPress={() => router.push(routes.dataPrivacy)}
-          style={({ pressed }) => [styles.privacyCard, pressed && styles.privacyCardPressed]}
           testID="settings.data-privacy.open"
-        >
-          <ScriptAwareText fonts={fonts} style={styles.settingLabel} weight="medium">
-            {t('settings.dataPrivacy')}
-          </ScriptAwareText>
-          <View style={styles.settingValueGroup}>
-            <ScriptAwareText fonts={fonts} style={styles.privacyValue}>
-              {t('settings.exportDelete')}
-            </ScriptAwareText>
-            <ChevronRightBrandIcon height={9} width={5} />
-          </View>
-        </Pressable>
+          value={t('settings.exportDelete')}
+        />
 
         <ScriptAwareText fonts={fonts} style={styles.controlBody}>
           {t('settings.localDataNote')}
         </ScriptAwareText>
-      </ScrollView>
+      </AppScrollView>
     </AppTabScene>
   );
 }

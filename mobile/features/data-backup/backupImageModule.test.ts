@@ -85,13 +85,18 @@ describe('backup application flow', () => {
   });
 
   it.each([true, false])('clears file bytes after verification, success=%s', async (success) => {
-    const bytes = new Uint8Array(
-      readFileSync(resolve('mobile/test/fixtures/backups/before-refactor-v2.png')),
-    );
+    const generatedImages: Uint8Array[] = [];
+    vi.mocked(writeBackupImageFile).mockImplementation((bytes) => {
+      generatedImages.push(bytes.slice());
+      return 'file:///test-backup.png';
+    });
+    await backupImageModule.generate(PASSPHRASE, 'ja');
+    const bytes = generatedImages[0];
+    expect(bytes.some((value) => value !== 0)).toBe(true);
     vi.mocked(readBackupImageFile).mockResolvedValue(bytes);
     const result = backupImageModule.verify(
       'file:///test.png',
-      success ? 'synthetic backup compatibility fixture' : PASSPHRASE,
+      success ? PASSPHRASE : 'incorrect synthetic passphrase',
     );
     if (success) expect((await result).summary.recordCount).toBe(2);
     else await expect(result).rejects.toMatchObject({ code: 'authentication-failed' });

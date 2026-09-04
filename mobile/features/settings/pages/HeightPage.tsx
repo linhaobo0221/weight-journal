@@ -1,6 +1,4 @@
-import { Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
+import { Pressable, View } from 'react-native';
 import { useHeightPage } from '@/features/settings/hooks/useHeightPage';
 import { HeightEditor } from '@/features/settings/ui/HeightEditor';
 import type { AppSettings } from '@/infra/app-data/appDataTypes';
@@ -11,6 +9,8 @@ import { AppButton } from '@/shared/ui/AppButton';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppInlineError } from '@/shared/ui/AppInlineError';
+import { AppScreen } from '@/shared/ui/AppScreen';
+import { AppScrollView } from '@/shared/ui/AppScrollView';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './HeightPage.styles';
@@ -34,7 +34,7 @@ function HeightEditorPage({ settings }: { settings: AppSettings }) {
   const editor = useHeightPage(settings.heightCm, settings.onboardingCompleted);
 
   return (
-    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
+    <AppScreen>
       <AppBackHeader
         accessibilityLabel={t('targetWeight.back')}
         fonts={fonts}
@@ -42,14 +42,9 @@ function HeightEditorPage({ settings }: { settings: AppSettings }) {
         testID="height.back"
         title={t('height.title')}
       />
-      <ScrollView
-        alwaysBounceVertical={false}
-        bounces={false}
+      <AppScrollView
         contentContainerStyle={styles.content}
-        contentInsetAdjustmentBehavior="never"
         directionalLockEnabled
-        overScrollMode="never"
-        showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >
         <HeightEditor
@@ -66,7 +61,7 @@ function HeightEditorPage({ settings }: { settings: AppSettings }) {
           privacy={t('height.privacy')}
           unsetLabel={t('targetWeight.unset')}
         />
-      </ScrollView>
+      </AppScrollView>
       <View style={styles.footer}>
         {editor.saveError ? (
           <AppInlineError
@@ -97,6 +92,6 @@ function HeightEditorPage({ settings }: { settings: AppSettings }) {
           </Pressable>
         ) : null}
       </View>
-    </SafeAreaView>
+    </AppScreen>
   );
 }

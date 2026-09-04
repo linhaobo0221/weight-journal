@@ -69,10 +69,6 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     width: 76,
   },
-  safeArea: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
   scrollView: {
     flex: 1,
   },

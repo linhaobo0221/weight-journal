@@ -10,7 +10,7 @@ import { formatTrendMonth, formatTrendWeekRange } from '@/features/trends/utils/
 import { formatDeviceTime } from './formatDeviceTime';
 import { formatWeightDifference } from './formatWeightDifference';
 
-describe('date and time presentation contracts before refactoring', () => {
+describe('date and time presentation contracts', () => {
   it.each([
     ['zh-CN', '9月3日 · 星期四', '9月3日 · done', '9月3日周四', '8月31日 — 9月6日', '2026年9月'],
     ['ja', '9月3日・木曜日', '9月3日・done', '9月3日(木)', '8月31日〜9月6日', '2026年9月'],

@@ -39,10 +39,6 @@ export const styles = StyleSheet.create({
     lineHeight: 18,
     textAlign: 'center',
   },
-  safeArea: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
   timeCard: {
     backgroundColor: colors.surfaceMuted,
     borderRadius: 16,

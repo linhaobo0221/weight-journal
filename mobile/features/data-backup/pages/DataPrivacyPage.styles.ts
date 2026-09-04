@@ -109,10 +109,6 @@ export const styles = StyleSheet.create({
   legalLinkPressed: {
     opacity: 0.6,
   },
-  safeArea: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
   scrollView: {
     flex: 1,
   },

@@ -1,8 +1,6 @@
 import { useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
+import { Pressable, View } from 'react-native';
 import BackupExportIcon from '@/assets/icons/backup-export.svg';
 import BackupRestoreIcon from '@/assets/icons/backup-restore.svg';
 import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
@@ -13,6 +11,8 @@ import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
+import { AppScreen } from '@/shared/ui/AppScreen';
+import { AppScrollView } from '@/shared/ui/AppScrollView';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { LegalDocumentsModal } from '../ui/LegalDocumentsModal';
@@ -74,7 +74,7 @@ export default function DataPrivacyPage() {
 
   return (
     <>
-      <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
+      <AppScreen>
         <AppBackHeader
           accessibilityLabel={t('dataPrivacy.back')}
           fonts={fonts}
@@ -82,15 +82,7 @@ export default function DataPrivacyPage() {
           testID="data-privacy.back"
           title={t('dataPrivacy.title')}
         />
-        <ScrollView
-          alwaysBounceVertical={false}
-          bounces={false}
-          contentContainerStyle={styles.content}
-          contentInsetAdjustmentBehavior="never"
-          overScrollMode="never"
-          showsVerticalScrollIndicator={false}
-          style={styles.scrollView}
-        >
+        <AppScrollView contentContainerStyle={styles.content} style={styles.scrollView}>
           <ScriptAwareText fonts={fonts} style={styles.description}>
             {t('dataPrivacy.description')}
           </ScriptAwareText>
@@ -133,8 +125,8 @@ export default function DataPrivacyPage() {
               {t('legalDocuments.open')}
             </ScriptAwareText>
           </Pressable>
-        </ScrollView>
-      </SafeAreaView>
+        </AppScrollView>
+      </AppScreen>
       <LegalDocumentsModal
         fonts={fonts}
         t={t}

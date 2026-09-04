@@ -1,7 +1,7 @@
 import { View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import type { AppLanguagePreference } from '@/infra/app-data/appDataTypes';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
+import { AppScreen } from '@/shared/ui/AppScreen';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { BrandMark } from '@/shared/ui/BrandMark';
 
@@ -29,10 +29,10 @@ export function AppDataLoadingView({ languagePreference, variant }: AppDataLoadi
   }
 
   return (
-    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
+    <AppScreen>
       <View {...loadingAccessibilityProps} style={styles.content}>
         <BrandMark size={96} />
       </View>
-    </SafeAreaView>
+    </AppScreen>
   );
 }

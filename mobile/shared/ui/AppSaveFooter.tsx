@@ -5,37 +5,33 @@ import { AppButton } from '@/shared/ui/AppButton';
 import { AppInlineError } from '@/shared/ui/AppInlineError';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
-import { styles } from './WeightEntryFooter.styles';
+import { styles } from './AppSaveFooter.styles';
 
-type WeightEntryFooterProps = {
-  captionMetric?: string;
-  captionPrefix: string;
-  captionSuffix?: string;
+type AppSaveFooterProps = {
+  caption: string;
   disabled: boolean;
+  errorMessage?: string | null;
+  errorTestID?: string;
   fonts: LocalizedFontFamilies;
   label: string;
   onPress: () => void;
-  saveErrorMessage?: string | null;
   testID: string;
 };
 
-export function WeightEntryFooter({
-  captionMetric,
-  captionPrefix,
-  captionSuffix,
+export function AppSaveFooter({
+  caption,
   disabled,
+  errorMessage,
+  errorTestID,
   fonts,
   label,
   onPress,
-  saveErrorMessage,
   testID,
-}: WeightEntryFooterProps) {
-  const caption = `${captionPrefix}${captionMetric ?? ''}${captionSuffix ?? ''}`;
-
+}: AppSaveFooterProps) {
   return (
     <View style={styles.container}>
-      {saveErrorMessage ? (
-        <AppInlineError fonts={fonts} message={saveErrorMessage} testID={`${testID}-error`} />
+      {errorMessage ? (
+        <AppInlineError fonts={fonts} message={errorMessage} testID={errorTestID} />
       ) : null}
       <AppButton
         disabled={disabled}

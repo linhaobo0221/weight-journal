@@ -1,6 +1,4 @@
 import { Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
 import { useReminderTimePage } from '@/features/settings/hooks/useReminderTimePage';
 import { TimeWheelPicker } from '@/features/settings/ui/TimeWheelPicker';
 import type { AppReminderPeriod, AppSettings } from '@/infra/app-data/appDataTypes';
@@ -11,6 +9,7 @@ import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppButton } from '@/shared/ui/AppButton';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
+import { AppScreen } from '@/shared/ui/AppScreen';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
 import { styles } from './ReminderTimePage.styles';
@@ -81,7 +80,7 @@ function ReminderTimeEditorPage({ period, settings }: ReminderTimeEditorPageProp
     useReminderTimePage(period, settings, locale);
 
   return (
-    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
+    <AppScreen>
       <AppBackHeader
         accessibilityLabel={t('reminderTime.back')}
         fonts={fonts}
@@ -124,6 +123,6 @@ function ReminderTimeEditorPage({ period, settings }: ReminderTimeEditorPageProp
           testID="reminder-time.save"
         />
       </View>
-    </SafeAreaView>
+    </AppScreen>
   );
 }

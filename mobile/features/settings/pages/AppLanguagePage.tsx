@@ -1,6 +1,4 @@
-import { ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
+import { View } from 'react-native';
 import { useAppLanguagePage } from '@/features/settings/hooks/useAppLanguagePage';
 import { PreferenceOptionCard } from '@/features/settings/ui/PreferenceOptionCard';
 import type { AppSettings } from '@/infra/app-data/appDataTypes';
@@ -13,6 +11,8 @@ import { AppButton } from '@/shared/ui/AppButton';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
 import { AppInlineError } from '@/shared/ui/AppInlineError';
+import { AppScreen } from '@/shared/ui/AppScreen';
+import { AppScrollView } from '@/shared/ui/AppScrollView';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { resolveAppLocale } from '@/shared/utils/i18n';
 
@@ -38,7 +38,7 @@ function AppLanguageEditorPage({ settings }: { settings: AppSettings }) {
   const systemLanguage = APP_LANGUAGE_NAMES[resolveAppLocale(systemLanguageCode)];
 
   return (
-    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
+    <AppScreen>
       <AppBackHeader
         accessibilityLabel={t('targetWeight.back')}
         fonts={fonts}
@@ -46,14 +46,7 @@ function AppLanguageEditorPage({ settings }: { settings: AppSettings }) {
         testID="app-language.back"
         title={t('appLanguage.title')}
       />
-      <ScrollView
-        alwaysBounceVertical={false}
-        bounces={false}
-        contentContainerStyle={styles.content}
-        contentInsetAdjustmentBehavior="never"
-        overScrollMode="never"
-        showsVerticalScrollIndicator={false}
-      >
+      <AppScrollView contentContainerStyle={styles.content}>
         <ScriptAwareText fonts={fonts} style={styles.description}>
           {t('appLanguage.description')}
         </ScriptAwareText>
@@ -104,7 +97,7 @@ function AppLanguageEditorPage({ settings }: { settings: AppSettings }) {
             />
           </View>
         ) : null}
-      </ScrollView>
-    </SafeAreaView>
+      </AppScrollView>
+    </AppScreen>
   );
 }

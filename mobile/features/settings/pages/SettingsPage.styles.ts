@@ -79,23 +79,6 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  privacyCard: {
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: 18,
-    flexDirection: 'row',
-    height: 64,
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-  },
-  privacyCardPressed: {
-    opacity: 0.72,
-  },
-  privacyValue: {
-    color: colors.textSecondary,
-    fontSize: 13,
-    lineHeight: 18,
-  },
   progressFill: {
     backgroundColor: colors.brand,
     borderRadius: 2,
@@ -111,43 +94,6 @@ export const styles = StyleSheet.create({
   scrollView: {
     backgroundColor: colors.background,
     flex: 1,
-  },
-  sectionTitle: {
-    color: colors.textPrimary,
-    fontSize: 22,
-    lineHeight: 30,
-    marginTop: 2,
-  },
-  settingLabel: {
-    flexShrink: 1,
-    color: colors.textPrimary,
-    fontSize: 15,
-    lineHeight: 22,
-  },
-  settingRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    minHeight: 56,
-    gap: 12,
-    paddingVertical: 8,
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-  },
-  settingRowPressed: {
-    opacity: 0.72,
-  },
-  settingValue: {
-    flexShrink: 1,
-    textAlign: 'right',
-    color: colors.brand,
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  settingValueGroup: {
-    flexShrink: 1,
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 6,
   },
   settingsCard: {
     backgroundColor: colors.surfaceMuted,

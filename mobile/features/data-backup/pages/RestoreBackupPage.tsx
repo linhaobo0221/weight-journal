@@ -1,8 +1,6 @@
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { BackHandler, Image, Pressable, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
 import BackupRestoreIcon from '@/assets/icons/backup-restore.svg';
 import ChevronRightBrandIcon from '@/assets/icons/chevron-right-brand.svg';
 import type { BackupErrorCode } from '@/features/data-backup/backupImageModule';
@@ -16,6 +14,7 @@ import { AppBackHeader } from '@/shared/ui/AppBackHeader';
 import { AppButton } from '@/shared/ui/AppButton';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
+import { AppScreen } from '@/shared/ui/AppScreen';
 import KeyboardAwareFormScrollView from '@/shared/ui/KeyboardAwareFormScrollView';
 import KeyboardStickyFooter from '@/shared/ui/KeyboardStickyFooter';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
@@ -87,7 +86,7 @@ export default function RestoreBackupPage() {
   return (
     <>
       <Stack.Screen options={{ gestureEnabled: !page.isRestoring }} />
-      <SafeAreaView edges={['top', 'right', 'left']} style={styles.safeArea}>
+      <AppScreen bottomInset="footer">
         <AppBackHeader
           accessibilityLabel={t('restoreBackup.back')}
           disabled={page.isRestoring}
@@ -272,7 +271,7 @@ export default function RestoreBackupPage() {
             </KeyboardStickyFooter>
           ) : null}
         </View>
-      </SafeAreaView>
+      </AppScreen>
     </>
   );
 }

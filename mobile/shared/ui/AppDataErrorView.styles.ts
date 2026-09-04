@@ -25,8 +25,4 @@ export const styles = StyleSheet.create({
     lineHeight: 22,
     textAlign: 'center',
   },
-  safeArea: {
-    backgroundColor: colors.background,
-    flex: 1,
-  },
 });

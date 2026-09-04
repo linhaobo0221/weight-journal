@@ -1,7 +1,8 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import { UNAVAILABLE_NUMERIC_VALUE } from '@/shared/constants/valuePresentation';
+import { NumericInputValue } from '@/shared/ui/NumericInputValue';
 import { NumericKeypad } from '@/shared/ui/NumericKeypad';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 import { UnavailableNumericValue } from '@/shared/ui/UnavailableNumericValue';
@@ -35,8 +36,6 @@ export function TargetWeightEditor({
   unit,
   unsetLabel,
 }: TargetWeightEditorProps) {
-  const hasTargetWeight = targetWeight.length > 0;
-
   return (
     <View style={styles.container}>
       <View style={styles.chip}>
@@ -49,20 +48,7 @@ export function TargetWeightEditor({
         )}
       </View>
 
-      <View style={[styles.targetRow, !hasTargetWeight && styles.targetRowEmpty]}>
-        {hasTargetWeight ? (
-          <>
-            <Text style={styles.targetValue}>{targetWeight}</Text>
-            <ScriptAwareText fonts={fonts} style={styles.targetUnit} weight="medium">
-              {unit}
-            </ScriptAwareText>
-          </>
-        ) : (
-          <ScriptAwareText fonts={fonts} style={styles.targetPlaceholder} weight="medium">
-            {unsetLabel}
-          </ScriptAwareText>
-        )}
-      </View>
+      <NumericInputValue fonts={fonts} placeholder={unsetLabel} unit={unit} value={targetWeight} />
 
       <ScriptAwareText fonts={fonts} style={styles.helperText}>
         {helperText}

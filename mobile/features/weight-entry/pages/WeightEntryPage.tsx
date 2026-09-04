@@ -1,15 +1,14 @@
 import type { Href } from 'expo-router';
-import { ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
 import { useWeightEntryPage } from '@/features/weight-entry/hooks/useWeightEntryPage';
 import type { WeightEntryPeriod, WeightEntrySavePayload } from '@/features/weight-entry/types';
 import { WeightEntryEditor } from '@/features/weight-entry/ui/WeightEntryEditor';
-import { WeightEntryFooter } from '@/features/weight-entry/ui/WeightEntryFooter';
 import type { AppLanguagePreference, AppWeightUnit } from '@/infra/app-data/appDataTypes';
 import type { TranslationKey } from '@/shared/constants/translations';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppBackHeader } from '@/shared/ui/AppBackHeader';
+import { AppSaveFooter } from '@/shared/ui/AppSaveFooter';
+import { AppScreen } from '@/shared/ui/AppScreen';
+import { AppScrollView } from '@/shared/ui/AppScrollView';
 import { getWeightUnitSymbol } from '@/shared/utils/weightUnits';
 
 import { styles } from './WeightEntryPage.styles';
@@ -84,9 +83,10 @@ export default function WeightEntryPage({
   const testIDPrefix = period === 'morning' ? 'morning-weight' : 'evening-weight';
   const periodAndTimeLabel = `${t(copyKeys.period)}${t('weightEntry.periodSeparator')}${timeLabel}`;
   const weightUnitSymbol = getWeightUnitSymbol(weightUnit);
+  const caption = `${t(copyKeys.caption)}${copyKeys.captionMetric ? `0.1 ${weightUnitSymbol}` : ''}${copyKeys.captionSuffix ? t(copyKeys.captionSuffix) : ''}`;
 
   return (
-    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
+    <AppScreen>
       <AppBackHeader
         accessibilityLabel={t('weightEntry.back')}
         fonts={fonts}
@@ -95,14 +95,9 @@ export default function WeightEntryPage({
         title={t(copyKeys.title)}
       />
 
-      <ScrollView
-        alwaysBounceVertical={false}
-        bounces={false}
+      <AppScrollView
         contentContainerStyle={styles.content}
-        contentInsetAdjustmentBehavior="never"
         directionalLockEnabled
-        overScrollMode="never"
-        showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >
         <WeightEntryEditor
@@ -121,19 +116,18 @@ export default function WeightEntryPage({
           unsetLabel={t('weightEntry.unset')}
           weight={weight}
         />
-      </ScrollView>
+      </AppScrollView>
 
-      <WeightEntryFooter
-        captionMetric={copyKeys.captionMetric ? `0.1 ${weightUnitSymbol}` : undefined}
-        captionPrefix={t(copyKeys.caption)}
-        captionSuffix={copyKeys.captionSuffix ? t(copyKeys.captionSuffix) : undefined}
+      <AppSaveFooter
+        caption={caption}
         disabled={!canSave || isSaving}
         fonts={fonts}
         label={t(copyKeys.save)}
         onPress={handleSavePress}
-        saveErrorMessage={saveError ? t('common.saveFailed') : null}
+        errorMessage={saveError ? t('common.saveFailed') : null}
+        errorTestID={`${testIDPrefix}.save-error`}
         testID={`${testIDPrefix}.save`}
       />
-    </SafeAreaView>
+    </AppScreen>
   );
 }

@@ -1,12 +1,11 @@
-import { ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
 import { useInitialSetupPage } from '@/features/onboarding/hooks/useInitialSetupPage';
 import { InitialSetupFields } from '@/features/onboarding/ui/InitialSetupFields';
 import { InitialSetupFooter } from '@/features/onboarding/ui/InitialSetupFooter';
 import { InitialSetupHeader } from '@/features/onboarding/ui/InitialSetupHeader';
 import type { AppSettings } from '@/infra/app-data/appDataTypes';
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
+import { AppScreen } from '@/shared/ui/AppScreen';
+import { AppScrollView } from '@/shared/ui/AppScrollView';
 import {
   formatWeightWithUnit,
   getEffectiveWeightUnit,
@@ -38,15 +37,10 @@ export default function InitialSetupPage({ initialSettings }: InitialSetupPagePr
   const weightUnit = getEffectiveWeightUnit(initialSettings.weightUnit, locale);
 
   return (
-    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
-      <ScrollView
-        alwaysBounceVertical={false}
-        bounces={false}
+    <AppScreen>
+      <AppScrollView
         contentContainerStyle={styles.content}
-        contentInsetAdjustmentBehavior="never"
         directionalLockEnabled
-        overScrollMode="never"
-        showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >
         <InitialSetupHeader
@@ -91,7 +85,7 @@ export default function InitialSetupPage({ initialSettings }: InitialSetupPagePr
           weightUnitLabel={t('initialSetup.weightUnit')}
           weightUnitValue={getWeightUnitSymbol(weightUnit)}
         />
-      </ScrollView>
+      </AppScrollView>
 
       <InitialSetupFooter
         caption={t('initialSetup.dataSafety')}
@@ -99,6 +93,6 @@ export default function InitialSetupPage({ initialSettings }: InitialSetupPagePr
         label={t('initialSetup.startRecording')}
         onPress={handleStartRecordingPress}
       />
-    </SafeAreaView>
+    </AppScreen>
   );
 }

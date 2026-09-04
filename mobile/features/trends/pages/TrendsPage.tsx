@@ -1,5 +1,4 @@
-import { Animated, ScrollView, View } from 'react-native';
-
+import { Animated, View } from 'react-native';
 import { useTrendsPage } from '@/features/trends/hooks/useTrendsPage';
 import { TrendChartCard } from '@/features/trends/ui/TrendChartCard';
 import { TrendInsightCard } from '@/features/trends/ui/TrendInsightCard';
@@ -7,6 +6,7 @@ import { TrendPeriodControl } from '@/features/trends/ui/TrendPeriodControl';
 import { TrendStatsRow } from '@/features/trends/ui/TrendStatsRow';
 import { AppDataErrorView } from '@/shared/ui/AppDataErrorView';
 import { AppDataLoadingView } from '@/shared/ui/AppDataLoadingView';
+import { AppScrollView } from '@/shared/ui/AppScrollView';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
@@ -38,14 +38,9 @@ export default function TrendsPage() {
 
   return (
     <AppTabScene>
-      <ScrollView
-        alwaysBounceVertical={false}
-        bounces={false}
+      <AppScrollView
         contentContainerStyle={styles.content}
-        contentInsetAdjustmentBehavior="never"
         directionalLockEnabled
-        overScrollMode="never"
-        showsVerticalScrollIndicator={false}
         style={styles.scrollView}
       >
         <View style={styles.header}>
@@ -97,7 +92,7 @@ export default function TrendsPage() {
             </Animated.View>
           </View>
         </View>
-      </ScrollView>
+      </AppScrollView>
     </AppTabScene>
   );
 }

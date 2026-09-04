@@ -1,9 +1,9 @@
 import { View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import type { AppLanguagePreference } from '@/infra/app-data/appDataTypes';
 
 import { useAppTranslation } from '@/shared/hooks/useAppTranslation';
 import { AppButton } from '@/shared/ui/AppButton';
+import { AppScreen } from '@/shared/ui/AppScreen';
 import { AppTabScene } from '@/shared/ui/AppTabScene';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
 
@@ -38,9 +38,5 @@ export function AppDataErrorView({ languagePreference, onRetry, variant }: AppDa
     return <AppTabScene>{content}</AppTabScene>;
   }
 
-  return (
-    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={styles.safeArea}>
-      {content}
-    </SafeAreaView>
-  );
+  return <AppScreen>{content}</AppScreen>;
 }
