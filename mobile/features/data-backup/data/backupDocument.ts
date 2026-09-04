@@ -28,6 +28,7 @@ const MAX_DOCUMENT_BYTES = 1_048_576;
 export const EMPTY_CARRIER_DIGEST = '0'.repeat(64);
 
 type BackupDocumentRecord = {
+  createdAt: string;
   dateKey: string;
   heightCmSnapshot: string | null;
   period: AppWeightPeriod;
@@ -140,11 +141,15 @@ function parseWeightRecords(value: unknown, dataVersion: number): readonly AppBa
       throw new BackupError('invalid-backup');
     }
 
+    const recordedAt = parseIsoDate(recordValue.recordedAt);
+    const createdAt = dataVersion < 3 ? recordedAt : parseIsoDate(recordValue.createdAt);
+
     return {
+      createdAt,
       dateKey: recordValue.dateKey,
       heightCmSnapshot: normalizeHeightCm(heightCmSnapshot),
       period: recordValue.period,
-      recordedAt: parseIsoDate(recordValue.recordedAt),
+      recordedAt,
       weight: recordValue.weight,
     } satisfies AppBackupRecord;
   });
@@ -185,6 +190,7 @@ export function createBackupDocument(
     kind: BACKUP_KIND,
     settings: snapshot.settings,
     weightRecords: snapshot.weightRecords.map((record) => ({
+      createdAt: record.createdAt.toISOString(),
       dateKey: record.dateKey,
       heightCmSnapshot: record.heightCmSnapshot,
       period: record.period,
@@ -218,7 +224,9 @@ export function parseBackupDocument(bytes: Uint8Array): ParsedBackupDocument {
     !isRecord(value) ||
     value.kind !== BACKUP_KIND ||
     value.formatVersion !== BACKUP_FORMAT_VERSION ||
-    (value.dataVersion !== 1 && value.dataVersion !== BACKUP_DATA_VERSION) ||
+    (value.dataVersion !== 1 &&
+      value.dataVersion !== 2 &&
+      value.dataVersion !== BACKUP_DATA_VERSION) ||
     typeof value.carrierDigest !== 'string' ||
     !/^[0-9a-f]{64}$/u.test(value.carrierDigest)
   ) {

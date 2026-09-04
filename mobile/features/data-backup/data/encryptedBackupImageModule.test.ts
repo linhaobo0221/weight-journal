@@ -31,6 +31,7 @@ const snapshot: AppBackupSnapshot = {
   },
   weightRecords: [
     {
+      createdAt: new Date('2026-08-30T00:00:00.000Z'),
       dateKey: '2026-08-30',
       heightCmSnapshot: null,
       period: 'morning',
@@ -38,6 +39,7 @@ const snapshot: AppBackupSnapshot = {
       weight: '63.4',
     },
     {
+      createdAt: new Date('2026-08-31T11:20:00.000Z'),
       dateKey: '2026-08-31',
       heightCmSnapshot: '168.0',
       period: 'evening',

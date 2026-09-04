@@ -78,15 +78,18 @@ describe('SQLite repository regression contract', () => {
         .prepare("SELECT name FROM sqlite_master WHERE name = 'diet_recommendations'")
         .get(),
     ).toBeUndefined();
-    expect(connection.prepare('PRAGMA user_version').get()).toMatchObject({ user_version: 4 });
+    expect(connection.prepare('PRAGMA user_version').get()).toMatchObject({ user_version: 5 });
   });
 
-  it('selects the first save by timestamp and latest weight by recording day, evening first', async () => {
+  it('keeps the first-created record as goal progress start while saving an edit time separately', async () => {
     const { repository } = createTestRepository();
-    await repository.saveWeightRecord(entry('morning', '61.8'));
+    await repository.saveWeightRecord({
+      ...entry('morning', '61.8'),
+      record: { weight: '61.8', recordedAt: new Date('2026-09-03T00:00:00.000Z') },
+    });
     await repository.saveWeightRecord({
       ...entry('evening', '62.4'),
-      record: { weight: '62.4', recordedAt: new Date('2026-09-03T00:00:00Z') },
+      record: { weight: '62.4', recordedAt: new Date('2026-09-03T01:00:00.000Z') },
     });
     await repository.saveWeightRecord({
       dateKey: '2026-08-01',
@@ -94,11 +97,20 @@ describe('SQLite repository regression contract', () => {
       record: { weight: '80.0', recordedAt: new Date('2026-09-04T00:00:00Z') },
     });
     const progress = await repository.loadGoalProgressSnapshot();
-    expect(progress.firstWeightRecord?.weight).toBe('62.4');
+    expect(progress.firstWeightRecord?.weight).toBe('61.8');
     expect(progress.latestWeightRecord?.weight).toBe('62.4');
-    await repository.saveWeightRecord(entry('morning', '60.1'));
-    expect((await repository.loadBackupSnapshot()).weightRecords).toHaveLength(3);
-    expect((await repository.loadGoalProgressSnapshot()).firstWeightRecord?.weight).toBe('62.4');
+    await repository.saveWeightRecord({
+      ...entry('morning', '61.0'),
+      record: { weight: '61.0', recordedAt: new Date('2026-09-05T23:00:00.000Z') },
+    });
+    const editedDay = await repository.loadDayRecords('2026-09-03');
+    expect(editedDay.morningRecord?.recordedAt.toISOString()).toBe('2026-09-05T23:00:00.000Z');
+    expect((await repository.loadGoalProgressSnapshot()).firstWeightRecord?.weight).toBe('61.0');
+    const backupRecord = (await repository.loadBackupSnapshot()).weightRecords.find(
+      (record) => record.dateKey === '2026-09-03' && record.period === 'morning',
+    );
+    expect(backupRecord?.createdAt.toISOString()).toBe('2026-09-03T00:00:00.000Z');
+    expect(backupRecord?.recordedAt.toISOString()).toBe('2026-09-05T23:00:00.000Z');
     await repository.deleteDayRecords('2026-09-03');
     expect((await repository.loadGoalProgressSnapshot()).firstWeightRecord?.weight).toBe('80.0');
     await repository.deleteDayRecords('2026-08-01');
@@ -152,6 +164,7 @@ describe('SQLite repository regression contract', () => {
     expected.weightRecords = [...expected.weightRecords].reverse();
     const restoring = repository.restoreBackupSnapshot(snapshot);
     snapshot.settings.heightCm = '100.0';
+    snapshot.weightRecords[0].createdAt.setUTCFullYear(1990);
     snapshot.weightRecords[0].recordedAt.setUTCFullYear(1990);
     await restoring;
     expect(await repository.loadBackupSnapshot()).toEqual(expected);
@@ -226,7 +239,7 @@ describe('SQLite repository regression contract', () => {
 });
 
 describe('SQLite height snapshots and language preference', () => {
-  it('migrates a version 3 database without inventing height for existing entries', async () => {
+  it('migrates a version 3 database without inventing height and retains its original creation time', async () => {
     const { connection, repository } = createTestRepository();
     // This is the actual pre-feature schema, including a legacy weight entry.
     connection.exec(`
@@ -256,7 +269,10 @@ describe('SQLite height snapshots and language preference', () => {
       heightCmSnapshot: null,
     });
     expect(calculateEstimatedBmi(day.morningRecord)).toBeNull();
-    expect(connection.prepare('PRAGMA user_version').get()).toMatchObject({ user_version: 4 });
+    expect(connection.prepare('PRAGMA user_version').get()).toMatchObject({ user_version: 5 });
+    expect(
+      connection.prepare('SELECT created_at FROM weight_records WHERE period = ?').get('morning'),
+    ).toMatchObject({ created_at: '2026-09-03T01:00:00.000Z' });
   });
 
   it('captures the height at each serialized save and keeps older BMI stable after changes', async () => {

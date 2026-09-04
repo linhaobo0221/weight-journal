@@ -1,7 +1,7 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
 const DATABASE_NAME = 'weight-journal.db';
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 
 const CREATE_SCHEMA_VERSION_ONE_SQL = `
   CREATE TABLE IF NOT EXISTS app_settings (
@@ -40,6 +40,13 @@ const CREATE_SCHEMA_VERSION_THREE_SQL = `
 
 const CREATE_SCHEMA_VERSION_FOUR_SQL = `
   ALTER TABLE weight_records ADD COLUMN height_cm_snapshot TEXT;
+`;
+
+const CREATE_SCHEMA_VERSION_FIVE_SQL = `
+  ALTER TABLE weight_records ADD COLUMN created_at TEXT;
+  UPDATE weight_records
+  SET created_at = recorded_at
+  WHERE created_at IS NULL;
 `;
 
 type UserVersionRow = { user_version: number };
@@ -82,6 +89,13 @@ export async function openAndMigrateDatabase(): Promise<SQLiteDatabase> {
       await database.withTransactionAsync(async () => {
         await database.execAsync(CREATE_SCHEMA_VERSION_FOUR_SQL);
         await database.execAsync('PRAGMA user_version = 4');
+      });
+    }
+
+    if (currentVersion < 5) {
+      await database.withTransactionAsync(async () => {
+        await database.execAsync(CREATE_SCHEMA_VERSION_FIVE_SQL);
+        await database.execAsync('PRAGMA user_version = 5');
       });
     }
 

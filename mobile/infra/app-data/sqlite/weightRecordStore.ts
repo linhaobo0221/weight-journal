@@ -12,8 +12,15 @@ import { normalizeHeightCm } from '../profileSettings';
 import { isWeightPeriod, normalizeStoredKilograms as normalizeWeight } from '../weightValues';
 
 const UPSERT_WEIGHT_RECORD_SQL = `
-  INSERT INTO weight_records (recording_date, period, weight, recorded_at, height_cm_snapshot)
-  VALUES (?, ?, ?, ?, ?)
+  INSERT INTO weight_records (
+    recording_date,
+    period,
+    weight,
+    recorded_at,
+    created_at,
+    height_cm_snapshot
+  )
+  VALUES (?, ?, ?, ?, ?, ?)
   ON CONFLICT(recording_date, period) DO UPDATE SET
     weight = excluded.weight,
     recorded_at = excluded.recorded_at,
@@ -27,6 +34,7 @@ const DELETE_DAY_RECORDS_SQL = `
 
 const DELETE_ALL_WEIGHT_RECORDS_SQL = 'DELETE FROM weight_records';
 type WeightRecordRow = {
+  created_at?: string;
   height_cm_snapshot: string | null;
   period: string;
   recorded_at: string;
@@ -46,6 +54,16 @@ function parseWeightRecordRow(row: WeightRecordRow): AppWeightRecord {
     recordedAt,
     weight: normalizeWeight(row.weight),
   };
+}
+
+function parseCreatedAt(row: WeightRecordRow): Date {
+  const createdAt = new Date(row.created_at ?? '');
+
+  if (Number.isNaN(createdAt.getTime())) {
+    throw new Error('Stored weight record has an invalid creation time');
+  }
+
+  return createdAt;
 }
 
 export async function readDayRecords(
@@ -128,7 +146,7 @@ export async function readAllWeightRecords(
   database: SQLiteDatabase,
 ): Promise<readonly AppBackupRecord[]> {
   const rows = await database.getAllAsync<WeightRecordRow>(`
-    SELECT recording_date, period, weight, recorded_at, height_cm_snapshot
+    SELECT recording_date, period, weight, recorded_at, created_at, height_cm_snapshot
     FROM weight_records
     ORDER BY recording_date ASC, period ASC
   `);
@@ -143,6 +161,7 @@ export async function readAllWeightRecords(
     const record = parseWeightRecordRow(row);
 
     return {
+      createdAt: parseCreatedAt(row),
       dateKey: row.recording_date,
       heightCmSnapshot: record.heightCmSnapshot,
       period: row.period,
@@ -184,7 +203,7 @@ export async function readFirstWeightRecord(
     SELECT recording_date, period, weight, recorded_at, height_cm_snapshot
     FROM weight_records
     ORDER BY
-      recorded_at ASC,
+      created_at ASC,
       recording_date ASC,
       CASE period WHEN 'morning' THEN 0 ELSE 1 END ASC
     LIMIT 1
@@ -224,6 +243,7 @@ export async function writeWeightRecord(
     input.period,
     record.weight,
     record.recordedAt.toISOString(),
+    record.recordedAt.toISOString(),
     record.heightCmSnapshot,
   ]);
 }
@@ -240,6 +260,7 @@ export async function insertBackupRecords(
         record.period,
         record.weight,
         record.recordedAt.toISOString(),
+        record.createdAt.toISOString(),
         record.heightCmSnapshot,
       ]);
     }

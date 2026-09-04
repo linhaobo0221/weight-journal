@@ -62,7 +62,6 @@ export default function PersistedWeightEntryPage({
   const pageProps = {
     languagePreference: settingsQuery.data.languagePreference,
     fallbackRoute,
-    initialRecordedAt: existingRecord?.recordedAt,
     initialWeight: existingRecord?.weight,
     onSave: handleSave,
     weightUnit: getEffectiveWeightUnit(settingsQuery.data.weightUnit, locale),

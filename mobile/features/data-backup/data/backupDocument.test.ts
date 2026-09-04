@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { EMPTY_CARRIER_DIGEST, parseBackupDocument } from './backupDocument';
-import { BACKUP_FORMAT_VERSION, BACKUP_KIND } from './backupTypes';
+import { BACKUP_DATA_VERSION, BACKUP_FORMAT_VERSION, BACKUP_KIND } from './backupTypes';
 
 const legacyDocument = {
   carrierDigest: EMPTY_CARRIER_DIGEST,
@@ -32,7 +32,7 @@ function parse(document: unknown) {
   return parseBackupDocument(new TextEncoder().encode(JSON.stringify(document)));
 }
 
-function currentDocument() {
+function versionTwoDocument() {
   return {
     ...legacyDocument,
     dataVersion: 2,
@@ -44,8 +44,21 @@ function currentDocument() {
   };
 }
 
-describe('backup document height and language compatibility', () => {
-  it('restores version 1 data with system language and no invented current or historical height', () => {
+function currentDocument() {
+  const versionTwo = versionTwoDocument();
+
+  return {
+    ...versionTwo,
+    dataVersion: BACKUP_DATA_VERSION,
+    weightRecords: versionTwo.weightRecords.map((record, index) => ({
+      ...record,
+      createdAt: index === 0 ? '2026-09-01T01:00:00.000Z' : record.recordedAt,
+    })),
+  };
+}
+
+describe('backup document compatibility', () => {
+  it('restores version 1 data with system language, no invented height, and its original start identity', () => {
     const { snapshot } = parse(legacyDocument);
     expect(snapshot.settings).toEqual({
       ...legacyDocument.settings,
@@ -53,9 +66,17 @@ describe('backup document height and language compatibility', () => {
       languagePreference: 'system',
     });
     expect(snapshot.weightRecords[0]).toMatchObject({ weight: '61.8', heightCmSnapshot: null });
+    expect(snapshot.weightRecords[0].createdAt).toEqual(snapshot.weightRecords[0].recordedAt);
   });
 
-  it('preserves independent heights and the chosen language from version 2', () => {
+  it('restores version 2 records using their original recorded time as the immutable start identity', () => {
+    const { snapshot } = parse(versionTwoDocument());
+    for (const record of snapshot.weightRecords) {
+      expect(record.createdAt).toEqual(record.recordedAt);
+    }
+  });
+
+  it('preserves independent heights, language, and immutable record identity from version 3', () => {
     const { snapshot } = parse(currentDocument());
     expect(snapshot.settings).toMatchObject({ heightCm: '180.0', languagePreference: 'en' });
     expect(
@@ -64,6 +85,9 @@ describe('backup document height and language compatibility', () => {
     expect(
       snapshot.weightRecords.find((record) => record.period === 'evening')?.heightCmSnapshot,
     ).toBeNull();
+    expect(snapshot.weightRecords.find((record) => record.period === 'morning')?.createdAt).toEqual(
+      new Date('2026-09-01T01:00:00.000Z'),
+    );
   });
 
   it.each([
@@ -94,7 +118,7 @@ describe('backup document height and language compatibility', () => {
   );
 
   it('rejects an unsupported future data version', () => {
-    expect(() => parse({ ...currentDocument(), dataVersion: 3 })).toThrow(
+    expect(() => parse({ ...currentDocument(), dataVersion: 4 })).toThrow(
       expect.objectContaining({ code: 'invalid-backup' }),
     );
   });
@@ -116,6 +140,9 @@ describe('backup document height and language compatibility', () => {
     ).toThrow(expect.objectContaining({ code: 'invalid-backup' }));
     for (const change of [
       { dateKey: '2025-02-29' },
+      { createdAt: undefined },
+      { createdAt: '2026-09-02T01:00:00Z' },
+      { createdAt: '2026-09-02T10:00:00.000+09:00' },
       { recordedAt: '2026-09-02T01:00:00Z' },
       { recordedAt: '2026-09-02T10:00:00.000+09:00' },
       { period: 'noon' },

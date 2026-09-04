@@ -16,7 +16,6 @@ import { styles } from './WeightEntryPage.styles';
 type WeightEntryPageProps = {
   languagePreference: AppLanguagePreference;
   fallbackRoute?: Href;
-  initialRecordedAt?: Date;
   initialWeight?: string;
   onSave?: (payload: WeightEntrySavePayload) => Promise<void> | void;
   period: WeightEntryPeriod;
@@ -55,7 +54,6 @@ const COPY_KEYS_BY_PERIOD: Record<WeightEntryPeriod, PeriodCopyKeys> = {
 export default function WeightEntryPage({
   languagePreference,
   fallbackRoute,
-  initialRecordedAt,
   initialWeight,
   onSave,
   period,
@@ -75,7 +73,6 @@ export default function WeightEntryPage({
     weight,
   } = useWeightEntryPage(locale, weightUnit, {
     fallbackRoute,
-    initialRecordedAt,
     initialWeight,
     onSave,
   });

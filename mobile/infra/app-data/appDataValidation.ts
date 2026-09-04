@@ -41,8 +41,14 @@ function copyBackupRecord(record: AppBackupRecord): AppBackupRecord {
   }
 
   const copiedRecord = copyWeightRecord(record);
+  const createdAt = new Date(record.createdAt.getTime());
+
+  if (Number.isNaN(createdAt.getTime())) {
+    throw new Error('Invalid backup weight record creation time');
+  }
 
   return {
+    createdAt,
     dateKey: record.dateKey,
     heightCmSnapshot: copiedRecord.heightCmSnapshot,
     period: record.period,

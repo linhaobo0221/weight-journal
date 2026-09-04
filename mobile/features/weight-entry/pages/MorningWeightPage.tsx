@@ -7,7 +7,6 @@ import type { AppLanguagePreference, AppWeightUnit } from '@/infra/app-data/appD
 type MorningWeightPageProps = {
   languagePreference: AppLanguagePreference;
   fallbackRoute?: Href;
-  initialRecordedAt?: Date;
   initialWeight?: string;
   onSave?: (payload: WeightEntrySavePayload) => Promise<void> | void;
   weightUnit: AppWeightUnit;
@@ -16,7 +15,6 @@ type MorningWeightPageProps = {
 export default function MorningWeightPage({
   languagePreference,
   fallbackRoute,
-  initialRecordedAt,
   initialWeight,
   onSave,
   weightUnit,
@@ -25,7 +23,6 @@ export default function MorningWeightPage({
     <WeightEntryPage
       languagePreference={languagePreference}
       fallbackRoute={fallbackRoute}
-      initialRecordedAt={initialRecordedAt}
       initialWeight={initialWeight}
       onSave={onSave}
       period="morning"

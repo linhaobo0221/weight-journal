@@ -17,7 +17,6 @@ import {
 
 type UseWeightEntryPageOptions = {
   fallbackRoute?: Href;
-  initialRecordedAt?: Date;
   initialWeight?: string;
   onSave?: (payload: WeightEntrySavePayload) => Promise<void> | void;
 };
@@ -29,7 +28,7 @@ export function useWeightEntryPage(
 ) {
   const { isRunning: isSaving, hasError: saveError, run } = useAsyncOperation();
   const { currentDate, timeZone } = useCurrentDeviceTime();
-  const { fallbackRoute = routes.today, initialRecordedAt, initialWeight, onSave } = options;
+  const { fallbackRoute = routes.today, initialWeight, onSave } = options;
   const {
     displayValue: weight,
     handleDecimalPress,
@@ -39,7 +38,7 @@ export function useWeightEntryPage(
     initialWeight === undefined ? '' : formatWeightValue(initialWeight, weightUnit),
   );
   const canSave = isValidDisplayWeightInput(weight, weightUnit);
-  const timeLabel = formatDeviceTime(initialRecordedAt ?? currentDate, locale, timeZone);
+  const timeLabel = formatDeviceTime(currentDate, locale, timeZone);
 
   const navigateBack = useBackNavigation(fallbackRoute);
 
@@ -49,12 +48,12 @@ export function useWeightEntryPage(
       'saving',
       () =>
         onSave?.({
-          recordedAt: initialRecordedAt ? new Date(initialRecordedAt.getTime()) : new Date(),
+          recordedAt: new Date(),
           weight: convertDisplayWeightToKilograms(weight, weightUnit),
         }),
       { onSuccess: navigateBack },
     );
-  }, [initialRecordedAt, navigateBack, onSave, run, weight, weightUnit]);
+  }, [navigateBack, onSave, run, weight, weightUnit]);
 
   return {
     canSave,

@@ -57,11 +57,13 @@ export function createTestBackup(): AppBackupSnapshot {
     }),
     weightRecords: [
       {
+        createdAt: new Date('2026-09-03T01:00:00.000Z'),
         ...createTestWeight('61.8', { heightCmSnapshot: null }),
         dateKey: '2026-09-03',
         period: 'morning',
       },
       {
+        createdAt: new Date('2026-09-03T12:30:00.000Z'),
         ...createTestWeight('62.4', { recordedAt: new Date('2026-09-03T12:30:00.000Z') }),
         dateKey: '2026-09-03',
         period: 'evening',

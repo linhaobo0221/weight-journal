@@ -52,9 +52,12 @@ export type AppGoalProgressSnapshot = {
 
 /** Logical app facts used by the encrypted image backup flow. */
 export type AppBackupRecord = {
+  /** Immutable first-save time used only to keep the goal-progress start record stable. */
+  createdAt: Date;
   dateKey: string;
   heightCmSnapshot: string | null;
   period: AppWeightPeriod;
+  /** Last explicit save time shown in the UI. */
   recordedAt: Date;
   weight: string;
 };
