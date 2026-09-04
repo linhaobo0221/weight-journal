@@ -1,3 +1,6 @@
+import { APP_LOCALES } from '@/shared/constants/translations';
+import { formatDisplayDate } from '@/shared/utils/formatDisplayDate';
+
 import { BackupCanvas, type RgbColor } from './backupCanvas';
 import { BACKUP_CARRIER_WIDTH } from './carrierFormat';
 
@@ -12,12 +15,11 @@ const COLORS = {
 };
 
 function formatCarrierDate(exportedAt: Date): string {
-  const year = exportedAt.getFullYear().toString().padStart(4, '0');
-  const month = (exportedAt.getMonth() + 1).toString().padStart(2, '0');
-  const day = exportedAt.getDate().toString().padStart(2, '0');
+  // Portable backup images retain a locale-neutral, year-first date.
+  const date = formatDisplayDate(exportedAt, APP_LOCALES.CHINESE);
   const hour = exportedAt.getHours().toString().padStart(2, '0');
   const minute = exportedAt.getMinutes().toString().padStart(2, '0');
-  return `${year}-${month}-${day} ${hour}:${minute}`;
+  return `${date} ${hour}:${minute}`;
 }
 
 export function createCarrierPixels(

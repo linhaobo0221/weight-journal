@@ -12,15 +12,29 @@ import { formatWeightDifference } from './formatWeightDifference';
 
 describe('date and time presentation contracts', () => {
   it.each([
-    ['zh-CN', '9月3日 · 星期四', '9月3日 · done', '9月3日周四', '8月31日 — 9月6日', '2026年9月'],
-    ['ja', '9月3日・木曜日', '9月3日・done', '9月3日(木)', '8月31日〜9月6日', '2026年9月'],
+    [
+      'zh-CN',
+      '2026/09/03 · 星期四',
+      '2026/09/03 · done',
+      '09/03周四',
+      '2026/08/31 — 2026/09/06',
+      '2026/09',
+    ],
+    [
+      'ja',
+      '2026/09/03・木曜日',
+      '2026/09/03・done',
+      '09/03(木)',
+      '2026/08/31〜2026/09/06',
+      '2026/09',
+    ],
     [
       'en',
-      'September 3 · Thursday',
-      'September 3 · done',
-      'September 3 (Thu)',
-      'Aug 31 — Sep 6',
-      'September 2026',
+      '09/03/2026 · Thursday',
+      '09/03/2026 · done',
+      '09/03 (Thu)',
+      '08/31/2026 — 09/06/2026',
+      '09/2026',
     ],
   ] as const)(
     'keeps the current %s date, separators and 24-hour time',

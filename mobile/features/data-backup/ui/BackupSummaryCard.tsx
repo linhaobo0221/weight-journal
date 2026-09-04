@@ -5,7 +5,7 @@ import type { LocalizedFontFamilies } from '@/shared/constants/theme';
 import type { AppLocale } from '@/shared/constants/translations';
 import type { Translate } from '@/shared/hooks/useAppTranslation';
 import { ScriptAwareText } from '@/shared/ui/ScriptAwareText';
-import { getIntlLocale } from '@/shared/utils/getIntlLocale';
+import { formatDisplayDateKey, formatDisplayDateTime } from '@/shared/utils/formatDisplayDate';
 
 import { styles } from './BackupSummaryCard.styles';
 
@@ -17,16 +17,6 @@ type BackupSummaryCardProps = {
   title: string;
 };
 
-function formatExportedAt(value: Date, locale: AppLocale): string {
-  return new Intl.DateTimeFormat(getIntlLocale(locale), {
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(value);
-}
-
 export function BackupSummaryCard({ fonts, locale, summary, t, title }: BackupSummaryCardProps) {
   const recordText =
     summary.recordCount === 0
@@ -35,8 +25,8 @@ export function BackupSummaryCard({ fonts, locale, summary, t, title }: BackupSu
   const dateRangeText =
     summary.startDateKey && summary.endDateKey
       ? t('backupCommon.dateRange', {
-          end: summary.endDateKey,
-          start: summary.startDateKey,
+          end: formatDisplayDateKey(summary.endDateKey, locale),
+          start: formatDisplayDateKey(summary.startDateKey, locale),
         })
       : null;
 
@@ -58,7 +48,7 @@ export function BackupSummaryCard({ fonts, locale, summary, t, title }: BackupSu
       ) : null}
       <ScriptAwareText fonts={fonts} style={styles.meta}>
         {t('backupCommon.exportedAt', {
-          date: formatExportedAt(summary.exportedAt, locale),
+          date: formatDisplayDateTime(summary.exportedAt, locale),
         })}
       </ScriptAwareText>
     </View>

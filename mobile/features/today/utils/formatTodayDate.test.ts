@@ -10,10 +10,10 @@ afterEach(() => vi.restoreAllMocks());
 describe('localized today date formatting', () => {
   const date = new Date('2026-09-01T12:00:00.000Z');
 
-  it('uses English month, weekday, and completion labels', () => {
-    expect(formatTodayDate(date, APP_LOCALES.ENGLISH, 'UTC')).toBe('September 1 · Tuesday');
+  it('uses a numeric US date with English weekday and completion labels', () => {
+    expect(formatTodayDate(date, APP_LOCALES.ENGLISH, 'UTC')).toBe('09/01/2026 · Tuesday');
     expect(formatTodayCompletionDate(date, APP_LOCALES.ENGLISH, 'Complete', 'UTC')).toBe(
-      'September 1 · Complete',
+      '09/01/2026 · Complete',
     );
   });
 
@@ -24,20 +24,20 @@ describe('localized today date formatting', () => {
       return new DateTimeFormat(locales === 'zh-CN' ? 'en-US' : locales, options);
     });
 
-    expect(formatTodayDate(date, APP_LOCALES.CHINESE, 'UTC')).toBe('9月1日 · 星期二');
+    expect(formatTodayDate(date, APP_LOCALES.CHINESE, 'UTC')).toBe('2026/09/01 · 星期二');
     expect(formatTodayCompletionDate(date, APP_LOCALES.CHINESE, '已完成', 'UTC')).toBe(
-      '9月1日 · 已完成',
+      '2026/09/01 · 已完成',
     );
-    expect(formatTodayDate(date, APP_LOCALES.JAPANESE, 'UTC')).toBe('9月1日・火曜日');
+    expect(formatTodayDate(date, APP_LOCALES.JAPANESE, 'UTC')).toBe('2026/09/01・火曜日');
   });
 
   it('preserves the device calendar date when changing the display language', () => {
     const nearMidnight = new Date('2026-09-01T23:30:00.000Z');
     expect(formatTodayDate(nearMidnight, APP_LOCALES.CHINESE, 'Asia/Tokyo')).toBe(
-      '9月2日 · 星期三',
+      '2026/09/02 · 星期三',
     );
     expect(formatTodayDate(nearMidnight, APP_LOCALES.ENGLISH, 'America/Los_Angeles')).toBe(
-      'September 1 · Tuesday',
+      '09/01/2026 · Tuesday',
     );
   });
 });

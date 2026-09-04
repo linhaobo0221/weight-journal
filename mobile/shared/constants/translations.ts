@@ -298,7 +298,7 @@ export const translations = defineTranslations({
       close: 'Close',
       privacyTab: 'Privacy policy',
       termsTab: 'Terms of use',
-      effectiveDate: 'Effective September 3, 2026',
+      effectiveDate: 'Effective 09/03/2026',
       privacyOverviewTitle: 'Provider, scope, and contact',
       privacyOverviewBody:
         "Daily Weight (the 'App') and its public product page at https://appdock.link/dailyWeight/ (the 'Site') are operated by the individual seller or developer identified in the app-store listing, using AppDock.link as an operating name (the 'Developer'). This Policy covers the App's on-device processing and the limited data handling that may occur when you use the Site or contact support. Contact: support@appdock.link.",
@@ -756,7 +756,7 @@ export const translations = defineTranslations({
       close: '关闭',
       privacyTab: '隐私政策',
       termsTab: '使用条款',
-      effectiveDate: '生效日期：2026年9月3日',
+      effectiveDate: '生效日期：2026/09/03',
       privacyOverviewTitle: '提供者、适用范围与联系方式',
       privacyOverviewBody:
         '朝夕体重（“App”）及其公开产品页面 https://appdock.link/dailyWeight/（“网站”），由应用商店商品页所列的个人销售者或开发者运营，并使用 AppDock.link 作为运营名称（“开发者”）。本政策说明 App 在本机进行的数据处理，以及你访问网站或联系支持时可能发生的有限数据处理。联系方式：support@appdock.link。',
@@ -1213,7 +1213,7 @@ export const translations = defineTranslations({
       close: '閉じる',
       privacyTab: 'プライバシーポリシー',
       termsTab: '利用規約',
-      effectiveDate: '施行日：2026年9月3日',
+      effectiveDate: '施行日：2026/09/03',
       privacyOverviewTitle: '提供者、適用範囲、お問い合わせ先',
       privacyOverviewBody:
         '「朝晩体重」（以下「本アプリ」）および公開プロダクトページ https://appdock.link/dailyWeight/（以下「本サイト」）は、アプリストアの商品ページに表示される個人の販売者またはデベロッパが、AppDock.linkを運営上の名称として提供します（以下「開発者」）。本ポリシーは、本アプリ内の端末上での処理と、本サイトの利用またはサポートへの連絡時に生じ得る限定的なデータ処理を説明します。お問い合わせ先：support@appdock.link。',

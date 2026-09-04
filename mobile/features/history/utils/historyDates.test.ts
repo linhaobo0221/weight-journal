@@ -5,6 +5,7 @@ import { APP_LOCALES } from '@/shared/constants/translations';
 import {
   formatHistoryDetailTitle,
   formatHistoryListDate,
+  formatHistoryMonth,
   getCalendarMonthCells,
   getCalendarMonthDateKeysAscending,
   getHistoryDateParts,
@@ -60,8 +61,9 @@ describe('history month list order', () => {
 
 describe('English history date formatting', () => {
   it('uses English date, weekday, and detail-title formats', () => {
-    expect(formatHistoryListDate('2026-08-31', APP_LOCALES.ENGLISH)).toBe('August 31 (Mon)');
-    expect(formatHistoryDetailTitle('2026-08-31', APP_LOCALES.ENGLISH)).toBe('August 31 Entries');
+    expect(formatHistoryListDate('2026-08-31', APP_LOCALES.ENGLISH)).toBe('08/31 (Mon)');
+    expect(formatHistoryDetailTitle('2026-08-31', APP_LOCALES.ENGLISH)).toBe('08/31/2026 Entries');
+    expect(formatHistoryMonth({ year: 2026, month: 8 }, APP_LOCALES.ENGLISH)).toBe('08/2026');
     expect(getHistoryWeekdayLabels(APP_LOCALES.ENGLISH)).toEqual([
       'Sun',
       'Mon',
@@ -71,5 +73,14 @@ describe('English history date formatting', () => {
       'Fri',
       'Sat',
     ]);
+  });
+
+  it('uses year-first slashes for Chinese and Japanese details and months', () => {
+    expect(formatHistoryListDate('2026-08-31', APP_LOCALES.CHINESE)).toBe('08/31周一');
+    expect(formatHistoryListDate('2026-08-31', APP_LOCALES.JAPANESE)).toBe('08/31(月)');
+    expect(formatHistoryDetailTitle('2026-08-31', APP_LOCALES.CHINESE)).toBe('2026/08/31记录');
+    expect(formatHistoryDetailTitle('2026-08-31', APP_LOCALES.JAPANESE)).toBe('2026/08/31の記録');
+    expect(formatHistoryMonth({ year: 2026, month: 8 }, APP_LOCALES.CHINESE)).toBe('2026/08');
+    expect(formatHistoryMonth({ year: 2026, month: 8 }, APP_LOCALES.JAPANESE)).toBe('2026/08');
   });
 });

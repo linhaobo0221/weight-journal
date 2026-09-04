@@ -6,6 +6,7 @@ import {
   parseCalendarDateParts,
 } from '@/shared/utils/calendarDay';
 import { getDeviceDateTimeParts } from '@/shared/utils/deviceDateTime';
+import { formatDisplayDateKey, formatDisplayMonth } from '@/shared/utils/formatDisplayDate';
 import { getIntlLocale } from '@/shared/utils/getIntlLocale';
 
 export type { CalendarMonth } from '@/shared/utils/calendarDay';
@@ -75,25 +76,11 @@ function createCalendarDate(dateKey: string): Date | null {
 }
 
 export function formatHistoryMonth(month: CalendarMonth, locale: AppLocale): string {
-  return new Intl.DateTimeFormat(getIntlLocale(locale), {
-    month: 'long',
-    timeZone: 'UTC',
-    year: 'numeric',
-  }).format(CalendarDay.fromParts({ ...month, day: 1 }).toDate());
+  return formatDisplayMonth(month, locale);
 }
 
 export function formatHistoryDatePrimary(dateKey: string, locale: AppLocale): string {
-  const date = createCalendarDate(dateKey);
-
-  if (!date) {
-    return dateKey;
-  }
-
-  return new Intl.DateTimeFormat(getIntlLocale(locale), {
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'UTC',
-  }).format(date);
+  return formatDisplayDateKey(dateKey, locale);
 }
 
 export function formatHistoryDateWeekday(dateKey: string, locale: AppLocale): string {
@@ -116,17 +103,20 @@ export function formatHistoryListDate(dateKey: string, locale: AppLocale): strin
     return dateKey;
   }
 
-  const monthDay = formatHistoryDatePrimary(dateKey, locale);
+  // The selected month is already shown above the list, so rows only need month and day.
+  const dateLabel = `${String(date.getUTCMonth() + 1).padStart(2, '0')}/${String(
+    date.getUTCDate(),
+  ).padStart(2, '0')}`;
   const weekday = new Intl.DateTimeFormat(getIntlLocale(locale), {
     timeZone: 'UTC',
     weekday: 'short',
   }).format(date);
 
   if (locale === APP_LOCALES.JAPANESE) {
-    return `${monthDay}(${weekday})`;
+    return `${dateLabel}(${weekday})`;
   }
 
-  return locale === APP_LOCALES.CHINESE ? `${monthDay}${weekday}` : `${monthDay} (${weekday})`;
+  return locale === APP_LOCALES.CHINESE ? `${dateLabel}${weekday}` : `${dateLabel} (${weekday})`;
 }
 
 export function formatHistoryDetailTitle(dateKey: string, locale: AppLocale): string {

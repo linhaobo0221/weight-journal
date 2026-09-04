@@ -1,5 +1,5 @@
 import { APP_LOCALES, type AppLocale } from '@/shared/constants/translations';
-import { getIntlLocale } from '@/shared/utils/getIntlLocale';
+import { formatDisplayDate } from '@/shared/utils/formatDisplayDate';
 
 export function formatTodayCompletionDate(
   date: Date,
@@ -7,13 +7,8 @@ export function formatTodayCompletionDate(
   completionStatus: string,
   timeZone?: string | null,
 ): string {
-  const timeZoneOption = timeZone ? { timeZone } : {};
-  const monthAndDay = new Intl.DateTimeFormat(getIntlLocale(locale), {
-    day: 'numeric',
-    month: 'long',
-    ...timeZoneOption,
-  }).format(date);
+  const dateLabel = formatDisplayDate(date, locale, timeZone);
   const separator = locale === APP_LOCALES.JAPANESE ? '・' : ' · ';
 
-  return `${monthAndDay}${separator}${completionStatus}`;
+  return `${dateLabel}${separator}${completionStatus}`;
 }

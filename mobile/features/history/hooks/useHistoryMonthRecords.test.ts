@@ -1,5 +1,5 @@
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { createRequire } from 'node:module';
+import { createElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { HistoryDayRecord } from '@/features/history/types';
@@ -11,6 +11,11 @@ import {
 import type { RepositoryQueryResult } from '@/shared/hooks/app-data/useRepositoryQuery';
 
 import { useHistoryMonthRecords } from './useHistoryMonthRecords';
+
+// The existing react-dom dependency has no server typings; keep this test-only boundary local.
+const { renderToStaticMarkup } = createRequire(import.meta.url)('react-dom/server') as {
+  renderToStaticMarkup: (node: ReactNode) => string;
+};
 
 vi.mock('@/shared/hooks/app-data/useAppDateRangeRecordsQuery', () => ({
   useAppDateRangeRecordsQuery: vi.fn(),
