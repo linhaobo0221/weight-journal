@@ -2,21 +2,41 @@
 
 `rules_language: zh-CN`
 
-修改本 workspace 前，必须读取：
+## 必读顺序
 
-1. [仓库根规则](../AGENTS.md)
-2. [共通语言路由](../node_modules/@linhaobo0221/react-native-code-rules/AGENTS.md)
-3. [共通中文索引](../node_modules/@linhaobo0221/react-native-code-rules/AGENTS.zh-CN.md)要求的 10 份专题文档
-4. [App 专属规约](docs/agents/app-specific.md)
-5. 当前任务相关的产品需求、Figma 节点和验证记录；新 UI 替换或动效任务必须完整读取 [新 UI 动画强制实现与验收规范](../docs/ui-animation-requirements.md)
+1. [仓库根规则](../AGENTS.md)。
+2. [共通中文执行入口](../node_modules/@linhaobo0221/react-native-code-rules/AGENTS.zh-CN.md)。
+3. 完整读取 [00 核心执行规则](../node_modules/@linhaobo0221/react-native-code-rules/docs/zh-CN/00-core-rules.md)，按 [工程标准索引](../node_modules/@linhaobo0221/react-native-code-rules/docs/zh-CN/README.md) 与执行入口读取必读和任务相关分册；跨 Feature、架构或高风险任务读取 `01`～`12` 全部正文。
+4. 本文件的「当前项目事实」，作为本 App 的项目级补充规约。
+5. 涉及新 UI 或动效时，完整读取 [新 UI 动画强制实现与验收规范](../docs/ui-animation-requirements.md) 及本次获批 Figma 节点。
 
-`@linhaobo0221/react-native-code-rules` 的依赖所有权属于本 Mobile workspace。npm workspaces 默认可能将其物理 hoist 到根 `node_modules`，因此上述链接使用 `../node_modules`；不得据此将该规约应用到未来 Backend。
+规约依赖由本 workspace 声明，物理 hoist 到根 `node_modules` 不改变其所有权。依赖下载地址固定 Git Tag `v0.2.0`；该上游标签的 package 内部版本目前仍为 `0.1.0`，以下载地址和 lockfile 完整性为准。此标签没有通用 `AGENTS.md`，使用上述实际存在的 `AGENTS.zh-CN.md`，不修改上游包文件。
 
-## 当前阶段约束
+## 当前项目事实
 
-- 2026-09-06 新 UI 的 M01–M10 动效要求已归档到上述独立文档，迁移对应页面时必须同步实现并验收。文档建立不代表 App 已迁移；已有动效与新规范冲突时，以新规范的适用范围和优先级为准。
-- 已按 `09 · Screens` 实现初始设置、目标体重、今天、趋势、历史、单日详情与设置主流程；A11-1 / A11-2 提醒时间与 A11-3 体重单位已批准并接入 SQLite，晨晚提醒通过模块化 `infra/reminders` 接入纯设备端 `expo-notifications` 每日排程。导出与删除等其他未实现的下级设置项仍只保留视觉展示，不得将展示文案当作持久化或业务事实源。
-- 未确定的 Token、字体、动效、依赖、存储、API 和饮食建议规则不得自行补全。
-- `app/` 只放 Expo Router 入口和 layout；页面实现在 `features/*/pages/`。
-- 项目级本地数据基础设施位于获批的 `infra/app-data/`；不得把 Repository、SQLite 或跨 feature 数据契约伪装成业务 feature。
-- 产品方已批准将体重视为普通本地个人数据，并使用统一 SQLite Repository 持久化；不得上传或绕过 `docs/local-data-storage.md` 的模块边界。
+2026-09-06 产品方批准清空旧实现与过期文档。本表记录空白启动基线，后续需求逐项建立，不恢复旧文档中的业务与架构假设。
+
+| 项目 | 当前事实 |
+| --- | --- |
+| 1. 项目身份 | 朝夕体重 / 朝晩体重 / Daily Weight；workspace `mobile/`，package `weight-journal-mobile`；Expo `~57.0.19`、React Native `0.86.3`、React `19.2.3`、npm `11.11.0` workspaces；Expo managed。 |
+| 2. 必读文档 | 本文件、上列共通规约与动画规范；新业务、API、数据和键盘方案尚待对应任务确定；发布事实见三份保留配置。 |
+| 3. 目录与别名 | 按需采用共通目录。`app/` 只放路由与 layout；页面放 `features/*/pages/`，默认导出；允许 `index.tsx`。`@/*` 指向 `mobile/*`，`@/assets/*` 指向 `mobile/assets/*`。 |
+| 4. 路由导航 | 唯一业务入口 `/`，由根 `Slot` 渲染 `BlankPage`；当前没有 Tab、业务 Stack、Modal、重定向或业务路由常量。 |
+| 5. Design Token | 新 UI 的全局 Token 尚未建立；空白页白色背景只是启动占位，不是获批产品颜色。 |
+| 6. 字体语言 | 目标语言为中、日、英；空白页无文案和字体加载。正式 UI 的字体、混排、字号与 fallback 按新 Figma 建立；原生应用名的本地化文件保留。 |
+| 7. 动效 | M01–M10、Reduce Motion、三语对应和新依赖批准要求以动画规范为准；当前空白页不播放业务动画。 |
+| 8. 样式基础组件 | 使用 React Native `StyleSheet.create`；小型私有样式可同文件。当前仅 `BlankPage`，没有旧 theme、基础控件、表单、键盘或 loading 组件。 |
+| 9. 共通组件目录 | 当前为空；复用与抽取按共通规则判断，不预先创建空目录或万能组件。 |
+| 10. 图片与 SVG | 发布配置引用的 PNG、品牌 SVG 源文件及 `locales/` 保留。保留已有 SVG transformer、Metro 配置与类型声明；新 UI 资产须从获批 Figma 导出。 |
+| 11. 数据与状态 | 旧数据层和业务逻辑已删除；空白页没有 API、Auth、数据库访问、缓存、Provider 或业务状态。重建方案待确认。 |
+| 12. 控制流 | 当前只有 Router → `BlankPage`，没有用户动作或业务副作用；后续按真实复杂度选择 Controller / Use Case / Model / Adapter 等边界。 |
+| 13. 复用策略 | 先搜索 feature、shared、Token 与消费者；按相同语义和变化原因复用。已删除旧实现不作为强制复用候选。 |
+| 14. 平台配置 | `app.json`、`eas.json`、`store.config.json` 保持原样；最低系统版本随现有 Expo 配置，具体设备矩阵待确定。空白页使用原生 `View` 与深色系统状态栏。 |
+| 15. 性能 | 当前只关注空白启动；没有业务初始化、数据加载、列表或缓存。未来性能预算与目标设备按任务确定。 |
+| 16. 测试 | 根 Vitest `4.1.11`、Node 环境；匹配 `mobile/**/*.test.{ts,tsx}`。旧测试和 mock 已移除；空白基线允许无测试文件，后续按行为和风险补测试。Component / E2E 工具未确定。 |
+| 17. 安全隐私 | 空白页不读写业务数据、不申请权限、不上传数据；未来 API、持久化、权限及 SDK 必须有明确授权。保留发布配置中的 plugin 不代表当前实现了对应功能。 |
+| 18. 依赖 | 技术栈与现有依赖版本保留；Mobile 运行时依赖只声明在本 workspace，Biome / Vitest 位于根目录；新增依赖先获批准。 |
+| 19. Figma | 新文件 `YCvqTu5HwjEMYf5p2YEwTO` 是获批 UI 来源；中日英同步。实现前读取完整目标节点、关键状态、变量、资源和对应动画。 |
+| 20. 验证命令 | 根目录运行 `npm run check`、`npm run typecheck`、`npm test`、`npm run expo:config`；CI 为 `npm run ci`。按修改范围补双端 bundle 检查；模拟器与设备运行由产品方验收。 |
+| 21. 禁止事项 | 不恢复旧业务代码与过期规则，不修改三份发布配置，不以空白页推导正式 UI，不自行添加业务能力、依赖或健康建议。 |
+| 22. 已批准边界 | 本次允许全量删除旧实现并保留空白页；保留动画规范及其参数。原生模拟器与设备验收沿用产品方负责的决定；未来重建任务再更新对应项目事实。 |

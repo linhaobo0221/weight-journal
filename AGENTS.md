@@ -2,21 +2,24 @@
 
 `rules_language: zh-CN`
 
-本仓库是基于 React Native、Expo 与 Expo Router 的体重记录 App。所有移动端代码位于 `mobile/`。
+本仓库使用 React Native、Expo 与 Expo Router，所有移动端代码位于 `mobile/`。2026-09-06 产品方批准移除旧实现，以可启动的空白页作为新 UI 重建起点。
 
 生成或修改 `mobile/` 代码前，必须按顺序完整读取：
 
 1. 本文件
 2. [mobile/AGENTS.md](mobile/AGENTS.md)
-3. `mobile/AGENTS.md` 要求的 Mobile 共通规约与 App 专属规约
-4. 当前任务涉及的产品、设计和验证文档
+3. `mobile/AGENTS.md` 指定的 `react-native-code-rules` 核心规则、工程标准分册与当前项目事实
+4. 涉及新 UI 或动效时，完整读取 [新 UI 动画强制实现与验收规范](docs/ui-animation-requirements.md) 及本次获批 Figma 节点
 
 ## 仓库边界
 
-- 根目录只放 workspace 管理、仓库级工具链、lockfile、文档和配置。
+- 根目录只放 workspace 管理、仓库级工具链、lockfile、文档和配置；使用 npm workspaces。
 - React Native / Expo 代码、运行时依赖、资源和测试只放在 `mobile/`。
-- Biome 等跨 workspace 开发工具声明在根目录 `devDependencies`；业务代码不得依赖根目录工具包。
-- React Native 共通规约由 `mobile/package.json` 通过固定 Git Tag 声明；不得直接复制后在本仓库独立修改。
-- 正式 UI 必须以获批 Figma 节点为视觉事实源，不根据临时占位页推导设计。
-- 新 UI 替换及相关动效任务必须完整读取 [新 UI 动画强制实现与验收规范](docs/ui-animation-requirements.md)；对应动画是交付必需项，冲突的旧动效不能沿用，新增动画依赖必须先获得产品方明确 approve。
+- Biome、Vitest 等仓库级工具声明在根目录 `devDependencies`；业务代码不得依赖根目录工具包。
+- 共通规约由 `mobile/package.json` 固定到 Git Tag `v0.2.0`；不得复制或直接修改已安装包的规则正文。
+- 本次重建保留技术栈与已有依赖；旧业务、数据层、UI、测试及过期文档已移除，不作为新实现的要求。
+- `mobile/app.json`、`mobile/eas.json`、`mobile/store.config.json` 是产品方明确要求保持原样的发布配置；其引用的图标、启动图和本地化文件也必须保持有效。
+- 正式 UI 以新 Figma 文件 `YCvqTu5HwjEMYf5p2YEwTO` 的获批节点为视觉事实源。空白页只是启动占位，不是设计基线。
+- 动画规范是后续新 UI 交付的必需要求；新增动画依赖须先获得产品方明确 approve。
 - 未经明确批准，不新增第三方依赖、真实 API、持久化、Analytics 或健康建议规则。
+- 原生模拟器与设备验收由产品方负责；Codex 执行静态、适用的自动化和 bundle 检查，不自行操作模拟器。
