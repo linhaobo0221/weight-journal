@@ -14,6 +14,8 @@ export const styles = StyleSheet.create({
     width: '100%',
   },
   pressed: { backgroundColor: colors.actionPressed },
+  disabled: { backgroundColor: colors.line },
+  disabledText: { color: colors.muted },
   label: { minHeight: 24, justifyContent: 'center' },
   text: { ...typography.label, color: colors.white, textAlign: 'center' },
 });

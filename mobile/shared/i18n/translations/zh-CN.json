@@ -30,6 +30,133 @@
     "back": "返回",
     "retry": "重试",
     "startupErrorTitle": "暂时无法启动",
-    "startupErrorBody": "字体未能加载，请重试。"
+    "startupErrorBody": "暂时无法加载界面或读取本机设置，请重试。",
+    "done": "完成",
+    "saving": "正在保存…"
+  },
+  "unit": {
+    "title": "体重单位",
+    "subtitle": "选择你习惯的显示方式",
+    "progress": "设置进度",
+    "progressValue": "2 / 7",
+    "preview": "显示示例",
+    "options": {
+      "kg": "kg · 千克 / 公斤",
+      "jin": "斤 · 中国传统单位",
+      "lb": "lb · 磅"
+    },
+    "symbols": {
+      "kg": "kg",
+      "jin": "斤",
+      "lb": "lb"
+    },
+    "conversion": "1 斤 = 0.5 kg",
+    "note": "之后更改单位，已有记录会自动换算。",
+    "continue": "下一步"
+  },
+  "height": {
+    "title": "你的身高",
+    "subtitle": "可选填写，用于计算推测 BMI",
+    "progress": "设置进度",
+    "progressValue": "3 / 7",
+    "label": "身高",
+    "edit": "轻点输入",
+    "unit": "cm",
+    "aboutTitle": "只作数值参考",
+    "formula": "BMI = 体重（kg）÷ 身高²（m²）",
+    "about": "身高保存在本机。跳过此项，\n也可以正常记录晨晚体重。",
+    "continue": "下一步",
+    "skip": "跳过",
+    "done": "完成",
+    "rangeError": "请输入 {min}–{max} cm 之间的整数身高。",
+    "rulerHint": "左右滑动选择身高，也可轻点上方数值输入。"
+  },
+  "goal": {
+    "title": "目标体重",
+    "subtitle": "可选填写，给自己的记录一个参照",
+    "progress": "设置进度",
+    "progressValue": "4 / 7",
+    "label": "目标体重",
+    "edit": "轻点数值修改",
+    "infoTitle": "目标由你决定",
+    "info": "有记录后，查看与目标的距离和进度。\n你可以随时修改或清除目标，\n也可以直接跳过，开始记录。",
+    "continue": "下一步",
+    "skip": "跳过",
+    "invalid": "请输入大于 0 的体重，最多保留一位小数。"
+  },
+  "reminder": {
+    "title": "晨晚提醒",
+    "subtitle": "挑两个方便的时刻，轻轻提醒自己",
+    "progress": "设置进度",
+    "progressValue": "5 / 7",
+    "morning": {
+      "label": "晨间提醒",
+      "description": "起床后的记录时刻"
+    },
+    "evening": {
+      "label": "晚间提醒",
+      "description": "睡前的记录时刻"
+    },
+    "edit": "更改时间",
+    "note": "两个提醒可分别关闭，之后也能随时调整。",
+    "continue": "下一步",
+    "hour": "小时",
+    "minute": "分钟",
+    "invalidTime": "请输入有效的时间：小时 00–23，分钟 00–59。"
+  },
+  "privacy": {
+    "title": "数据留在你手里",
+    "subtitle": "无需账号，打开就能记录",
+    "progress": "设置进度",
+    "progressValue": "6 / 7",
+    "localTitle": "所有数据\n保存在本机",
+    "localDescription": "无需联网，也能记录",
+    "account": {
+      "title": "无需注册账号",
+      "body": "不用姓名、手机号，直接开始记录。"
+    },
+    "cloud": {
+      "title": "不会自动上传云端",
+      "body": "体重记录与个人设置留在你的手机中。"
+    },
+    "backup": {
+      "title": "由你决定如何备份",
+      "body": "支持手动导出、创建本地加密备份。"
+    },
+    "continue": "下一步"
+  },
+  "notification": {
+    "title": "开启系统通知",
+    "subtitle": "只在你设定的时刻，发来一次提醒",
+    "progress": "设置进度",
+    "progressValue": "7 / 7",
+    "preview": "通知预览",
+    "appName": "朝夕体重",
+    "morning": {
+      "title": "晨起测量体重",
+      "body": "静观每日体重的变化"
+    },
+    "evening": {
+      "title": "暮时晚重记录",
+      "body": "静观每日体重的变化"
+    },
+    "promise": "规律记录，保持安静。",
+    "explanation": "每个时段仅提醒一次，不发送其他消息。\n暂不开启，也能正常记录；\n之后可前往系统设置开启。",
+    "allow": "允许开启通知",
+    "skip": "暂不开启",
+    "disabled": "此提醒已关闭",
+    "saveError": "暂时无法确认保存结果，请重试。你之前的选择仍然保留。",
+    "invalidDraft": "请返回检查填写的设置。",
+    "unavailable": "通知状态暂时无法确认",
+    "notEnabled": "通知尚未开启",
+    "syncError": "提醒暂未安排成功，下次打开时会重试。"
+  },
+  "completion": {
+    "title": "设置已完成",
+    "subtitle": "你的选择已保存在本机。",
+    "notificationEnabled": "系统通知已开启",
+    "on": "开启",
+    "off": "关闭",
+    "unset": "未设置"
   }
 }

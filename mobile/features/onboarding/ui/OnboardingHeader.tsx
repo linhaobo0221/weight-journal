@@ -8,7 +8,7 @@ type Props = {
   title: string;
   subtitle: string;
   language: AppLanguage;
-  back?: { label: string; onPress: () => void };
+  back?: { label: string; onPress: () => void; disabled?: boolean };
 };
 
 export function OnboardingHeader({ title, subtitle, language, back }: Props) {
@@ -18,6 +18,8 @@ export function OnboardingHeader({ title, subtitle, language, back }: Props) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={back.label}
+          accessibilityState={{ disabled: back.disabled }}
+          disabled={back.disabled}
           onPress={back.onPress}
           style={styles.back}
           testID="onboarding-back"

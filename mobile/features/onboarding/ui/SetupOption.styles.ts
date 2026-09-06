@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { colors, radii, spacing, typography } from '@/shared/constants/designTokens';
 
+/** Figma optionRow/default and optionRow/selected. */
 export const styles = StyleSheet.create({
   option: {
     minHeight: 68,

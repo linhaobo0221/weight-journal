@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "start": "npm run start --workspace mobile",
+    "start:reset": "npm run start:reset --workspace mobile --",
     "android": "npm run android --workspace mobile",
     "ios": "npm run ios --workspace mobile",
     "web": "npm run web --workspace mobile",

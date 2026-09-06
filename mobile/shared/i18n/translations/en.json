@@ -30,6 +30,133 @@
     "back": "Back",
     "retry": "Try again",
     "startupErrorTitle": "Unable to start",
-    "startupErrorBody": "Fonts could not be loaded. Please try again."
+    "startupErrorBody": "The app could not load the interface or your local settings. Please try again.",
+    "done": "Done",
+    "saving": "Saving…"
+  },
+  "unit": {
+    "title": "Weight unit",
+    "subtitle": "Choose the unit you use",
+    "progress": "Setup progress",
+    "progressValue": "2 / 7",
+    "preview": "Display preview",
+    "options": {
+      "kg": "kg · Kilograms",
+      "jin": "jin · Jin (Chinese unit)",
+      "lb": "lb · Pounds"
+    },
+    "symbols": {
+      "kg": "kg",
+      "jin": "jin",
+      "lb": "lb"
+    },
+    "conversion": "1 jin = 0.5 kg",
+    "note": "Changing units later automatically converts your existing entries.",
+    "continue": "Continue"
+  },
+  "height": {
+    "title": "Your height",
+    "subtitle": "Optional · Used to estimate your BMI",
+    "progress": "Setup progress",
+    "progressValue": "3 / 7",
+    "label": "Height",
+    "edit": "Tap to enter",
+    "unit": "cm",
+    "aboutTitle": "For reference only",
+    "formula": "BMI = weight (kg) ÷ height² (m²)",
+    "about": "Your height stays on this device. You can skip this and still log your morning and evening weight.",
+    "continue": "Continue",
+    "skip": "Skip",
+    "done": "Done",
+    "rangeError": "Enter a whole-number height between {min} and {max} cm.",
+    "rulerHint": "Swipe left or right to choose your height, or tap the number above to type it."
+  },
+  "goal": {
+    "title": "Goal weight",
+    "subtitle": "Optional · A personal reference for your entries",
+    "progress": "Setup progress",
+    "progressValue": "4 / 7",
+    "label": "Goal weight",
+    "edit": "Tap the number to edit",
+    "infoTitle": "Your goal is up to you",
+    "info": "Once you start logging, see your progress and distance to your goal.\nChange or clear your goal anytime,\nor skip it and start logging.",
+    "continue": "Continue",
+    "skip": "Skip",
+    "invalid": "Enter a weight greater than 0 with no more than one decimal place."
+  },
+  "reminder": {
+    "title": "Daily reminders",
+    "subtitle": "Choose two times that work for you",
+    "progress": "Setup progress",
+    "progressValue": "5 / 7",
+    "morning": {
+      "label": "Morning reminder",
+      "description": "A moment to log after waking up"
+    },
+    "evening": {
+      "label": "Evening reminder",
+      "description": "A moment to log before bed"
+    },
+    "edit": "Change time",
+    "note": "Turn either reminder off or adjust it anytime.",
+    "continue": "Continue",
+    "hour": "Hour",
+    "minute": "Minute",
+    "invalidTime": "Enter a valid time: hours 00–23 and minutes 00–59."
+  },
+  "privacy": {
+    "title": "Your data stays yours",
+    "subtitle": "No account needed. Just start logging.",
+    "progress": "Setup progress",
+    "progressValue": "6 / 7",
+    "localTitle": "All your data.\nOn your device.",
+    "localDescription": "Log your weight offline",
+    "account": {
+      "title": "No account required",
+      "body": "Get started without a name or phone number."
+    },
+    "cloud": {
+      "title": "No automatic cloud uploads",
+      "body": "Your weight entries and personal settings stay on your phone."
+    },
+    "backup": {
+      "title": "You choose how to back up",
+      "body": "Export your data manually or create an encrypted local backup."
+    },
+    "continue": "Continue"
+  },
+  "notification": {
+    "title": "Enable notifications",
+    "subtitle": "One reminder at each time you choose",
+    "progress": "Setup progress",
+    "progressValue": "7 / 7",
+    "preview": "Notification preview",
+    "appName": "Daily Weight",
+    "morning": {
+      "title": "Time for your morning weigh-in",
+      "body": "A quiet moment to see how your weight changes."
+    },
+    "evening": {
+      "title": "Time to log your evening weight",
+      "body": "A quiet moment to see how your weight changes."
+    },
+    "promise": "A quiet reminder to keep your daily routine.",
+    "explanation": "One reminder per time slot. No other messages.\nYou can keep logging without notifications\nand enable them later in your device's Settings.",
+    "allow": "Allow notifications",
+    "skip": "Not now",
+    "disabled": "This reminder is off",
+    "saveError": "We could not confirm that your settings were saved. Your choices are still here. Please try again.",
+    "invalidDraft": "Go back and check the settings you entered.",
+    "unavailable": "Notification status is unavailable",
+    "notEnabled": "Notifications are not enabled",
+    "syncError": "Reminders could not be scheduled. We will retry when you reopen the app."
+  },
+  "completion": {
+    "title": "Setup complete",
+    "subtitle": "Your choices are saved on this device.",
+    "notificationEnabled": "System notifications are enabled",
+    "on": "On",
+    "off": "Off",
+    "unset": "Not set"
   }
 }

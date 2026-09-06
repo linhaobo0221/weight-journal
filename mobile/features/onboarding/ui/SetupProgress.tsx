@@ -7,15 +7,17 @@ import { styles } from './SetupProgress.styles';
 
 const steps = [1, 2, 3, 4, 5, 6, 7] as const;
 
-/** Language is the first real onboarding step; only its segment receives the 160 ms reveal. */
+/** Completed segments stay visible; only the current segment receives the M02 reveal. */
 export function SetupProgress({
   language,
   label,
   value,
+  currentStep,
 }: {
   language: AppLanguage;
   label: string;
   value: string;
+  currentStep: (typeof steps)[number];
 }) {
   const currentStyle = useSetupProgress();
   return (
@@ -24,7 +26,7 @@ export function SetupProgress({
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}
-      accessibilityValue={{ min: 1, max: 7, now: 1, text: value }}
+      accessibilityValue={{ min: 1, max: 7, now: currentStep, text: value }}
     >
       <View style={styles.labels}>
         <AppText language={language} style={styles.label}>
@@ -37,7 +39,8 @@ export function SetupProgress({
       <View style={styles.bars}>
         {steps.map((step) => (
           <View key={step} style={styles.bar}>
-            {step === 1 && <Animated.View style={[styles.current, currentStyle]} />}
+            {step < currentStep && <View style={styles.current} />}
+            {step === currentStep && <Animated.View style={[styles.current, currentStyle]} />}
           </View>
         ))}
       </View>

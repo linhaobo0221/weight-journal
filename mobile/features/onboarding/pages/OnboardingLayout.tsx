@@ -1,77 +1,39 @@
-import { Stack } from 'expo-router/js-stack';
-import { useEffect, useRef, useState } from 'react';
-import { Easing, Platform } from 'react-native';
+import { Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { onboardingScreens } from '@/features/onboarding/constants/routes';
-import { motion } from '@/shared/constants/motion';
+import { useAppSettings } from '@/features/settings';
+import { navigationTransition } from '@/shared/constants/navigation';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
-import { createCardInterpolator, styles } from './OnboardingLayout.styles';
+import { styles } from './OnboardingLayout.styles';
 
-/** Public Expo JS Stack owns routes, system back and gestures; M02 replaces its visual preset. */
+/** Native Stack owns the full-page slide, back gesture and Android system back. */
 export default function OnboardingLayout() {
   const { reduceMotion, appActive } = useMotionPreferences();
-  const [goingBack, setGoingBack] = useState(false);
-  const [interrupted, setInterrupted] = useState(false);
-  const transitioning = useRef(false);
-  const gestureInFlight = useRef(false);
-  const previousReduceMotion = useRef(reduceMotion);
-
-  useEffect(() => {
-    if (transitioning.current && (previousReduceMotion.current !== reduceMotion || !appActive)) {
-      // Settle visible cards immediately when motion becomes inappropriate. The stack still owns cleanup.
-      setInterrupted(true);
-    }
-    previousReduceMotion.current = reduceMotion;
-  }, [reduceMotion, appActive]);
-
-  const interpolateCard = createCardInterpolator({
-    reduceMotion,
-    appActive,
-    interrupted,
-    goingBack,
-  });
-  const transition = {
-    animation: 'timing' as const,
-    config: {
-      duration: reduceMotion ? motion.M02.reducedDuration : motion.M02.duration,
-      easing: Easing.linear,
-    },
-  };
+  const { settings } = useAppSettings();
   return (
     <SafeAreaView style={styles.safeArea}>
       <Stack
-        initialRouteName={onboardingScreens.welcome}
+        initialRouteName={settings ? onboardingScreens.complete : onboardingScreens.welcome}
         screenOptions={{
+          ...navigationTransition,
           headerShown: false,
-          cardStyle: styles.card,
-          cardOverlayEnabled: false,
-          cardShadowEnabled: false,
-          detachPreviousScreen: false,
-          gestureEnabled: Platform.OS === 'ios',
-          gestureDirection: 'horizontal',
-          transitionSpec: { open: transition, close: transition },
-          cardStyleInterpolator: interpolateCard,
-        }}
-        screenListeners={{
-          transitionStart: (event) => {
-            transitioning.current = true;
-            if (!gestureInFlight.current) setGoingBack(event.data.closing);
-          },
-          transitionEnd: () => {
-            transitioning.current = false;
-            gestureInFlight.current = false;
-            setInterrupted(false);
-            setGoingBack(false);
-          },
-          gestureStart: () => {
-            gestureInFlight.current = true;
-            transitioning.current = true;
-            setGoingBack(true);
-          },
+          contentStyle: styles.content,
+          animation: reduceMotion || !appActive ? 'none' : navigationTransition.animation,
         }}
       >
-        <Stack.Screen name={onboardingScreens.welcome} />
-        <Stack.Screen name={onboardingScreens.language} />
+        <Stack.Protected guard={!settings}>
+          <Stack.Screen name={onboardingScreens.welcome} />
+          <Stack.Screen name={onboardingScreens.language} />
+          <Stack.Screen name={onboardingScreens.unit} />
+          <Stack.Screen name={onboardingScreens.height} />
+          <Stack.Screen name={onboardingScreens.goal} />
+          <Stack.Screen name={onboardingScreens.reminder} />
+          <Stack.Screen name={onboardingScreens.privacy} />
+          <Stack.Screen name={onboardingScreens.notificationPermission} />
+        </Stack.Protected>
+        <Stack.Protected guard={settings !== null}>
+          <Stack.Screen name={onboardingScreens.complete} />
+        </Stack.Protected>
       </Stack>
     </SafeAreaView>
   );

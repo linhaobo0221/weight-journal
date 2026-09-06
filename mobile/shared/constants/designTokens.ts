@@ -1,15 +1,18 @@
-/** Approved Chinese Figma foundations; all locales share these visual values. */
+/** Approved Figma foundations and product refinements; all locales share these values. */
 export const colors = {
   paper: '#FCFAF7',
   ink: '#252C30',
   muted: '#68716F',
   peach: '#FCE8D0',
+  sage: '#E3EBE3',
   night: '#29344B',
   nightMuted: '#CCD5E7',
   white: '#FFFFFF',
   line: '#E4E6DF',
   action: '#BE572C',
   actionPressed: '#9B4323',
+  rulerTick: '#D2AE61',
+  rulerLabel: '#806734',
 } as const;
 
 export const spacing = {

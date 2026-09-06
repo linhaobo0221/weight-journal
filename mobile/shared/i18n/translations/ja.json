@@ -30,6 +30,133 @@
     "back": "戻る",
     "retry": "再試行",
     "startupErrorTitle": "起動できませんでした",
-    "startupErrorBody": "フォントを読み込めませんでした。もう一度お試しください。"
+    "startupErrorBody": "画面または端末内の設定を読み込めませんでした。もう一度お試しください。",
+    "done": "完了",
+    "saving": "保存中…"
+  },
+  "unit": {
+    "title": "体重の単位",
+    "subtitle": "使い慣れた表示を選びましょう",
+    "progress": "設定の進み具合",
+    "progressValue": "2 / 7",
+    "preview": "表示例",
+    "options": {
+      "kg": "kg · キログラム",
+      "jin": "斤 · 中国の伝統単位",
+      "lb": "lb · ポンド"
+    },
+    "symbols": {
+      "kg": "kg",
+      "jin": "斤",
+      "lb": "lb"
+    },
+    "conversion": "1 斤 = 0.5 kg",
+    "note": "あとから単位を変えても、記録は自動で換算されます。",
+    "continue": "次へ"
+  },
+  "height": {
+    "title": "身長",
+    "subtitle": "任意入力 · 推定 BMI の計算に使用",
+    "progress": "設定の進み具合",
+    "progressValue": "3 / 7",
+    "label": "身長",
+    "edit": "タップして入力",
+    "unit": "cm",
+    "aboutTitle": "数値は目安として",
+    "formula": "BMI = 体重（kg）÷ 身長²（m²）",
+    "about": "身長は端末内に保存されます。未入力でも、\n朝晩の体重は通常どおり記録できます。",
+    "continue": "次へ",
+    "skip": "スキップ",
+    "done": "完了",
+    "rangeError": "{min}〜{max} cm の整数で身長を入力してください。",
+    "rulerHint": "左右にスワイプして身長を選択できます。上の数値をタップして入力することもできます。"
+  },
+  "goal": {
+    "title": "目標体重",
+    "subtitle": "任意入力 · 記録を振り返る目安に",
+    "progress": "設定の進み具合",
+    "progressValue": "4 / 7",
+    "label": "目標体重",
+    "edit": "数値をタップして変更",
+    "infoTitle": "目標は自分で決める",
+    "info": "記録後、目標との差と進み具合を表示。\n目標はいつでも変更・解除できます。\n設定をスキップして記録を始められます。",
+    "continue": "次へ",
+    "skip": "スキップ",
+    "invalid": "0 より大きい体重を、小数第1位までで入力してください。"
+  },
+  "reminder": {
+    "title": "朝晩のリマインダー",
+    "subtitle": "都合のよい2つの時刻に、そっとお知らせ",
+    "progress": "設定の進み具合",
+    "progressValue": "5 / 7",
+    "morning": {
+      "label": "朝のリマインダー",
+      "description": "起床後の記録時刻"
+    },
+    "evening": {
+      "label": "夜のリマインダー",
+      "description": "就寝前の記録時刻"
+    },
+    "edit": "時刻を変更",
+    "note": "朝と夜は個別にオフにでき、あとから変更もできます。",
+    "continue": "次へ",
+    "hour": "時",
+    "minute": "分",
+    "invalidTime": "有効な時刻を入力してください。時は 00–23、分は 00–59 です。"
+  },
+  "privacy": {
+    "title": "データは手元に",
+    "subtitle": "アカウント不要。開いてすぐ記録できます",
+    "progress": "設定の進み具合",
+    "progressValue": "6 / 7",
+    "localTitle": "データはすべて\nこの端末に保存",
+    "localDescription": "オフラインでも記録できます",
+    "account": {
+      "title": "アカウント登録不要",
+      "body": "氏名や電話番号の入力なしで、すぐに記録。"
+    },
+    "cloud": {
+      "title": "クラウドへの自動送信なし",
+      "body": "体重記録と個人設定は端末内に保存されます。"
+    },
+    "backup": {
+      "title": "バックアップも自分で管理",
+      "body": "手動の書き出し・端末内の暗号化バックアップに対応。"
+    },
+    "continue": "次へ"
+  },
+  "notification": {
+    "title": "通知を有効にする",
+    "subtitle": "設定した時刻に、1回だけお知らせ",
+    "progress": "設定の進み具合",
+    "progressValue": "7 / 7",
+    "preview": "通知のプレビュー",
+    "appName": "朝晩体重",
+    "morning": {
+      "title": "朝の体重を測りましょう",
+      "body": "毎日の体重の変化を見つめる"
+    },
+    "evening": {
+      "title": "夜の体重を記録しましょう",
+      "body": "毎日の体重の変化を見つめる"
+    },
+    "promise": "習慣にする記録、控えめな通知。",
+    "explanation": "朝・夜に1回ずつ、ほかの通知は送りません。\n通知を許可しなくても記録できます。\nあとから端末の設定で有効にできます。",
+    "allow": "通知を許可",
+    "skip": "今は許可しない",
+    "disabled": "このリマインダーはオフです",
+    "saveError": "保存結果を確認できませんでした。選択内容は保持されています。もう一度お試しください。",
+    "invalidDraft": "戻って入力した設定を確認してください。",
+    "unavailable": "通知の状態を確認できません",
+    "notEnabled": "通知が有効になっていません",
+    "syncError": "リマインダーを設定できませんでした。次回起動時に再試行します。"
+  },
+  "completion": {
+    "title": "設定が完了しました",
+    "subtitle": "選択した内容はこの端末に保存されました。",
+    "notificationEnabled": "通知が有効です",
+    "on": "オン",
+    "off": "オフ",
+    "unset": "未設定"
   }
 }

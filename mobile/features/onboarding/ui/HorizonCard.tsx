@@ -1,24 +1,17 @@
 import { View } from 'react-native';
-import Animated from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
 import HorizonBase from '@/assets/onboarding/horizon-base.svg';
 import HorizonMoon from '@/assets/onboarding/horizon-moon.svg';
+import HorizonNight from '@/assets/onboarding/horizon-night.svg';
 import HorizonSun from '@/assets/onboarding/horizon-sun.svg';
-import { useHorizonReveal } from '@/features/onboarding/hooks/useHorizonReveal';
-import { getHorizonPath } from '@/features/onboarding/model/horizonPath';
-import { colors } from '@/shared/constants/designTokens';
 import type { AppLanguage } from '@/shared/i18n/language';
 import type { Translations } from '@/shared/i18n/translations';
 import { AppText } from '@/shared/ui/AppText';
 import { styles } from './HorizonCard.styles';
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
-
 type Props = { language: AppLanguage; copy: Translations['welcome'] };
 
-/** Original Figma art layers, with labels outside the animated decoration. */
+/** Original Figma art and labels, fully visible from the first frame. */
 export function HorizonCard({ language, copy }: Props) {
-  const { pathProps, sunStyle, moonStyle } = useHorizonReveal();
   return (
     <View style={styles.card} testID="welcome-horizon">
       <View
@@ -28,21 +21,15 @@ export function HorizonCard({ language, copy }: Props) {
         importantForAccessibility="no-hide-descendants"
       >
         <HorizonBase width="100%" height="100%" preserveAspectRatio="none" />
-        <Animated.View style={[styles.art, sunStyle]}>
+        <View style={styles.art}>
           <HorizonSun width="100%" height="100%" preserveAspectRatio="none" />
-        </Animated.View>
-        <Svg
-          width="100%"
-          height="100%"
-          viewBox="0 0 345 322"
-          preserveAspectRatio="none"
-          style={styles.art}
-        >
-          <AnimatedPath animatedProps={pathProps} d={getHorizonPath(0)} fill={colors.night} />
-        </Svg>
-        <Animated.View style={[styles.art, moonStyle]}>
+        </View>
+        <View style={styles.art}>
+          <HorizonNight width="100%" height="100%" preserveAspectRatio="none" />
+        </View>
+        <View style={styles.art}>
           <HorizonMoon width="100%" height="100%" preserveAspectRatio="none" />
-        </Animated.View>
+        </View>
       </View>
       <View style={styles.morning}>
         <AppText language={language} weight="medium" style={styles.morningLabel}>

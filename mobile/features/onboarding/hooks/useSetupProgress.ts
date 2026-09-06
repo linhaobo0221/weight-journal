@@ -1,4 +1,4 @@
-import { useIsFocused } from 'expo-router/react-navigation';
+import { useIsFocused } from 'expo-router';
 import { useEffect } from 'react';
 import {
   cancelAnimation,

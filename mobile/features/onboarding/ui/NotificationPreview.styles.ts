@@ -1,0 +1,51 @@
+import { StyleSheet } from 'react-native';
+import { colors, radii, spacing, typography } from '@/shared/constants/designTokens';
+export const styles = StyleSheet.create({
+  preview: {
+    minHeight: 311,
+    backgroundColor: colors.night,
+    borderRadius: radii.horizon,
+    paddingHorizontal: spacing.regular,
+    paddingTop: 20.5,
+    paddingBottom: 38,
+  },
+  label: {
+    ...typography.progress,
+    color: colors.nightMuted,
+    marginHorizontal: 4,
+    marginBottom: 19.5,
+  },
+  cards: { gap: spacing.regular },
+  card: {
+    minHeight: 100,
+    backgroundColor: colors.white,
+    borderRadius: 18,
+    paddingHorizontal: spacing.medium,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  badge: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    backgroundColor: colors.peach,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  icon: { display: 'flex', width: 20, height: 20 },
+  content: { flex: 1 },
+  heading: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: spacing.small,
+  },
+  appName: { ...typography.progress, color: colors.muted, flex: 1 },
+  time: { fontSize: 11, lineHeight: 15, color: colors.muted },
+  title: { fontSize: 15, lineHeight: 21, color: colors.ink, marginTop: 8 },
+  body: { ...typography.progress, color: colors.muted, marginTop: 9 },
+  disabled: { opacity: 0.55 },
+  disabledLabel: { ...typography.progress, color: colors.muted, marginTop: spacing.small },
+});

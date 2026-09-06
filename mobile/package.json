@@ -45,6 +45,7 @@
   },
   "scripts": {
     "start": "expo start -c",
+    "start:reset": "EXPO_PUBLIC_DEV_RESET_DATABASE=1 expo start -c",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",

@@ -9,6 +9,9 @@ export function OnboardingScreen({ children, footer }: PropsWithChildren<{ foote
       style={styles.screen}
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="never"
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
     >
       {children}

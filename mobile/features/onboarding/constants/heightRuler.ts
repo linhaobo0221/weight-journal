@@ -1,0 +1,22 @@
+/** Geometry from 103:367–103:404; gesture values implement the requested native interaction. */
+export const heightRuler = {
+  tickWidth: 10,
+  tileSteps: 30,
+  tileWidth: 300,
+  tileSvgWidth: 301.5,
+  tileHeight: 36,
+  strokeInset: 0.75,
+  labelStepCm: 5,
+  labelWidth: 30,
+  labelTop: 63,
+  height: 81,
+  focusRadiusCm: 7.5,
+  focusScale: 1.6,
+  focusLift: 5,
+  activationOffset: 6,
+  verticalFailOffset: 10,
+  maxVelocity: 1200,
+  deceleration: 0.995,
+  snapDuration: 120,
+  snapEasing: [0.2, 0, 0, 1],
+} as const;

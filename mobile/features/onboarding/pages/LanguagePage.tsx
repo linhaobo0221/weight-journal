@@ -3,10 +3,9 @@ import { View } from 'react-native';
 import { onboardingRoutes } from '@/features/onboarding/constants/routes';
 import { useOnboardingDraft } from '@/features/onboarding/hooks/OnboardingDraftProvider';
 import { LanguageGreeting } from '@/features/onboarding/ui/LanguageGreeting';
-import { LanguageOption } from '@/features/onboarding/ui/LanguageOption';
-import { OnboardingHeader } from '@/features/onboarding/ui/OnboardingHeader';
 import { OnboardingScreen } from '@/features/onboarding/ui/OnboardingScreen';
-import { SetupProgress } from '@/features/onboarding/ui/SetupProgress';
+import { SetupHeader } from '@/features/onboarding/ui/SetupHeader';
+import { SetupOption } from '@/features/onboarding/ui/SetupOption';
 import {
   type AppLanguage,
   type LanguagePreference,
@@ -33,19 +32,18 @@ export default function LanguagePage() {
   };
   return (
     <OnboardingScreen
-      // The next Figma screen (units, 103:296) is outside the approved two-page scope.
       footer={
         <PrimaryButton
           label={copy.language.continue}
           language={language}
-          disabled
+          onPress={() => router.navigate(onboardingRoutes.unit)}
           testID="language-continue"
         />
       }
     >
-      <OnboardingHeader
-        title={copy.language.title}
-        subtitle={copy.language.subtitle}
+      <SetupHeader
+        copy={copy.language}
+        step={1}
         language={language}
         back={{
           label: copy.common.back,
@@ -55,13 +53,6 @@ export default function LanguagePage() {
           },
         }}
       />
-      <View style={styles.progress}>
-        <SetupProgress
-          language={language}
-          label={copy.language.progress}
-          value={copy.language.progressValue}
-        />
-      </View>
       <View style={styles.greeting}>
         <LanguageGreeting language={language} copy={copy.language} />
       </View>
@@ -71,7 +62,7 @@ export default function LanguagePage() {
         accessibilityLabel={copy.language.title}
       >
         {languagePreferences.map((option) => (
-          <LanguageOption
+          <SetupOption
             key={option}
             label={labels[option]}
             textLanguage={labelLanguages[option]}

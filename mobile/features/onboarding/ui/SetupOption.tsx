@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 import type { AppLanguage } from '@/shared/i18n/language';
 import { AppText } from '@/shared/ui/AppText';
-import { styles } from './LanguageOption.styles';
+import { styles } from './SetupOption.styles';
 
 type Props = {
   label: string;
@@ -12,14 +12,8 @@ type Props = {
   testID: string;
 };
 
-export function LanguageOption({
-  label,
-  textLanguage,
-  language,
-  selected,
-  onPress,
-  testID,
-}: Props) {
+/** Shared onboarding radio row; labels keep their own language for font selection. */
+export function SetupOption({ label, textLanguage, language, selected, onPress, testID }: Props) {
   return (
     <Pressable
       accessibilityRole="radio"
