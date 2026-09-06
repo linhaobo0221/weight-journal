@@ -18,4 +18,5 @@
 - Biome 等跨 workspace 开发工具声明在根目录 `devDependencies`；业务代码不得依赖根目录工具包。
 - React Native 共通规约由 `mobile/package.json` 通过固定 Git Tag 声明；不得直接复制后在本仓库独立修改。
 - 正式 UI 必须以获批 Figma 节点为视觉事实源，不根据临时占位页推导设计。
+- 新 UI 替换及相关动效任务必须完整读取 [新 UI 动画强制实现与验收规范](docs/ui-animation-requirements.md)；对应动画是交付必需项，冲突的旧动效不能沿用，新增动画依赖必须先获得产品方明确 approve。
 - 未经明确批准，不新增第三方依赖、真实 API、持久化、Analytics 或健康建议规则。

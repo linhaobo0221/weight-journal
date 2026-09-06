@@ -49,6 +49,8 @@ npm run expo:config
 
 Mobile workspace 固定使用 `LinHaobo0221/react-native-code-rules` 的 `v0.1.0` Tag，规约语言为简体中文。
 
+替换旧 UI 前必须读取 [新 UI 动画强制实现与验收规范](docs/ui-animation-requirements.md)，按新 Figma 的 M01–M10 同步实现动效；新增动画库须先获得产品方明确 approve。
+
 ```bash
 npm install --save-dev --workspace mobile https://github.com/LinHaobo0221/react-native-code-rules/archive/refs/tags/v0.1.0.tar.gz
 ```
