@@ -9,7 +9,7 @@
 1. 本文件
 2. [mobile/AGENTS.md](mobile/AGENTS.md)
 3. `mobile/AGENTS.md` 指定的 `react-native-code-rules` 核心规则、工程标准分册与当前项目事实
-4. 涉及新 UI 或动效时，完整读取 [新 UI 动画强制实现与验收规范](docs/ui-animation-requirements.md) 及本次获批 Figma 节点
+4. 涉及新 UI 或动效时，完整读取 [字体强制规范](docs/typography-requirements.md)、[新 UI 动画强制实现与验收规范](docs/ui-animation-requirements.md) 及本次获批 Figma 节点
 
 ## 仓库边界
 
@@ -20,6 +20,7 @@
 - 本次重建保留技术栈与已有依赖；旧业务、数据层、UI、测试及过期文档已移除，不作为新实现的要求。
 - `mobile/app.json`、`mobile/eas.json`、`mobile/store.config.json` 是产品方明确要求保持原样的发布配置；其引用的图标、启动图和本地化文件也必须保持有效。
 - 正式 UI 以新 Figma 文件 `YCvqTu5HwjEMYf5p2YEwTO` 的获批节点为视觉事实源。空白页只是启动占位，不是设计基线。
+- 字体为强制要求：中文使用 Noto Sans SC，日文使用 Noto Sans JP，任何语言画面中的英文、拉丁字母和数字使用 Inter；混排必须逐段设置，语言选项按文字本身的语言匹配。完整规则见字体规范。
 - 动画规范是后续新 UI 交付的必需要求；新增动画依赖须先获得产品方明确 approve。
 - 未经明确批准，不新增第三方依赖、真实 API、持久化、Analytics 或健康建议规则。
 - 原生模拟器与设备验收由产品方负责；Codex 执行静态、适用的自动化和 bundle 检查，不自行操作模拟器。

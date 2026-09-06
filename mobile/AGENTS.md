@@ -8,7 +8,7 @@
 2. [共通中文执行入口](../node_modules/@linhaobo0221/react-native-code-rules/AGENTS.zh-CN.md)。
 3. 完整读取 [00 核心执行规则](../node_modules/@linhaobo0221/react-native-code-rules/docs/zh-CN/00-core-rules.md)，按 [工程标准索引](../node_modules/@linhaobo0221/react-native-code-rules/docs/zh-CN/README.md) 与执行入口读取必读和任务相关分册；跨 Feature、架构或高风险任务读取 `01`～`12` 全部正文。
 4. 本文件的「当前项目事实」，作为本 App 的项目级补充规约。
-5. 涉及新 UI 或动效时，完整读取 [新 UI 动画强制实现与验收规范](../docs/ui-animation-requirements.md) 及本次获批 Figma 节点。
+5. 涉及新 UI 或动效时，完整读取 [字体强制规范](../docs/typography-requirements.md)、[新 UI 动画强制实现与验收规范](../docs/ui-animation-requirements.md) 及本次获批 Figma 节点。
 
 规约依赖由本 workspace 声明，物理 hoist 到根 `node_modules` 不改变其所有权。依赖下载地址固定 Git Tag `v0.2.0`；该上游标签的 package 内部版本目前仍为 `0.1.0`，以下载地址和 lockfile 完整性为准。此标签没有通用 `AGENTS.md`，使用上述实际存在的 `AGENTS.zh-CN.md`，不修改上游包文件。
 
@@ -19,11 +19,11 @@
 | 项目 | 当前事实 |
 | --- | --- |
 | 1. 项目身份 | 朝夕体重 / 朝晩体重 / Daily Weight；workspace `mobile/`，package `weight-journal-mobile`；Expo `~57.0.19`、React Native `0.86.3`、React `19.2.3`、npm `11.11.0` workspaces；Expo managed。 |
-| 2. 必读文档 | 本文件、上列共通规约与动画规范；新业务、API、数据和键盘方案尚待对应任务确定；发布事实见三份保留配置。 |
+| 2. 必读文档 | 本文件、上列共通规约、字体规范与动画规范；新业务、API、数据和键盘方案尚待对应任务确定；发布事实见三份保留配置。 |
 | 3. 目录与别名 | 按需采用共通目录。`app/` 只放路由与 layout；页面放 `features/*/pages/`，默认导出；允许 `index.tsx`。`@/*` 指向 `mobile/*`，`@/assets/*` 指向 `mobile/assets/*`。 |
 | 4. 路由导航 | 唯一业务入口 `/`，由根 `Slot` 渲染 `BlankPage`；当前没有 Tab、业务 Stack、Modal、重定向或业务路由常量。 |
 | 5. Design Token | 新 UI 的全局 Token 尚未建立；空白页白色背景只是启动占位，不是获批产品颜色。 |
-| 6. 字体语言 | 目标语言为中、日、英；空白页无文案和字体加载。正式 UI 的字体、混排、字号与 fallback 按新 Figma 建立；原生应用名的本地化文件保留。 |
+| 6. 字体语言 | 中文必须使用 Noto Sans SC，日文必须使用 Noto Sans JP，任何语言画面中的英文、拉丁字母和数字必须使用 Inter；混排按实际内容分段，语言选项按文字本身的语言匹配。字号与真实字重按获批 Figma，禁止用系统 fallback 替代正式字体；完整要求见字体规范。空白页无文案和字体加载；原生应用名的本地化文件保留。 |
 | 7. 动效 | M01–M10、Reduce Motion、三语对应和新依赖批准要求以动画规范为准；当前空白页不播放业务动画。 |
 | 8. 样式基础组件 | 使用 React Native `StyleSheet.create`；小型私有样式可同文件。当前仅 `BlankPage`，没有旧 theme、基础控件、表单、键盘或 loading 组件。 |
 | 9. 共通组件目录 | 当前为空；复用与抽取按共通规则判断，不预先创建空目录或万能组件。 |

@@ -17,4 +17,4 @@ npm run expo:config
 
 技术栈及已有依赖版本保留。`react-native-code-rules` 固定使用 [Git Tag v0.2.0](https://github.com/linhaobo0221/react-native-code-rules/tree/v0.2.0) 的归档；上游该标签内的 `package.json` 仍标为 `0.1.0`，实际依赖来源由下载地址与 lockfile 锁定。
 
-后续开发先读 [AGENTS.md](AGENTS.md) 与 [Mobile 规则](mobile/AGENTS.md)。保留的 [动画强制规范](docs/ui-animation-requirements.md) 是新 UI 必须实现和验收的要求；需要新增动画库时，先取得产品方 approve。原生模拟器与设备验收由产品方负责。
+后续开发先读 [AGENTS.md](AGENTS.md) 与 [Mobile 规则](mobile/AGENTS.md)。[字体强制规范](docs/typography-requirements.md) 要求中文使用 Noto Sans SC、日文使用 Noto Sans JP、任何语言画面中的英文和数字使用 Inter，并按内容处理混排。保留的 [动画强制规范](docs/ui-animation-requirements.md) 同样是新 UI 必须实现和验收的要求；需要新增动画库时，先取得产品方 approve。原生模拟器与设备验收由产品方负责。
