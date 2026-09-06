@@ -4,6 +4,8 @@ React Native + Expo + Expo Router 的 npm workspace。2026-09-06 已按产品方
 
 启动链：`mobile/app/_layout.tsx` → `mobile/app/index.tsx` → `mobile/features/startup/pages/BlankPage.tsx`。旧页面、业务逻辑、数据层、测试、界面资源和过期文档已移除。
 
+App 的核心数据原则保持不变：**所有用户数据只保存在设备本地，SQLite 是唯一业务数据事实源（single source of truth）**，界面状态、缓存和统计均以 SQLite 为准。具体要求见 [本地数据与 SQLite 强制规范](docs/local-data-requirements.md)；当前空白页尚未接入数据库运行逻辑。
+
 ```bash
 npm ci
 npm start
