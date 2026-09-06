@@ -1,0 +1,19 @@
+import { StyleSheet } from 'react-native';
+
+import { colors, radii, typography } from '@/shared/constants/designTokens';
+
+export const styles = StyleSheet.create({
+  button: {
+    alignItems: 'center',
+    backgroundColor: colors.action,
+    borderRadius: radii.button,
+    justifyContent: 'center',
+    minHeight: 56,
+    paddingHorizontal: 28,
+    paddingVertical: 16,
+    width: '100%',
+  },
+  pressed: { backgroundColor: colors.actionPressed },
+  label: { minHeight: 24, justifyContent: 'center' },
+  text: { ...typography.label, color: colors.white, textAlign: 'center' },
+});

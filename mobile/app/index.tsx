@@ -1,1 +1,1 @@
-export { default } from '@/features/startup/pages/BlankPage';
+export { default } from '@/features/onboarding/pages/WelcomePage';

@@ -1,0 +1,35 @@
+{
+  "welcome": {
+    "title": "朝夕体重",
+    "subtitle": "静观晨昏变化，记下真实的每一天",
+    "morning": "晨间",
+    "morningTime": "07:00",
+    "evening": "晚间",
+    "eveningTime": "21:00",
+    "statement": "一天两次，\n把变化留给时间。",
+    "description": "晨起与睡前，记录体重的自然起伏。\n用清晰的数字，看见自己的晨昏节奏。",
+    "start": "开始设置",
+    "footnote": "大约 1 分钟 · 设置可随时更改"
+  },
+  "language": {
+    "title": "选择语言",
+    "subtitle": "用你熟悉的语言，开始记录",
+    "progress": "设置进度",
+    "progressValue": "1 / 7",
+    "greeting": "你好。",
+    "currentLanguage": "中文",
+    "description": "用熟悉的语言，记录晨晚。",
+    "system": "跟随系统",
+    "chinese": "简体中文",
+    "japanese": "日本語",
+    "english": "English",
+    "note": "之后可在「设置」中更改语言。",
+    "continue": "下一步"
+  },
+  "common": {
+    "back": "返回",
+    "retry": "重试",
+    "startupErrorTitle": "暂时无法启动",
+    "startupErrorBody": "字体未能加载，请重试。"
+  }
+}

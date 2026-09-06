@@ -1,0 +1,35 @@
+{
+  "welcome": {
+    "title": "朝晩体重",
+    "subtitle": "朝と夜の変化を見つめ、ありのままの毎日を記録",
+    "morning": "朝",
+    "morningTime": "07:00",
+    "evening": "夜",
+    "eveningTime": "21:00",
+    "statement": "1日2回、\n変化をゆっくり見つめる。",
+    "description": "起床後と寝る前に、体重の変化を記録。\n数字で見える、朝と夜の自然なリズム。",
+    "start": "設定を始める",
+    "footnote": "約 1 分 · 設定はいつでも変更できます"
+  },
+  "language": {
+    "title": "言語を選択",
+    "subtitle": "使い慣れた言語で記録を始めましょう",
+    "progress": "設定の進み具合",
+    "progressValue": "1 / 7",
+    "greeting": "こんにちは。",
+    "currentLanguage": "日本語",
+    "description": "いつもの言葉で、朝と夜を記録。",
+    "system": "システム設定を使用",
+    "chinese": "简体中文",
+    "japanese": "日本語",
+    "english": "English",
+    "note": "言語はあとから「設定」で変更できます。",
+    "continue": "次へ"
+  },
+  "common": {
+    "back": "戻る",
+    "retry": "再試行",
+    "startupErrorTitle": "起動できませんでした",
+    "startupErrorBody": "フォントを読み込めませんでした。もう一度お試しください。"
+  }
+}

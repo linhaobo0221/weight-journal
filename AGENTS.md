@@ -9,8 +9,9 @@
 1. 本文件
 2. [mobile/AGENTS.md](mobile/AGENTS.md)
 3. `mobile/AGENTS.md` 指定的 `react-native-code-rules` 核心规则、工程标准分册与当前项目事实
-4. 涉及新 UI 或动效时，完整读取 [字体强制规范](docs/typography-requirements.md)、[新 UI 动画强制实现与验收规范](docs/ui-animation-requirements.md) 及本次获批 Figma 节点
-5. 涉及业务数据、状态、持久化、统计或备份恢复时，完整读取 [本地数据与 SQLite 强制规范](docs/local-data-requirements.md)
+4. [App 开发流程与交付边界](docs/app-development-workflow.md)：组件与样式分文件、数据库设计先说明、三语 Figma 查找及检查范围
+5. 涉及新 UI 或动效时，完整读取 [字体强制规范](docs/typography-requirements.md)、[新 UI 动画强制实现与验收规范](docs/ui-animation-requirements.md) 及本次获批 Figma 节点
+6. 涉及业务数据、状态、持久化、统计或备份恢复时，完整读取 [本地数据与 SQLite 强制规范](docs/local-data-requirements.md) 与对应功能的数据方案
 
 ## 仓库边界
 
@@ -25,4 +26,7 @@
 - 字体为强制要求：中文使用 Noto Sans SC，日文使用 Noto Sans JP，任何语言画面中的英文、拉丁字母和数字使用 Inter；混排必须逐段设置，语言选项按文字本身的语言匹配。完整规则见字体规范。
 - 动画规范是后续新 UI 交付的必需要求；新增动画依赖须先获得产品方明确 approve。
 - 本地 SQLite 持久化选型已获批准；未经明确批准，不新增第三方依赖、真实 API、其他持久化方案、Analytics 或健康建议规则。
-- 原生模拟器与设备验收由产品方负责；Codex 执行静态、适用的自动化和 bundle 检查，不自行操作模拟器。
+- 组件与样式必须分文件；静态和动态样式构造放对应 .styles.ts，连续动画绑定放专用 Hook。小型样式同样适用，不采用共通规约中的同文件例外。
+- 数据库操作实施前，必须先向产品方说明并在功能文档记录表结构、约束、迁移、读写边界、数据库变动时间点、事务及失败处理。连续引导逐步编辑草稿，最终完成统一事务保存；不得每步写入正式设置。
+- 后续产品方只提供中文 Figma 节点时，Codex 自行查找同文件日英对应页并更新三语翻译；三语共用中文稿的设计参数。完整流程见 App 开发流程。
+- Codex 默认只执行静态检查及 iOS、Android bundle 检查；不做原生编译、模拟器、实机或浏览器画面检查。运行与视觉验收由产品方负责，不能把 bundle 通过当成原生验收通过。
