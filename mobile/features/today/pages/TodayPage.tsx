@@ -1,7 +1,5 @@
 import { useRef } from 'react';
 import { ScrollView, View } from 'react-native';
-import Animated from 'react-native-reanimated';
-import { useTodayRecordFeedback } from '@/features/today/hooks/useTodayRecordFeedback';
 import { useTodayViewModel } from '@/features/today/hooks/useTodayViewModel';
 import { TodayNavigation } from '@/features/today/ui/TodayNavigation';
 import { TodaySummary } from '@/features/today/ui/TodaySummary';
@@ -18,7 +16,6 @@ export default function TodayPage() {
     language,
     copy,
     date,
-    records,
     presentation,
     active,
     loading,
@@ -27,7 +24,6 @@ export default function TodayPage() {
     record,
     retry,
   } = useTodayViewModel();
-  const feedback = useTodayRecordFeedback(records);
   if (!ready) return null;
   return (
     <View style={styles.screen} testID={presentation?.screenId ?? 'today-loading'}>
@@ -42,16 +38,18 @@ export default function TodayPage() {
             >
               {copy.today.title}
             </AppText>
-            <AppText language={language} style={styles.date}>
-              {date}
-            </AppText>
+            <View style={styles.dateSlot}>
+              <AppText language={language} style={styles.date}>
+                {date}
+              </AppText>
+            </View>
           </View>
           {presentation && (
-            <Animated.View style={[styles.badge, feedback.badgeStyle]}>
+            <View style={styles.badge}>
               <AppText language={language} weight="medium" style={styles.badgeLabel}>
                 {presentation.status}
               </AppText>
-            </Animated.View>
+            </View>
           )}
         </View>
         {loading && !presentation && (
@@ -73,17 +71,10 @@ export default function TodayPage() {
               copy={copy.today}
               unit={presentation.unit}
               periods={presentation.periods}
-              readoutStyles={{ morning: feedback.morningStyle, evening: feedback.eveningStyle }}
               disabled={!canRecord}
               onRecord={record}
             />
-            <TodaySummary
-              language={language}
-              copy={copy.today}
-              presentation={presentation}
-              morningPointProps={feedback.morningPointProps}
-              eveningPointProps={feedback.eveningPointProps}
-            />
+            <TodaySummary language={language} copy={copy.today} presentation={presentation} />
           </>
         )}
       </ScrollView>

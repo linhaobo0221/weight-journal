@@ -40,7 +40,6 @@ export function TodayNavigation({ language, copy, onTodayPress }: Props) {
               style={({ pressed }) => [
                 styles.item,
                 selected && styles.selected,
-                !selected && styles.disabled,
                 pressed && styles.pressed,
               ]}
               testID={`navigation-${key}`}

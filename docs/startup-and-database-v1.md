@@ -4,9 +4,27 @@
 
 ## 当前版本追加 · 晨晚记录 schema 2
 
+### 2026-09-07 普通 / reset 切换修复（实施前方案）
+
+产品方反馈普通启动报 UNSUPPORTED_SETTINGS_SCHEMA，要求普通与 reset 命令可反复切换。已确认源码将 sqlite_master.sql 与当前建表字符串逐字比较，并要求 schema 对象数量完全相同；这不能可靠表达表结构兼容性。尚未取得设备的具体结构差异，不将推断写成实机根因结论。
+
+- 同一 daily-weight-v1.sqlite / user_version 2，不改字段、类型、默认值、CHECK、主键或业务写入合同。app_settings 十八字段保持；weight_records 八字段、日期 / 时段复合主键以及 (period, record_date)、(recorded_at) 两项普通索引保持。
+- 改用 SQLite table_xinfo 检查实际列名、类型、NOT NULL、主键顺序、默认值及隐藏列；检查外键、唯一索引、触发器和 rowid 可用性。接受 SQL 排版、标识符引号及大小写差异，也允许不改变写入约束的额外普通索引；不再将整段 DDL 字符串作为指纹。原表及其 CHECK 保留，读写层继续校验业务值。
+- 只接受已知版本 0 / 1 / 2。有完整 app_settings 的已知库保留原表与全部行：缺少 weight_records 时创建空记录表，已有记录表时核对其合同；缺少两项必要索引时补齐，版本尚未到 2 则提升。修复计划在独占事务内重新检查、原子执行，提交后重新核对结构及 quick_check，才继续启动。索引同名但定义不符、未知业务表、触发器、缺列或未来版本均停止且不删数据。
+- 只有版本 0 且没有业务 schema 对象的全新空库可进入原有一次性旧库清理。任何已有 app_settings 的迁移 / 修复都不触发旧库删除，不通过 DROP / DELETE 修复结构。失败关闭连接、释放初始化 Promise，重试识别已提交的结构，不重复创建或删除。
+- 普通 start / ios / android / web 脚本显式使用 EXPO_PUBLIC_DEV_RESET_DATABASE=0，start:reset 显式为 1；切换时结束旧 Metro 服务，再启动新命令并完整 Reload。两种模式共用同一初始化流程，不能各维护一套 schema。清缓存启动避免旧 bundle 沿用上一模式。
+- reset 仍在结构 / 完整性就绪后、Splash 内执行；仅 __DEV__ 且开关为 1 才撤销四个已知提醒并事务 DELETE app_settings。保留 weight_records、schema 和系统授权；Fast Refresh 的本轮完成 Promise 不重复清理。普通启动不执行上述重置。最后引导提交和晨晚保存的唯一写入入口不变。
+- 失败诊断细分版本、对象、设置列、记录列及索引合同；只输出固定码，不输出 SQL、路径或个人数据。字体与设置读回、首帧布局的 Splash 门槛保持。
+
+文件落点：settings/api/databaseInspection.ts 负责只读结构与修复计划；settingsDatabase.ts 保留连接、事务和重置编排；databaseSchema.ts 保留原建表 SQL；startupDiagnostics.ts 注册固定错误码，mobile/package.json 明确开发模式。复用现有 SQLite owner，不新增数据库、依赖、持久化容器或通用迁移框架。
+
+仅执行静态和 iOS / Android bundle 检查；实际 v1 升级、普通→reset→普通→reset、Reload / Fast Refresh、失败重试与数据保留由产品方运行验收。依据 [SQLite schema 表](https://www.sqlite.org/schematab.html) 与 [PRAGMA 元数据接口](https://www.sqlite.org/pragma.html#pragma_table_xinfo)。
+
+本次实施检查：npm run check / typecheck 与双端 Hermes export 通过。两端各 170 个 App source map 内容与最终工作区逐字一致；原始 app_settings / weight_records DDL、记录 / 设置写入以及 reset 实现均保持。导出显式带 EXPO_PUBLIC_DEV_RESET_DATABASE=1，正式字节码字符串表中均不含 DELETE FROM app_settings，源码仍在全部重置副作用前同时检查 __DEV__ 与显式开关。未执行设备数据库或实际启动，不能据此宣称用户设备的原错误已经复现并通过运行验收。完整结果见 [录入修正检查](weight-recording.md#本次修正检查)。
+
 同日接入体重录入后，文件仍为 daily-weight-v1.sqlite，当前 user_version = 2。下文 v1 建表与检查结果记录首次重建时的历史合同；当前结构和迁移以 [晨晚录入方案](weight-recording.md#实施前数据方案) 为准。
 
-- 合法 v1 在独占事务内保留原 app_settings，新增 weight_records、两个索引及版本 2；合法 v2 校验实际 DDL / 索引与完整性后读取。未知结构停止启动，不重置。
+- 合法 v1 在独占事务内保留原 app_settings，新增 weight_records、两个索引及版本 2；合法 v2 校验实际字段 / 索引与完整性后读取。已知缺失结构按上节补齐；未知结构停止启动，不重置。
 - 新空库仍只在 user_version = 0 且无业务 schema 对象时执行原有一次性旧库清理，随后在同一事务创建两张空表和版本 2。迁移、COMMIT 回读重试和正式启动不会再次清理已有 v1 / v2 用户数据。
 - Splash 仍等待字体、数据库迁移 / 校验、设置读取与首屏布局。app_settings 十八字段、引导提交、权限同步和失败重试不变。
 - 本次没有扩大开发删除授权：start:reset 仍仅删除 app_settings 并撤销已知提醒，保留 weight_records；重新完成引导后读取保留下来的记录。该命令不再意味着“清除全部业务数据”。后续若需清记录，先明确范围并另行更新事务合同。

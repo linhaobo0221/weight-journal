@@ -78,7 +78,6 @@ export function useTodayViewModel() {
     language,
     copy,
     active,
-    records,
     presentation,
     date: formatLocalDate(records?.date ?? dateKey, language),
     canRecord,

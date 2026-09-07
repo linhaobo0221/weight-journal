@@ -3,12 +3,10 @@ import { useLocales } from 'expo-localization';
 import { useIsFocused, useRouter } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { TextInput } from 'react-native';
 import { readEntryRecords, saveWeightRecord } from '@/features/records/api/weightRecords';
 import {
   appendWeightKey,
   inputWeightRange,
-  normalizeWeightInput,
   parseWeightInput,
 } from '@/features/records/model/weightInput';
 import type {
@@ -44,7 +42,6 @@ export function useWeightEntryController(period: RecordPeriod) {
   const [saveState, setSaveState] = useState<SaveState>({ kind: 'idle', error: null });
   const [value, setValue] = useState('');
   const loadRequest = useRef(0);
-  const input = useRef<TextInput>(null);
   const draft = useRef('');
   const locked = useRef(false);
   const closing = useRef(false);
@@ -89,23 +86,17 @@ export function useWeightEntryController(period: RecordPeriod) {
     /* Preserve this in-flight transaction. */
   });
 
-  const changeText = (text: string) => {
+  const key = (keyValue: NumericKeyValue) => {
     if (locked.current || closing.current || !source || !active || saveState.kind === 'conflict')
       return;
-    const normalized = normalizeWeightInput(text);
-    if (normalized === null) return;
+    const normalized = appendWeightKey(draft.current, keyValue);
     if (normalized !== draft.current) attempt.current = null;
     draft.current = normalized;
     setValue(normalized);
   };
-  const key = (keyValue: NumericKeyValue) => {
-    changeText(appendWeightKey(draft.current, keyValue));
-    input.current?.focus();
-  };
   const back = () => {
     if (locked.current || closing.current) return;
     closing.current = true;
-    input.current?.blur();
     if (router.canGoBack()) router.back();
     else router.replace(appRoutes.today);
   };
@@ -167,17 +158,9 @@ export function useWeightEntryController(period: RecordPeriod) {
     };
   }, [reload]);
   useEffect(() => {
-    if (!active || busy || load.kind !== 'ready') {
-      input.current?.blur();
-      return;
-    }
-    input.current?.focus();
-  }, [active, busy, load.kind]);
-  useEffect(() => {
     // Render the saved state first so the native removal guard has been released.
     if (saveState.kind !== 'saved' || !active || closing.current) return;
     closing.current = true;
-    input.current?.blur();
     if (router.canGoBack()) router.back();
     else router.replace(appRoutes.today);
   }, [saveState.kind, active, router]);
@@ -187,7 +170,6 @@ export function useWeightEntryController(period: RecordPeriod) {
     copy,
     unit,
     value,
-    input,
     load,
     active,
     busy,
@@ -205,7 +187,6 @@ export function useWeightEntryController(period: RecordPeriod) {
         : copy.entry.save,
     saveError: saveState.error,
     conflict: saveState.kind === 'conflict',
-    changeText,
     key,
     back,
     save,

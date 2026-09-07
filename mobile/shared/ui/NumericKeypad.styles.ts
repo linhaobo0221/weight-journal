@@ -4,6 +4,7 @@ import { numericKeypad } from '@/shared/constants/numericKeypad';
 
 export const styles = StyleSheet.create({
   panel: {
+    flexShrink: 0,
     paddingTop: spacing.page,
     paddingHorizontal: spacing.page,
     paddingBottom: 14,
@@ -13,5 +14,5 @@ export const styles = StyleSheet.create({
     borderTopRightRadius: radii.horizon,
   },
   keys: { width: '100%', gap: numericKeypad.rowGap },
-  row: { flexDirection: 'row', gap: numericKeypad.columnGap },
+  row: { height: numericKeypad.keyHeight, flexDirection: 'row', gap: numericKeypad.columnGap },
 });

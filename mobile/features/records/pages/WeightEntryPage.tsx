@@ -27,11 +27,7 @@ function WeightEntryScreen({ period }: { period: RecordPeriod }) {
         disabled={editor.busy}
         onBack={editor.back}
       />
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="always"
-      >
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {editor.load.kind === 'ready' ? (
           <WeightEntryReadout
             language={language}
@@ -46,10 +42,7 @@ function WeightEntryScreen({ period }: { period: RecordPeriod }) {
             errorTitle={copy.entry.invalidTitle}
             errorRange={editor.errorRange}
             active={editor.active}
-            editable={!editor.busy && !editor.conflict}
-            inputRef={editor.input}
             inputLabel={copy.entry.inputLabel}
-            onChangeText={editor.changeText}
             hasSaveError={editor.saveError !== null}
             saveNotice={
               <InlineErrorNotice
@@ -96,9 +89,11 @@ function WeightEntryScreen({ period }: { period: RecordPeriod }) {
           disabled={!editor.canSave}
           testID="weight-entry-save"
         />
-        <AppText language={language} style={styles.localOnly}>
-          {copy.entry.localOnly}
-        </AppText>
+        <View style={styles.localOnlySlot}>
+          <AppText language={language} style={styles.localOnly}>
+            {copy.entry.localOnly}
+          </AppText>
+        </View>
       </NumericKeypad>
     </View>
   );

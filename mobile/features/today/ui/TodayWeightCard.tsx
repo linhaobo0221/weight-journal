@@ -1,9 +1,7 @@
 import { Pressable, View } from 'react-native';
-import Animated from 'react-native-reanimated';
 import MoonIcon from '@/assets/onboarding/icon-moon.svg';
 import SunIcon from '@/assets/onboarding/icon-sun.svg';
 import type { RecordPeriod } from '@/features/records';
-import type { useTodayRecordFeedback } from '@/features/today/hooks/useTodayRecordFeedback';
 import type { PeriodPresentation } from '@/features/today/model/todayPresentation';
 import type { AppLanguage } from '@/shared/i18n/language';
 import type { Translations } from '@/shared/i18n/translations';
@@ -16,21 +14,12 @@ type Props = {
   copy: Translations['today'];
   unit: string;
   periods: Record<RecordPeriod, PeriodPresentation>;
-  readoutStyles: Record<RecordPeriod, ReturnType<typeof useTodayRecordFeedback>['morningStyle']>;
   disabled: boolean;
   onRecord: (period: RecordPeriod) => void;
 };
 
-/** One persistent surface for all four states; M03 animates only committed readouts. */
-export function TodayWeightCard({
-  language,
-  copy,
-  unit,
-  periods,
-  readoutStyles,
-  disabled,
-  onRecord,
-}: Props) {
+/** All four states use the same static horizon; committed readouts update immediately. */
+export function TodayWeightCard({ language, copy, unit, periods, disabled, onRecord }: Props) {
   return (
     <View style={styles.card} testID="today-weight-card">
       <TodayHorizon />
@@ -55,19 +44,34 @@ export function TodayWeightCard({
                 <View style={styles.icon} accessibilityElementsHidden>
                   <Icon width={20} height={20} />
                 </View>
+                <View style={styles.labelSlot}>
+                  <AppText
+                    language={language}
+                    weight="medium"
+                    style={[
+                      styles.label,
+                      evening && styles.eveningLabel,
+                      evening && styles.eveningText,
+                    ]}
+                  >
+                    {value.label}
+                  </AppText>
+                </View>
+              </View>
+              <View style={styles.actionSlot}>
                 <AppText
                   language={language}
-                  weight="medium"
-                  style={[styles.label, evening && styles.eveningText]}
+                  style={[
+                    styles.action,
+                    evening && styles.eveningLabel,
+                    evening && styles.eveningMuted,
+                  ]}
                 >
-                  {value.label}
+                  {action}
                 </AppText>
               </View>
-              <AppText language={language} style={[styles.action, evening && styles.eveningMuted]}>
-                {action}
-              </AppText>
             </View>
-            <Animated.View style={[styles.valueRow, readoutStyles[period]]}>
+            <View style={styles.valueRow}>
               <AppText
                 language="en"
                 numberOfLines={1}
@@ -80,7 +84,7 @@ export function TodayWeightCard({
               <AppText language={language} style={[styles.unit, evening && styles.eveningMuted]}>
                 {unit}
               </AppText>
-            </Animated.View>
+            </View>
             <AppText language={language} style={[styles.hint, evening && styles.eveningMuted]}>
               {value.hint}
             </AppText>

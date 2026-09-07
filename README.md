@@ -2,11 +2,11 @@
 
 React Native + Expo + Expo Router 的 npm workspace。已接通欢迎、语言、单位、身高、目标、晨晚提醒、隐私与最后系统通知权限的三语引导；中日英共用布局，所有页面使用 Native Stack slide。
 
-身高滑尺支持跟手、减速吸附、淡黄刻度与中央轻微放大；晨晚开关按 Figma 外观使用 iOS 风格动画。目标与时间支持原生键盘输入。最终通知页允许、拒绝或跳过都会保存完整设置，之前的步骤仅编辑内存草稿。
+身高和目标体重使用暖橘刻度的手势滑尺；提醒时间使用双列滚轮，晨晚开关使用 Figma 外观的 iOS 风格动画。晨晚体重录入 / 编辑只使用共通数字键盘，无系统键盘或光标。最终通知页允许、拒绝或跳过都会保存完整设置，之前的步骤仅编辑内存草稿。
 
-**所有用户数据只保存在设备本地，SQLite 是唯一业务数据事实源。** 最终提交使用单事务，系统权限观察与晨晚提醒偏好分开记录；只有已保存、对应提醒开启且系统允许时才安排本地通知。重启恢复已完成状态。当前以设置保存结果页收尾，正式首页与体重记录等后续功能尚未实施。详见 [最终提交与数据库方案](docs/onboarding-completion.md)、[单位与身高记录](docs/onboarding-measurements.md) 和 [欢迎与语言记录](docs/onboarding-implementation.md)。
+**所有用户数据只保存在设备本地，SQLite 是唯一业务数据事实源。** 最终提交使用单事务，系统权限观察与晨晚提醒偏好分开记录；只有已保存、对应提醒开启且系统允许时才安排本地通知。重启恢复已完成状态。当前接通今天四态及晨晚录入 / 编辑，晨晚显示区域全部静态。详情见 [晨晚记录与共通键盘](docs/weight-recording.md)。详见 [最终提交与数据库方案](docs/onboarding-completion.md)、[单位与身高记录](docs/onboarding-measurements.md) 和 [欢迎与语言记录](docs/onboarding-implementation.md)。
 
-本次重建的数据库以 v1 为起点（daily-weight-v1.sqlite）。首次初始化按授权清理已知旧库和旧提醒，普通启动保留新数据；原生 Splash 等待九份字体及 SQLite 检查成功，在首屏布局完成后收起。执行时点与重试规则见 [新数据库 v1 与 Splash](docs/startup-and-database-v1.md)。
+本次重建的数据库以 v1 为起点，当前为 daily-weight-v1.sqlite / schema 2；启动按实际结构迁移与补齐必要索引，保留已保存的设置和体重。首次初始化按授权清理已知旧库和旧提醒，普通启动保留新数据；原生 Splash 等待九份字体及 SQLite 检查成功，在首屏布局完成后收起。执行时点与重试规则见 [新数据库 v1 与 Splash](docs/startup-and-database-v1.md)。
 
 ```bash
 npm ci
@@ -25,7 +25,7 @@ npm exec -- expo export --platform ios --platform android --output-dir /tmp/weig
 npm run start:reset
 ```
 
-通过该服务完整启动 App 或按 r Reload，都会在 Splash 阶段清空本机引导设置并撤销晨晚提醒；Fast Refresh 和同一轮引导内的操作不重复清库。Ctrl+C 停止后改用 npm start 并完整 Reload，即恢复保留数据。正式版本不执行重置，系统通知权限不会被清除。详见 [开发重置范围与时点](docs/startup-and-database-v1.md#开发专用重置命令)。
+通过该服务完整启动 App 或按 r Reload，都会在 Splash 阶段清空本机引导设置并撤销晨晚提醒；Fast Refresh 和同一轮引导内的操作不重复清库。Ctrl+C 停止后改用 npm start 并完整 Reload，即恢复保留数据。普通命令明确设置 reset 开关为 0，专用命令为 1，两者均清理 Metro 缓存、使用相同数据库；可反复切换。reset 保留晨晚体重记录，只重置引导设置。正式版本不执行重置，系统通知权限不会被清除。详见 [开发重置范围与时点](docs/startup-and-database-v1.md#开发专用重置命令)。
 
 发布配置 [app.json](mobile/app.json)、[eas.json](mobile/eas.json)、[store.config.json](mobile/store.config.json) 保持原样，其引用的图片、本地化文件与品牌源文件保留。已有构建 / 提交 scripts 仍在 package.json；当前引导 UI 不代表可上架的完整功能版本。
 

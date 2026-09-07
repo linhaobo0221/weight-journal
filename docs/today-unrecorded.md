@@ -2,7 +2,7 @@
 
 2026-09-07 产品方批准：最后通知权限页完成系统选择并保存后，进入 today-both-unrecorded；本次只完成该首页与引导跳转，体重录入、趋势、日历、历史、设置页面后续逐页接入。
 
-同日后续范围已扩展：晨晚录入、编辑与今天四种状态现已接入，详情见 [晨晚录入与今天四态](weight-recording.md)。下文保留首次首页交付的设计与检查记录，其中“无记录表 / 记录禁用 / M03 待实施 / schema 1”均属于当时范围；当前为 schema 2、真实记录读取与 M03，首次 M01 保留。其余四个底部入口仍未接入。
+同日后续范围已扩展：晨晚录入、编辑与今天四种状态现已接入，详情见 [晨晚录入与今天四态](weight-recording.md)。下文保留首次首页交付的设计与检查记录，其中“无记录表 / 记录禁用 / M03 待实施 / schema 1”均属于当时范围；当前为 schema 2 和真实记录读取；产品方随后明确取消晨晚显示区域全部动画，M01 / M03 均取消。其余四个底部入口仍未接入。
 
 ## 设计与代码落点
 
@@ -12,7 +12,7 @@
 | --- | --- |
 | 105:513 页面、105:515 标题与完成计数 | mobile/features/today/pages/TodayPage.tsx 与 TodayPage.styles.ts |
 | 105:521 晨晚卡片、105:522 / 108:2017 时段 | mobile/features/today/ui/TodayWeightCard.tsx 与 TodayWeightCard.styles.ts |
-| 108:3124 晨昏背景 | mobile/features/today/ui/TodayHorizon.tsx、TodayHorizon.styles.ts、hooks/useTodayHorizonMotion.ts |
+| 108:3124 晨昏背景 | mobile/features/today/ui/TodayHorizon.tsx、TodayHorizon.styles.ts；mobile/assets/today/horizon-night.svg（静态原始资源） |
 | 105:546 两项差值、105:549 节律、105:565 目标 | mobile/features/today/ui/TodaySummary.tsx 与 TodaySummary.styles.ts |
 | 105:573 底部五个入口 | mobile/features/today/ui/TodayNavigation.tsx 与 TodayNavigation.styles.ts |
 | 105:517 / 518、徽标及三语对应页的全部正文 | mobile/shared/i18n/translations/{zh-CN,ja,en}.json |
@@ -31,7 +31,11 @@
 - 事务或读回失败时保留草稿与现有重试提示，停在通知页；不能提前导航。权限观察、通知安排失败后的重试仍由已有 Settings Provider 管理。普通重启从数据库恢复后直接到 today。
 - 本次以 /today 替代临时 /setup-complete 保存结果页，移除不再使用的结果组件和样式；已有翻译内容保留。其他页面由产品方后续指定，晨晚“记录”和其余四个导航入口明确禁用，保留无障碍 disabled 状态，不创建假记录或无效路由。
 
-## M01 首次显现
+## 当前静态呈现
+
+2026-09-07 产品方明确：晨晚显示区域全部取消动画。今天四态共用同一个静态原始背景；太阳、月亮和原始夜色填充分界首帧完整显示，真实保存返回直接更新读数、完成徽标和图点。已删除两个播放 Hook、horizonMotion 参数、horizon-keyframes 以及 M03 参数。普通模式与 Reduce Motion 的该区域一致；页面 slide 和数字键的操作反馈保留。重新核对的节点及几何见 [晨晚录入](weight-recording.md#2026-09-07-按最新要求重新核对-figma)。
+
+## M01 首次显现（已取消，历史记录）
 
 使用 Figma 原始背景 SVG 和今天四个关键帧 108:13681 / 108:13758 / 108:13835 / 108:13912。get_motion_context 返回空节点列表，时序依据页面的 M01 注释及 [动画合同](ui-animation-requirements.md)，不冒称存在可运行 Figma 时间线。
 
@@ -41,7 +45,7 @@
 
 M03 依赖未来真实体重写入，M07 依赖未来不同 Tab 切换；本次均没有对应触发事件。页面跳转继续使用统一 slide，不新增页面级淡入。
 
-## 检查与交付
+## 首次首页检查与交付（历史结果）
 
 已执行 npm run check（162 个文件）与 npm run typecheck，均通过。iOS / Android expo export --source-maps 均通过，产物位于 /tmp/weight-journal-today-bundle；两端各 141 个 App source map 源文件与最终工作区逐字一致，包含 /today，临时完成页已不在 bundle 中。
 

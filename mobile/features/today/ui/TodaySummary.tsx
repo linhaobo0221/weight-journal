@@ -1,5 +1,4 @@
 import { View } from 'react-native';
-import type { CircleProps } from 'react-native-svg';
 import type { TodayPresentation } from '@/features/today/model/todayPresentation';
 import type { AppLanguage } from '@/shared/i18n/language';
 import type { Translations } from '@/shared/i18n/translations';
@@ -11,18 +10,10 @@ type Props = {
   language: AppLanguage;
   copy: Translations['today'];
   presentation: TodayPresentation;
-  morningPointProps: Partial<CircleProps>;
-  eveningPointProps: Partial<CircleProps>;
 };
 
 /** Missing records remain missing in metrics, chart points and goal progress. */
-export function TodaySummary({
-  language,
-  copy,
-  presentation,
-  morningPointProps,
-  eveningPointProps,
-}: Props) {
+export function TodaySummary({ language, copy, presentation }: Props) {
   const { goal, metrics, rhythm } = presentation;
   return (
     <View style={styles.summary}>
@@ -47,12 +38,7 @@ export function TodaySummary({
             {rhythm.hint}
           </AppText>
         </View>
-        <TodayRhythmChart
-          language={language}
-          rhythm={rhythm}
-          morningPointProps={morningPointProps}
-          eveningPointProps={eveningPointProps}
-        />
+        <TodayRhythmChart language={language} rhythm={rhythm} />
       </View>
       <View style={styles.goal}>
         <View style={styles.goalHeading}>

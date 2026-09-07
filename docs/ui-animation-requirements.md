@@ -1,8 +1,8 @@
 # 新 UI 动画强制实现与验收规范
 
-> **MUST｜必须遵守。** 新 UI 必须落实本文适用的动效或静态呈现要求，并逐项验收。先应用下述「产品方最新变更」，其余部分遵守 Figma 原文；不能自行以相近效果替代。欢迎插画已按最新授权改为静态，不再要求 M01。
+> **MUST｜必须遵守。** 新 UI 必须落实本文适用的动效或静态呈现要求，并逐项验收。先应用下述「产品方最新变更」，其余部分遵守 Figma 原文；不能自行以相近效果替代。欢迎插画及今天晨晚显示区域已按最新授权改为静态，不再要求 M01 / M03；晨晚录入没有光标。
 >
-> 建立日期：2026-09-06。当前状态：欢迎静态插画、完整三语引导 Native Stack slide、身高暖橘细刻度与底端对齐的数字聚焦滑尺及 Figma 外观的 iOS 风格开关已实现；通知权限放最后，真实 COMMIT 并读回后进入今天未记录首页，首次可见按 M01 显现。视觉、动态效果与双端帧率待产品方验收。详见 [欢迎与语言](onboarding-implementation.md)、[单位与身高](onboarding-measurements.md)、[后半程与最终提交](onboarding-completion.md)、[今天未记录](today-unrecorded.md)。
+> 建立日期：2026-09-06。当前状态：欢迎静态插画、完整三语引导 Native Stack slide、身高暖橘细刻度与底端对齐的数字聚焦滑尺及 Figma 外观的 iOS 风格开关已实现；通知权限放最后，真实 COMMIT 并读回后进入今天首页；四种记录状态与晨晚背景均静态呈现。视觉、动态效果与双端帧率待产品方验收。详见 [欢迎与语言](onboarding-implementation.md)、[单位与身高](onboarding-measurements.md)、[后半程与最终提交](onboarding-completion.md)、[今天未记录](today-unrecorded.md)。
 >
 > 重建基线：2026-09-06 产品方批准清空旧 App 实现及过期文档，从空白启动页逐步重建。M01–M10 原文和参数保留；Codex 的检查范围以最新 [App 开发流程](app-development-workflow.md) 为准，仅静态及双端 bundle，原生编译与运行验收由产品方负责。
 
@@ -28,6 +28,17 @@
 
 ## 2. 全局约束
 
+### 产品方最新变更 · 2026-09-07 晨晚区域静态、录入无光标
+
+本次明确要求优先于下方 Figma 原文和此前实施记录：
+
+- 今天无记录、仅晨重、仅晚重、晨晚完成四态的晨晚分区全部静态：取消波浪局部变形、太阳 / 月亮淡入、延迟显现，以及保存后的读数、完成徽标和图点淡入。首次、返回、前后台和 Reduce Motion 都直接显示原始静态画面。
+- 删除 useTodayHorizonMotion、useTodayRecordFeedback、horizonMotion、horizon-keyframes 与 M03 动效参数；不以零时长保留动画调度，也不保留播放资格状态。TodayHorizon 直接组合正式 Figma 静态 SVG。
+- 晨晚录入 / 编辑 / 无效值使用 AppText 只读数字，只由共通 NumericKeypad 修改；不创建 TextInput，不显示光标、选区、菜单或系统键盘。原 M04 对系统光标的要求取消，数字仍即时替换。
+- 本次不取消页面 Native Stack slide、数字键 M04 按压反馈及错误 M08 提示；这些仍使用原参数和 Reduce Motion 降级。保存成功门槛仍是实际 SQLite COMMIT 与回读成功，不由任何动效驱动。
+
+详细节点、尺寸、代码和检查边界见 [晨晚录入修正](weight-recording.md#2026-09-07-按最新要求重新核对-figma)。以下 M01 / M03 原文仅保留设计历史，不能据此恢复晨晚动画。
+
 ### 产品方最新变更 · 2026-09-06
 
 产品方最新授权按 UI/UX 判断选择静态或保留波浪，并明确允许移除动画。欢迎页的主要任务是传达晨晚记录概念、引导开始设置，因此采用静态插画，避免无状态信息的装饰运动争夺注意力。此决定覆盖此前欢迎页波浪及装饰淡入要求；页面切换必须 slide 的要求继续有效。未改动 Figma 画布，以下为 App 的最新实施要求。
@@ -39,7 +50,7 @@
 - 欢迎插画只组合正式 SVG 图层，不保留波浪几何模型、播放 Hook、计时器、逐帧属性绑定或播放资格状态。首次进入、返回和前后台切换均直接显示完整插画。
 - 中文、日文、英文共用此实现；普通模式与 Reduce Motion 下的插画完全一致。系统偏好仍控制页面 slide 与步骤条反馈。
 - 此前确认的振幅 18、10 秒横穿 / 30 秒总时长及更早的欢迎波浪参数均已取消；第 3 节的太阳 0–240 ms、月亮 100–340 ms 淡入也不再用于欢迎页。
-- 本次只取消欢迎插画动效。按钮按下反馈、步骤条反馈与页面 slide 继续保留；尚未实现的「今天」仍须读取相应获批画面与最新要求，不自动取消其 M01。
+- 这是当时仅取消欢迎插画的决定；最新 2026-09-07 要求已同时取消今天 M01 / M03。按钮按下反馈、步骤条反馈与页面 slide 继续保留。
 
 **所有页面级转场（包括当前 M02）：**
 
@@ -116,7 +127,7 @@
 
 ### M01 晨昏显现 · 弧线轻波动
 
-> 欢迎插画以第 2 节静态要求为准，已取消 M01。以下保留旧 Figma 原文与尚未实施的「今天」参考，不得据此恢复欢迎动画。
+> 欢迎插画与今天四态均以第 2 节静态要求为准，已取消 M01。以下仅保留旧 Figma 原文，不得据此恢复动画。
 
 来源：[中文原文](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=108-2691) · [日文原文](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=108-5714) · [英文原文](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=108-10878)。
 
@@ -164,7 +175,9 @@
 
 减少动态效果：取消位移，内容整体交叉淡入 80 ms；步骤编号、条形与晨晚图标立即切换。
 
-### M03 今日 · 记录落位反馈
+### M03 今日 · 记录落位反馈（已取消）
+
+> 最新要求为真实数据回读后静态更新；以下 120 ms 淡入仅作 Figma 历史来源。
 
 来源：[中文原文](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=108-2697) · [日文原文](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=108-5720) · [英文原文](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=108-10884)。
 
@@ -178,6 +191,8 @@
 减少动态效果：立即更新真实读数、徽标与图点。
 
 ### M04 录入 · 每次按键都清楚
+
+> 按键和错误反馈继续适用；下方原文的光标要求已被“纯文本、自定义键盘、无光标”覆盖。
 
 来源：[中文原文](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=108-2700) · [日文原文](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=108-5723) · [英文原文](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=108-10887)。
 
@@ -275,7 +290,7 @@
 | 动效 | 对应新画面 / 状态 |
 | --- | --- |
 | 静态插画 | [欢迎页（已取消 M01）](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=103-216) |
-| M01、M03 | 今天 [无记录](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-513)、[仅晨重](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-622)、[仅晚重](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-733)、[晨晚都完成](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-843) |
+| 静态呈现（M01 / M03 已取消） | 今天 [无记录](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-513)、[仅晨重](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-622)、[仅晚重](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-733)、[晨晚都完成](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-843) |
 | M02 | 引导 [语言](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=103-252)、[单位](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=103-296)、[身高](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=103-338)、[目标](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=103-414)、[提醒](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=103-455)、[隐私](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=103-512)、[通知授权说明](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=103-561)；[晨间提醒时间](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=104-645)、[晚间提醒时间](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=104-688)（触发范围按 M02） |
 | M04、M08 | [晨重录入](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-950)、[晚重录入](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-1017)、[编辑晨重](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-1084)、[编辑晚重](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-1220)；[无效输入（M04）](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-1153) |
 | M05 | [本周趋势](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-1290)、[本月趋势](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-1403) |
@@ -287,13 +302,13 @@
 
 动画组合必须遵守：
 
-- 今天同时带有 M01 / M03 / M07，不代表每次显示都播放三项：首次实际进入按 M01；本机写入成功返回按 M03；不同 Tab 切换按 M07。不得让 M03 或 M07 的挂载副作用重播 M01。
+- 今天四态始终静态呈现；本机写入成功后直接替换真实读数、徽标和图点。未来不同 Tab 切换按其获批导航合同，不能恢复已取消的 M01 / M03。
 - M03、M08、M09、M10 由真实完成 / 失败事件驱动。不能在按下保存或确认时提前成功，也不能用动画结束回调冒充数据库或备份任务完成。
 - M05、M06 的新图表、刻度、日期、体重、差值、统计须来自同一个就绪状态。若还在读取数据，保留旧完整快照；不得用标题已更新而图表仍是上月的混合状态开始动画。
 - M04 的禁用状态必须同步阻止保存；错误说明的 120 ms 是视觉时长，不能成为非法提交的空窗。
-- M08 和 M10 在同一个成功画面上只组织一次相应的 180 ms 进入，不串联成两次淡入；体重保存后的今天反馈由 M03 负责。
+- M08 和 M10 在同一个成功画面上只组织一次相应的 180 ms 进入，不串联成两次淡入；体重保存后的今天按最新要求静态更新。
 - M09 取消不改记录；实际删除成功才移除行。快速重复确认、失败及迟到回调不能误删、重复导航或伪造成功。
-- 日详情采用与今天一致的静态晨晚视觉，并不扩大 M01 的触发范围；欢迎插画已取消 M01，尚未实施的今天仍遵守其获批触发范围。
+- 日详情采用与今天一致的静态晨晚视觉；欢迎及今天均已取消 M01，后续不得从旧原文恢复其播放。
 
 ## 5. Reduce Motion 与工程约束
 
@@ -307,7 +322,7 @@
 
 ## 6. 当前重建边界
 
-- 当前 App 已接通欢迎与七步引导、最终 SQLite 保存、晨晚录入 / 编辑和今天四态；旧实现不作为要求。页面统一 Native Stack slide；滑尺与晨晚开关按本节追加合同实施。今天首次 M01 使用原始关键帧路径、三段 400 / 600 / 600 ms、装饰 0–240 / 100–340 ms；后台 / 离页 / Reduce Motion 取消并完成、不重播。记录保存返回保持同一张卡片，仅新读数 / 徽标 / 新增点执行 M03 的 120 ms。共通键盘执行 M04，保存错误与重试执行 M08。代码及三语节点见三份引导记录、[今天未记录](today-unrecorded.md) 与 [晨晚录入](weight-recording.md)；原生视觉、手势及转场仍待产品方验收。
+- 当前 App 已接通欢迎与七步引导、最终 SQLite 保存、晨晚录入 / 编辑和今天四态；旧实现不作为要求。页面统一 Native Stack slide；滑尺与晨晚开关按本节追加合同实施。今天晨晚四态的原始背景、读数、徽标和图点均静态显示；M01 / M03 实现及参数已删除。共通键盘执行 M04，保存错误与重试执行 M08。代码及三语节点见三份引导记录、[今天未记录](today-unrecorded.md) 与 [晨晚录入](weight-recording.md)；原生视觉、手势及转场仍待产品方验收。
 - 正式页面重建时先应用第 2 节最新要求，再按其余 M01–M10 与最新三语 Figma 组织动画；页面必须 slide，不自行恢复旧 fade、spring、默认 Modal 动画或额外反馈作为替代。
 - 除第 2 节明确替代的部分外，M01–M10 的时长、缓动、同步分组、真实结果触发、重播限制与 Reduce Motion 要求保留；已实现的引导 / 今天 / 录入不代表其他页面或 M 项已实施。
 - M01–M10 未覆盖的时间选择、法律文本弹层等交互，仍须核对各自的新节点，不能把旧行为视为已获批的新设计。
@@ -342,25 +357,25 @@
 | 编号 | 必须检查的行为 | 当前实现验收状态 |
 | --- | --- | --- |
 | 欢迎静态插画 | 首帧显示完整原始 SVG、弧形分界及装饰；无波动、淡入、延迟或额外细线；返回及前后台切换保持完整；三语及普通 / Reduce Motion 共用静态实现 | 已按最新授权移除欢迎 M01，原生视觉待产品方验收 |
-| M01 | 今天四态按未替代的原文检查局部曲率、淡入、触发时点、不重播与 Reduce Motion | 今天未记录已实现，原生待验收；其他记录状态待后续接入 |
+| 今天静态区域（取代 M01） | 四态首帧显示原始分界、太阳与月亮；没有波动、淡入、延迟和播放状态；普通 / Reduce Motion 一致 | 已移除动画并重新导出静态路径；原生视觉待产品方验收 |
 | M02 | 前进 / 返回 / replace 必须完整页面 slide，方向正确；原生手势取消及系统返回；步骤条 160 ms；Reduce Motion 立即切换；安全区固定、不重叠文字 | 欢迎与全部七步、今天入口已接入 Native Stack，原生待产品方验收 |
 | 身高滑尺 | 首次预览 160 cm、已有草稿优先恢复；只滑动选择，点击数字不进入编辑或弹键盘；读数与刻度同步、减速和整数吸附；104:475 暖橘细刻度，中央线无三角，全部竖线底端对齐且接缝不加深；保留每 5 cm 整数标签，接近中央最多 1.6 倍、离开平滑恢复；纵向滚动、反向与边界、跳过、后台及返回中断；Reduce Motion 无惯性或缩放；读屏增减 | 原跟手体验已获产品方肯定；最新标尺外观、聚焦效果与双端帧率待产品方验收 |
 | 晨晚开关 | Figma 44×24 / 20×20；统一 iOS 风格横移、颜色与按压延展；反向、快速操作、后台与 Reduce Motion；checked 与真实草稿一致 | 已实现，双端外观与交互待产品方验收 |
 | 晨晚时间滚轮 | 小时 / 分钟双列循环、中央连续放大、远离缩小、惯性吸附、实时预览、快扫反向 / 再触摸、保存时停止两列、返回放弃、后台与 Reduce Motion、读屏增减、小屏页面滚动、无键盘 | 已实现，双端视觉、手感与帧率待产品方验收 |
 | 目标体重滑尺 | 0.1 kg / 0.1 斤 / 0.1 lb 随单位联动；读数、整数标签、细刻度与吸附同步；改单位保留原克值、不弹键盘；沿用暖橘、无三角、底端对齐与中央放大；快扫 / 反向、正数边界、读屏增减、跳过与后台 / 返回；Reduce Motion | 已接入共用滑尺，双端视觉、手感与真实帧率待产品方验收 |
-| M03 | 真实写入成功后读数 / 徽标 / 新点同步 120 ms；失败不成功；旧记录和弧线不动；减少动态效果立即更新 | 今天四态已编码，静态参数与边界复核；原生验收待产品方确认 |
-| M04 | 数字 / 删除按下与松开 60 / 100 ms；错误 120 ms、保存同步禁用、光标位置；快速输入及静态降级 | 晨晚共通 NumericKeypad 与真实 TextInput 已编码；原生验收待产品方确认 |
+| 记录静态更新（取代 M03） | 真实 COMMIT 与回读后同时更新读数 / 徽标 / 图点，无淡入；失败不显示成功 | 已删除 M03；实际保存与显示待产品方验收 |
+| M04 | 数字 / 删除按下与松开 60 / 100 ms；错误 120 ms、保存同步禁用；只读数字无光标、无系统键盘；快速输入及静态降级 | 晨晚复用 NumericKeypad + AppText，已删除 TextInput；原生验收待产品方确认 |
 | M05 | 周→月、月→周；胶囊 180 ms、整组 160 ms；空 / 稀疏数据、选中日期；无曲线或数值插值；规定降级 | 待实施验收 |
 | M06 | 上 / 下月、晨 / 晚、选日；20 px 与 180 / 160 / 120 ms；28–31 日、跨年、缺记录；标题 / 网格 / 四统计同步；规定降级 | 待实施验收 |
 | M07 | 各不同 Tab 与重复点当前 Tab；指示器 180 ms、文字图标 120 ms；页面切换遵守全局 slide；底栏固定、无弹跳 / 旋转；快速切换和规定降级 | 待实施验收 |
-| M08 | 本机保存 / 口令 / 恢复的成功、失败、重试和解除；180 / 120 / 100 ms；输入与错误持续保留；即时降级 | 体重保存错误 / 重试已编码，成功由 M03 接续；原生待验收，口令 / 恢复等未实施 |
+| M08 | 本机保存 / 口令 / 恢复的成功、失败、重试和解除；180 / 120 / 100 ms；输入与错误持续保留；即时降级 | 体重保存错误 / 重试已编码，成功返回今天静态更新；原生待验收，口令 / 恢复等未实施 |
 | M09 | 打开、取消、确认、失败及成功后列表；38%、0.98→1、160 / 180 / 140 / 180 ms；未成功不移除行；规定降级 | 待实施验收 |
 | M10 | 真实开始 / 完成 / 失败阶段；140 / 180 ms；未知进度、慢任务和快速完成均不伪造进度；即时降级 | 待实施验收 |
 
 ### 验证方法与完成条件
 
 - 精确参数由 Codex 做静态代码检查；本轮按产品方要求仅补 iOS、Android bundle，不执行运行型测试或画面检查。首次可见 / 不重播、保存成功门槛、错误持续、分组快照、重复提交、取消和过期结果仍是产品方运行验收项，不能仅用样式对象快照证明正确。
-- 视觉使用相同页面状态、数据、语言和尺寸，对照 Figma 与 App。欢迎插画核对首帧完整静态呈现及原始弧形分界；未来今天 M01 需对照录屏单独核对局部形变，静态终态相似不足以证明波动正确。
+- 视觉使用相同页面状态、数据、语言和尺寸，对照 Figma 与 App。欢迎插画核对首帧完整静态呈现及原始弧形分界；今天四态核对同一原始静态背景，不再验收波动或淡入。
 - iOS、Android 均检查中文、日文、英文，以及系统 Reduce Motion 开 / 关；覆盖长文案、小屏 / 大字体、系统返回与快速交互。性能结论来自 release 或接近 release 的构建，不能用 Web 或开发模式替代。
 - 产品方 2026-09-06 明确：**Codex 只负责静态及 iOS、Android bundle 检查，不做原生编译、模拟器、实机或浏览器画面检查。** 视觉、手势与实际播放由产品方验收。Codex 提供静态与 bundle 结果及必要复现说明；未收到验收结果时明确保留原生待验收状态。
 - 对应 M 编号任一强制项缺失、曲线 / 时长不符、分组不同步或 Reduce Motion 不符，均不得将该新 UI 标记为完成。任何需偏离 Figma 的方案，先说明差异、原因、影响和替代方案，得到产品方明确批准后记录。

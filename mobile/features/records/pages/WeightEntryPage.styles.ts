@@ -12,6 +12,7 @@ export const styles = StyleSheet.create({
     paddingBottom: spacing.regular,
     gap: spacing.small,
   },
-  localOnly: { ...typography.progress, minHeight: 18, textAlign: 'center', color: colors.muted },
+  localOnlySlot: { minHeight: 18, justifyContent: 'center' },
+  localOnly: { ...typography.progress, textAlign: 'center', color: colors.muted },
   loading: { ...typography.body, color: colors.muted, textAlign: 'center' },
 });

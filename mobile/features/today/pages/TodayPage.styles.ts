@@ -18,9 +18,10 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.small,
   },
-  titleGroup: { flex: 1, minHeight: 64, gap: spacing.micro },
+  titleGroup: { width: 190, flexShrink: 1, minHeight: 64, gap: spacing.micro },
   title: { ...typography.title, color: colors.ink },
-  date: { ...typography.caption, color: colors.muted, minHeight: 20 },
+  dateSlot: { minHeight: 20, justifyContent: 'center' },
+  date: { ...typography.caption, color: colors.muted },
   badge: {
     width: 146,
     minHeight: 32,

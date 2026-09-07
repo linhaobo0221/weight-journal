@@ -1,7 +1,7 @@
 import { formatWeight, gramsPerWeightUnit, type WeightUnit } from '@/shared/utils/weight';
 import { recordWeightLimits } from './weightRecord';
 
-/** Decimal editing is shared by keypad and hardware input; values never accumulate float steps. */
+/** Custom keypad decimal editing; values never accumulate floating-point steps. */
 export function normalizeWeightInput(value: string): string | null {
   const normalized = value.normalize('NFKC').trim().replace(',', '.');
   if (!/^\d{0,3}(?:\.\d?)?$/.test(normalized)) return null;

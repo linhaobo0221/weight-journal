@@ -6,16 +6,15 @@ export const styles = StyleSheet.create({
   key: {
     flex: 1,
     minWidth: 0,
-    minHeight: numericKeypad.keyHeight,
+    height: numericKeypad.keyHeight,
     borderRadius: numericKeypad.keyRadius,
     backgroundColor: colors.white,
     overflow: 'hidden',
   },
   pressable: {
-    minHeight: numericKeypad.keyHeight,
+    height: numericKeypad.keyHeight,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
   },
   text: {
     fontSize: numericKeypad.fontSize,

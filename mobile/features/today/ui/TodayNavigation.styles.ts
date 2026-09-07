@@ -24,7 +24,6 @@ export const styles = StyleSheet.create({
   },
   selected: { backgroundColor: colors.peach },
   pressed: { backgroundColor: colors.line },
-  disabled: { opacity: 0.45 },
   icon: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 12, lineHeight: 18, color: colors.ink, textAlign: 'center' },
 });

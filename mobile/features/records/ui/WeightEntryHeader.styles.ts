@@ -8,6 +8,7 @@ export const styles = StyleSheet.create({
     marginHorizontal: spacing.page,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.small,
   },
   back: {
@@ -18,8 +19,10 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { flex: 1, fontSize: 18, lineHeight: 25, textAlign: 'center', color: colors.ink },
-  unit: { width: 44, ...typography.body, color: colors.muted, textAlign: 'center' },
+  titleSlot: { width: 210, flexShrink: 1, minHeight: 28, justifyContent: 'center' },
+  title: { fontSize: 18, lineHeight: 25, textAlign: 'center', color: colors.ink },
+  unitSlot: { width: 44, minHeight: 24, justifyContent: 'center' },
+  unit: { ...typography.body, color: colors.muted, textAlign: 'center' },
   pressed: { backgroundColor: colors.line },
   disabled: { opacity: 0.5 },
 });

@@ -31,12 +31,21 @@ export function WeightEntryHeader({ language, title, unit, backLabel, disabled, 
       >
         <BackIcon width={24} height={24} accessible={false} />
       </Pressable>
-      <AppText language={language} weight="medium" style={styles.title} accessibilityRole="header">
-        {title}
-      </AppText>
-      <AppText language={language} style={styles.unit}>
-        {unit}
-      </AppText>
+      <View style={styles.titleSlot}>
+        <AppText
+          language={language}
+          weight="medium"
+          style={styles.title}
+          accessibilityRole="header"
+        >
+          {title}
+        </AppText>
+      </View>
+      <View style={styles.unitSlot}>
+        <AppText language={language} style={styles.unit}>
+          {unit}
+        </AppText>
+      </View>
     </View>
   );
 }
