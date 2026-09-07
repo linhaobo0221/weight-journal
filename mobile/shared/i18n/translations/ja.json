@@ -95,10 +95,26 @@
     },
     "edit": "時刻を変更",
     "note": "朝と夜は個別にオフにでき、あとから変更もできます。",
-    "continue": "次へ",
+    "continue": "次へ"
+  },
+  "reminderTime": {
+    "subtitle": "設定 / リマインダー",
     "hour": "時",
     "minute": "分",
-    "invalidTime": "有効な時刻を入力してください。時は 00–23、分は 00–59 です。"
+    "save": "時刻を保存",
+    "wheelHint": "上下にスワイプするか、増減操作で時刻を調整できます。",
+    "morning": {
+      "title": "朝の通知時刻",
+      "label": "朝のリマインダー · 毎日",
+      "noticeTitle": "朝の記録タイミング",
+      "noticeBody": "起床後、空腹時・排便後に記録。なるべく同じ条件で測りましょう。"
+    },
+    "evening": {
+      "title": "夜の通知時刻",
+      "label": "夜のリマインダー · 毎日",
+      "noticeTitle": "寝る前の記録タイミング",
+      "noticeBody": "就寝前・排便後に記録。比較しやすいよう、なるべく同じ時刻に測りましょう。"
+    }
   },
   "privacy": {
     "title": "データは手元に",
@@ -154,5 +170,34 @@
     "on": "オン",
     "off": "オフ",
     "unset": "未設定"
+  },
+  "today": {
+    "title": "今日",
+    "status": "今日の記録 {count} / 2",
+    "record": "記録 ↗",
+    "morning": {
+      "label": "朝の体重",
+      "hint": "起きたら、体重を記録"
+    },
+    "evening": {
+      "label": "夜の体重",
+      "hint": "寝る前に、体重を記録"
+    },
+    "dailyDifference": "当日の差",
+    "overnightChange": "前夜からの変化",
+    "rhythm": "朝晩のリズム",
+    "rhythmHint": "朝の記録から始めましょう",
+    "lastNight": "昨夜",
+    "thisMorning": "今朝",
+    "tonight": "今夜",
+    "goalWeight": "目標体重",
+    "goalRemaining": "目標まであと {value}",
+    "tabs": {
+      "today": "今日",
+      "trends": "推移",
+      "calendar": "カレンダー",
+      "history": "履歴",
+      "settings": "設定"
+    }
   }
 }

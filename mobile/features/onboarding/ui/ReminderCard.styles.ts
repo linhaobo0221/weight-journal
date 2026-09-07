@@ -1,11 +1,5 @@
 import { StyleSheet } from 'react-native';
 import { colors, radii, spacing, typography } from '@/shared/constants/designTokens';
-import { fontFamilies } from '@/shared/utils/fontRuns';
-
-export function getTimeInputSize(fontScale: number) {
-  const scale = Math.max(1, Math.min(fontScale, 1.5));
-  return { width: 57 * scale, height: 61 * scale };
-}
 export const styles = StyleSheet.create({
   card: { borderRadius: radii.card, overflow: 'hidden', backgroundColor: colors.white },
   body: { minHeight: 130, paddingHorizontal: spacing.card, paddingTop: 12, paddingBottom: 17 },
@@ -31,16 +25,6 @@ export const styles = StyleSheet.create({
   nightTime: { color: colors.white },
   arrow: { fontSize: 24, lineHeight: 34, color: colors.muted, width: 20, textAlign: 'center' },
   nightMuted: { color: colors.nightMuted },
-  inputs: { flex: 1, flexDirection: 'row', alignItems: 'center' },
-  input: {
-    fontFamily: fontFamilies.latin.regular,
-    fontSize: 42,
-    lineHeight: 59,
-    includeFontPadding: false,
-    color: colors.ink,
-    textAlign: 'center',
-    padding: 0,
-  },
   secondary: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -57,5 +41,5 @@ export const styles = StyleSheet.create({
     flexShrink: 1,
   },
   editText: { ...typography.progress, color: colors.muted, textAlign: 'right' },
-  error: { ...typography.caption, color: colors.action, padding: spacing.regular },
+  pressed: { opacity: 0.7 },
 });

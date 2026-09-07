@@ -95,10 +95,26 @@
     },
     "edit": "更改时间",
     "note": "两个提醒可分别关闭，之后也能随时调整。",
-    "continue": "下一步",
+    "continue": "下一步"
+  },
+  "reminderTime": {
+    "subtitle": "设置 / 提醒",
     "hour": "小时",
     "minute": "分钟",
-    "invalidTime": "请输入有效的时间：小时 00–23，分钟 00–59。"
+    "save": "保存时间",
+    "wheelHint": "上下滑动选择，或使用增减操作调整。",
+    "morning": {
+      "title": "晨间提醒时间",
+      "label": "晨间提醒 · 每天",
+      "noticeTitle": "晨间习惯记录点",
+      "noticeBody": "在起床后、空腹且排便后记录。尽量保持相近的测量条件。"
+    },
+    "evening": {
+      "title": "晚间提醒时间",
+      "label": "晚间提醒 · 每天",
+      "noticeTitle": "睡前习惯记录点",
+      "noticeBody": "在睡前、排便后记录。尽量保持相近的测量时间，方便对比。"
+    }
   },
   "privacy": {
     "title": "数据留在你手里",
@@ -154,5 +170,34 @@
     "on": "开启",
     "off": "关闭",
     "unset": "未设置"
+  },
+  "today": {
+    "title": "今天",
+    "status": "今日待记录 {count} / 2",
+    "record": "记录 ↗",
+    "morning": {
+      "label": "晨间体重",
+      "hint": "起床之后，留下一次记录"
+    },
+    "evening": {
+      "label": "晚间体重",
+      "hint": "睡前，留下一次记录"
+    },
+    "dailyDifference": "当天差额",
+    "overnightChange": "隔夜变化",
+    "rhythm": "晨晚节律",
+    "rhythmHint": "从晨间记录开始",
+    "lastNight": "昨晚",
+    "thisMorning": "今晨",
+    "tonight": "今晚",
+    "goalWeight": "目标体重",
+    "goalRemaining": "距目标还有 {value}",
+    "tabs": {
+      "today": "今天",
+      "trends": "趋势",
+      "calendar": "日历",
+      "history": "历史",
+      "settings": "设置"
+    }
   }
 }

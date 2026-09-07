@@ -4,6 +4,7 @@ export const colors = {
   ink: '#252C30',
   muted: '#68716F',
   peach: '#FCE8D0',
+  mist: '#EAF0F8',
   sage: '#E3EBE3',
   night: '#29344B',
   nightMuted: '#CCD5E7',

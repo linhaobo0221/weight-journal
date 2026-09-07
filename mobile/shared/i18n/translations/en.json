@@ -12,7 +12,7 @@
     "footnote": "About 1 minute · Change settings anytime"
   },
   "language": {
-    "title": "Choose your language",
+    "title": "Language",
     "subtitle": "Start with a language that feels familiar",
     "progress": "Setup progress",
     "progressValue": "1 / 7",
@@ -95,13 +95,29 @@
     },
     "edit": "Change time",
     "note": "Turn either reminder off or adjust it anytime.",
-    "continue": "Continue",
+    "continue": "Continue"
+  },
+  "reminderTime": {
+    "subtitle": "Settings / Reminders",
     "hour": "Hour",
     "minute": "Minute",
-    "invalidTime": "Enter a valid time: hours 00–23 and minutes 00–59."
+    "save": "Save time",
+    "wheelHint": "Swipe up or down, or use the increment and decrement actions to adjust the time.",
+    "morning": {
+      "title": "Morning reminder",
+      "label": "Morning reminder · Daily",
+      "noticeTitle": "Your morning weigh-in",
+      "noticeBody": "Log after waking up and having a bowel movement, before eating. Try to keep your measuring conditions consistent."
+    },
+    "evening": {
+      "title": "Evening reminder",
+      "label": "Evening reminder · Daily",
+      "noticeTitle": "Your bedtime weigh-in",
+      "noticeBody": "Log before bed, after a bowel movement. Try to weigh yourself at a similar time each night for easier comparisons."
+    }
   },
   "privacy": {
-    "title": "Your data stays yours",
+    "title": "Data policy",
     "subtitle": "No account needed. Just start logging.",
     "progress": "Setup progress",
     "progressValue": "6 / 7",
@@ -122,7 +138,7 @@
     "continue": "Continue"
   },
   "notification": {
-    "title": "Enable notifications",
+    "title": "Notifications",
     "subtitle": "One reminder at each time you choose",
     "progress": "Setup progress",
     "progressValue": "7 / 7",
@@ -154,5 +170,34 @@
     "on": "On",
     "off": "Off",
     "unset": "Not set"
+  },
+  "today": {
+    "title": "Today",
+    "status": "Today: {count} / 2 logged",
+    "record": "Log ↗",
+    "morning": {
+      "label": "Morning weight",
+      "hint": "Log your weight after waking up"
+    },
+    "evening": {
+      "label": "Evening weight",
+      "hint": "Log your weight before bed"
+    },
+    "dailyDifference": "Daily difference",
+    "overnightChange": "Overnight change",
+    "rhythm": "Morning to evening",
+    "rhythmHint": "Log your morning weight",
+    "lastNight": "Last night",
+    "thisMorning": "Today AM",
+    "tonight": "Tonight",
+    "goalWeight": "Goal weight",
+    "goalRemaining": "{value} to your goal",
+    "tabs": {
+      "today": "Today",
+      "trends": "Trends",
+      "calendar": "Calendar",
+      "history": "History",
+      "settings": "Settings"
+    }
   }
 }

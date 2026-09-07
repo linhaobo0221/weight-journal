@@ -83,20 +83,3 @@ export function useGoalRulerLabel({
   const focusStyle = useRulerLabelStyle(position, tick, focusEnabled, goalRuler.focusRadius);
   return { labelStyle, labelProps, focusStyle };
 }
-
-/** Fit a changing digit count without React updates during a drag or clipped unit conversions. */
-export function useGoalReadoutStyle(tick: SharedValue<number>, fontScale: number, width: number) {
-  const scale = Math.max(1, Math.min(fontScale, 1.5));
-  return useAnimatedStyle(() => {
-    const length = (tick.get() / goalTicksPerUnit).toFixed(1).length;
-    const naturalWidth = (154 + Math.max(0, length - 4) * 40) * scale;
-    const availableWidth = Math.max(1, width - 65 * scale);
-    const fit = width > 0 ? Math.min(1, availableWidth / naturalWidth) : 1;
-    return {
-      width: naturalWidth * fit,
-      height: 90 * scale,
-      fontSize: 64 * scale * fit,
-      lineHeight: 90 * scale,
-    };
-  });
-}

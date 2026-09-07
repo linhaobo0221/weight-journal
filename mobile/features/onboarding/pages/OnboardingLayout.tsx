@@ -28,6 +28,7 @@ export default function OnboardingLayout() {
           <Stack.Screen name={onboardingScreens.height} />
           <Stack.Screen name={onboardingScreens.goal} />
           <Stack.Screen name={onboardingScreens.reminder} />
+          <Stack.Screen name={onboardingScreens.reminderTime} />
           <Stack.Screen name={onboardingScreens.privacy} />
           <Stack.Screen name={onboardingScreens.notificationPermission} />
         </Stack.Protected>

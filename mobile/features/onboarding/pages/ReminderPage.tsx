@@ -19,9 +19,7 @@ export default function ReminderPage() {
         <PrimaryButton
           language={language}
           label={copy.reminder.continue}
-          onPress={() => {
-            if (controller.finishInput()) router.navigate(onboardingRoutes.privacy);
-          }}
+          onPress={() => router.navigate(onboardingRoutes.privacy)}
           testID="reminder-continue"
         />
       }
@@ -33,15 +31,28 @@ export default function ReminderPage() {
         back={{
           label: copy.common.back,
           onPress: () => {
-            if (!controller.finishInput()) return;
             if (router.canGoBack()) router.back();
             else router.replace(onboardingRoutes.goal);
           },
         }}
       />
       <View style={styles.cards}>
-        <ReminderCard period="morning" controller={controller} />
-        <ReminderCard period="evening" controller={controller} />
+        <ReminderCard
+          period="morning"
+          language={language}
+          copy={copy.reminder}
+          reminder={controller.reminders.morning}
+          onToggle={() => controller.toggle('morning')}
+          onEditTime={() => controller.editTime('morning')}
+        />
+        <ReminderCard
+          period="evening"
+          language={language}
+          copy={copy.reminder}
+          reminder={controller.reminders.evening}
+          onToggle={() => controller.toggle('evening')}
+          onEditTime={() => controller.editTime('evening')}
+        />
       </View>
       <AppText language={language} style={styles.note}>
         {copy.reminder.note}

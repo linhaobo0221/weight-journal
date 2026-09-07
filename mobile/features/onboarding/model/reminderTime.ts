@@ -1,8 +1,10 @@
-export function parseReminderTime(hour: string, minute: string): number | null {
-  const hh = hour.normalize('NFKC').trim();
-  const mm = minute.normalize('NFKC').trim();
-  if (!/^\d{1,2}$/.test(hh) || !/^\d{1,2}$/.test(mm)) return null;
-  const hours = Number(hh);
-  const minutes = Number(mm);
-  return hours < 24 && minutes < 60 ? hours * 60 + minutes : null;
+/** Cyclic wheels keep the hour and minute independent, including when crossing zero. */
+export function wrapTimeValue(value: number, count: number): number {
+  'worklet';
+  return ((Math.round(value) % count) + count) % count;
+}
+
+export function formatTimePart(value: number): string {
+  'worklet';
+  return String(value).padStart(2, '0');
 }

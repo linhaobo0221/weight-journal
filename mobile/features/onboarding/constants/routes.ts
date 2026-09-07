@@ -5,9 +5,10 @@ export const onboardingRoutes = {
   height: '/height',
   goal: '/goal',
   reminder: '/reminder',
+  reminderTime: '/reminder-time',
   privacy: '/privacy',
   notificationPermission: '/notification-permission',
-  complete: '/setup-complete',
+  complete: '/today',
 } as const;
 export const onboardingScreens = {
   welcome: 'index',
@@ -16,7 +17,8 @@ export const onboardingScreens = {
   height: 'height',
   goal: 'goal',
   reminder: 'reminder',
+  reminderTime: 'reminder-time',
   privacy: 'privacy',
   notificationPermission: 'notification-permission',
-  complete: 'setup-complete',
+  complete: 'today',
 } as const;
