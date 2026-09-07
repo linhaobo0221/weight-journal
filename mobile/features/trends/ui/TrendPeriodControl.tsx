@@ -1,0 +1,65 @@
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { motion } from '@/shared/constants/motion';
+import { useSelectionIndicator } from '@/shared/hooks/useSelectionIndicator';
+import type { AppLanguage } from '@/shared/i18n/language';
+import type { Translations } from '@/shared/i18n/translations';
+import { AppText } from '@/shared/ui/AppText';
+import type { TrendPeriod } from '../model/trendRange';
+import { indicatorWidth, styles } from './TrendPeriodControl.styles';
+
+type Props = {
+  period: TrendPeriod;
+  language: AppLanguage;
+  copy: Translations['trends'];
+  active: boolean;
+  enabled: boolean;
+  onSelect: (period: TrendPeriod) => void;
+};
+
+export function TrendPeriodControl({ period, language, copy, active, enabled, onSelect }: Props) {
+  const [width, setWidth] = useState(0);
+  const itemWidth = Math.max(0, (width - 12) / 2);
+  const indicator = useSelectionIndicator(
+    period === 'week' ? 0 : itemWidth + 4,
+    itemWidth,
+    active,
+    motion.M05.indicatorDuration,
+    motion.M05.easing,
+  );
+  return (
+    <View
+      style={styles.control}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      accessibilityRole="tablist"
+    >
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.indicator, indicatorWidth(itemWidth), indicator]}
+      />
+      {(['week', 'month'] as const).map((key) => (
+        <Pressable
+          key={key}
+          style={styles.option}
+          onPress={() => onSelect(key)}
+          disabled={!enabled}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: key === period, disabled: !enabled }}
+          accessibilityLabel={copy[key].tab}
+          testID={`trends-${key}`}
+        >
+          <View style={styles.labelSlot}>
+            <AppText
+              language={language}
+              weight={key === 'week' ? 'medium' : 'regular'}
+              style={[styles.label, key === period && styles.selected]}
+            >
+              {copy[key].tab}
+            </AppText>
+          </View>
+        </Pressable>
+      ))}
+    </View>
+  );
+}

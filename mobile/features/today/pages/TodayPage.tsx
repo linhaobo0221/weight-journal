@@ -1,7 +1,7 @@
+import { useScrollToTop } from 'expo-router';
 import { useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useTodayViewModel } from '@/features/today/hooks/useTodayViewModel';
-import { TodayNavigation } from '@/features/today/ui/TodayNavigation';
 import { TodaySummary } from '@/features/today/ui/TodaySummary';
 import { TodayWeightCard } from '@/features/today/ui/TodayWeightCard';
 import { spacing } from '@/shared/constants/designTokens';
@@ -13,6 +13,10 @@ import { getScrollContentStyle, styles } from './TodayPage.styles';
 /** SQLite owns all four today states; the same card survives refreshes and save returns. */
 export default function TodayPage() {
   const scroll = useRef<ScrollView>(null);
+  const scrollToTop = useRef({
+    scrollToTop: () => scroll.current?.scrollTo({ y: 0, animated: false }),
+  });
+  useScrollToTop(scrollToTop);
   const { endSpace, onViewportLayout, onBodyLayout } = useScrollEndSpace(
     spacing.card,
     spacing.small,
@@ -97,11 +101,6 @@ export default function TodayPage() {
           )}
         </View>
       </ScrollView>
-      <TodayNavigation
-        language={language}
-        copy={copy.today.tabs}
-        onTodayPress={() => scroll.current?.scrollTo({ y: 0, animated: false })}
-      />
     </View>
   );
 }

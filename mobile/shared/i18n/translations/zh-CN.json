@@ -240,5 +240,32 @@
     "loading": "正在读取本机记录…",
     "loadError": "暂时无法读取本机记录，请重试。",
     "conflict": "这条记录已有更新，请返回后重新打开。"
+  },
+  "trends": {
+    "title": "趋势",
+    "subtitle": "每一天，都有自己的起伏",
+    "loadingTitle": "正在加载记录…",
+    "loadingCaption": "正在读取本机数据，请稍候",
+    "goal": "目标 {value}",
+    "morning": "晨重",
+    "evening": "晚重",
+    "morningLegend": "● 晨间",
+    "eveningLegend": "● 晚间",
+    "selectDate": "选择趋势日期",
+    "selectDateHint": "左右拖动，或使用增减操作，查看每天的晨重与晚重。",
+    "week": {
+      "tab": "本周",
+      "average": "晨重周均",
+      "high": "最高",
+      "low": "最低",
+      "comparison": "对比上周"
+    },
+    "month": {
+      "tab": "本月",
+      "average": "晨重月均",
+      "high": "最高",
+      "low": "最低",
+      "comparison": "对比上月"
+    }
   }
 }

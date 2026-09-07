@@ -240,5 +240,32 @@
     "loading": "Loading your on-device entries…",
     "loadError": "Could not read your on-device entries. Please try again.",
     "conflict": "This entry has changed. Go back and reopen it before editing."
+  },
+  "trends": {
+    "title": "Trends",
+    "subtitle": "Daily ups and downs",
+    "loadingTitle": "Loading entries…",
+    "loadingCaption": "Reading data from this device. Please wait.",
+    "goal": "Goal {value}",
+    "morning": "Morning",
+    "evening": "Evening",
+    "morningLegend": "● Morning",
+    "eveningLegend": "● Evening",
+    "selectDate": "Select trend date",
+    "selectDateHint": "Drag left or right, or adjust the date to read each day’s morning and evening weights.",
+    "week": {
+      "tab": "This week",
+      "average": "Weekly morning average",
+      "high": "High",
+      "low": "Low",
+      "comparison": "Vs. last week"
+    },
+    "month": {
+      "tab": "This month",
+      "average": "Monthly morning average",
+      "high": "High",
+      "low": "Low",
+      "comparison": "Vs. last month"
+    }
   }
 }

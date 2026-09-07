@@ -240,5 +240,32 @@
     "loading": "端末の記録を読み込み中…",
     "loadError": "端末の記録を読み込めませんでした。再試行してください。",
     "conflict": "この記録は更新されています。戻って開き直してください。"
+  },
+  "trends": {
+    "title": "推移",
+    "subtitle": "体重は、日々変わるもの",
+    "loadingTitle": "記録を読み込み中…",
+    "loadingCaption": "端末内のデータを読み込んでいます",
+    "goal": "目標 {value}",
+    "morning": "朝の体重",
+    "evening": "夜の体重",
+    "morningLegend": "● 朝",
+    "eveningLegend": "● 夜",
+    "selectDate": "推移の日付を選択",
+    "selectDateHint": "左右にドラッグするか、増減操作で毎日の朝と夜の体重を確認できます。",
+    "week": {
+      "tab": "今週",
+      "average": "朝の体重の週平均",
+      "high": "最高",
+      "low": "最低",
+      "comparison": "先週比"
+    },
+    "month": {
+      "tab": "今月",
+      "average": "朝の体重の月平均",
+      "high": "最高",
+      "low": "最低",
+      "comparison": "先月比"
+    }
   }
 }

@@ -23,6 +23,7 @@
 - 核心数据原则已确认：所有用户数据只保存在设备本地，SQLite 是唯一业务数据事实源（single source of truth）；界面状态、缓存和派生统计均以 SQLite 为准，不上传用户数据或进行自动云同步。完整要求见本地数据规范。
 - `mobile/app.json`、`mobile/eas.json`、`mobile/store.config.json` 是产品方明确要求保持原样的发布配置；其引用的图标、启动图和本地化文件也必须保持有效。
 - 正式 UI 以新 Figma 文件 `YCvqTu5HwjEMYf5p2YEwTO` 的获批节点为视觉事实源。空白页只是启动占位，不是设计基线。
+- **Figma 还原为强制规则**：所有目标页面必须逐层检查到叶子节点，按真实 padding、gap、尺寸语义与实例覆盖实现；禁止用 minHeight 撑近似布局，也禁止机械换成固定 height 或用自动缩字掩盖文字裁切。编码与交付前必读 [Figma UI 还原强制规则](docs/app-development-workflow.md#figma-ui-fidelity)。
 - 字体为强制要求：中文使用 Noto Sans SC，日文使用 Noto Sans JP，任何语言画面中的英文、拉丁字母和数字使用 Inter；混排必须逐段设置，语言选项按文字本身的语言匹配。完整规则见字体规范。
 - 动画规范是后续新 UI 交付的必需要求；新增动画依赖须先获得产品方明确 approve。
 - 产品方最新要求：今天四态的晨晚显示区域全部静态，取消 M01 / M03，包括波浪、太阳、月亮、读数、完成徽标及图点淡入；晨晚录入仅使用共通数字键盘控制只读文字，无 TextInput 或光标。页面 slide、数字键按压及错误反馈保留，见动画与共通 UI 文档。

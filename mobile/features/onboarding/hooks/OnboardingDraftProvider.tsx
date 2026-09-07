@@ -3,12 +3,13 @@ import { createContext, type PropsWithChildren, use, useState } from 'react';
 import type { ReminderPeriod, ReminderPreference, SettingsDraft } from '@/features/settings';
 import { type AppLanguage, type LanguagePreference, resolveLanguage } from '@/shared/i18n/language';
 import { type Translations, translations } from '@/shared/i18n/translations';
-import type { WeightUnit } from '@/shared/utils/weight';
+import { type WeightUnit, weightUnits } from '@/shared/utils/weight';
 
 type OnboardingDraftContextValue = {
   draftLanguage: LanguagePreference;
   setDraftLanguage: (language: LanguagePreference) => void;
   draftWeightUnit: WeightUnit;
+  availableWeightUnits: readonly WeightUnit[];
   setDraftWeightUnit: (unit: WeightUnit) => void;
   draftHeightCm: number | null;
   setDraftHeightCm: (height: number | null) => void;
@@ -26,7 +27,7 @@ const OnboardingDraftContext = createContext<OnboardingDraftContextValue | null>
 /** Uncommitted wizard state, persisted together only by the final permission screen. */
 export function OnboardingDraftProvider({ children }: PropsWithChildren) {
   const [draftLanguage, setDraftLanguage] = useState<LanguagePreference>('system');
-  const [draftWeightUnit, setDraftWeightUnit] = useState<WeightUnit>('kg');
+  const [selectedWeightUnit, setDraftWeightUnit] = useState<WeightUnit>('kg');
   const [draftHeightCm, setDraftHeightCm] = useState<number | null>(null);
   const [draftGoalWeightGrams, setDraftGoalWeightGrams] = useState<number | null>(null);
   const [draftReminders, setDraftReminders] = useState<SettingsDraft['reminders']>({
@@ -41,12 +42,18 @@ export function OnboardingDraftProvider({ children }: PropsWithChildren) {
     draftLanguage,
     locales.map((locale) => locale.languageTag),
   );
+  const availableWeightUnits = weightUnits.filter((unit) => language === 'zh-CN' || unit !== 'jin');
+  // Preview and final draft share the visible selection, including live system-language changes.
+  const draftWeightUnit = availableWeightUnits.includes(selectedWeightUnit)
+    ? selectedWeightUnit
+    : 'kg';
   return (
     <OnboardingDraftContext
       value={{
         draftLanguage,
         setDraftLanguage,
         draftWeightUnit,
+        availableWeightUnits,
         setDraftWeightUnit,
         draftHeightCm,
         setDraftHeightCm,

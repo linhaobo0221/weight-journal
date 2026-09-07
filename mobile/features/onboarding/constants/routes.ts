@@ -22,5 +22,5 @@ export const onboardingScreens = {
   reminderTime: 'reminder-time',
   privacy: 'privacy',
   notificationPermission: 'notification-permission',
-  complete: appScreens.today,
+  complete: appScreens.tabs,
 } as const;

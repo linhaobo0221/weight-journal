@@ -78,6 +78,22 @@ export async function readDayRecords(date: string): Promise<DayRecords> {
   };
 }
 
+/** Bounded calendar reads share the existing (record_date, period) primary-key index. */
+export async function readWeightRange(start: string, end: string): Promise<WeightRecord[]> {
+  const span = Date.parse(`${end}T12:00:00Z`) - Date.parse(`${start}T12:00:00Z`);
+  if (!isLocalDateKey(start) || !isLocalDateKey(end) || span < 0 || span >= 70 * 86_400_000) {
+    throw new Error('INVALID_RECORD_RANGE');
+  }
+  const db = await getAppDatabase();
+  const rows = await db.getAllAsync<RecordRow>(
+    `SELECT * FROM weight_records WHERE record_date BETWEEN ? AND ?
+      ORDER BY record_date, period`,
+    start,
+    end,
+  );
+  return rows.map(decodeRecord);
+}
+
 export type SaveWeightResult = { kind: 'saved'; record: WeightRecord } | { kind: 'conflict' };
 
 /** COMMIT + readback is success; mutation IDs make uncertain retries idempotent. */

@@ -8,13 +8,13 @@ import { SetupOption } from '@/features/onboarding/ui/SetupOption';
 import { UnitPreview } from '@/features/onboarding/ui/UnitPreview';
 import { AppText } from '@/shared/ui/AppText';
 import { PrimaryButton } from '@/shared/ui/PrimaryButton';
-import { weightUnits } from '@/shared/utils/weight';
 import { styles } from './UnitPage.styles';
 
 /** The unit choice changes an uncommitted preference and its display preview. */
 export default function UnitPage() {
   const router = useRouter();
-  const { language, copy, draftWeightUnit, setDraftWeightUnit } = useOnboardingDraft();
+  const { language, copy, draftWeightUnit, availableWeightUnits, setDraftWeightUnit } =
+    useOnboardingDraft();
   return (
     <OnboardingScreen
       footer={
@@ -51,7 +51,7 @@ export default function UnitPage() {
         accessibilityRole="radiogroup"
         accessibilityLabel={copy.unit.title}
       >
-        {weightUnits.map((unit) => (
+        {availableWeightUnits.map((unit) => (
           <SetupOption
             key={unit}
             label={copy.unit.options[unit]}
@@ -63,11 +63,13 @@ export default function UnitPage() {
           />
         ))}
       </View>
-      <View style={styles.conversion}>
-        <AppText language={language} style={styles.note}>
-          {copy.unit.conversion}
-        </AppText>
-      </View>
+      {availableWeightUnits.includes('jin') && (
+        <View style={styles.conversion}>
+          <AppText language={language} style={styles.note}>
+            {copy.unit.conversion}
+          </AppText>
+        </View>
+      )}
       <View style={styles.noteBox}>
         <AppText language={language} style={styles.note}>
           {copy.unit.note}

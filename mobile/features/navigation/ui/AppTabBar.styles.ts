@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 import { colors, radii, spacing } from '@/shared/constants/designTokens';
 
 export const styles = StyleSheet.create({
@@ -20,9 +20,20 @@ export const styles = StyleSheet.create({
     gap: 4,
     borderRadius: radii.button,
   },
-  selected: { backgroundColor: colors.peach },
+  indicator: {
+    position: 'absolute',
+    top: 4,
+    bottom: 4,
+    left: 4,
+    borderRadius: radii.button,
+    backgroundColor: colors.peach,
+  },
   pressed: { backgroundColor: colors.line },
   icon: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
   labelSlot: { width: '100%', justifyContent: 'center' },
   label: { fontSize: 12, lineHeight: 18, color: colors.ink, textAlign: 'center' },
 });
+
+export function indicatorWidth(width: number): ViewStyle {
+  return { width };
+}

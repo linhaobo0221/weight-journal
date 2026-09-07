@@ -2,6 +2,8 @@
 
 2026-09-07 产品方明确要求：当前身高与目标体重的手势滑尺，以及晨晚体重录入页的 Figma 键盘，都是全项目共通 UI。**后续存在相同呈现时，必须复用现在的风格与交互，不能在其他画面另做一套近似控件。** 本文与字体、动画和组件 / 样式分文件规范同时生效。
 
+所有共通 UI 同时遵守 [Figma UI 还原强制规则](app-development-workflow.md#figma-ui-fidelity)：逐层核对实例与叶子节点，按真实 padding、gap 和尺寸语义实现，不能用 minHeight 代替内部排版。固定键盘按键、图标等几何控件继续遵守各自合同；文字与内容容器必须保证完整显示。调整共通组件时必须复核全部直接消费者。
+
 ## 键盘输入 · 必须沿用
 
 产品方指定 [晨重录入 105:950](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-950) 与 [晚重录入 105:1017](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-1017) 的键盘为共通视觉。**所有后续键盘输入画面必须沿用这套样式；数字键盘直接复用 NumericKeypad，不得复制按键、另配尺寸或退回平台外观不同的系统数字键盘。** 将来有非数字键种时，须先明确输入合同，并沿用同一套面板与按键视觉原语。
@@ -35,10 +37,8 @@
 
 ## 数值对齐
 
-产品方最新要求仅保留以下对齐修正和现有三语翻译，已撤回上一轮小屏 / 标题 / 页脚布局调整：
+以下对齐与三语翻译要求持续有效。页面尺寸、内外间距和安全区按 [Figma UI 还原强制规则](app-development-workflow.md#figma-ui-fidelity) 处理；历史回滚不作为保留错误布局的依据：
 
 - HeightPicker / GoalPicker 共用 feature 内 MeasurementReadout 与 useMeasurementReadoutStyle；单位按文字基线对齐，数值两侧等宽留位保证数字自身居中。目标标签与身高采用同一左内距 20、上内距 18 和 24 高标题行。
-- ReminderTimeDisplay 的大时间靠左、垂直居中；TimeWheelItem 的小时 / 分钟按列水平、垂直居中，均删除导致偏下的固定段落行高。时间轮恢复原 38 行距、五行、中央 28 / 相邻 21 字号；布局容器与页脚恢复原实现。
+- ReminderTimeDisplay 的大时间靠左、垂直居中；TimeWheelItem 的小时 / 分钟按列水平、垂直居中，均删除导致偏下的固定段落行高。时间轮保持 38 行距、五行、中央 28 / 相邻 21 字号。
 - 复用仅服务相同的只读数值合同；组件 / 样式仍分文件，不新增架构或依赖。Gesture → 原有 Ruler / TimeWheel Hook → 原 Controller → 内存草稿的动作路径和最后通知页的提交边界保持。
-
-回滚检查：所有引导页面文件与额外布局调整前的快照逐字一致，三语翻译与回滚前逐字一致。npm run check（151 个文件）、npm run typecheck、iOS / Android expo export 均通过；两端各 130 个 App source map 源文件与最终代码一致，不再包含 useOnboardingLayout。按项目约定未执行原生运行或视觉验收。
