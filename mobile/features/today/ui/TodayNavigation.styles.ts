@@ -13,8 +13,8 @@ export const styles = StyleSheet.create({
     borderRadius: radii.card,
   },
   item: {
-    flex: 1,
-    maxWidth: 64,
+    width: 64,
+    flexShrink: 1,
     minHeight: 56,
     paddingVertical: 5,
     alignItems: 'center',
@@ -25,5 +25,6 @@ export const styles = StyleSheet.create({
   selected: { backgroundColor: colors.peach },
   pressed: { backgroundColor: colors.line },
   icon: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
+  labelSlot: { width: '100%', minHeight: 18, justifyContent: 'center' },
   label: { fontSize: 12, lineHeight: 18, color: colors.ink, textAlign: 'center' },
 });

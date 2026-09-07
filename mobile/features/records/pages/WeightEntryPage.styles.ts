@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 import { colors, spacing, typography } from '@/shared/constants/designTokens';
 
 export const styles = StyleSheet.create({
@@ -6,13 +6,15 @@ export const styles = StyleSheet.create({
   evening: { backgroundColor: colors.mist },
   scroll: { flex: 1 },
   content: {
-    flexGrow: 1,
     paddingHorizontal: spacing.page,
     paddingTop: 22,
-    paddingBottom: spacing.regular,
     gap: spacing.small,
   },
-  localOnlySlot: { minHeight: 18, justifyContent: 'center' },
+  localOnlySlot: { width: '100%', minHeight: 18, justifyContent: 'center' },
   localOnly: { ...typography.progress, textAlign: 'center', color: colors.muted },
   loading: { ...typography.body, color: colors.muted, textAlign: 'center' },
 });
+
+export function getScrollContentStyle(endSpace: number): ViewStyle {
+  return { flexGrow: 1, paddingBottom: endSpace };
+}

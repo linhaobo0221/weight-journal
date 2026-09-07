@@ -72,22 +72,35 @@ export function TodayWeightCard({ language, copy, unit, periods, disabled, onRec
               </View>
             </View>
             <View style={styles.valueRow}>
+              <View style={styles.valueSlot}>
+                <AppText
+                  language="en"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.65}
+                  style={[styles.value, evening && styles.eveningText]}
+                >
+                  {value.value}
+                </AppText>
+              </View>
+              <View style={styles.unitSlot}>
+                <AppText language={language} style={[styles.unit, evening && styles.eveningMuted]}>
+                  {unit}
+                </AppText>
+              </View>
+            </View>
+            <View style={styles.hintSlot}>
               <AppText
-                language="en"
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.65}
-                style={[styles.value, evening && styles.eveningText]}
+                language={language}
+                style={[
+                  styles.hint,
+                  value.recorded && styles.recordedHint,
+                  evening && styles.eveningMuted,
+                ]}
               >
-                {value.value}
-              </AppText>
-              <AppText language={language} style={[styles.unit, evening && styles.eveningMuted]}>
-                {unit}
+                {value.hint}
               </AppText>
             </View>
-            <AppText language={language} style={[styles.hint, evening && styles.eveningMuted]}>
-              {value.hint}
-            </AppText>
           </Pressable>
         );
       })}

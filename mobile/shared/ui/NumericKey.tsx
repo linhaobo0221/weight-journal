@@ -29,9 +29,11 @@ export function NumericKey({ value, label, disabled, onPress }: Props) {
             <BackspaceIcon width={22} height={14} accessible={false} />
           </View>
         ) : (
-          <AppText language="en" weight="medium" maxFontSizeMultiplier={1.5} style={styles.text}>
-            {value}
-          </AppText>
+          <View style={styles.textSlot}>
+            <AppText language="en" weight="medium" maxFontSizeMultiplier={1.5} style={styles.text}>
+              {value}
+            </AppText>
+          </View>
         )}
       </Pressable>
     </Animated.View>

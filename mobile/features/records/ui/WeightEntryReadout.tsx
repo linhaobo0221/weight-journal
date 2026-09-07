@@ -47,6 +47,7 @@ export function WeightEntryReadout({
 }: Props) {
   const error = useErrorMessageMotion(invalid ? errorTitle : null, active);
   const Icon = period === 'morning' ? SunIcon : MoonIcon;
+  const longInvalidValue = invalid && value.length === 5;
   return (
     <View style={styles.readout}>
       <View style={styles.period}>
@@ -64,39 +65,50 @@ export function WeightEntryReadout({
           {date}
         </AppText>
       </View>
-      <View style={styles.valueRow}>
-        <AppText
-          language="en"
-          selectable={false}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.5}
-          maxFontSizeMultiplier={1.5}
-          accessibilityLabel={`${inputLabel}: ${value || '—'} ${unit}`}
-          accessibilityHint={hint}
+      <View style={[styles.valueRow, period === 'evening' && styles.eveningValueRow]}>
+        <View
           style={[
-            styles.value,
-            invalid && value.length === 5 && styles.longInvalidValue,
-            invalid && styles.error,
+            styles.valueSlot,
+            (period === 'evening' || longInvalidValue) && styles.wideValueSlot,
           ]}
-          testID="weight-entry-value"
         >
-          {value || '—'}
-        </AppText>
-        <AppText language={language} maxFontSizeMultiplier={1.5} style={styles.unit}>
-          {unit}
-        </AppText>
+          <AppText
+            language="en"
+            selectable={false}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}
+            maxFontSizeMultiplier={1.5}
+            accessibilityLabel={`${inputLabel}: ${value || '—'} ${unit}`}
+            accessibilityHint={hint}
+            style={[
+              styles.value,
+              longInvalidValue && styles.longInvalidValue,
+              invalid && styles.invalidText,
+            ]}
+            testID="weight-entry-value"
+          >
+            {value || '—'}
+          </AppText>
+        </View>
+        <View style={styles.unitSlot}>
+          <AppText language={language} maxFontSizeMultiplier={1.5} style={styles.unit}>
+            {unit}
+          </AppText>
+        </View>
       </View>
       {error.displayMessage ? (
         <>
           <Animated.View style={[styles.previous, styles.errorBackground, error.style]}>
-            <AppText
-              language={language}
-              style={[styles.previousText, styles.error]}
-              accessibilityRole="alert"
-            >
-              {error.displayMessage}
-            </AppText>
+            <View style={styles.previousTextSlot}>
+              <AppText
+                language={language}
+                style={[styles.previousText, styles.invalidText]}
+                accessibilityRole="alert"
+              >
+                {error.displayMessage}
+              </AppText>
+            </View>
           </Animated.View>
           <Animated.View style={[styles.hintSlot, error.style]}>
             <AppText language={language} style={[styles.hint, styles.error]}>
@@ -107,9 +119,11 @@ export function WeightEntryReadout({
       ) : (
         <>
           <View style={styles.previous}>
-            <AppText language={language} style={styles.previousText}>
-              {previous}
-            </AppText>
+            <View style={styles.previousTextSlot}>
+              <AppText language={language} style={styles.previousText}>
+                {previous}
+              </AppText>
+            </View>
           </View>
           {!hasSaveError && (
             <View style={styles.hintSlot}>

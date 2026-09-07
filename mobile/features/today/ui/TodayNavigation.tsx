@@ -47,9 +47,17 @@ export function TodayNavigation({ language, copy, onTodayPress }: Props) {
               <View style={styles.icon} accessibilityElementsHidden>
                 <Icon width={width} height={height} />
               </View>
-              <AppText language={language} weight="medium" style={styles.label}>
-                {copy[key]}
-              </AppText>
+              <View style={styles.labelSlot}>
+                <AppText
+                  language={language}
+                  weight="medium"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={styles.label}
+                >
+                  {copy[key]}
+                </AppText>
+              </View>
             </Pressable>
           );
         })}

@@ -4,16 +4,22 @@ import { useWeightEntryController } from '@/features/records/hooks/useWeightEntr
 import { isRecordPeriod, type RecordPeriod } from '@/features/records/model/weightRecord';
 import { WeightEntryHeader } from '@/features/records/ui/WeightEntryHeader';
 import { WeightEntryReadout } from '@/features/records/ui/WeightEntryReadout';
+import { spacing } from '@/shared/constants/designTokens';
 import { appRoutes } from '@/shared/constants/routes';
+import { useScrollEndSpace } from '@/shared/hooks/useScrollEndSpace';
 import { AppText } from '@/shared/ui/AppText';
 import { InlineErrorNotice } from '@/shared/ui/InlineErrorNotice';
 import { NumericKeypad } from '@/shared/ui/NumericKeypad';
 import { PrimaryButton } from '@/shared/ui/PrimaryButton';
-import { styles } from './WeightEntryPage.styles';
+import { getScrollContentStyle, styles } from './WeightEntryPage.styles';
 
 function WeightEntryScreen({ period }: { period: RecordPeriod }) {
   const editor = useWeightEntryController(period);
   const { language, copy } = editor;
+  const { endSpace, onViewportLayout, onBodyLayout } = useScrollEndSpace(
+    spacing.regular,
+    spacing.small,
+  );
   return (
     <View
       style={[styles.screen, period === 'evening' && styles.evening]}
@@ -27,54 +33,64 @@ function WeightEntryScreen({ period }: { period: RecordPeriod }) {
         disabled={editor.busy}
         onBack={editor.back}
       />
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        {editor.load.kind === 'ready' ? (
-          <WeightEntryReadout
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={getScrollContentStyle(endSpace)}
+        onLayout={onViewportLayout}
+        contentInsetAdjustmentBehavior="never"
+        alwaysBounceVertical={false}
+      >
+        <View style={styles.content} onLayout={onBodyLayout}>
+          {editor.load.kind === 'ready' ? (
+            <WeightEntryReadout
+              language={language}
+              period={period}
+              periodLabel={editor.periodLabel}
+              date={editor.date}
+              value={editor.value}
+              unit={editor.unit}
+              previous={editor.previousText}
+              hint={copy.entry.hint}
+              invalid={editor.invalid}
+              errorTitle={copy.entry.invalidTitle}
+              errorRange={editor.errorRange}
+              active={editor.active}
+              inputLabel={copy.entry.inputLabel}
+              hasSaveError={editor.saveError !== null}
+              saveNotice={
+                <InlineErrorNotice
+                  language={language}
+                  active={editor.active}
+                  message={editor.saveError}
+                  detail={copy.entry.inputRetained}
+                  retry={
+                    editor.conflict
+                      ? undefined
+                      : { label: copy.entry.retry, onPress: editor.save, disabled: !editor.canSave }
+                  }
+                  testID="weight-entry-save-error"
+                />
+              }
+            />
+          ) : editor.load.kind === 'loading' && !editor.load.failed ? (
+            <AppText language={language} style={styles.loading}>
+              {copy.entry.loading}
+            </AppText>
+          ) : null}
+          <InlineErrorNotice
             language={language}
-            period={period}
-            periodLabel={editor.periodLabel}
-            date={editor.date}
-            value={editor.value}
-            unit={editor.unit}
-            previous={editor.previousText}
-            hint={copy.entry.hint}
-            invalid={editor.invalid}
-            errorTitle={copy.entry.invalidTitle}
-            errorRange={editor.errorRange}
             active={editor.active}
-            inputLabel={copy.entry.inputLabel}
-            hasSaveError={editor.saveError !== null}
-            saveNotice={
-              <InlineErrorNotice
-                language={language}
-                active={editor.active}
-                message={editor.saveError}
-                detail={copy.entry.inputRetained}
-                retry={
-                  editor.conflict
-                    ? undefined
-                    : { label: copy.entry.retry, onPress: editor.save, disabled: !editor.canSave }
-                }
-                testID="weight-entry-save-error"
-              />
+            message={
+              editor.load.kind !== 'ready' && editor.load.failed ? copy.entry.loadError : null
             }
+            retry={{
+              label: copy.entry.retry,
+              onPress: editor.retryLoad,
+              disabled: editor.load.kind !== 'error' || !editor.active,
+            }}
+            testID="weight-entry-load-error"
           />
-        ) : editor.load.kind === 'loading' && !editor.load.failed ? (
-          <AppText language={language} style={styles.loading}>
-            {copy.entry.loading}
-          </AppText>
-        ) : null}
-        <InlineErrorNotice
-          language={language}
-          active={editor.active}
-          message={editor.load.kind !== 'ready' && editor.load.failed ? copy.entry.loadError : null}
-          retry={{
-            label: copy.entry.retry,
-            onPress: editor.retryLoad,
-            disabled: editor.load.kind !== 'error' || !editor.active,
-          }}
-          testID="weight-entry-load-error"
-        />
+        </View>
       </ScrollView>
       <NumericKeypad
         onKey={editor.key}

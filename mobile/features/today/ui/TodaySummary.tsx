@@ -20,35 +20,47 @@ export function TodaySummary({ language, copy, presentation }: Props) {
       <View style={styles.metrics}>
         {(['dailyDifference', 'overnightChange'] as const).map((key) => (
           <View key={key} style={styles.metric}>
-            <AppText language={language} weight="medium" style={styles.metricLabel}>
-              {copy[key]}
-            </AppText>
-            <AppText language={language} weight="medium" style={styles.metricValue}>
-              {metrics[key]}
-            </AppText>
+            <View style={styles.metricLabelSlot}>
+              <AppText language={language} weight="medium" style={styles.metricLabel}>
+                {copy[key]}
+              </AppText>
+            </View>
+            <View style={styles.metricValueSlot}>
+              <AppText language={language} weight="medium" style={styles.metricValue}>
+                {metrics[key]}
+              </AppText>
+            </View>
           </View>
         ))}
       </View>
       <View style={styles.rhythm}>
         <View style={styles.rhythmHeading}>
-          <AppText language={language} weight="medium" style={styles.rhythmTitle}>
-            {copy.rhythm}
-          </AppText>
-          <AppText language={language} style={styles.rhythmHint}>
-            {rhythm.hint}
-          </AppText>
+          <View style={styles.rhythmTitleSlot}>
+            <AppText language={language} weight="medium" style={styles.rhythmTitle}>
+              {copy.rhythm}
+            </AppText>
+          </View>
+          <View style={styles.rhythmHintSlot}>
+            <AppText language={language} style={styles.rhythmHint}>
+              {rhythm.hint}
+            </AppText>
+          </View>
         </View>
         <TodayRhythmChart language={language} rhythm={rhythm} />
       </View>
       <View style={styles.goal}>
         <View style={styles.goalHeading}>
-          <AppText
-            language={language}
-            style={styles.goalLabel}
-          >{`${copy.goalWeight}  ${goal.label}`}</AppText>
-          <AppText language="en" style={styles.goalPercent}>
-            {goal.percent === null ? '—' : `${goal.percent}%`}
-          </AppText>
+          <View style={styles.goalLabelSlot}>
+            <AppText
+              language={language}
+              style={styles.goalLabel}
+            >{`${copy.goalWeight}  ${goal.label}`}</AppText>
+          </View>
+          <View style={styles.goalPercentSlot}>
+            <AppText language="en" style={styles.goalPercent}>
+              {goal.percent === null ? '—' : `${goal.percent}%`}
+            </AppText>
+          </View>
         </View>
         <View
           style={styles.goalTrack}
@@ -61,9 +73,11 @@ export function TodaySummary({ language, copy, presentation }: Props) {
             <View style={[styles.goalFill, getGoalFillStyle(goal.percent)]} />
           )}
         </View>
-        <AppText language={language} style={styles.goalDistance}>
-          {copy.goalRemaining.replace('{value}', goal.remaining)}
-        </AppText>
+        <View style={styles.goalDistanceSlot}>
+          <AppText language={language} style={styles.goalDistance}>
+            {copy.goalRemaining.replace('{value}', goal.remaining)}
+          </AppText>
+        </View>
       </View>
     </View>
   );

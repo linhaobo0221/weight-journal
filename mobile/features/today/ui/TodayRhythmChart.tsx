@@ -27,7 +27,7 @@ export function TodayRhythmChart({ language, rhythm }: Props) {
     >
       <View style={styles.row}>
         {pointKeys.map((key, index) => (
-          <View key={key} style={styles.column}>
+          <View key={key} style={[styles.column, styles.valueSlot]}>
             <AppText
               language="en"
               weight="medium"

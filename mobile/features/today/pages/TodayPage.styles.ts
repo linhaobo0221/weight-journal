@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 import { colors, spacing, typography } from '@/shared/constants/designTokens';
 
 export const styles = StyleSheet.create({
@@ -8,7 +8,6 @@ export const styles = StyleSheet.create({
   content: {
     paddingHorizontal: spacing.page,
     paddingTop: spacing.small,
-    paddingBottom: spacing.card,
     gap: spacing.regular,
   },
   header: {
@@ -19,6 +18,7 @@ export const styles = StyleSheet.create({
     gap: spacing.small,
   },
   titleGroup: { width: 190, flexShrink: 1, minHeight: 64, gap: spacing.micro },
+  titleSlot: { width: 180, maxWidth: '100%', minHeight: 40, justifyContent: 'center' },
   title: { ...typography.title, color: colors.ink },
   dateSlot: { minHeight: 20, justifyContent: 'center' },
   date: { ...typography.caption, color: colors.muted },
@@ -32,5 +32,10 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  badgeLabelSlot: { width: '100%', minHeight: 18, justifyContent: 'center' },
   badgeLabel: { ...typography.progress, color: colors.ink, textAlign: 'center' },
 });
+
+export function getScrollContentStyle(endSpace: number): ViewStyle {
+  return { paddingBottom: endSpace };
+}

@@ -17,11 +17,13 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: {
+    width: '100%',
     fontSize: numericKeypad.fontSize,
     lineHeight: numericKeypad.lineHeight,
     color: colors.ink,
     textAlign: 'center',
   },
+  textSlot: { width: '100%', minHeight: numericKeypad.lineHeight, justifyContent: 'center' },
   icon: { width: 24, height: 24, justifyContent: 'center', alignItems: 'center' },
   disabled: { opacity: 0.5 },
 });

@@ -5,7 +5,8 @@ import { colors, typography } from '@/shared/constants/designTokens';
 export const styles = StyleSheet.create({
   chart: { width: '100%' },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  column: { width: rhythmChart.labelWidth, alignItems: 'center' },
+  column: { width: rhythmChart.labelWidth },
+  valueSlot: { minHeight: 22, justifyContent: 'center' },
   labelSlot: { minHeight: 18, justifyContent: 'center' },
   value: { ...typography.label, color: colors.ink, textAlign: 'center' },
   label: {
