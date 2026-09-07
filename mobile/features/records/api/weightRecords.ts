@@ -1,5 +1,5 @@
 import { getAppDatabase } from '@/features/settings';
-import { isLocalDateKey, previousLocalDate } from '@/shared/utils/localDate';
+import { isLocalDateKey, localMonthRange, previousLocalDate } from '@/shared/utils/localDate';
 import {
   type DayRecords,
   isRecordPeriod,
@@ -90,6 +90,28 @@ export async function readWeightRange(start: string, end: string): Promise<Weigh
       ORDER BY record_date, period`,
     start,
     end,
+  );
+  return rows.map(decodeRecord);
+}
+
+/** At most 62 month records + two predecessors, all from one SQLite snapshot. */
+export async function readCalendarMonth(month: string): Promise<WeightRecord[]> {
+  if (!isLocalDateKey(`${month}-01`) || month < '0001-01') {
+    throw new Error('INVALID_CALENDAR_MONTH');
+  }
+  const { start, end } = localMonthRange(`${month}-01`);
+  const db = await getAppDatabase();
+  const rows = await db.getAllAsync<RecordRow>(
+    `SELECT * FROM weight_records WHERE record_date BETWEEN ? AND ?
+      OR (period = 'morning' AND record_date =
+        (SELECT MAX(record_date) FROM weight_records WHERE period = 'morning' AND record_date < ?))
+      OR (period = 'evening' AND record_date =
+        (SELECT MAX(record_date) FROM weight_records WHERE period = 'evening' AND record_date < ?))
+      ORDER BY record_date, period`,
+    start,
+    end,
+    start,
+    start,
   );
   return rows.map(decodeRecord);
 }

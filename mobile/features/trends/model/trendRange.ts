@@ -1,14 +1,7 @@
-import { isLocalDateKey } from '@/shared/utils/localDate';
+import { isLocalDateKey, offsetDate } from '@/shared/utils/localDate';
 
 export type TrendPeriod = 'week' | 'month';
 export type DateRange = { start: string; end: string };
-
-/** Stored local date keys are calendar labels; UTC arithmetic avoids DST changing a day. */
-export function offsetDate(key: string, days: number): string {
-  const date = new Date(`${key}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
 
 export function listDates(range: DateRange): string[] {
   const dates: string[] = [];

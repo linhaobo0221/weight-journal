@@ -5,12 +5,12 @@ import Animated from 'react-native-reanimated';
 import { spacing } from '@/shared/constants/designTokens';
 import { useScrollEndSpace } from '@/shared/hooks/useScrollEndSpace';
 import { AppText } from '@/shared/ui/AppText';
+import { DataLoadingCard } from '@/shared/ui/DataLoadingCard';
 import { InlineErrorNotice } from '@/shared/ui/InlineErrorNotice';
 import { useTrendLoadMotion } from '../hooks/useTrendLoadMotion';
 import { useTrendsController } from '../hooks/useTrendsController';
 import { useTrendTransition } from '../hooks/useTrendTransition';
 import { TrendDetails } from '../ui/TrendDetails';
-import { TrendLoading } from '../ui/TrendLoading';
 import { TrendPeriodControl } from '../ui/TrendPeriodControl';
 import { contentEndSpace, styles } from './TrendsPage.styles';
 
@@ -75,7 +75,14 @@ export default function TrendsPage() {
             enabled={active && !!presentation}
             onSelect={controller.selectPeriod}
           />
-          {loading && !presentation && <TrendLoading language={language} copy={copy.trends} />}
+          {loading && !presentation && (
+            <DataLoadingCard
+              language={language}
+              title={copy.common.loadingRecordsTitle}
+              caption={copy.common.loadingRecordsCaption}
+              testID="trends-loading"
+            />
+          )}
           <InlineErrorNotice
             message={error && !loading ? copy.entry.loadError : null}
             language={language}

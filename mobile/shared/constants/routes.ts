@@ -2,11 +2,13 @@
 export const appRoutes = {
   today: '/today',
   trends: '/trends',
+  calendar: '/calendar',
   weightEntry: '/weight-entry',
 } as const;
 export const appScreens = {
   tabs: '(tabs)',
   today: 'today',
   trends: 'trends',
+  calendar: 'calendar',
   weightEntry: 'weight-entry',
 } as const;

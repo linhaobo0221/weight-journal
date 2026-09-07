@@ -1,27 +1,28 @@
 import { View } from 'react-native';
-import LoadingDot from '@/assets/trends/loading-dot.svg';
+import LoadingDot from '@/assets/shared/loading-dot.svg';
 import type { AppLanguage } from '@/shared/i18n/language';
-import type { Translations } from '@/shared/i18n/translations';
 import { AppText } from '@/shared/ui/AppText';
-import { styles } from './TrendLoading.styles';
+import { styles } from './DataLoadingCard.styles';
 
 type Props = {
   language: AppLanguage;
-  copy: Translations['trends'];
+  title: string;
+  caption: string;
+  testID?: string;
 };
 
 /** The Figma loading state is static and lasts only for the actual read. */
-export function TrendLoading({ language, copy }: Props) {
+export function DataLoadingCard({ language, title, caption, testID }: Props) {
   return (
     <View
       style={styles.card}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={copy.loadingTitle}
-      accessibilityHint={copy.loadingCaption}
+      accessibilityLabel={title}
+      accessibilityHint={caption}
       accessibilityState={{ busy: true }}
       accessibilityLiveRegion="polite"
-      testID="trends-loading"
+      testID={testID}
     >
       <View
         style={styles.dots}
@@ -35,12 +36,12 @@ export function TrendLoading({ language, copy }: Props) {
       <View style={styles.copy}>
         <View style={styles.titleSlot}>
           <AppText language={language} weight="medium" style={styles.title}>
-            {copy.loadingTitle}
+            {title}
           </AppText>
         </View>
         <View style={styles.captionSlot}>
           <AppText language={language} style={styles.caption}>
-            {copy.loadingCaption}
+            {caption}
           </AppText>
         </View>
       </View>

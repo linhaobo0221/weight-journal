@@ -1,6 +1,13 @@
 /** Timings are milliseconds; see docs/ui-animation-requirements.md. */
 export const motion = {
   M05: { indicatorDuration: 180, contentDuration: 160, easing: [0.2, 0, 0, 1] },
+  M06: {
+    monthDuration: 180,
+    periodDuration: 160,
+    selectionDuration: 120,
+    monthOffset: 20,
+    easing: [0.2, 0, 0, 1],
+  },
   M07: { indicatorDuration: 180, easing: [0.2, 0, 0, 1] },
   M04: { pressDuration: 60, releaseDuration: 100, easing: [0.2, 0, 0, 1] },
   M08: { errorDuration: 120, clearDuration: 100, easing: [0.2, 0, 0, 1] },

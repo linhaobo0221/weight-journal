@@ -4,6 +4,14 @@
 
 所有共通 UI 同时遵守 [Figma UI 还原强制规则](app-development-workflow.md#figma-ui-fidelity)：逐层核对实例与叶子节点，按真实 padding、gap 和尺寸语义实现，不能用 minHeight 代替内部排版。固定键盘按键、图标等几何控件继续遵守各自合同；文字与内容容器必须保证完整显示。调整共通组件时必须复核全部直接消费者。
 
+## 数据加载卡片
+
+趋势与统计 Tab 共用 mobile/shared/ui/DataLoadingCard.tsx，样式在 DataLoadingCard.styles.ts，圆点为 mobile/assets/shared/loading-dot.svg。沿用趋势页获批加载状态：白色卡片、24 圆角、左右内距 20、顶部 175、底部 126；三颗 8×8 静态圆点间距 12，透明度依次为 0.35 / 0.65 / 1；圆点与文案间距 22，两段文案间距 10。内容按字体行高与真实内距自然撑开，不锁死卡片高度。
+
+组件只接收 language、title、caption、可选 testID，不读取业务状态、数据库或路由。两个页面统一传入 common.loadingRecordsTitle / loadingRecordsCaption 三语文案，标题和说明均居中，字体沿用 AppText；读屏作为 busy 的 progressbar 播报，装饰圆点隐藏。
+
+加载时机由各自 Controller 的真实读取状态决定：loading 且尚无完整 presentation 时显示；刷新期间已有完整快照则继续显示该快照，成功后切换为真实内容或空状态，失败由现有错误提示与重试负责。组件无计时器、循环动画或人为延时。
+
 ## 键盘输入 · 必须沿用
 
 产品方指定 [晨重录入 105:950](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-950) 与 [晚重录入 105:1017](https://www.figma.com/design/YCvqTu5HwjEMYf5p2YEwTO?node-id=105-1017) 的键盘为共通视觉。**所有后续键盘输入画面必须沿用这套样式；数字键盘直接复用 NumericKeypad，不得复制按键、另配尺寸或退回平台外观不同的系统数字键盘。** 将来有非数字键种时，须先明确输入合同，并沿用同一套面板与按键视觉原语。

@@ -1,13 +1,12 @@
 import { useLocales } from 'expo-localization';
 import { useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { readWeightRange } from '@/features/records';
+import { createMockWeightRecords, readWeightRange } from '@/features/records';
 import { useAppSettings } from '@/features/settings';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 import { resolveLanguage } from '@/shared/i18n/language';
 import { translations } from '@/shared/i18n/translations';
 import { localDateKey } from '@/shared/utils/localDate';
-import { createMockTrendRecords, trendsMockEnabled } from '../data/mockTrendRecords';
 import { presentTrend, type TrendPresentation } from '../model/trendPresentation';
 import { type TrendPeriod, trendRanges } from '../model/trendRange';
 import { buildTrendSnapshot, type TrendSnapshot } from '../model/trendSnapshot';
@@ -69,11 +68,10 @@ export function useTrendsController() {
     setLoad((current) => ({ ...current, loading: true }));
     try {
       const query = trendRanges(today).query;
-      // const records = trendsMockEnabled
-      //   ? createMockTrendRecords(today)
-      //   : await readWeightRange(query.start, query.end);
-
-      const records = await readWeightRange(query.start, query.end);
+      const records =
+        process.env.EXPO_PUBLIC_TRENDS_MOCK === '1'
+          ? createMockWeightRecords(query, today)
+          : await readWeightRange(query.start, query.end);
       if (id !== requestId.current) return;
       const snapshot = buildTrendSnapshot(records, today);
       setLoad({ data: snapshot, loading: false, error: false });

@@ -32,7 +32,9 @@
     "startupErrorTitle": "Unable to start",
     "startupErrorBody": "The app could not load the interface or your local settings. Please try again.",
     "done": "Done",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "loadingRecordsTitle": "Loading entries…",
+    "loadingRecordsCaption": "Reading data from this device. Please wait."
   },
   "unit": {
     "title": "Weight unit",
@@ -195,7 +197,7 @@
     "tabs": {
       "today": "Today",
       "trends": "Trends",
-      "calendar": "Calendar",
+      "calendar": "Stats",
       "history": "History",
       "settings": "Settings"
     },
@@ -241,11 +243,34 @@
     "loadError": "Could not read your on-device entries. Please try again.",
     "conflict": "This entry has changed. Go back and reopen it before editing."
   },
+  "calendar": {
+    "title": "Statistics",
+    "subtitle": "Compare the same time of day",
+    "period": {
+      "morning": "Morning",
+      "evening": "Evening"
+    },
+    "comparison": {
+      "morning": "Change since previous morning entry · {unit}",
+      "evening": "Change since previous evening entry · {unit}"
+    },
+    "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "high": "Monthly high",
+    "low": "Monthly low",
+    "days": "Days logged",
+    "change": "Monthly change",
+    "dayCount": "{count} days",
+    "dayCountOne": "{count} day",
+    "emptyTitle": "No entries this month",
+    "emptyDescription": "Choose another month,\nor start with your first entry today.",
+    "recordToday": "Log today's weight",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "cellChange": "Change since previous entry {value}"
+  },
   "trends": {
     "title": "Trends",
     "subtitle": "Daily ups and downs",
-    "loadingTitle": "Loading entries…",
-    "loadingCaption": "Reading data from this device. Please wait.",
     "goal": "Goal {value}",
     "morning": "Morning",
     "evening": "Evening",

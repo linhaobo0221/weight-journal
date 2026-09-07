@@ -8,7 +8,7 @@ import {
 } from 'react-native-reanimated';
 import { useMotionPreferences } from './MotionPreferences';
 
-/** Shared M05/M07 sliding selection; initial measurement and resizing never animate. */
+/** Shared M05/M06/M07 sliding selection; initial measurement and resizing never animate. */
 export function useSelectionIndicator(
   x: number,
   width: number,

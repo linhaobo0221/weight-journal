@@ -32,7 +32,9 @@
     "startupErrorTitle": "起動できませんでした",
     "startupErrorBody": "画面または端末内の設定を読み込めませんでした。もう一度お試しください。",
     "done": "完了",
-    "saving": "保存中…"
+    "saving": "保存中…",
+    "loadingRecordsTitle": "記録を読み込み中…",
+    "loadingRecordsCaption": "端末内のデータを読み込んでいます"
   },
   "unit": {
     "title": "体重の単位",
@@ -195,7 +197,7 @@
     "tabs": {
       "today": "今日",
       "trends": "推移",
-      "calendar": "カレンダー",
+      "calendar": "統計",
       "history": "履歴",
       "settings": "設定"
     },
@@ -241,11 +243,34 @@
     "loadError": "端末の記録を読み込めませんでした。再試行してください。",
     "conflict": "この記録は更新されています。戻って開き直してください。"
   },
+  "calendar": {
+    "title": "統計",
+    "subtitle": "同じ時間帯の記録を、日ごとに比較",
+    "period": {
+      "morning": "朝",
+      "evening": "夜"
+    },
+    "comparison": {
+      "morning": "変化：前回の朝の体重との差 · 単位 {unit}",
+      "evening": "変化：前回の夜の体重との差 · 単位 {unit}"
+    },
+    "weekdays": ["月", "火", "水", "木", "金", "土", "日"],
+    "high": "月間最高",
+    "low": "月間最低",
+    "days": "記録日数",
+    "change": "今月の変化",
+    "dayCount": "{count} 日",
+    "dayCountOne": "{count} 日",
+    "emptyTitle": "今月の記録はありません",
+    "emptyDescription": "ほかの月を選ぶか、\n今日の最初の記録から始めましょう。",
+    "recordToday": "今日を記録",
+    "previousMonth": "前の月",
+    "nextMonth": "次の月",
+    "cellChange": "前回からの変化 {value}"
+  },
   "trends": {
     "title": "推移",
     "subtitle": "体重は、日々変わるもの",
-    "loadingTitle": "記録を読み込み中…",
-    "loadingCaption": "端末内のデータを読み込んでいます",
     "goal": "目標 {value}",
     "morning": "朝の体重",
     "evening": "夜の体重",

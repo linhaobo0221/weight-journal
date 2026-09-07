@@ -15,10 +15,21 @@ export function isLocalDateKey(value: string): boolean {
 }
 
 export function previousLocalDate(key: string): string {
-  // The stored key is already a local calendar day. UTC arithmetic avoids later time-zone changes.
+  return offsetDate(key, -1);
+}
+
+/** Stored local dates are calendar labels; UTC arithmetic avoids DST changing a day. */
+export function offsetDate(key: string, days: number): string {
   const date = new Date(`${key}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() - 1);
-  return date.toISOString().slice(0, 10);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().replace(/T.*/, '');
+}
+
+export function localMonthRange(key: string): { start: string; end: string } {
+  const start = `${key.slice(0, 7)}-01`;
+  const end = new Date(`${start}T12:00:00Z`);
+  end.setUTCMonth(end.getUTCMonth() + 1, 0);
+  return { start, end: end.toISOString().slice(0, 10) };
 }
 
 export function formatLocalDate(key: string, language: AppLanguage): string {

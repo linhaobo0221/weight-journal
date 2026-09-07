@@ -32,7 +32,9 @@
     "startupErrorTitle": "暂时无法启动",
     "startupErrorBody": "暂时无法加载界面或读取本机设置，请重试。",
     "done": "完成",
-    "saving": "正在保存…"
+    "saving": "正在保存…",
+    "loadingRecordsTitle": "正在加载记录…",
+    "loadingRecordsCaption": "正在读取本机数据，请稍候"
   },
   "unit": {
     "title": "体重单位",
@@ -195,7 +197,7 @@
     "tabs": {
       "today": "今天",
       "trends": "趋势",
-      "calendar": "日历",
+      "calendar": "统计",
       "history": "历史",
       "settings": "设置"
     },
@@ -241,11 +243,34 @@
     "loadError": "暂时无法读取本机记录，请重试。",
     "conflict": "这条记录已有更新，请返回后重新打开。"
   },
+  "calendar": {
+    "title": "统计",
+    "subtitle": "同一时段，逐日比较",
+    "period": {
+      "morning": "晨重",
+      "evening": "晚重"
+    },
+    "comparison": {
+      "morning": "变化：较上一次晨重 · 单位 {unit}",
+      "evening": "变化：较上一次晚重 · 单位 {unit}"
+    },
+    "weekdays": ["一", "二", "三", "四", "五", "六", "日"],
+    "high": "月最高",
+    "low": "月最低",
+    "days": "记录天数",
+    "change": "本月变化",
+    "dayCount": "{count} 天",
+    "dayCountOne": "{count} 天",
+    "emptyTitle": "本月没有记录",
+    "emptyDescription": "选择其他月份，\n或从今天的第一条记录开始。",
+    "recordToday": "记录今天",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
+    "cellChange": "较上一次变化 {value}"
+  },
   "trends": {
     "title": "趋势",
     "subtitle": "每一天，都有自己的起伏",
-    "loadingTitle": "正在加载记录…",
-    "loadingCaption": "正在读取本机数据，请稍候",
     "goal": "目标 {value}",
     "morning": "晨重",
     "evening": "晚重",
