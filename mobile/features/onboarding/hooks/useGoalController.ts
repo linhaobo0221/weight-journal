@@ -1,96 +1,67 @@
 import { useIsFocused } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Keyboard, type TextInput } from 'react-native';
+import { useCallback, useEffect, useRef } from 'react';
 import { useOnboardingDraft } from '@/features/onboarding/hooks/OnboardingDraftProvider';
-import { goalPreviewGrams, parseGoalInput } from '@/features/onboarding/model/goalWeight';
+import { useRuler } from '@/features/onboarding/hooks/useRuler';
+import {
+  getGoalMaxTick,
+  getGoalTick,
+  goalMinTick,
+  goalPreviewGrams,
+  goalTickToGrams,
+} from '@/features/onboarding/model/goalWeight';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
-import { formatWeight } from '@/shared/utils/weight';
 
+/** Only explicit ruler selections change the gram draft; unit changes derive a new preview. */
 export function useGoalController() {
   const { language, copy, draftWeightUnit, draftGoalWeightGrams, setDraftGoalWeightGrams } =
     useOnboardingDraft();
-  const [text, setText] = useState(
-    draftGoalWeightGrams === null ? '' : formatWeight(draftGoalWeightGrams, draftWeightUnit),
-  );
-  const [editing, setEditing] = useState(false);
-  const [invalid, setInvalid] = useState(false);
-  const unitRef = useRef(draftWeightUnit);
-  const dirty = useRef(false);
-  const inputRef = useRef<TextInput>(null);
   const focused = useIsFocused();
-  const { appActive } = useMotionPreferences();
+  const { appActive, reduceMotion } = useMotionPreferences();
+  const previousUnit = useRef(draftWeightUnit);
+  const value = getGoalTick(draftGoalWeightGrams ?? goalPreviewGrams, draftWeightUnit);
+  const maxTick = getGoalMaxTick(draftWeightUnit);
 
-  useEffect(() => {
-    if (unitRef.current === draftWeightUnit) return;
-    unitRef.current = draftWeightUnit;
-    dirty.current = false;
-    setText(
-      draftGoalWeightGrams === null ? '' : formatWeight(draftGoalWeightGrams, draftWeightUnit),
-    );
-    setInvalid(false);
-  }, [draftWeightUnit, draftGoalWeightGrams]);
-
-  useEffect(() => {
-    if (!focused || !appActive) {
-      inputRef.current?.blur();
-      setEditing(false);
-    }
-  }, [focused, appActive]);
-
-  const changeText = (value: string) => {
-    dirty.current = true;
-    setText(value);
-    setInvalid(false);
-    const parsed = parseGoalInput(value, draftWeightUnit);
-    if (parsed.kind === 'valid') setDraftGoalWeightGrams(parsed.grams);
-    else if (parsed.kind === 'empty') setDraftGoalWeightGrams(null);
-  };
-
-  const finishInput = (refocus = true): boolean => {
-    const parsed = parseGoalInput(text, draftWeightUnit);
-    if (parsed.kind === 'invalid') {
-      setInvalid(true);
-      if (refocus) inputRef.current?.focus();
-      return false;
-    }
-    if (dirty.current) {
-      const grams = parsed.kind === 'valid' ? parsed.grams : null;
-      setDraftGoalWeightGrams(grams);
-      setText(grams === null ? '' : formatWeight(grams, draftWeightUnit));
-      dirty.current = false;
-    }
-    setEditing(false);
-    inputRef.current?.blur();
-    Keyboard.dismiss();
-    return true;
-  };
+  const commitRuler = useCallback(
+    (tick: number) => setDraftGoalWeightGrams(goalTickToGrams(tick, draftWeightUnit)),
+    [draftWeightUnit, setDraftGoalWeightGrams],
+  );
+  const ruler = useRuler({
+    initialValue: value,
+    min: goalMinTick,
+    max: maxTick,
+    fractionDigits: 1,
+    active: focused && appActive,
+    reduceMotion,
+    onCommit: commitRuler,
+  });
+  const { setValue } = ruler;
 
   const skip = () => {
-    dirty.current = false;
+    setValue(getGoalTick(goalPreviewGrams, draftWeightUnit));
     setDraftGoalWeightGrams(null);
-    setText('');
-    setInvalid(false);
-    setEditing(false);
-    inputRef.current?.blur();
-    Keyboard.dismiss();
   };
+
+  const adjustGoal = (direction: 1 | -1) => {
+    const tick = ruler.stop() + direction;
+    setValue(tick);
+    commitRuler(tick);
+  };
+
+  // Reposition only for unit changes. A completed drag must never reset a newer active gesture.
+  useEffect(() => {
+    if (previousUnit.current === draftWeightUnit) return;
+    previousUnit.current = draftWeightUnit;
+    setValue(value);
+  }, [draftWeightUnit, value, setValue]);
 
   return {
     language,
     copy,
-    text,
-    editing,
-    inputRef,
-    changeText,
-    finishInput,
+    value,
+    maxTick,
+    ruler,
     skip,
+    adjustGoal,
     unit: copy.unit.symbols[draftWeightUnit],
-    placeholder: editing ? '' : formatWeight(goalPreviewGrams, draftWeightUnit),
-    error: invalid ? copy.goal.invalid : null,
-    beginInput: () => {
-      setEditing(true);
-      inputRef.current?.focus();
-    },
-    endInput: () => setEditing(false),
   };
 }

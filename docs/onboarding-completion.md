@@ -2,6 +2,8 @@
 
 2026-09-07，产品方连续授权目标、晨晚提醒、隐私与系统通知四页，并明确：通知权限页为最后一步，允许、拒绝或跳过都提交完整设置；中间步骤不落库。初始方案先于业务代码写入。同日最新授权要求丢弃旧数据、以重建后的数据库 v1 为基准，替代较早的临时 v2 兼容方案；当前启动合同见 [新数据库 v1 与 Splash](startup-and-database-v1.md)。
 
+同日最新目标页要求：移除键盘编辑，使用与身高相同手感的滑尺，每格 0.1 当前单位（kg / 斤 / lb），每 1 单位显示整数标签。实现前数据边界、文件、三语节点与验收见 [目标体重滑尺](onboarding-goal-ruler.md)。本次仅改变选择方式，原克值、可选语义及最后一步统一提交继续有效。
+
 ## 设计来源与流程
 
 | 页面 | 中文 | 日文 | 英文 |
@@ -28,8 +30,8 @@
 | id | INTEGER，显式 1 | PRIMARY KEY，CHECK id = 1 |
 | language_preference | TEXT，显式提交 | system / zh-CN / ja / en；草稿默认 system |
 | weight_unit | TEXT，显式提交 | kg / jin / lb；草稿默认 kg |
-| height_cm | INTEGER / NULL | NULL 或正整数；草稿未填写为 NULL，不把 170 预览当作已输入 |
-| goal_weight_grams | INTEGER / NULL | NULL 或正的安全整数；以克规范化，不以显示单位另存一份目标；未编辑的 58.0 kg 是设计预览 |
+| height_cm | INTEGER / NULL | NULL 或正整数；草稿未填写为 NULL，不把 160 预览当作已选择；身高页按最新要求仅使用滑尺 |
+| goal_weight_grams | INTEGER / NULL | NULL 或正的安全整数；以克规范化，不以显示单位另存一份目标；未选择的 58.0 kg 是设计预览，滑尺最小步进为 0.1 当前单位 |
 | morning_reminder_enabled | INTEGER，显式提交 | 0 / 1，草稿默认 1 |
 | morning_reminder_minute | INTEGER，显式提交 | 0–1439，设备当地墙钟分钟；草稿默认 420，即 07:00 |
 | evening_reminder_enabled | INTEGER，显式提交 | 0 / 1，草稿默认 1 |
@@ -46,7 +48,7 @@
 
 所有枚举、布尔和范围在 SQLite CHECK 中约束，业务数值也在提交前验证。必填字段 NOT NULL；无自动插入默认设置的种子数据。表中没有记录即未完成引导，不能用内存状态或单独 KV 标记替代。
 
-目标输入支持中日英、半角/全角数字和小数点/小数逗号，最多一位小数；只做正值和安全整数校验，不新增医学目标范围。1 kg = 1000 g，1 斤 = 500 g，1 lb = 453.59237 g；显式输入时四舍五入到整数克。显示单位变化只从原克值派生一位小数，未编辑的显示舍入值不得回写，避免往返单位转换累计误差。跳过身高或目标清空对应草稿为 NULL。
+目标页现仅通过滑尺 / 读屏增减选择，每格 0.1 当前单位；原文本解析与键盘入口已移除。只保留正值和安全整数技术边界，不新增医学目标范围。1 kg = 1000 g，1 斤 = 500 g，1 lb = 453.59237 g；显式选择时四舍五入到整数克。显示单位变化只从原克值派生一位小数，未选择的显示舍入值不得回写，避免往返单位转换累计误差。跳过身高或目标清空对应草稿为 NULL。
 
 ### 版本、迁移与启动
 
@@ -83,7 +85,9 @@ Android 沿用发布配置已有的 weight-record-reminders channel，在主动�
 
 提醒时间按当地小时和分钟重复；系统可能因省电策略延后，不修改发布配置去强索精确闹钟权限。设置页未来根据 notification_allowed 与授权等级显示通知尚未开启/状态待确认，并把 notification_sync_state 的安排失败与权限不足分别呈现。系统权限是操作系统事实，数据库只保存最近观察，不永久相信旧值。
 
-## 目标文件、复用与动作路径
+## 首次实施的目标文件、复用与动作路径
+
+以下保留完整引导首次实现记录；目标输入已由 [滑尺方案](onboarding-goal-ruler.md) 替代，身高与目标目前共用 useRuler / measurementRuler。
 
 - onboarding/pages：GoalPage、ReminderPage、PrivacyPage、NotificationPermissionPage，及独立 .styles.ts；app/ 仅加路由入口。扩展现有 HeightPage 前进/跳过，复用 OnboardingHeader、OnboardingScreen、SetupProgress、AppText、PrimaryButton。
 - onboarding/ui 与 hooks：目标数字输入、晨晚 ReminderCard、隐私信息与通知预览；同类晨/晚卡片用明确 period 变体共用，目标数字输入保留独立业务语义，复用底层质量单位转换。
@@ -100,6 +104,8 @@ Figma 四页 motion context 均无关键帧。页面继续继承产品方强制 
 动画绑定放专用 Hook，静态样式单独文件，连续变化在 UI 线程，Reduce Motion 和后台立即呈现最终状态；无震感。受控开关具备 switch 角色与 checked 状态，触摸区域至少 44 px，不只让 24 px 轨道可点。
 
 提醒时间先在当前卡片以内使用原生数字输入与完成入口，避免添加未批准的时间选择器依赖；小时/分钟分别验证，保留原有卡片结构。目标与时间非法输入阻止前进，保留输入并显示三语错误；数值/时间使用 Inter，其他文字按实际语言使用 AppText。目标数字区域保留四字符的 Figma 基准宽度，斤/磅换算产生更多数字时增加宽度，并受卡片可用空间约束。系统弹窗由操作系统渲染，不制作假的权限弹窗。
+
+上述目标输入为首次实现记录；最新目标滑尺的刻度、主数字和位置在 UI 线程同步，窗口按可见宽度复用 SVG 与标签，数字变长时适配可用宽度，禁止编辑 / 焦点 / 软键盘。原目标错误键已随文本解析移除，提醒时间的输入和校验继续沿用。
 
 ## 实施收尾与边界
 

@@ -1,16 +1,19 @@
-/** Geometry from 103:367–103:404; gesture values implement the requested native interaction. */
-export const heightRuler = {
+/** 104:475 SVG geometry; product refinements retain numeric labels and align all tick bottoms. */
+export const measurementRuler = {
   tickWidth: 10,
   tileSteps: 30,
   tileWidth: 300,
-  tileSvgWidth: 301.5,
-  tileHeight: 36,
-  strokeInset: 0.75,
-  labelStepCm: 5,
+  tileSvgWidth: 301,
+  tileHeight: 20,
+  strokeInset: 0.5,
+  indicatorWidth: 2,
+  indicatorHeight: 24,
+  baseline: 44,
+  labelStep: 5,
   labelWidth: 30,
   labelTop: 63,
   height: 81,
-  focusRadiusCm: 7.5,
+  focusRadius: 7.5,
   focusScale: 1.6,
   focusLift: 5,
   activationOffset: 6,

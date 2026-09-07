@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { onboardingRoutes } from '@/features/onboarding/constants/routes';
 import { useGoalController } from '@/features/onboarding/hooks/useGoalController';
-import { GoalInput } from '@/features/onboarding/ui/GoalInput';
+import { GoalPicker } from '@/features/onboarding/ui/GoalPicker';
 import { OnboardingScreen } from '@/features/onboarding/ui/OnboardingScreen';
 import { SetupHeader } from '@/features/onboarding/ui/SetupHeader';
 import { AppText } from '@/shared/ui/AppText';
@@ -22,7 +22,8 @@ export default function GoalPage() {
             label={copy.goal.continue}
             testID="goal-continue"
             onPress={() => {
-              if (controller.finishInput()) router.navigate(onboardingRoutes.reminder);
+              controller.ruler.stop();
+              router.navigate(onboardingRoutes.reminder);
             }}
           />
           <Pressable
@@ -54,7 +55,15 @@ export default function GoalPage() {
         }}
       />
       <View style={styles.target}>
-        <GoalInput controller={controller} />
+        <GoalPicker
+          language={language}
+          copy={copy.goal}
+          unit={controller.unit}
+          value={controller.value}
+          maxTick={controller.maxTick}
+          ruler={controller.ruler}
+          onAdjust={controller.adjustGoal}
+        />
       </View>
       <View style={styles.info}>
         <AppText language={language} weight="medium" style={styles.infoTitle}>

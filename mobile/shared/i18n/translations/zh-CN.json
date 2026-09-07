@@ -60,16 +60,13 @@
     "progress": "设置进度",
     "progressValue": "3 / 7",
     "label": "身高",
-    "edit": "轻点输入",
     "unit": "cm",
     "aboutTitle": "只作数值参考",
     "formula": "BMI = 体重（kg）÷ 身高²（m²）",
     "about": "身高保存在本机。跳过此项，\n也可以正常记录晨晚体重。",
     "continue": "下一步",
     "skip": "跳过",
-    "done": "完成",
-    "rangeError": "请输入 {min}–{max} cm 之间的整数身高。",
-    "rulerHint": "左右滑动选择身高，也可轻点上方数值输入。"
+    "rulerHint": "左右滑动选择身高。"
   },
   "goal": {
     "title": "目标体重",
@@ -77,12 +74,11 @@
     "progress": "设置进度",
     "progressValue": "4 / 7",
     "label": "目标体重",
-    "edit": "轻点数值修改",
+    "rulerHint": "左右滑动选择目标体重，每格 0.1 {unit}。",
     "infoTitle": "目标由你决定",
     "info": "有记录后，查看与目标的距离和进度。\n你可以随时修改或清除目标，\n也可以直接跳过，开始记录。",
     "continue": "下一步",
-    "skip": "跳过",
-    "invalid": "请输入大于 0 的体重，最多保留一位小数。"
+    "skip": "跳过"
   },
   "reminder": {
     "title": "晨晚提醒",

@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 import { colors, radii, spacing, typography } from '@/shared/constants/designTokens';
 import { fontFamilies } from '@/shared/utils/fontRuns';
 
-/** Keep the large measurement legible without cropping the native input at larger text sizes. */
+/** Keep the large measurement legible without cropping the native readout at larger text sizes. */
 export function getNumberSize(fontScale: number) {
   const scale = Math.max(1, Math.min(fontScale, 1.5));
   return { width: 122 * scale, height: 90 * scale };
@@ -19,20 +19,9 @@ export const styles = StyleSheet.create({
   },
   heading: {
     minHeight: 24,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.small,
+    justifyContent: 'center',
   },
   label: { ...typography.body, color: colors.muted, flexShrink: 1 },
-  edit: {
-    minHeight: 24,
-    minWidth: 44,
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-    flexShrink: 1,
-  },
-  editText: { ...typography.progress, color: colors.action, textAlign: 'right' },
   readout: {
     marginTop: spacing.section,
     flexDirection: 'row',
@@ -52,6 +41,5 @@ export const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   unit: { width: 55, fontSize: 19, lineHeight: 27, marginTop: 17, color: colors.muted },
-  ruler: { marginTop: 25, marginHorizontal: -spacing.card },
-  error: { marginTop: spacing.medium, ...typography.caption, color: colors.action },
+  ruler: { marginTop: 25 },
 });

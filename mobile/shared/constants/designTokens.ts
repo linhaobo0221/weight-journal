@@ -11,7 +11,7 @@ export const colors = {
   line: '#E4E6DF',
   action: '#BE572C',
   actionPressed: '#9B4323',
-  rulerTick: '#D2AE61',
+  rulerTick: '#C3542C',
   rulerLabel: '#806734',
 } as const;
 

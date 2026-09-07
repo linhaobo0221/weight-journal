@@ -3,16 +3,14 @@ import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import RulerIndicator from '@/assets/onboarding/ruler-indicator.svg';
-import RulerPointer from '@/assets/onboarding/ruler-pointer.svg';
 import RulerTicks from '@/assets/onboarding/ruler-ticks.svg';
-import { heightRuler } from '@/features/onboarding/constants/heightRuler';
-import type { useHeightRuler } from '@/features/onboarding/hooks/useHeightRuler';
+import { measurementRuler } from '@/features/onboarding/constants/measurementRuler';
+import type { useRuler } from '@/features/onboarding/hooks/useRuler';
 import { heightRange } from '@/features/onboarding/model/height';
 import { colors } from '@/shared/constants/designTokens';
 import type { AppLanguage } from '@/shared/i18n/language';
 import {
   getIndicatorPosition,
-  getPointerPosition,
   getTilePosition,
   getTrackPosition,
   styles,
@@ -20,7 +18,7 @@ import {
 import { HeightRulerLabel } from './HeightRulerLabel';
 
 type Props = {
-  ruler: ReturnType<typeof useHeightRuler>;
+  ruler: ReturnType<typeof useRuler>;
   language: AppLanguage;
   label: string;
   hint: string;
@@ -29,15 +27,15 @@ type Props = {
 };
 
 const tiles = Array.from(
-  { length: Math.ceil((heightRange.max - heightRange.min) / heightRuler.tileSteps) },
+  { length: Math.ceil((heightRange.max - heightRange.min) / measurementRuler.tileSteps) },
   (_, i) => i,
 );
 const labels = Array.from(
-  { length: (heightRange.max - heightRange.min) / heightRuler.labelStepCm + 1 },
-  (_, i) => heightRange.min + i * heightRuler.labelStepCm,
+  { length: (heightRange.max - heightRange.min) / measurementRuler.labelStep + 1 },
+  (_, i) => heightRange.min + i * measurementRuler.labelStep,
 );
 
-/** An actual-width viewport keeps the exported pointer fixed while the tick strip moves. */
+/** An actual-width viewport keeps the selected line fixed while bottom-aligned ticks move. */
 export function HeightRuler({ ruler, language, label, hint, value, onAdjust }: Props) {
   const [width, setWidth] = useState(0);
   return (
@@ -73,13 +71,21 @@ export function HeightRuler({ ruler, language, label, hint, value, onAdjust }: P
             <Animated.View style={[styles.track, getTrackPosition(width), ruler.trackStyle]}>
               <View style={styles.ticks}>
                 {tiles.map((index) => (
-                  <RulerTicks
+                  <View
                     key={index}
-                    width={heightRuler.tileSvgWidth}
-                    height={heightRuler.tileHeight}
-                    color={colors.rulerTick}
-                    style={[styles.tile, getTilePosition(index)]}
-                  />
+                    style={[
+                      styles.tile,
+                      getTilePosition(index),
+                      index === tiles.length - 1 && styles.lastTile,
+                    ]}
+                  >
+                    <RulerTicks
+                      width={measurementRuler.tileSvgWidth}
+                      height={measurementRuler.tileHeight}
+                      color={colors.rulerTick}
+                      style={styles.tileArtwork}
+                    />
+                  </View>
                 ))}
               </View>
               {labels.map((cm) => (
@@ -92,16 +98,10 @@ export function HeightRuler({ ruler, language, label, hint, value, onAdjust }: P
               ))}
             </Animated.View>
             <RulerIndicator
-              width={2}
-              height={44}
-              color={colors.action}
+              width={measurementRuler.indicatorWidth}
+              height={measurementRuler.indicatorHeight}
+              color={colors.rulerTick}
               style={[styles.indicator, getIndicatorPosition(width)]}
-            />
-            <RulerPointer
-              width={13.4142}
-              height={8.12132}
-              color={colors.action}
-              style={[styles.pointer, getPointerPosition(width)]}
             />
           </View>
         )}

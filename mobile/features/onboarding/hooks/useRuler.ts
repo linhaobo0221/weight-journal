@@ -14,94 +14,93 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { heightRuler } from '@/features/onboarding/constants/heightRuler';
-import { clampHeight, heightRange } from '@/features/onboarding/model/height';
+import { measurementRuler } from '@/features/onboarding/constants/measurementRuler';
+import { clampRulerTick } from '@/features/onboarding/model/ruler';
 import { colors } from '@/shared/constants/designTokens';
 
 type Props = {
   initialValue: number;
+  min: number;
+  max: number;
+  fractionDigits: 0 | 1;
   active: boolean;
   reduceMotion: boolean;
-  onGestureStart: (cm: number) => void;
-  onCommit: (cm: number) => void;
+  onCommit: (tick: number) => void;
 };
 
-const maxOffset = (heightRange.max - heightRange.min) * heightRuler.tickWidth;
-
 /** Motion stays on the UI thread; only gesture boundaries publish to React. */
-export function useHeightRuler({
+export function useRuler({
   initialValue,
+  min,
+  max,
+  fractionDigits,
   active,
   reduceMotion,
-  onGestureStart,
   onCommit,
 }: Props) {
-  const offset = useSharedValue((initialValue - heightRange.min) * heightRuler.tickWidth);
+  const maxOffset = (max - min) * measurementRuler.tickWidth;
+  const offset = useSharedValue(
+    (clampRulerTick(initialValue, min, max) - min) * measurementRuler.tickWidth,
+  );
   const startOffset = useSharedValue(0);
   // Keep a gesture value flushable even when its final RN callback is still queued.
   const hasGestureValue = useSharedValue(false);
   const interactionId = useSharedValue(0);
   const gestureId = useSharedValue(0);
   const mounted = useRef(true);
-  const selectedHeight = useDerivedValue(() =>
-    clampHeight(heightRange.min + offset.get() / heightRuler.tickWidth),
+  const selectedTick = useDerivedValue(() =>
+    clampRulerTick(min + offset.get() / measurementRuler.tickWidth, min, max),
   );
-  // The label focus follows sub-tick movement; committed height stays an integer.
-  const position = useDerivedValue(() => heightRange.min + offset.get() / heightRuler.tickWidth);
+  // The label focus follows sub-tick movement; committed values stay integer ticks.
+  const position = useDerivedValue(() => min + offset.get() / measurementRuler.tickWidth);
 
-  // A queued UI callback must not overwrite a later drag or keyboard edit.
+  // A queued UI callback must not overwrite a later drag or explicit value reset.
   const commitIfCurrent = useCallback(
-    (cm: number, revision: number) => {
-      if (mounted.current && interactionId.get() === revision) onCommit(cm);
+    (tick: number, revision: number) => {
+      if (mounted.current && interactionId.get() === revision) onCommit(tick);
     },
     [interactionId, onCommit],
   );
-  const startIfCurrent = useCallback(
-    (cm: number, revision: number) => {
-      if (mounted.current && interactionId.get() === revision) onGestureStart(cm);
-    },
-    [interactionId, onGestureStart],
-  );
 
   const setValue = useCallback(
-    (cm: number) => {
+    (tick: number) => {
       interactionId.set(interactionId.get() + 1);
       cancelAnimation(offset);
       hasGestureValue.set(false);
-      offset.set((clampHeight(cm) - heightRange.min) * heightRuler.tickWidth);
+      offset.set((clampRulerTick(tick, min, max) - min) * measurementRuler.tickWidth);
     },
-    [interactionId, hasGestureValue, offset],
+    [interactionId, hasGestureValue, offset, min, max],
   );
 
   const stop = useCallback(() => {
-    const cm = selectedHeight.get();
+    const tick = selectedTick.get();
     const needsCommit = hasGestureValue.get();
-    setValue(cm);
-    if (needsCommit) onCommit(cm);
-    return cm;
-  }, [hasGestureValue, onCommit, selectedHeight, setValue]);
+    setValue(tick);
+    if (needsCommit) onCommit(tick);
+    return tick;
+  }, [hasGestureValue, onCommit, selectedTick, setValue]);
 
   const settle = (animate: boolean) => {
     'worklet';
     const revision = interactionId.get();
-    const cm = selectedHeight.get();
-    const destination = (cm - heightRange.min) * heightRuler.tickWidth;
+    const tick = selectedTick.get();
+    const destination = (tick - min) * measurementRuler.tickWidth;
     if (!animate) {
       offset.set(destination);
-      scheduleOnRN(commitIfCurrent, cm, revision);
+      scheduleOnRN(commitIfCurrent, tick, revision);
       return;
     }
     offset.set(
       withTiming(
         destination,
         {
-          duration: heightRuler.snapDuration,
-          easing: Easing.bezier(...heightRuler.snapEasing),
+          duration: measurementRuler.snapDuration,
+          easing: Easing.bezier(...measurementRuler.snapEasing),
           reduceMotion: ReduceMotion.Never,
         },
         (finished) => {
           if (finished && interactionId.get() === revision) {
-            scheduleOnRN(commitIfCurrent, cm, revision);
+            scheduleOnRN(commitIfCurrent, tick, revision);
           }
         },
       ),
@@ -111,8 +110,8 @@ export function useHeightRuler({
   const gesture = Gesture.Pan()
     .enabled(active)
     .maxPointers(1)
-    .activeOffsetX([-heightRuler.activationOffset, heightRuler.activationOffset])
-    .failOffsetY([-heightRuler.verticalFailOffset, heightRuler.verticalFailOffset])
+    .activeOffsetX([-measurementRuler.activationOffset, measurementRuler.activationOffset])
+    .failOffsetY([-measurementRuler.verticalFailOffset, measurementRuler.verticalFailOffset])
     .onBegin(() => {
       interactionId.set(interactionId.get() + 1);
       gestureId.set(interactionId.get());
@@ -122,7 +121,6 @@ export function useHeightRuler({
     .onStart(() => {
       if (gestureId.get() !== interactionId.get()) return;
       hasGestureValue.set(true);
-      scheduleOnRN(startIfCurrent, selectedHeight.get(), gestureId.get());
     })
     .onUpdate((event) => {
       if (gestureId.get() !== interactionId.get()) return;
@@ -136,14 +134,14 @@ export function useHeightRuler({
       }
       const revision = interactionId.get();
       const velocity = Math.max(
-        -heightRuler.maxVelocity,
-        Math.min(heightRuler.maxVelocity, -event.velocityX),
+        -measurementRuler.maxVelocity,
+        Math.min(measurementRuler.maxVelocity, -event.velocityX),
       );
       offset.set(
         withDecay(
           {
             velocity,
-            deceleration: heightRuler.deceleration,
+            deceleration: measurementRuler.deceleration,
             clamp: [0, maxOffset],
             rubberBandEffect: false,
             reduceMotion: ReduceMotion.Never,
@@ -174,13 +172,14 @@ export function useHeightRuler({
   const trackStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -offset.get() }] }));
   // TextInput exposes the native text prop on both iOS and Android.
   const readoutProps = useAnimatedProps(() => ({
-    text: String(selectedHeight.get()),
-    defaultValue: String(selectedHeight.get()),
+    text: (selectedTick.get() / 10 ** fractionDigits).toFixed(fractionDigits),
+    defaultValue: (selectedTick.get() / 10 ** fractionDigits).toFixed(fractionDigits),
   }));
 
   return {
     gesture,
     position,
+    selectedTick,
     focusEnabled: active && !reduceMotion,
     trackStyle,
     readoutProps,
@@ -191,23 +190,25 @@ export function useHeightRuler({
 
 export function useRulerLabelStyle(
   position: SharedValue<number>,
-  cm: number,
+  tick: number | SharedValue<number>,
   focusEnabled: boolean,
+  focusRadius: number = measurementRuler.focusRadius,
 ) {
   return useAnimatedStyle(() => {
     const center = position.get();
-    const proximity = Math.max(0, 1 - Math.abs(center - cm) / heightRuler.focusRadiusCm);
+    const labelTick = typeof tick === 'number' ? tick : tick.get();
+    const proximity = Math.max(0, 1 - Math.abs(center - labelTick) / focusRadius);
     const focus = proximity * proximity * (3 - 2 * proximity);
     return {
       color: focusEnabled
-        ? interpolateColor(focus, [0, 1], [colors.rulerLabel, colors.action])
-        : Math.round(center) === cm
-          ? colors.action
+        ? interpolateColor(focus, [0, 1], [colors.rulerLabel, colors.rulerTick])
+        : Math.round(center) === labelTick
+          ? colors.rulerTick
           : colors.rulerLabel,
       // Lift the growing label into the existing viewport instead of clipping its lower edge.
       transform: [
-        { translateY: focusEnabled ? -heightRuler.focusLift * focus : 0 },
-        { scale: focusEnabled ? 1 + (heightRuler.focusScale - 1) * focus : 1 },
+        { translateY: focusEnabled ? -measurementRuler.focusLift * focus : 0 },
+        { scale: focusEnabled ? 1 + (measurementRuler.focusScale - 1) * focus : 1 },
       ],
     };
   });

@@ -60,16 +60,13 @@
     "progress": "Setup progress",
     "progressValue": "3 / 7",
     "label": "Height",
-    "edit": "Tap to enter",
     "unit": "cm",
     "aboutTitle": "For reference only",
     "formula": "BMI = weight (kg) ÷ height² (m²)",
     "about": "Your height stays on this device. You can skip this and still log your morning and evening weight.",
     "continue": "Continue",
     "skip": "Skip",
-    "done": "Done",
-    "rangeError": "Enter a whole-number height between {min} and {max} cm.",
-    "rulerHint": "Swipe left or right to choose your height, or tap the number above to type it."
+    "rulerHint": "Swipe left or right to choose your height."
   },
   "goal": {
     "title": "Goal weight",
@@ -77,12 +74,11 @@
     "progress": "Setup progress",
     "progressValue": "4 / 7",
     "label": "Goal weight",
-    "edit": "Tap the number to edit",
+    "rulerHint": "Swipe left or right to choose your goal weight in steps of 0.1 {unit}.",
     "infoTitle": "Your goal is up to you",
     "info": "Once you start logging, see your progress and distance to your goal.\nChange or clear your goal anytime,\nor skip it and start logging.",
     "continue": "Continue",
-    "skip": "Skip",
-    "invalid": "Enter a weight greater than 0 with no more than one decimal place."
+    "skip": "Skip"
   },
   "reminder": {
     "title": "Daily reminders",

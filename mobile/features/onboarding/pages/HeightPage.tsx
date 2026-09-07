@@ -23,7 +23,8 @@ export default function HeightPage() {
             label={copy.height.continue}
             language={language}
             onPress={() => {
-              if (controller.prepareContinue()) router.navigate(onboardingRoutes.goal);
+              controller.ruler.stop();
+              router.navigate(onboardingRoutes.goal);
             }}
             testID="height-continue"
           />
@@ -61,16 +62,8 @@ export default function HeightPage() {
         <HeightPicker
           language={language}
           copy={copy.height}
-          inputRef={controller.inputRef}
-          text={controller.text}
-          editing={controller.editing}
-          error={controller.error}
-          showInput={controller.showInput}
           value={controller.value}
           ruler={controller.ruler}
-          onEdit={controller.beginInput}
-          onChangeText={controller.changeText}
-          onFinish={controller.finishInput}
           onAdjust={controller.adjustHeight}
         />
       </View>
