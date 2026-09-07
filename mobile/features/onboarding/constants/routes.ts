@@ -1,3 +1,5 @@
+import { appRoutes, appScreens } from '@/shared/constants/routes';
+
 export const onboardingRoutes = {
   welcome: '/',
   language: '/language',
@@ -8,7 +10,7 @@ export const onboardingRoutes = {
   reminderTime: '/reminder-time',
   privacy: '/privacy',
   notificationPermission: '/notification-permission',
-  complete: '/today',
+  complete: appRoutes.today,
 } as const;
 export const onboardingScreens = {
   welcome: 'index',
@@ -20,5 +22,5 @@ export const onboardingScreens = {
   reminderTime: 'reminder-time',
   privacy: 'privacy',
   notificationPermission: 'notification-permission',
-  complete: 'today',
+  complete: appScreens.today,
 } as const;

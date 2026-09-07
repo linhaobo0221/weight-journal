@@ -1,0 +1,148 @@
+import { getAppDatabase } from '@/features/settings';
+import { isLocalDateKey, previousLocalDate } from '@/shared/utils/localDate';
+import {
+  type DayRecords,
+  isRecordPeriod,
+  isWeightRecordValid,
+  type RecordPeriod,
+  type SaveWeightCommand,
+  type WeightRecord,
+} from '../model/weightRecord';
+
+type RecordRow = {
+  record_date: string;
+  period: RecordPeriod;
+  weight_grams: number;
+  recorded_at: number;
+  utc_offset_minutes: number;
+  updated_at: number;
+  revision: number;
+  mutation_id: string;
+};
+
+function decodeRecord(row: RecordRow): WeightRecord {
+  const record: WeightRecord = {
+    date: row.record_date,
+    period: row.period,
+    grams: row.weight_grams,
+    recordedAt: row.recorded_at,
+    utcOffsetMinutes: row.utc_offset_minutes,
+    updatedAt: row.updated_at,
+    revision: row.revision,
+    mutationId: row.mutation_id,
+  };
+  if (!isWeightRecordValid(record)) throw new Error('INVALID_SAVED_WEIGHT');
+  return record;
+}
+
+export async function readEntryRecords(date: string, period: RecordPeriod) {
+  if (!isLocalDateKey(date) || !isRecordPeriod(period)) throw new Error('INVALID_RECORD_QUERY');
+  const db = await getAppDatabase();
+  const rows = await db.getAllAsync<RecordRow>(
+    `SELECT * FROM weight_records WHERE period = ? AND (record_date = ? OR record_date =
+      (SELECT MAX(record_date) FROM weight_records WHERE period = ? AND record_date < ?))`,
+    period,
+    date,
+    period,
+    date,
+  );
+  const records = rows.map(decodeRecord);
+  return {
+    current: records.find((record) => record.date === date) ?? null,
+    previous: records.find((record) => record.date !== date) ?? null,
+  };
+}
+
+/** One SQLite statement supplies a consistent snapshot, including the latest actual measurement. */
+export async function readDayRecords(date: string): Promise<DayRecords> {
+  if (!isLocalDateKey(date)) throw new Error('INVALID_RECORD_QUERY');
+  const db = await getAppDatabase();
+  const yesterday = previousLocalDate(date);
+  const rows = await db.getAllAsync<RecordRow>(
+    `SELECT * FROM weight_records WHERE record_date = ? OR (record_date = ? AND period = 'evening')
+      OR rowid = (SELECT rowid FROM weight_records ORDER BY recorded_at DESC, rowid DESC LIMIT 1)
+      OR rowid = (SELECT rowid FROM weight_records ORDER BY recorded_at ASC, rowid ASC LIMIT 1)
+      ORDER BY recorded_at DESC, rowid DESC`,
+    date,
+    yesterday,
+  );
+  const records = rows.map(decodeRecord);
+  return {
+    date,
+    morning: records.find((record) => record.date === date && record.period === 'morning') ?? null,
+    evening: records.find((record) => record.date === date && record.period === 'evening') ?? null,
+    lastNight:
+      records.find((record) => record.date === yesterday && record.period === 'evening') ?? null,
+    latest: records[0] ?? null,
+    first: records.at(-1) ?? null,
+  };
+}
+
+export type SaveWeightResult = { kind: 'saved'; record: WeightRecord } | { kind: 'conflict' };
+
+/** COMMIT + readback is success; mutation IDs make uncertain retries idempotent. */
+export async function saveWeightRecord(command: SaveWeightCommand): Promise<SaveWeightResult> {
+  const revision = (command.expectedRevision ?? 0) + 1;
+  if (
+    !isWeightRecordValid({ ...command, revision }) ||
+    (command.expectedRevision !== null &&
+      (!Number.isSafeInteger(command.expectedRevision) || command.expectedRevision < 1))
+  ) {
+    throw new Error('INVALID_WEIGHT_COMMAND');
+  }
+  const db = await getAppDatabase();
+  let conflict = false;
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const settings = await txn.getFirstAsync<{ id: number }>(
+      'SELECT id FROM app_settings WHERE id = 1',
+    );
+    if (!settings) throw new Error('MISSING_SAVED_SETTINGS');
+    const row = await txn.getFirstAsync<RecordRow>(
+      'SELECT * FROM weight_records WHERE record_date = ? AND period = ?',
+      command.date,
+      command.period,
+    );
+    const existing = row ? decodeRecord(row) : null;
+    if (existing?.mutationId === command.mutationId) return;
+    if ((existing?.revision ?? null) !== command.expectedRevision) {
+      conflict = true;
+      return;
+    }
+    if (existing) {
+      await txn.runAsync(
+        `UPDATE weight_records SET weight_grams = ?, updated_at = ?, revision = ?, mutation_id = ?
+        WHERE record_date = ? AND period = ?`,
+        command.grams,
+        command.updatedAt,
+        revision,
+        command.mutationId,
+        command.date,
+        command.period,
+      );
+    } else {
+      await txn.runAsync(
+        `INSERT INTO weight_records (record_date, period, weight_grams, recorded_at, utc_offset_minutes, updated_at, revision, mutation_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        command.date,
+        command.period,
+        command.grams,
+        command.recordedAt,
+        command.utcOffsetMinutes,
+        command.updatedAt,
+        revision,
+        command.mutationId,
+      );
+    }
+  });
+  if (conflict) return { kind: 'conflict' };
+  const row = await db.getFirstAsync<RecordRow>(
+    'SELECT * FROM weight_records WHERE record_date = ? AND period = ?',
+    command.date,
+    command.period,
+  );
+  if (!row) throw new Error('MISSING_COMMITTED_WEIGHT');
+  const saved = decodeRecord(row);
+  return saved.mutationId === command.mutationId
+    ? { kind: 'saved', record: saved }
+    : { kind: 'conflict' };
+}

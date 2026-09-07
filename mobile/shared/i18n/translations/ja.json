@@ -198,6 +198,47 @@
       "calendar": "カレンダー",
       "history": "履歴",
       "settings": "設定"
-    }
+    },
+    "morningStatus": "朝を記録済み 1 / 2",
+    "eveningStatus": "夜を記録済み 1 / 2",
+    "completeStatus": "今日 2 / 2 完了",
+    "edit": "編集 ↗",
+    "morningRecorded": "朝 · {time}",
+    "eveningRecorded": "夜 · {time}",
+    "bmi": "推定 BMI {value}",
+    "morningPending": "朝はまだ未記録です",
+    "eveningPending": "夜の記録を待っています",
+    "completeRhythm": "直近 3 回の記録",
+    "lastNightMissing": "昨夜はまだ未記録です"
+  },
+  "entry": {
+    "morning": {
+      "title": "朝の体重を記録",
+      "editTitle": "朝の体重を編集",
+      "period": "朝",
+      "previous": "前回の朝 {value}"
+    },
+    "evening": {
+      "title": "夜の体重を記録",
+      "editTitle": "夜の体重を編集",
+      "period": "夜",
+      "previous": "前回の夜 {value}"
+    },
+    "original": "変更前 {value}",
+    "hint": "下の数字キーで今回の体重を変更",
+    "save": "体重を保存",
+    "saveChanges": "変更を保存",
+    "localOnly": "この端末にのみ保存",
+    "invalidTitle": "体重が入力範囲外です",
+    "invalidRange": "{min}–{max} {unit} の範囲で入力してください",
+    "saveError": "保存できませんでした",
+    "inputRetained": "入力内容は保持しています",
+    "retry": "再試行",
+    "delete": "1文字削除",
+    "decimal": "小数点",
+    "inputLabel": "今回の体重",
+    "loading": "端末の記録を読み込み中…",
+    "loadError": "端末の記録を読み込めませんでした。再試行してください。",
+    "conflict": "この記録は更新されています。戻って開き直してください。"
   }
 }

@@ -4,6 +4,7 @@ import { colors, spacing, typography } from '@/shared/constants/designTokens';
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
+  loading: { ...typography.body, color: colors.muted },
   content: {
     paddingHorizontal: spacing.page,
     paddingTop: spacing.small,

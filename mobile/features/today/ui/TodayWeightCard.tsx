@@ -1,30 +1,53 @@
 import { Pressable, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import MoonIcon from '@/assets/onboarding/icon-moon.svg';
 import SunIcon from '@/assets/onboarding/icon-sun.svg';
+import type { RecordPeriod } from '@/features/records';
+import type { useTodayRecordFeedback } from '@/features/today/hooks/useTodayRecordFeedback';
+import type { PeriodPresentation } from '@/features/today/model/todayPresentation';
 import type { AppLanguage } from '@/shared/i18n/language';
 import type { Translations } from '@/shared/i18n/translations';
 import { AppText } from '@/shared/ui/AppText';
 import { TodayHorizon } from './TodayHorizon';
 import { styles } from './TodayWeightCard.styles';
 
-type Props = { language: AppLanguage; copy: Translations['today']; unit: string };
+type Props = {
+  language: AppLanguage;
+  copy: Translations['today'];
+  unit: string;
+  periods: Record<RecordPeriod, PeriodPresentation>;
+  readoutStyles: Record<RecordPeriod, ReturnType<typeof useTodayRecordFeedback>['morningStyle']>;
+  disabled: boolean;
+  onRecord: (period: RecordPeriod) => void;
+};
 
-/** Both unrecorded periods share one surface; recording is a later approved page. */
-export function TodayWeightCard({ language, copy, unit }: Props) {
+/** One persistent surface for all four states; M03 animates only committed readouts. */
+export function TodayWeightCard({
+  language,
+  copy,
+  unit,
+  periods,
+  readoutStyles,
+  disabled,
+  onRecord,
+}: Props) {
   return (
     <View style={styles.card} testID="today-weight-card">
       <TodayHorizon />
       {(['morning', 'evening'] as const).map((period) => {
         const evening = period === 'evening';
         const Icon = evening ? MoonIcon : SunIcon;
+        const value = periods[period];
+        const action = value.recorded ? copy.edit : copy.record;
         return (
           <Pressable
             key={period}
-            style={styles.period}
-            disabled
+            style={({ pressed }) => [styles.period, pressed && styles.pressed]}
+            disabled={disabled}
+            onPress={() => onRecord(period)}
             accessibilityRole="button"
-            accessibilityLabel={`${copy[period].label} · ${copy.record}`}
-            accessibilityState={{ disabled: true }}
+            accessibilityLabel={`${value.label} · ${value.value} ${unit} · ${action}`}
+            accessibilityState={{ disabled }}
             testID={`today-${period}-record`}
           >
             <View style={styles.heading}>
@@ -37,23 +60,29 @@ export function TodayWeightCard({ language, copy, unit }: Props) {
                   weight="medium"
                   style={[styles.label, evening && styles.eveningText]}
                 >
-                  {copy[period].label}
+                  {value.label}
                 </AppText>
               </View>
               <AppText language={language} style={[styles.action, evening && styles.eveningMuted]}>
-                {copy.record}
+                {action}
               </AppText>
             </View>
-            <View style={styles.valueRow}>
-              <AppText language="en" style={[styles.value, evening && styles.eveningText]}>
-                —
+            <Animated.View style={[styles.valueRow, readoutStyles[period]]}>
+              <AppText
+                language="en"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.65}
+                style={[styles.value, evening && styles.eveningText]}
+              >
+                {value.value}
               </AppText>
               <AppText language={language} style={[styles.unit, evening && styles.eveningMuted]}>
                 {unit}
               </AppText>
-            </View>
+            </Animated.View>
             <AppText language={language} style={[styles.hint, evening && styles.eveningMuted]}>
-              {copy[period].hint}
+              {value.hint}
             </AppText>
           </Pressable>
         );

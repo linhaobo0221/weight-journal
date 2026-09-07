@@ -14,6 +14,10 @@ export const colors = {
   actionPressed: '#9B4323',
   rulerTick: '#C3542C',
   rulerLabel: '#806734',
+  error: '#A63A30',
+  errorBackground: '#FBEAE6',
+  chartBlue: '#637DAA',
+  chartLine: '#CDD4D2',
 } as const;
 
 export const spacing = {

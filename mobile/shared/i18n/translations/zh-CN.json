@@ -198,6 +198,47 @@
       "calendar": "日历",
       "history": "历史",
       "settings": "设置"
-    }
+    },
+    "morningStatus": "晨间已记录 1 / 2",
+    "eveningStatus": "晚间已记录 1 / 2",
+    "completeStatus": "今日已完成 2 / 2",
+    "edit": "编辑 ↗",
+    "morningRecorded": "晨重 · {time}",
+    "eveningRecorded": "晚重 · {time}",
+    "bmi": "推测 BMI {value}",
+    "morningPending": "晨间尚未记录",
+    "eveningPending": "等待晚间记录",
+    "completeRhythm": "最近三次记录",
+    "lastNightMissing": "昨晚尚未记录"
+  },
+  "entry": {
+    "morning": {
+      "title": "记录晨重",
+      "editTitle": "编辑晨重",
+      "period": "晨间",
+      "previous": "上次晨重 {value}"
+    },
+    "evening": {
+      "title": "记录晚重",
+      "editTitle": "编辑晚重",
+      "period": "晚间",
+      "previous": "上次晚重 {value}"
+    },
+    "original": "原记录 {value}",
+    "hint": "轻点下方数字，修改本次体重",
+    "save": "保存体重",
+    "saveChanges": "保存修改",
+    "localOnly": "仅保存在本机",
+    "invalidTitle": "体重数值超出有效范围",
+    "invalidRange": "请输入 {min}–{max} {unit} 范围内的体重",
+    "saveError": "保存未完成，请重试",
+    "inputRetained": "已保留本次输入",
+    "retry": "重试",
+    "delete": "删除一位",
+    "decimal": "小数点",
+    "inputLabel": "本次体重",
+    "loading": "正在读取本机记录…",
+    "loadError": "暂时无法读取本机记录，请重试。",
+    "conflict": "这条记录已有更新，请返回后重新打开。"
   }
 }

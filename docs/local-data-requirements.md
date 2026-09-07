@@ -20,7 +20,8 @@
 ## 工程现状与实现边界
 
 - 2026-09-07 已接通完整引导。按产品方最新授权，重建后的 SQLite 从 schema 1 开始（daily-weight-v1.sqlite / app_settings）；首次初始化清理两份已知旧库及其旧提醒，不迁移旧数据。新库后续普通启动检查版本、真实结构、完整性并读回，不重置已保存数据。Splash 等字体与数据库均成功、内容完成布局后才收起。范围、一次性门槛和失败恢复见 [v1 启动方案](startup-and-database-v1.md)。
-- 另行获批的 npm run start:reset 仅在开发模式和显式开关同时成立时，在每次完整启动 / Reload 的 Splash 内事务清空 app_settings 并撤销已知晨晚提醒。schema 保持 v1；Fast Refresh、前后台及本轮保存不重复清库。普通启动和正式版本保留数据，不以开发授权自动删除未知结构或未来新表。完整范围、并发与失败处理见 [开发重置合同](startup-and-database-v1.md#开发专用重置命令)。
+- 晨晚录入现已在同一文件迁移到 schema 2，保留 app_settings，新增 weight_records 和同日 / 时段唯一约束。保存事务提交并回读后才返回今天，首次 / 最新记录、BMI、差值、目标进度与三点折线均由真实数据派生。字段、索引、迁移、当地日期、幂等重试与读取快照见 [晨晚录入方案](weight-recording.md)。
+- 另行获批的 npm run start:reset 仅在开发模式和显式开关同时成立时，在每次完整启动 / Reload 的 Splash 内事务清空 app_settings 并撤销已知晨晚提醒，不修改 schema；新增 weight_records 保留。Fast Refresh、前后台及本轮保存不重复清库。普通启动和正式版本保留数据，不以开发授权自动删除未知结构或未来新表。完整范围、并发与失败处理见 [开发重置合同](startup-and-database-v1.md#开发专用重置命令) 及该文档的当前 schema 2 追加说明。
 - 连续引导只编辑内存草稿，通知权限页最后任一选项均在一个事务内提交完整设置与完成时间。未填身高/目标为 NULL，预览值不自动落库；初始化不插入用户设置。完整字段、提交锁、失败重试见 [引导完成数据库方案](onboarding-completion.md#实施前数据库设计)。
 - 晨晚开关/时间代表提醒偏好；系统授权、可否再次申请、requested/skipped 与通知安排状态独立保存。启动/前台重新查询系统并只更新已存在的设置行。系统通知是可从 SQLite 重建的派生安排，不是第二套业务事实源；拒绝或暂不授权不能改写晨晚开关。
 - `mobile/package.json` 已保留 `expo-sqlite` 依赖。SQLite 选型已经确定，后续重建应沿用；具体 schema、迁移、事务划分、数据访问边界及备份格式按对应功能任务建立，并遵守 [Mobile 规约](../mobile/AGENTS.md)。

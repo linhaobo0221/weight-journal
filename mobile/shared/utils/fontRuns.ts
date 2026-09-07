@@ -28,7 +28,7 @@ export function getFontRuns(text: string, language: AppLanguage): FontRun[] {
     const previous = runs[runs.length - 1];
     const script = /\s/u.test(character)
       ? (previous?.script ?? base)
-      : /[\p{Script=Latin}\p{Number}\u0021-\u007e]/u.test(character)
+      : /[\p{Script=Latin}\p{Number}\u0021-\u007e\u2212]/u.test(character)
         ? 'latin'
         : base;
     if (previous?.script === script) {

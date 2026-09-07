@@ -6,6 +6,8 @@
 
 新增或修改 UI 前同时读取 [项目共通 UI](shared-ui-patterns.md)。2026-09-07 产品方指定现有手势滑尺为全项目共通样式；相同数值选择呈现必须沿用其配色、底端对齐、整数标签、中央聚焦与手势合同，不得复制另一套近似风格。
 
+同日追加：晨晚录入的 Figma 键盘为共通 UI，所有键盘输入画面沿用该样式；数字键盘复用 shared/ui/NumericKeypad.tsx（包含面板、按键和按压反馈）。不得单页复制样式或用不同外观的原生数字键盘替代，详见 [键盘输入规范](shared-ui-patterns.md#键盘输入--必须沿用)。
+
 - 组件使用 React Native 原生组件，样式使用独立的同目录文件，例如 WelcomePage.tsx 与 WelcomePage.styles.ts。
 - 页面、feature UI、shared primitive、启动页和 layout 均适用；不因样式少而放宽。
 - 组件文件不声明 StyleSheet.create，也不写静态样式对象。按压态等在组件里选择已定义的样式；颜色、间距、字号和圆角来自共通 Token。

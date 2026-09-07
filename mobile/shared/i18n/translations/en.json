@@ -198,6 +198,47 @@
       "calendar": "Calendar",
       "history": "History",
       "settings": "Settings"
-    }
+    },
+    "morningStatus": "Morning logged: 1 / 2",
+    "eveningStatus": "Evening logged: 1 / 2",
+    "completeStatus": "Today: 2 / 2 complete",
+    "edit": "Edit ↗",
+    "morningRecorded": "Morning · {time}",
+    "eveningRecorded": "Evening · {time}",
+    "bmi": "Estimated BMI {value}",
+    "morningPending": "No morning entry yet",
+    "eveningPending": "Evening entry pending",
+    "completeRhythm": "Your last three entries",
+    "lastNightMissing": "No entry for last night"
+  },
+  "entry": {
+    "morning": {
+      "title": "Log morning weight",
+      "editTitle": "Edit morning weight",
+      "period": "Morning",
+      "previous": "Last morning weight {value}"
+    },
+    "evening": {
+      "title": "Log evening weight",
+      "editTitle": "Edit evening weight",
+      "period": "Evening",
+      "previous": "Last evening weight {value}"
+    },
+    "original": "Original entry {value}",
+    "hint": "Tap the numbers below to edit your weight",
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "localOnly": "Saved only on this device",
+    "invalidTitle": "Weight is outside the valid range",
+    "invalidRange": "Enter a weight between {min} and {max} {unit}",
+    "saveError": "Couldn't save. Please try again.",
+    "inputRetained": "Your input has been kept",
+    "retry": "Try again",
+    "delete": "Delete one digit",
+    "decimal": "Decimal point",
+    "inputLabel": "Current weight",
+    "loading": "Loading your on-device entries…",
+    "loadError": "Could not read your on-device entries. Please try again.",
+    "conflict": "This entry has changed. Go back and reopen it before editing."
   }
 }
