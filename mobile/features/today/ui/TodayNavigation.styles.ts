@@ -4,7 +4,6 @@ import { colors, radii, spacing } from '@/shared/constants/designTokens';
 export const styles = StyleSheet.create({
   footer: { paddingHorizontal: spacing.page, backgroundColor: colors.paper },
   bar: {
-    minHeight: 64,
     padding: 4,
     flexDirection: 'row',
     alignItems: 'stretch',
@@ -15,7 +14,6 @@ export const styles = StyleSheet.create({
   item: {
     width: 64,
     flexShrink: 1,
-    minHeight: 56,
     paddingVertical: 5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -25,6 +23,6 @@ export const styles = StyleSheet.create({
   selected: { backgroundColor: colors.peach },
   pressed: { backgroundColor: colors.line },
   icon: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
-  labelSlot: { width: '100%', minHeight: 18, justifyContent: 'center' },
+  labelSlot: { width: '100%', justifyContent: 'center' },
   label: { fontSize: 12, lineHeight: 18, color: colors.ink, textAlign: 'center' },
 });

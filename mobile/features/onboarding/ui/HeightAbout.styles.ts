@@ -3,17 +3,16 @@ import { colors, radii, spacing, typography } from '@/shared/constants/designTok
 
 export const styles = StyleSheet.create({
   card: {
-    minHeight: 145,
     paddingHorizontal: spacing.card,
     paddingTop: spacing.regular,
     paddingBottom: spacing.medium,
     backgroundColor: colors.sage,
     borderRadius: radii.card,
   },
-  titleBox: { minHeight: 26, justifyContent: 'center' },
+  titleBox: { paddingVertical: 2.5, justifyContent: 'center' },
   title: { fontSize: 15, lineHeight: 21, color: colors.ink },
-  formulaBox: { marginTop: spacing.medium, minHeight: 24, justifyContent: 'center' },
+  formulaBox: { marginTop: spacing.medium, paddingVertical: 3, justifyContent: 'center' },
   formula: { ...typography.caption, color: colors.ink },
-  aboutBox: { marginTop: 13, minHeight: 42, justifyContent: 'center' },
+  aboutBox: { marginTop: 13, paddingVertical: 3, justifyContent: 'center' },
   about: { ...typography.caption, color: colors.muted },
 });

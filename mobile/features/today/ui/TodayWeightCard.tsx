@@ -76,8 +76,6 @@ export function TodayWeightCard({ language, copy, unit, periods, disabled, onRec
                 <AppText
                   language="en"
                   numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.65}
                   style={[styles.value, evening && styles.eveningText]}
                 >
                   {value.value}

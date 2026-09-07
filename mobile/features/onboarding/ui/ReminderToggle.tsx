@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useReminderToggle } from '@/features/onboarding/hooks/useReminderToggle';
 import type { AppLanguage } from '@/shared/i18n/language';
@@ -25,9 +25,11 @@ export function ReminderToggle({ label, language, value, onToggle, testID }: Pro
       style={styles.row}
       testID={testID}
     >
-      <AppText language={language} style={styles.label}>
-        {label}
-      </AppText>
+      <View style={styles.labelSlot}>
+        <AppText language={language} style={styles.label}>
+          {label}
+        </AppText>
+      </View>
       <Animated.View style={[styles.track, motion.trackStyle]} accessible={false}>
         <Animated.View style={[styles.thumb, motion.thumbStyle]} />
       </Animated.View>

@@ -6,8 +6,8 @@ export const styles = StyleSheet.create({
   chart: { width: '100%' },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   column: { width: rhythmChart.labelWidth },
-  valueSlot: { minHeight: 22, justifyContent: 'center' },
-  labelSlot: { minHeight: 18, justifyContent: 'center' },
+  valueSlot: { justifyContent: 'center' },
+  labelSlot: { paddingVertical: 1.5, justifyContent: 'center' },
   value: { ...typography.label, color: colors.ink, textAlign: 'center' },
   label: {
     fontSize: 11,

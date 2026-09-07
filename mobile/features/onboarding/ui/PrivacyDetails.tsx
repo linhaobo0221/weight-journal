@@ -17,27 +17,37 @@ export function PrivacyDetails({
       <View style={styles.local}>
         <DeviceArtwork width={76} height={106} style={styles.device} accessible={false} />
         <View style={styles.localCopy}>
-          <AppText language={language} weight="bold" style={styles.localTitle}>
-            {copy.localTitle}
-          </AppText>
-          <AppText language={language} style={styles.localDescription}>
-            {copy.localDescription}
-          </AppText>
+          <View style={styles.localTitleBox}>
+            <AppText language={language} weight="bold" style={styles.localTitle}>
+              {copy.localTitle}
+            </AppText>
+          </View>
+          <View style={styles.localDescriptionBox}>
+            <AppText language={language} style={styles.localDescription}>
+              {copy.localDescription}
+            </AppText>
+          </View>
         </View>
       </View>
       <View style={styles.promises}>
         {(['account', 'cloud', 'backup'] as const).map((key, index) => (
           <View key={key} style={styles.promise}>
-            <AppText language={language} style={styles.index}>
-              {String(index + 1).padStart(2, '0')}
-            </AppText>
+            <View style={styles.indexBox}>
+              <AppText language={language} style={styles.index}>
+                {String(index + 1).padStart(2, '0')}
+              </AppText>
+            </View>
             <View style={styles.promiseCopy}>
-              <AppText language={language} weight="medium" style={styles.promiseTitle}>
-                {copy[key].title}
-              </AppText>
-              <AppText language={language} style={styles.promiseBody}>
-                {copy[key].body}
-              </AppText>
+              <View style={styles.promiseTitleBox}>
+                <AppText language={language} weight="medium" style={styles.promiseTitle}>
+                  {copy[key].title}
+                </AppText>
+              </View>
+              <View style={styles.promiseBodyBox}>
+                <AppText language={language} style={styles.promiseBody}>
+                  {copy[key].body}
+                </AppText>
+              </View>
             </View>
           </View>
         ))}

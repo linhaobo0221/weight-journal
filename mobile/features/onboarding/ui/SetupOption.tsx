@@ -23,6 +23,7 @@ export function SetupOption({ label, textLanguage, language, selected, onPress, 
       style={[styles.option, selected && styles.selected]}
       testID={testID}
     >
+      <View pointerEvents="none" style={[styles.outline, selected && styles.selectedOutline]} />
       <View style={styles.labelBox}>
         <AppText language={textLanguage} weight="medium" style={styles.label}>
           {label}

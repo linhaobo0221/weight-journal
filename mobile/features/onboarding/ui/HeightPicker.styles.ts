@@ -3,7 +3,6 @@ import { colors, radii, spacing, typography } from '@/shared/constants/designTok
 
 export const styles = StyleSheet.create({
   card: {
-    minHeight: 284,
     paddingHorizontal: spacing.card,
     paddingTop: 18,
     paddingBottom: 14,
@@ -11,7 +10,9 @@ export const styles = StyleSheet.create({
     borderRadius: radii.card,
   },
   heading: {
-    minHeight: 24,
+    width: 210,
+    maxWidth: '100%',
+    height: 24,
     justifyContent: 'center',
   },
   label: { ...typography.body, color: colors.muted, flexShrink: 1 },

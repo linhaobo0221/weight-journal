@@ -1,6 +1,7 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { onboardingRoutes } from '@/features/onboarding/constants/routes';
 import { useReminderTimeController } from '@/features/onboarding/hooks/useReminderTimeController';
 import { OnboardingHeader } from '@/features/onboarding/ui/OnboardingHeader';
@@ -63,14 +64,14 @@ function ReminderTimeEditor({ period }: { period: ReminderPeriod }) {
             </AppText>
           </View>
         </View>
-        <View style={styles.footer}>
+        <SafeAreaView edges={['bottom']} style={styles.footer}>
           <PrimaryButton
             language={language}
             label={copy.reminderTime.save}
             onPress={controller.save}
             testID="reminder-time-save"
           />
-        </View>
+        </SafeAreaView>
       </ScrollView>
     </GestureDetector>
   );

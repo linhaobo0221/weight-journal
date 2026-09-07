@@ -29,12 +29,16 @@ export function SetupProgress({
       accessibilityValue={{ min: 1, max: 7, now: currentStep, text: value }}
     >
       <View style={styles.labels}>
-        <AppText language={language} style={styles.label}>
-          {label}
-        </AppText>
-        <AppText language={language} style={styles.label}>
-          {value}
-        </AppText>
+        <View style={styles.labelSlot}>
+          <AppText language={language} style={styles.label}>
+            {label}
+          </AppText>
+        </View>
+        <View style={styles.valueSlot}>
+          <AppText language={language} style={[styles.label, styles.value]}>
+            {value}
+          </AppText>
+        </View>
       </View>
       <View style={styles.bars}>
         {steps.map((step) => (

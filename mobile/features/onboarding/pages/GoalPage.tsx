@@ -66,12 +66,16 @@ export default function GoalPage() {
         />
       </View>
       <View style={styles.info}>
-        <AppText language={language} weight="medium" style={styles.infoTitle}>
-          {copy.goal.infoTitle}
-        </AppText>
-        <AppText language={language} style={styles.infoBody}>
-          {copy.goal.info}
-        </AppText>
+        <View style={styles.infoTitleBox}>
+          <AppText language={language} weight="medium" style={styles.infoTitle}>
+            {copy.goal.infoTitle}
+          </AppText>
+        </View>
+        <View style={styles.infoBodyBox}>
+          <AppText language={language} style={styles.infoBody}>
+            {copy.goal.info}
+          </AppText>
+        </View>
       </View>
     </OnboardingScreen>
   );

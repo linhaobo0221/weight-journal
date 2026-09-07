@@ -25,11 +25,11 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.small,
   },
-  eveningValueRow: { width: 252, maxWidth: '100%' },
-  valueSlot: { width: 180, minHeight: 104, flexShrink: 1, justifyContent: 'center' },
-  wideValueSlot: { width: 208 },
-  value: { width: '100%', fontSize: 88, lineHeight: 104, color: colors.ink, textAlign: 'left' },
-  longInvalidValue: { fontSize: 64 },
+  valueSlot: { minWidth: 180, minHeight: 104, flexShrink: 1, justifyContent: 'center' },
+  wideValueSlot: { minWidth: 208 },
+  value: { fontSize: 88, lineHeight: 104, color: colors.ink, textAlign: 'left' },
+  // Reuse the Figma five-character variant for every long value, including valid lb / 斤 readings.
+  longValue: { fontSize: 64 },
   // The 31 pt line and scaled glyphs must fit inside their native layout bounds.
   unitSlot: { minWidth: 35, minHeight: 31, justifyContent: 'center' },
   unit: { fontSize: 22, lineHeight: 31, color: colors.muted, textAlign: 'left' },

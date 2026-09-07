@@ -8,7 +8,6 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.action,
     borderRadius: radii.button,
     justifyContent: 'center',
-    minHeight: 56,
     paddingHorizontal: 28,
     paddingVertical: 16,
     width: '100%',
@@ -16,6 +15,7 @@ export const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.actionPressed },
   disabled: { backgroundColor: colors.line },
   disabledText: { color: colors.muted },
-  label: { width: '100%', minHeight: 24, justifyContent: 'center' },
+  // The 22 pt line plus padding forms the 24 pt Figma slot without capping native text height.
+  label: { width: '100%', paddingVertical: 1, justifyContent: 'center' },
   text: { ...typography.label, color: colors.white, textAlign: 'center' },
 });

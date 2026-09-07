@@ -47,7 +47,7 @@ export function WeightEntryReadout({
 }: Props) {
   const error = useErrorMessageMotion(invalid ? errorTitle : null, active);
   const Icon = period === 'morning' ? SunIcon : MoonIcon;
-  const longInvalidValue = invalid && value.length === 5;
+  const longValue = value.length >= 5;
   return (
     <View style={styles.readout}>
       <View style={styles.period}>
@@ -65,27 +65,18 @@ export function WeightEntryReadout({
           {date}
         </AppText>
       </View>
-      <View style={[styles.valueRow, period === 'evening' && styles.eveningValueRow]}>
+      <View style={styles.valueRow}>
         <View
-          style={[
-            styles.valueSlot,
-            (period === 'evening' || longInvalidValue) && styles.wideValueSlot,
-          ]}
+          style={[styles.valueSlot, (period === 'evening' || longValue) && styles.wideValueSlot]}
         >
           <AppText
             language="en"
             selectable={false}
             numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.5}
             maxFontSizeMultiplier={1.5}
             accessibilityLabel={`${inputLabel}: ${value || '—'} ${unit}`}
             accessibilityHint={hint}
-            style={[
-              styles.value,
-              longInvalidValue && styles.longInvalidValue,
-              invalid && styles.invalidText,
-            ]}
+            style={[styles.value, longValue && styles.longValue, invalid && styles.invalidText]}
             testID="weight-entry-value"
           >
             {value || '—'}

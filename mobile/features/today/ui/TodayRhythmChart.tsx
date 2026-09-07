@@ -15,7 +15,7 @@ type Props = {
   rhythm: TodayPresentation['rhythm'];
 };
 
-/** Missing any reading removes the whole plot, while numeric rows retain their normal positions. */
+/** Available readings keep their own dots; the connecting line requires all three readings. */
 export function TodayRhythmChart({ language, rhythm }: Props) {
   const [width, setWidth] = useState(0);
   const geometry = rhythmGeometry(rhythm.values, width);
@@ -28,13 +28,7 @@ export function TodayRhythmChart({ language, rhythm }: Props) {
       <View style={styles.row}>
         {pointKeys.map((key, index) => (
           <View key={key} style={[styles.column, styles.valueSlot]}>
-            <AppText
-              language="en"
-              weight="medium"
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={styles.value}
-            >
+            <AppText language="en" weight="medium" numberOfLines={1} style={styles.value}>
               {rhythm.displays[index]}
             </AppText>
           </View>
@@ -46,21 +40,24 @@ export function TodayRhythmChart({ language, rhythm }: Props) {
         importantForAccessibility="no-hide-descendants"
       >
         {geometry && (
-          <Svg width="100%" height={rhythmChart.height} testID="today-rhythm-line">
-            <Polyline
-              points={geometry.line}
-              stroke={colors.chartLine}
-              strokeWidth={rhythmChart.lineWidth}
-              fill="none"
-              strokeLinejoin="round"
-            />
-            {geometry.points.map((point, index) => (
+          <Svg width="100%" height={rhythmChart.height} testID="today-rhythm-plot">
+            {geometry.line !== null && (
+              <Polyline
+                points={geometry.line}
+                stroke={colors.chartLine}
+                strokeWidth={rhythmChart.lineWidth}
+                fill="none"
+                strokeLinejoin="round"
+                testID="today-rhythm-line"
+              />
+            )}
+            {geometry.points.map((point) => (
               <Circle
-                key={pointKeys[index]}
+                key={pointKeys[point.index]}
                 cx={point.x}
                 cy={point.y}
                 r={rhythmChart.pointRadius}
-                fill={index === 1 ? colors.action : colors.chartBlue}
+                fill={point.index === 1 ? colors.action : colors.chartBlue}
               />
             ))}
           </Svg>
@@ -69,7 +66,11 @@ export function TodayRhythmChart({ language, rhythm }: Props) {
       <View style={styles.row}>
         {pointKeys.map((key, index) => (
           <View key={key} style={[styles.column, styles.labelSlot]}>
-            <AppText language={language} style={[styles.label, index === 1 && styles.morning]}>
+            <AppText
+              language={language}
+              numberOfLines={1}
+              style={[styles.label, index === 1 && styles.morning]}
+            >
               {rhythm.labels[index]}
             </AppText>
           </View>

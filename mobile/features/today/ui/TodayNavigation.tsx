@@ -1,4 +1,5 @@
 import { Pressable, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import CalendarIcon from '@/assets/today/icon-calendar.svg';
 import HistoryIcon from '@/assets/today/icon-history.svg';
 import SettingsIcon from '@/assets/today/icon-settings.svg';
@@ -25,7 +26,7 @@ type Props = {
 /** Single fixed navigation surface; unimplemented destinations are explicitly disabled. */
 export function TodayNavigation({ language, copy, onTodayPress }: Props) {
   return (
-    <View style={styles.footer}>
+    <SafeAreaView edges={['bottom']} style={styles.footer}>
       <View style={styles.bar} accessibilityRole="tablist" testID="today-navigation">
         {items.map(({ key, Icon, width, height }) => {
           const selected = key === 'today';
@@ -48,13 +49,7 @@ export function TodayNavigation({ language, copy, onTodayPress }: Props) {
                 <Icon width={width} height={height} />
               </View>
               <View style={styles.labelSlot}>
-                <AppText
-                  language={language}
-                  weight="medium"
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  style={styles.label}
-                >
+                <AppText language={language} weight="medium" numberOfLines={1} style={styles.label}>
                   {copy[key]}
                 </AppText>
               </View>
@@ -62,6 +57,6 @@ export function TodayNavigation({ language, copy, onTodayPress }: Props) {
           );
         })}
       </View>
-    </View>
+    </SafeAreaView>
   );
 }

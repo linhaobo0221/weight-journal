@@ -36,12 +36,17 @@ export function TodaySummary({ language, copy, presentation }: Props) {
       <View style={styles.rhythm}>
         <View style={styles.rhythmHeading}>
           <View style={styles.rhythmTitleSlot}>
-            <AppText language={language} weight="medium" style={styles.rhythmTitle}>
+            <AppText
+              language={language}
+              weight="medium"
+              numberOfLines={1}
+              style={styles.rhythmTitle}
+            >
               {copy.rhythm}
             </AppText>
           </View>
           <View style={styles.rhythmHintSlot}>
-            <AppText language={language} style={styles.rhythmHint}>
+            <AppText language={language} numberOfLines={1} style={styles.rhythmHint}>
               {rhythm.hint}
             </AppText>
           </View>

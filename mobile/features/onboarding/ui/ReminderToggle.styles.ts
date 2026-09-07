@@ -4,15 +4,16 @@ import { colors, radii, spacing, typography } from '@/shared/constants/designTok
 
 export const styles = StyleSheet.create({
   row: {
-    minHeight: 60,
-    paddingHorizontal: spacing.regular,
-    paddingVertical: 8,
+    height: 64,
+    padding: spacing.regular,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.regular,
     backgroundColor: colors.white,
   },
-  label: { flex: 1, ...typography.body, color: colors.ink },
+  labelSlot: { width: 125, height: 24, justifyContent: 'center' },
+  label: { ...typography.body, color: colors.ink },
   track: { width: reminderToggle.width, height: reminderToggle.height, borderRadius: radii.full },
   thumb: {
     position: 'absolute',

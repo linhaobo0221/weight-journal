@@ -3,14 +3,13 @@ import { colors, radii, spacing, typography } from '@/shared/constants/designTok
 
 export const styles = StyleSheet.create({
   card: {
-    minHeight: 164,
     paddingHorizontal: spacing.card,
     paddingTop: 18,
-    paddingBottom: 18,
+    paddingBottom: 31,
     backgroundColor: colors.peach,
     borderRadius: radii.card,
   },
-  labelBox: { minHeight: 20, justifyContent: 'center' },
+  labelBox: { height: 20, justifyContent: 'center' },
   label: { ...typography.progress, color: colors.muted },
   readout: {
     marginTop: 14,

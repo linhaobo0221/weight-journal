@@ -54,9 +54,11 @@ export default function ReminderPage() {
           onEditTime={() => controller.editTime('evening')}
         />
       </View>
-      <AppText language={language} style={styles.note}>
-        {copy.reminder.note}
-      </AppText>
+      <View style={styles.noteBox}>
+        <AppText language={language} style={styles.note}>
+          {copy.reminder.note}
+        </AppText>
+      </View>
     </OnboardingScreen>
   );
 }

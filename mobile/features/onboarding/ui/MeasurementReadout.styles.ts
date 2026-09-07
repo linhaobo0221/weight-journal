@@ -3,7 +3,7 @@ import { colors, spacing } from '@/shared/constants/designTokens';
 import { fontFamilies } from '@/shared/utils/fontRuns';
 
 export function getReadoutSize(fontScale: number) {
-  return { minHeight: 90 * Math.max(1, Math.min(fontScale, 1.5)) };
+  return { height: 90 * Math.max(1, Math.min(fontScale, 1.5)) };
 }
 
 export const styles = StyleSheet.create({

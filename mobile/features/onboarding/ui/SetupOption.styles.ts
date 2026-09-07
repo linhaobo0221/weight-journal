@@ -5,21 +5,25 @@ import { colors, radii, spacing, typography } from '@/shared/constants/designTok
 /** Figma optionRow/default and optionRow/selected. */
 export const styles = StyleSheet.create({
   option: {
-    minHeight: 68,
+    height: 68,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.card,
-    paddingHorizontal: 15,
-    paddingVertical: spacing.card,
-    borderWidth: 1,
-    borderColor: colors.line,
+    padding: spacing.regular,
     borderRadius: radii.button,
     backgroundColor: colors.white,
   },
-  selected: { borderColor: colors.action, backgroundColor: colors.peach },
-  labelBox: { flex: 1, minHeight: 26, justifyContent: 'center' },
+  selected: { backgroundColor: colors.peach },
+  outline: {
+    ...StyleSheet.absoluteFill,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radii.button,
+  },
+  selectedOutline: { borderColor: colors.action },
+  labelBox: { flex: 1, height: 26, justifyContent: 'center' },
   label: { ...typography.label, color: colors.ink },
-  indicatorBox: { width: 25, minHeight: 26, justifyContent: 'center' },
+  indicatorBox: { width: 25, height: 26, justifyContent: 'center' },
   indicator: { fontSize: 18, lineHeight: 25, color: colors.muted, textAlign: 'center' },
   selectedIndicator: { color: colors.action },
 });

@@ -63,12 +63,16 @@ export default function NotificationPermissionPage() {
           reminders={controller.reminders}
         />
       </View>
-      <AppText language={language} weight="bold" style={styles.promise}>
-        {copy.notification.promise}
-      </AppText>
-      <AppText language={language} style={styles.explanation}>
-        {copy.notification.explanation}
-      </AppText>
+      <View style={styles.promiseBox}>
+        <AppText language={language} weight="bold" style={styles.promise}>
+          {copy.notification.promise}
+        </AppText>
+      </View>
+      <View style={styles.explanationBox}>
+        <AppText language={language} style={styles.explanation}>
+          {copy.notification.explanation}
+        </AppText>
+      </View>
       {error && (
         <AppText
           language={language}

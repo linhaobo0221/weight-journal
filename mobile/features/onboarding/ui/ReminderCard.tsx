@@ -45,26 +45,33 @@ export function ReminderCard({ period, language, copy, reminder, onToggle, onEdi
             style={({ pressed }) => [styles.timeButton, pressed && styles.pressed]}
             testID={`${period}-time`}
           >
-            <AppText
-              language={language}
-              maxFontSizeMultiplier={1.5}
-              style={[styles.time, night && styles.nightTime]}
-            >
-              {time}
-            </AppText>
-            <AppText
-              language={language}
-              style={[styles.arrow, night && styles.nightMuted]}
-              accessible={false}
-            >
-              ›
-            </AppText>
+            <View style={styles.timeSlot}>
+              <AppText
+                language={language}
+                maxFontSizeMultiplier={1.5}
+                numberOfLines={1}
+                style={[styles.time, night && styles.nightTime]}
+              >
+                {time}
+              </AppText>
+            </View>
+            <View style={styles.arrowSlot}>
+              <AppText
+                language={language}
+                style={[styles.arrow, night && styles.nightMuted]}
+                accessible={false}
+              >
+                ›
+              </AppText>
+            </View>
           </Pressable>
         </View>
         <View style={styles.secondary}>
-          <AppText language={language} style={[styles.description, night && styles.nightMuted]}>
-            {content.description}
-          </AppText>
+          <View style={styles.descriptionSlot}>
+            <AppText language={language} style={[styles.description, night && styles.nightMuted]}>
+              {content.description}
+            </AppText>
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${content.label} · ${copy.edit}`}

@@ -4,9 +4,9 @@ import { colors, radii, spacing, typography } from '@/shared/constants/designTok
 
 export const styles = StyleSheet.create({
   header: { flexDirection: 'row', gap: spacing.regular, alignItems: 'flex-start' },
-  copy: { flex: 1, minHeight: 72, gap: spacing.micro },
+  copy: { flex: 1, paddingBottom: spacing.small, gap: spacing.micro },
   title: { ...typography.title, color: colors.ink },
-  subtitleBox: { minHeight: 22, justifyContent: 'center' },
+  subtitleBox: { paddingVertical: 2, justifyContent: 'center' },
   subtitle: { ...typography.caption, color: colors.muted },
   back: {
     width: 44,
