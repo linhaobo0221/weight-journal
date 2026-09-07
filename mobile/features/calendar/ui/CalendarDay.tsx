@@ -1,9 +1,9 @@
 import { Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import type { RecordPeriod } from '@/features/records';
+import { useSelectionOpacity } from '@/shared/hooks/useSelectionOpacity';
 import type { AppLanguage } from '@/shared/i18n/language';
 import { AppText } from '@/shared/ui/AppText';
-import { useCalendarSelection } from '../hooks/useCalendarSelection';
 import type { CalendarCell } from '../model/calendarPresentation';
 import { styles } from './CalendarDay.styles';
 
@@ -26,7 +26,7 @@ export function CalendarDay({
   enabled,
   onSelect,
 }: Props) {
-  const highlight = useCalendarSelection(selected, active);
+  const highlight = useSelectionOpacity(selected, active);
   const evening = period === 'evening';
   const readingColor = evening ? styles.eveningReading : styles.morningReading;
   const recorded = cell.weight !== null;

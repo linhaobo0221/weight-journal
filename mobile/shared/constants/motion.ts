@@ -11,6 +11,13 @@ export const motion = {
   M07: { indicatorDuration: 180, easing: [0.2, 0, 0, 1] },
   M04: { pressDuration: 60, releaseDuration: 100, easing: [0.2, 0, 0, 1] },
   M08: { errorDuration: 120, clearDuration: 100, easing: [0.2, 0, 0, 1] },
+  M09: {
+    overlayDuration: 160,
+    dialogDuration: 180,
+    exitDuration: 140,
+    easing: [0.2, 0, 0, 1],
+    exitEasing: [0.4, 0, 1, 1],
+  },
   M10: { resultDuration: 180, easing: [0.2, 0, 0, 1] },
   M02: {
     stepDuration: 160,

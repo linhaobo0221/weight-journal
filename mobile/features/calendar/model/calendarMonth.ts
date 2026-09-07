@@ -1,5 +1,5 @@
 import type { RecordPeriod, WeightRecord } from '@/features/records';
-import { localMonthRange, offsetDate } from '@/shared/utils/localDate';
+import { localMonthRange, monthWeeks } from '@/shared/utils/localDate';
 
 export type CalendarEntry = { date: string; grams: number; difference: number | null };
 export type CalendarPeriod = {
@@ -14,22 +14,9 @@ export type CalendarMonth = {
   periods: Record<RecordPeriod, CalendarPeriod>;
 };
 
-/** The bounds reflect the four-digit date-key contract, not a product history limit. */
-export function offsetMonth(month: string, direction: -1 | 1): string | null {
-  const date = new Date(`${month}-01T12:00:00Z`);
-  date.setUTCMonth(date.getUTCMonth() + direction);
-  if (date.getUTCFullYear() < 1 || date.getUTCFullYear() > 9999) return null;
-  return date.toISOString().slice(0, 7);
-}
-
 export function buildCalendarMonth(month: string, records: WeightRecord[]): CalendarMonth {
   const { start, end } = localMonthRange(`${month}-01`);
-  const leading = (new Date(`${start}T12:00:00Z`).getUTCDay() + 6) % 7;
-  const firstCell = offsetDate(start, -leading);
-  const weekCount = Math.ceil((leading + Number(end.slice(8))) / 7);
-  const weeks = Array.from({ length: weekCount }, (_, week) =>
-    Array.from({ length: 7 }, (_, day) => offsetDate(firstCell, week * 7 + day)),
-  );
+  const weeks = monthWeeks(month);
   const periodData = (period: RecordPeriod): CalendarPeriod => {
     const ordered = records
       .filter((record) => record.period === period && record.date <= end)

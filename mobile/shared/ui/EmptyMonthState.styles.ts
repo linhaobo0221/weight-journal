@@ -3,7 +3,7 @@ import { colors, radii } from '@/shared/constants/designTokens';
 
 export const styles = StyleSheet.create({
   content: { gap: 16 },
-  // Source 106:1669: art at y=20 h=204, title y=240, description y=287, bottom inset=49.
+  // Shared history/statistics empty month, Figma 106:1669.
   card: {
     paddingTop: 20,
     paddingHorizontal: 20,

@@ -3,6 +3,8 @@ export const appRoutes = {
   today: '/today',
   trends: '/trends',
   calendar: '/calendar',
+  history: '/history',
+  historyDay: '/history-day',
   weightEntry: '/weight-entry',
 } as const;
 export const appScreens = {
@@ -10,5 +12,7 @@ export const appScreens = {
   today: 'today',
   trends: 'trends',
   calendar: 'calendar',
+  history: 'history',
+  historyDay: 'history-day',
   weightEntry: 'weight-entry',
 } as const;

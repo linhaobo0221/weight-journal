@@ -42,6 +42,7 @@ export default function OnboardingLayout() {
         <Stack.Protected guard={settings !== null}>
           <Stack.Screen name={onboardingScreens.complete} />
           <Stack.Screen name={appScreens.weightEntry} />
+          <Stack.Screen name={appScreens.historyDay} />
         </Stack.Protected>
       </Stack>
     </SafeAreaView>

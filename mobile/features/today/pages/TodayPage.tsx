@@ -1,9 +1,9 @@
 import { useScrollToTop } from 'expo-router';
 import { useRef } from 'react';
 import { ScrollView, View } from 'react-native';
+import { WeightPairCard } from '@/features/records';
 import { useTodayViewModel } from '@/features/today/hooks/useTodayViewModel';
 import { TodaySummary } from '@/features/today/ui/TodaySummary';
-import { TodayWeightCard } from '@/features/today/ui/TodayWeightCard';
 import { spacing } from '@/shared/constants/designTokens';
 import { useScrollEndSpace } from '@/shared/hooks/useScrollEndSpace';
 import { AppText } from '@/shared/ui/AppText';
@@ -88,9 +88,9 @@ export default function TodayPage() {
           />
           {presentation && (
             <>
-              <TodayWeightCard
+              <WeightPairCard
                 language={language}
-                copy={copy.today}
+                testID="today"
                 unit={presentation.unit}
                 periods={presentation.periods}
                 disabled={!canRecord}

@@ -1,11 +1,11 @@
 import { View } from 'react-native';
-import HorizonMoon from '@/assets/today/horizon-moon.svg';
-import HorizonNight from '@/assets/today/horizon-night.svg';
-import HorizonSun from '@/assets/today/horizon-sun.svg';
-import { styles } from './TodayHorizon.styles';
+import HorizonMoon from '@/assets/shared/horizon-moon.svg';
+import HorizonNight from '@/assets/shared/horizon-night.svg';
+import HorizonSun from '@/assets/shared/horizon-sun.svg';
+import { styles } from './HorizonArtwork.styles';
 
 /** Figma 108:3124, always static: original boundary and complete sun/moon decorations. */
-export function TodayHorizon() {
+export function HorizonArtwork() {
   return (
     <View
       pointerEvents="none"

@@ -31,7 +31,7 @@ type LoadState =
 type SaveState = { kind: 'idle' | 'saving' | 'error' | 'conflict' | 'saved'; error: string | null };
 
 /** Sole editor action boundary: validate → locked transaction/readback → navigate on real success. */
-export function useWeightEntryController(period: RecordPeriod) {
+export function useWeightEntryController(period: RecordPeriod, recordDate?: string) {
   const router = useRouter();
   const focused = useIsFocused();
   const { settings } = useAppSettings();
@@ -54,7 +54,7 @@ export function useWeightEntryController(period: RecordPeriod) {
   const copy = translations[language];
   const weightUnit = settings?.weightUnit ?? 'kg';
   const unit = copy.unit.symbols[weightUnit];
-  const dateKey = localDateKey(openedAt);
+  const dateKey = recordDate ?? localDateKey(openedAt);
   const source = load.kind === 'ready' ? load.source : null;
   const initialGrams = source?.current?.grams ?? source?.previous?.grams ?? null;
   const grams = parseWeightInput(value, weightUnit, initialGrams);
@@ -66,6 +66,7 @@ export function useWeightEntryController(period: RecordPeriod) {
     grams !== null &&
     !busy &&
     active &&
+    dateKey <= localDateKey(new Date()) &&
     saveState.kind !== 'conflict';
   const invalid = source !== null && value.length > 0 && grams === null;
   const range = inputWeightRange(weightUnit);
@@ -98,10 +99,17 @@ export function useWeightEntryController(period: RecordPeriod) {
     if (locked.current || closing.current) return;
     closing.current = true;
     if (router.canGoBack()) router.back();
-    else router.replace(appRoutes.today);
+    else router.replace(recordDate ? appRoutes.history : appRoutes.today);
   };
   const save = async () => {
-    if (locked.current || closing.current || !canSave || !source) return;
+    if (
+      locked.current ||
+      closing.current ||
+      !canSave ||
+      !source ||
+      dateKey > localDateKey(new Date())
+    )
+      return;
     const parsed = parseWeightInput(draft.current, weightUnit, initialGrams);
     if (parsed === null) return;
     locked.current = true;
@@ -115,6 +123,7 @@ export function useWeightEntryController(period: RecordPeriod) {
         utcOffsetMinutes: source.current?.utcOffsetMinutes ?? -openedAt.getTimezoneOffset(),
         updatedAt: Date.now(),
         expectedRevision: source.current?.revision ?? null,
+        expectedMutationId: source.current?.mutationId ?? null,
         mutationId: randomUUID(),
       };
       attempt.current = command;
@@ -138,7 +147,7 @@ export function useWeightEntryController(period: RecordPeriod) {
   }, []);
   const reload = useCallback(async () => {
     const request = ++loadRequest.current;
-    setLoad((current) => ({ kind: 'loading', failed: current.kind !== 'ready' && current.failed }));
+    setLoad((current) => ({ kind: 'loading', failed: 'failed' in current && current.failed }));
     try {
       const loaded = await readEntryRecords(dateKey, period);
       if (request !== loadRequest.current) return;
@@ -162,8 +171,8 @@ export function useWeightEntryController(period: RecordPeriod) {
     if (saveState.kind !== 'saved' || !active || closing.current) return;
     closing.current = true;
     if (router.canGoBack()) router.back();
-    else router.replace(appRoutes.today);
-  }, [saveState.kind, active, router]);
+    else router.replace(recordDate ? appRoutes.history : appRoutes.today);
+  }, [saveState.kind, active, router, recordDate]);
 
   return {
     language,

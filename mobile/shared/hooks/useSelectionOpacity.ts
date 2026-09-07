@@ -10,7 +10,7 @@ import { motion } from '@/shared/constants/motion';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 
 /** A date's background fades in without shifting its number or changing any measurement. */
-export function useCalendarSelection(selected: boolean, active: boolean) {
+export function useSelectionOpacity(selected: boolean, active: boolean) {
   const { reduceMotion } = useMotionPreferences();
   const previous = useRef(selected);
   const opacity = useSharedValue(selected ? 1 : 0);

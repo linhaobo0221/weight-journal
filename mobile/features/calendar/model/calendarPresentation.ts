@@ -2,7 +2,7 @@ import type { RecordPeriod } from '@/features/records';
 import type { AppLanguage } from '@/shared/i18n/language';
 import type { Translations } from '@/shared/i18n/translations';
 import { formatLocalDate } from '@/shared/utils/localDate';
-import { formatWeight, type WeightUnit } from '@/shared/utils/weight';
+import { formatWeight, formatWeightDifference, type WeightUnit } from '@/shared/utils/weight';
 import type { CalendarEntry, CalendarMonth } from './calendarMonth';
 
 export type CalendarSelection = {
@@ -22,11 +22,7 @@ export function presentCalendar(
   const symbol = copy.unit.symbols[unit];
   const labels = copy.calendar;
   const entryMap = new Map(records.entries.map((entry) => [entry.date, entry]));
-  const difference = (grams: number | null) => {
-    if (grams === null) return '—';
-    const absolute = formatWeight(Math.abs(grams), unit);
-    return `${Number(absolute) === 0 ? '' : grams < 0 ? '−' : '+'}${absolute}`;
-  };
+  const difference = (grams: number | null) => formatWeightDifference(grams, unit);
   const extreme = (key: 'high' | 'low', entry: CalendarEntry | null) => ({
     key,
     label: `${labels[key]} · ${entry?.date.slice(5).replace('-', '/') ?? '—'}`,

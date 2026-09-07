@@ -1,10 +1,10 @@
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { AppText } from '@/shared/ui/AppText';
+import { EmptyMonthState } from '@/shared/ui/EmptyMonthState';
 import type { useCalendarTransition } from '../hooks/useCalendarTransition';
 import type { CalendarPresentation } from '../model/calendarPresentation';
 import { styles } from './CalendarContent.styles';
-import { CalendarEmptyState } from './CalendarEmptyState';
 import { CalendarGrid } from './CalendarGrid';
 import { CalendarStatistics } from './CalendarStatistics';
 
@@ -33,11 +33,15 @@ export function CalendarContent({
         </AppText>
       </View>
       {view.empty ? (
-        <CalendarEmptyState
+        <EmptyMonthState
           language={view.language}
-          copy={view.copy}
-          enabled={enabled}
-          onRecordToday={onRecordToday}
+          title={view.copy.emptyTitle}
+          description={view.copy.emptyDescription}
+          actionLabel={view.copy.recordToday}
+          disabled={!enabled}
+          onAction={onRecordToday}
+          testID="calendar-empty"
+          actionTestID="calendar-record-today"
         />
       ) : (
         <>

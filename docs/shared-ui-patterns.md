@@ -8,9 +8,17 @@
 
 趋势与统计 Tab 共用 mobile/shared/ui/DataLoadingCard.tsx，样式在 DataLoadingCard.styles.ts，圆点为 mobile/assets/shared/loading-dot.svg。沿用趋势页获批加载状态：白色卡片、24 圆角、左右内距 20、顶部 175、底部 126；三颗 8×8 静态圆点间距 12，透明度依次为 0.35 / 0.65 / 1；圆点与文案间距 22，两段文案间距 10。内容按字体行高与真实内距自然撑开，不锁死卡片高度。
 
-组件只接收 language、title、caption、可选 testID，不读取业务状态、数据库或路由。两个页面统一传入 common.loadingRecordsTitle / loadingRecordsCaption 三语文案，标题和说明均居中，字体沿用 AppText；读屏作为 busy 的 progressbar 播报，装饰圆点隐藏。
+组件只接收 language、title、caption、可选 testID，不读取业务状态、数据库或路由。页面统一传入 common.loadingRecordsTitle / loadingRecordsCaption 三语文案，标题和说明均居中，字体沿用 AppText；读屏作为 busy 的 progressbar 播报，装饰圆点隐藏。静态圆点与文案现由 DataLoadingMessage / 独立样式承载；DataLoadingCard 组合该内容并保留趋势 / 统计布局，历史详情也使用该卡片。历史月读取页按 106:1997 添加月份、星期行和分隔线后组合同一个 DataLoadingMessage，未向共通组件添加页面专用标志。
 
 加载时机由各自 Controller 的真实读取状态决定：loading 且尚无完整 presentation 时显示；刷新期间已有完整快照则继续显示该快照，成功后切换为真实内容或空状态，失败由现有错误提示与重试负责。组件无计时器、循环动画或人为延时。
+
+## 空月份与晨晚读数
+
+- 统计空月份使用 shared/ui/EmptyMonthState.tsx 及独立样式，正式插画位于 assets/shared/empty-month.svg。中立参数为标题、说明、动作文字、disabled 与 onAction，不依赖记录数据或导航；旧 CalendarEmptyState 已移除。标题 22 / 31、正文 14 / 24、插画 265×204、真实 padding 保持获批设计。历史按产品方最新要求始终显示当月截至今天的日期，空日期保留补录入口，不再显示空月份卡片。
+- 今天与历史详情共用 records/ui/WeightPairCard.tsx，公开入口为 records/index.ts。这是记录业务组件，接收晨晚读数、标签、操作文字和禁用状态；展示值由 records/model/recordPresentation.ts 用已保存时刻、体重和身高派生，页面 Controller 持有编辑动作。旧 TodayWeightCard 已迁移，TodaySummary 继续留在今天 feature。
+- 静态品牌背景提升为 shared/ui/HorizonArtwork.tsx，三份原始 SVG 迁移至 assets/shared/horizon-*.svg，资源字节不变，无循环或入场动画。控件和字体使用原 Token / AppText，体重文字按真实字宽排版，不以单行截断掩盖大字号内容。
+- PrimaryButton 增加封闭的 danger 色调：背景 colors.error，横向内距 8，其他基准仍为 16 / 22 文字、56 高自然内容和 20 圆角；用于历史删除确认。原 accent 默认样式及消费者不变。
+- 日期选中底色共用 useSelectionOpacity；月份偏移、周网格和差值格式分别集中到 shared/utils/localDate.ts / weight.ts。统计和历史保留各自记录口径与转场 Controller，不跨 feature 读取私有实现。
 
 ## 键盘输入 · 必须沿用
 

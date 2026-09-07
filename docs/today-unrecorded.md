@@ -11,8 +11,8 @@
 | 已读取节点 | 实现位置（仓库根目录起） |
 | --- | --- |
 | 105:513 页面、105:515 标题与完成计数 | mobile/features/today/pages/TodayPage.tsx 与 TodayPage.styles.ts |
-| 105:521 晨晚卡片、105:522 / 108:2017 时段 | mobile/features/today/ui/TodayWeightCard.tsx 与 TodayWeightCard.styles.ts |
-| 108:3124 晨昏背景 | mobile/features/today/ui/TodayHorizon.tsx、TodayHorizon.styles.ts；mobile/assets/today/horizon-night.svg（静态原始资源） |
+| 105:521 晨晚卡片、105:522 / 108:2017 时段 | mobile/features/records/ui/WeightPairCard.tsx 与 WeightPairCard.styles.ts（历史接入时提升共用） |
+| 108:3124 晨昏背景 | mobile/shared/ui/HorizonArtwork.tsx、HorizonArtwork.styles.ts；mobile/assets/shared/horizon-night.svg（静态原始资源） |
 | 105:546 两项差值、105:549 节律、105:565 目标 | mobile/features/today/ui/TodaySummary.tsx 与 TodaySummary.styles.ts |
 | 105:573 底部五个入口 | mobile/features/today/ui/TodayNavigation.tsx 与 TodayNavigation.styles.ts |
 | 105:517 / 518、徽标及三语对应页的全部正文 | mobile/shared/i18n/translations/{zh-CN,ja,en}.json |

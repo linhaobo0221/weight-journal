@@ -1,7 +1,13 @@
 import { getAppDatabase } from '@/features/settings';
-import { isLocalDateKey, localMonthRange, previousLocalDate } from '@/shared/utils/localDate';
+import {
+  isLocalDateKey,
+  localDateKey,
+  localMonthRange,
+  previousLocalDate,
+} from '@/shared/utils/localDate';
 import {
   type DayRecords,
+  isRecordMutationId,
   isRecordPeriod,
   isWeightRecordValid,
   type RecordPeriod,
@@ -53,18 +59,22 @@ export async function readEntryRecords(date: string, period: RecordPeriod) {
   };
 }
 
-/** One SQLite statement supplies a consistent snapshot, including the latest actual measurement. */
+/** Backfilled entries follow their record date, with morning before evening, not insertion time. */
 export async function readDayRecords(date: string): Promise<DayRecords> {
   if (!isLocalDateKey(date)) throw new Error('INVALID_RECORD_QUERY');
   const db = await getAppDatabase();
   const yesterday = previousLocalDate(date);
   const rows = await db.getAllAsync<RecordRow>(
     `SELECT * FROM weight_records WHERE record_date = ? OR (record_date = ? AND period = 'evening')
-      OR rowid = (SELECT rowid FROM weight_records ORDER BY recorded_at DESC, rowid DESC LIMIT 1)
-      OR rowid = (SELECT rowid FROM weight_records ORDER BY recorded_at ASC, rowid ASC LIMIT 1)
-      ORDER BY recorded_at DESC, rowid DESC`,
+      OR rowid = (SELECT rowid FROM weight_records WHERE record_date <= ?
+        ORDER BY record_date DESC, CASE period WHEN 'evening' THEN 1 ELSE 0 END DESC LIMIT 1)
+      OR rowid = (SELECT rowid FROM weight_records WHERE record_date <= ?
+        ORDER BY record_date ASC, CASE period WHEN 'evening' THEN 1 ELSE 0 END ASC LIMIT 1)
+      ORDER BY record_date DESC, CASE period WHEN 'evening' THEN 1 ELSE 0 END DESC`,
     date,
     yesterday,
+    date,
+    date,
   );
   const records = rows.map(decodeRecord);
   return {
@@ -123,8 +133,12 @@ export async function saveWeightRecord(command: SaveWeightCommand): Promise<Save
   const revision = (command.expectedRevision ?? 0) + 1;
   if (
     !isWeightRecordValid({ ...command, revision }) ||
+    command.date > localDateKey(new Date()) ||
     (command.expectedRevision !== null &&
-      (!Number.isSafeInteger(command.expectedRevision) || command.expectedRevision < 1))
+      (!Number.isSafeInteger(command.expectedRevision) || command.expectedRevision < 1)) ||
+    (command.expectedRevision === null
+      ? command.expectedMutationId !== null
+      : !isRecordMutationId(command.expectedMutationId))
   ) {
     throw new Error('INVALID_WEIGHT_COMMAND');
   }
@@ -142,7 +156,10 @@ export async function saveWeightRecord(command: SaveWeightCommand): Promise<Save
     );
     const existing = row ? decodeRecord(row) : null;
     if (existing?.mutationId === command.mutationId) return;
-    if ((existing?.revision ?? null) !== command.expectedRevision) {
+    if (
+      (existing?.revision ?? null) !== command.expectedRevision ||
+      (existing?.mutationId ?? null) !== command.expectedMutationId
+    ) {
       conflict = true;
       return;
     }

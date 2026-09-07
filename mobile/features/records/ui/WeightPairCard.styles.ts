@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { colors, radii, spacing, typography } from '@/shared/constants/designTokens';
 
-// The four Chinese hero instances override these morning leaves to black (105:532–536).
+// Today and history detail override the morning readout leaves to black (105:532 / 137:5888).
 const morningForeground = '#000000';
 
 export const styles = StyleSheet.create({

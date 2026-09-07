@@ -7,8 +7,13 @@ import { appRoutes } from '@/shared/constants/routes';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 import { resolveLanguage } from '@/shared/i18n/language';
 import { translations } from '@/shared/i18n/translations';
-import { localDateKey, localMonthRange, previousLocalDate } from '@/shared/utils/localDate';
-import { buildCalendarMonth, offsetMonth, selectRecordedDate } from '../model/calendarMonth';
+import {
+  localDateKey,
+  localMonthRange,
+  offsetMonth,
+  previousLocalDate,
+} from '@/shared/utils/localDate';
+import { buildCalendarMonth, selectRecordedDate } from '../model/calendarMonth';
 import { type CalendarSelection, presentCalendar } from '../model/calendarPresentation';
 
 type DisplayState = {

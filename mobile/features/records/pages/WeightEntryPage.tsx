@@ -11,10 +11,11 @@ import { AppText } from '@/shared/ui/AppText';
 import { InlineErrorNotice } from '@/shared/ui/InlineErrorNotice';
 import { NumericKeypad } from '@/shared/ui/NumericKeypad';
 import { PrimaryButton } from '@/shared/ui/PrimaryButton';
+import { isLocalDateKey, localDateKey } from '@/shared/utils/localDate';
 import { getScrollContentStyle, styles } from './WeightEntryPage.styles';
 
-function WeightEntryScreen({ period }: { period: RecordPeriod }) {
-  const editor = useWeightEntryController(period);
+function WeightEntryScreen({ period, date }: { period: RecordPeriod; date?: string }) {
+  const editor = useWeightEntryController(period, date);
   const { language, copy } = editor;
   const { endSpace, onViewportLayout, onBodyLayout } = useScrollEndSpace(
     spacing.regular,
@@ -116,7 +117,16 @@ function WeightEntryScreen({ period }: { period: RecordPeriod }) {
 }
 
 export default function WeightEntryPage() {
-  const { period } = useLocalSearchParams<{ period?: string | string[] }>();
+  const { period, date } = useLocalSearchParams<{
+    period?: string | string[];
+    date?: string | string[];
+  }>();
   if (!isRecordPeriod(period)) return <Redirect href={appRoutes.today} />;
-  return <WeightEntryScreen key={period} period={period} />;
+  if (
+    date !== undefined &&
+    (typeof date !== 'string' || !isLocalDateKey(date) || date > localDateKey(new Date()))
+  ) {
+    return <Redirect href={appRoutes.history} />;
+  }
+  return <WeightEntryScreen key={`${period}-${date ?? 'today'}`} period={period} date={date} />;
 }

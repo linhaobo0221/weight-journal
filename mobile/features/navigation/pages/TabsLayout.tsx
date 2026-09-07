@@ -16,6 +16,7 @@ export default function TabsLayout() {
       <Tabs.Screen name={appScreens.today} />
       <Tabs.Screen name={appScreens.trends} />
       <Tabs.Screen name={appScreens.calendar} />
+      <Tabs.Screen name={appScreens.history} />
     </Tabs>
   );
 }

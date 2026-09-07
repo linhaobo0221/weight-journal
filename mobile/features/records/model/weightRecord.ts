@@ -17,7 +17,10 @@ export type WeightRecord = {
 
 export type SaveWeightCommand = Omit<WeightRecord, 'revision'> & {
   expectedRevision: number | null;
+  expectedMutationId: string | null;
 };
+export type RecordVersion = Pick<WeightRecord, 'period' | 'revision' | 'mutationId'>;
+export type DeleteWeightDayCommand = { date: string; expected: readonly RecordVersion[] };
 export type DayRecords = {
   date: string;
   morning: WeightRecord | null;
@@ -29,6 +32,13 @@ export type DayRecords = {
 
 export function isRecordPeriod(value: unknown): value is RecordPeriod {
   return value === 'morning' || value === 'evening';
+}
+
+export function isRecordMutationId(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+  );
 }
 
 export function isWeightRecordValid(record: WeightRecord): boolean {
@@ -45,6 +55,6 @@ export function isWeightRecordValid(record: WeightRecord): boolean {
     positiveInteger(record.revision) &&
     Number.isInteger(record.utcOffsetMinutes) &&
     Math.abs(record.utcOffsetMinutes) <= 840 &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(record.mutationId)
+    isRecordMutationId(record.mutationId)
   );
 }

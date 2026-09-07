@@ -38,4 +38,4 @@ M06 换月在完整读取成功后更新月份标题、网格和统计，以 180
 
 页面组合 feature UI；Controller 负责查询代次、生命周期、动作及导航；纯模型负责日期和统计；SQL 适配留在 records。复用已有基础组件、字体、颜色、单位与指示器 Hook，不引入 Repository、EventBus、额外 Provider 或空转 Use Case。
 
-Codex 只执行格式／lint、TypeScript、资源／数据／导航边界静态检查，以及 iOS 和 Android bundle 导出。实际离线读取、快速操作、返回、三语字体／大字号／安全区和动画由产品方运行验收。单日详情及其编辑／删除为后续独立页面范围；当前日历点击仅选中日期。
+Codex 只执行格式／lint、TypeScript、资源／数据／导航边界静态检查，以及 iOS 和 Android bundle 导出。实际离线读取、快速操作、返回、三语字体／大字号／安全区和动画由产品方运行验收。统计 Tab 点击仍只选中日期；历史 Tab 的列表 / 日历可进入单日详情及编辑 / 删除，另见 [历史完整流程](history.md)。

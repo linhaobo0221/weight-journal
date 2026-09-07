@@ -9,10 +9,18 @@ type Props = {
   onPress?: () => void;
   disabled?: boolean;
   testID?: string;
+  tone?: 'accent' | 'danger';
 };
 
 /** Figma Default, Pressed and Disabled variants keep the same touch target. */
-export function PrimaryButton({ label, language, onPress, disabled = false, testID }: Props) {
+export function PrimaryButton({
+  label,
+  language,
+  onPress,
+  disabled = false,
+  testID,
+  tone = 'accent',
+}: Props) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -22,7 +30,8 @@ export function PrimaryButton({ label, language, onPress, disabled = false, test
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        pressed && !disabled && styles.pressed,
+        tone === 'danger' && styles.danger,
+        pressed && !disabled && (tone === 'danger' ? styles.dangerPressed : styles.pressed),
         disabled && styles.disabled,
       ]}
       testID={testID}

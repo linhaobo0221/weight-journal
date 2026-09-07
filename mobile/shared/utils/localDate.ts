@@ -32,6 +32,25 @@ export function localMonthRange(key: string): { start: string; end: string } {
   return { start, end: end.toISOString().slice(0, 10) };
 }
 
+/** Bounds come from the four-digit stored date contract. */
+export function offsetMonth(month: string, direction: -1 | 1): string | null {
+  const date = new Date(`${month}-01T12:00:00Z`);
+  date.setUTCMonth(date.getUTCMonth() + direction);
+  if (date.getUTCFullYear() < 1 || date.getUTCFullYear() > 9999) return null;
+  return date.toISOString().slice(0, 7);
+}
+
+/** Monday-first weeks; no measurements are created for padding dates. */
+export function monthWeeks(month: string): string[][] {
+  const { start, end } = localMonthRange(`${month}-01`);
+  const leading = (new Date(`${start}T12:00:00Z`).getUTCDay() + 6) % 7;
+  const firstCell = offsetDate(start, -leading);
+  const weekCount = Math.ceil((leading + Number(end.slice(8))) / 7);
+  return Array.from({ length: weekCount }, (_, week) =>
+    Array.from({ length: 7 }, (_, day) => offsetDate(firstCell, week * 7 + day)),
+  );
+}
+
 export function formatLocalDate(key: string, language: AppLanguage): string {
   const weekday = new Intl.DateTimeFormat(language, { weekday: 'short', timeZone: 'UTC' }).format(
     new Date(`${key}T12:00:00Z`),
