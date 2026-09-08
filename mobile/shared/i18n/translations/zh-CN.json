@@ -454,8 +454,51 @@
       "title": "两次输入的口令不一致",
       "message": "请重新输入确认口令。两次输入一致后，即可生成加密备份。",
       "requirements": "口令需包含 6 位以上字符。"
+    }
+  },
+  "backupCreation": {
+    "title": "创建加密备份",
+    "subtitle": "02 / 正在生成",
+    "processingTitle": "正在为记录\n留一份副本。",
+    "recordCount": "{count} 条体重记录",
+    "waitNote": "请保持应用开启，等待备份生成。",
+    "complete": "已完成",
+    "steps": {
+      "read": {
+        "label": "读取本机记录",
+        "pending": "等待读取记录",
+        "processing": "正在读取本机记录…"
+      },
+      "encrypt": {
+        "label": "生成加密备份图片",
+        "pending": "等待读取完成",
+        "processing": "正在本机处理…"
+      },
+      "prepare": {
+        "label": "准备保存",
+        "pending": "等待加密完成",
+        "processing": "正在准备保存…"
+      }
     },
-    "generationUnavailable": "备份生成功能暂未开放。"
+    "preview": {
+      "title": "备份已生成",
+      "subtitle": "02 / 查看加密备份",
+      "brandTitle": "朝夕体重",
+      "imageType": "加密备份图片",
+      "countLabel": "条体重记录",
+      "encrypted": "已加密",
+      "formatLabel": "备份形式",
+      "formatValue": "加密图片",
+      "restoreLabel": "恢复凭证",
+      "restoreValue": "原图 + 口令",
+      "warningTitle": "请务必保存原图",
+      "warningMessage": "将备份原图保存在安全的位置。请勿截图、压缩或转换格式，以免破坏图片内的数据，导致无法恢复。",
+      "localNote": "这份备份由你保存，不会自动上传。",
+      "save": "保存至系统相册"
+    },
+    "mockTitle": "演示预览",
+    "mockNotice": "演示预览，不含真实备份数据。",
+    "mockSaveMessage": "当前仅演示生成流程，还没有可保存的备份图片。"
   },
   "settingsPrivacy": {
     "title": "数据与隐私",

@@ -11,6 +11,9 @@ export const appRoutes = {
   settingsReminderTime: '/settings/reminder-time',
   settingsLanguage: '/settings/language',
   dataPrivacy: '/data-privacy',
+  backupPassword: '/backup-password',
+  backupCreating: '/backup-creating',
+  backupPreview: '/backup-preview',
   historyDay: '/history-day',
   weightEntry: '/weight-entry',
 } as const;
@@ -23,6 +26,9 @@ export const appScreens = {
   history: 'history',
   settings: 'settings',
   dataPrivacy: 'data-privacy',
+  backupPassword: 'backup-password',
+  backupCreating: 'backup-creating',
+  backupPreview: 'backup-preview',
   historyDay: 'history-day',
   weightEntry: 'weight-entry',
 } as const;

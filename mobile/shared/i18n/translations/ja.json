@@ -454,8 +454,51 @@
       "title": "パスワードが一致しません",
       "message": "確認用のパスワードを入力し直してください。2つの入力が一致すると、暗号化バックアップを作成できます。",
       "requirements": "パスワードは 6 文字以上で設定してください。"
+    }
+  },
+  "backupCreation": {
+    "title": "暗号化バックアップを作成",
+    "subtitle": "02 / 作成中",
+    "processingTitle": "記録のコピーを\n作成しています。",
+    "recordCount": "体重記録 {count} 件",
+    "waitNote": "バックアップができるまで、アプリを開いたままお待ちください。",
+    "complete": "完了",
+    "steps": {
+      "read": {
+        "label": "端末内の記録を読み込む",
+        "pending": "記録の読み込み待ち",
+        "processing": "端末内の記録を読み込み中…"
+      },
+      "encrypt": {
+        "label": "暗号化バックアップ画像を作成",
+        "pending": "読み込みの完了待ち",
+        "processing": "端末内で処理中…"
+      },
+      "prepare": {
+        "label": "保存の準備",
+        "pending": "暗号化の完了を待っています",
+        "processing": "保存を準備中…"
+      }
     },
-    "generationUnavailable": "バックアップの作成機能はまだ利用できません。"
+    "preview": {
+      "title": "バックアップ作成完了",
+      "subtitle": "02 / 暗号化バックアップを確認",
+      "brandTitle": "朝晩体重",
+      "imageType": "暗号化バックアップ画像",
+      "countLabel": "件の体重記録",
+      "encrypted": "暗号化済み",
+      "formatLabel": "バックアップ形式",
+      "formatValue": "暗号化画像",
+      "restoreLabel": "復元に必要なもの",
+      "restoreValue": "元画像 + パスワード",
+      "warningTitle": "必ず元の画像を保存",
+      "warningMessage": "元のバックアップ画像を安全な場所に保存してください。スクリーンショットにしたり、圧縮・形式変換したりしないでください。画像内のデータが壊れ、復元できなくなるおそれがあります。",
+      "localNote": "バックアップはご自身で保管してください。自動ではアップロードされません。",
+      "save": "写真に保存"
+    },
+    "mockTitle": "デモプレビュー",
+    "mockNotice": "デモ表示です。実際のバックアップデータは含まれません。",
+    "mockSaveMessage": "現在は作成の流れを体験するデモです。保存できるバックアップ画像はまだありません。"
   },
   "settingsPrivacy": {
     "title": "データとプライバシー",

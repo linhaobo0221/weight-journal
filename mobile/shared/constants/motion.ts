@@ -24,7 +24,7 @@ export const motion = {
     exitEasing: [0.4, 0, 1, 1],
   },
 
-  M10: { resultDuration: 180, easing: [0.2, 0, 0, 1] },
+  M10: { stageDuration: 140, resultDuration: 180, easing: [0.2, 0, 0, 1] },
 
   M02: {
     stepDuration: 160,

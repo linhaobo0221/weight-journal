@@ -24,6 +24,7 @@ export function useSettingsPrivacyController() {
   const mounted = useRef(true);
   const locked = useRef(false);
   const closing = useRef(false);
+  const navigating = useRef(false);
 
   const active = focused && appActive;
 
@@ -36,7 +37,7 @@ export function useSettingsPrivacyController() {
 
   const openDocument = useCallback(
     async (document: PrivacyDocument) => {
-      if (!active || locked.current || closing.current) {
+      if (!active || locked.current || closing.current || navigating.current) {
         return;
       }
 
@@ -68,7 +69,7 @@ export function useSettingsPrivacyController() {
   }, [failedDocument, openDocument]);
 
   const back = useCallback(() => {
-    if (!active || closing.current) {
+    if (!active || closing.current || navigating.current) {
       return;
     }
 
@@ -80,6 +81,21 @@ export function useSettingsPrivacyController() {
       router.replace(appRoutes.settings);
     }
   }, [active, router]);
+
+  const openBackupPassword = useCallback(() => {
+    if (!active || locked.current || closing.current || navigating.current) {
+      return;
+    }
+
+    navigating.current = true;
+    router.push(appRoutes.backupPassword);
+  }, [active, router]);
+
+  useEffect(() => {
+    if (focused) {
+      navigating.current = false;
+    }
+  }, [focused]);
 
   useEffect(() => {
     mounted.current = true;
@@ -97,6 +113,7 @@ export function useSettingsPrivacyController() {
     linkError: failedDocument !== null,
     openDocument,
     retryDocument,
+    openBackupPassword,
     back,
   };
 }

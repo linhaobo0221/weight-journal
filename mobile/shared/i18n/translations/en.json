@@ -454,8 +454,51 @@
       "title": "Passwords don't match",
       "message": "Enter your confirmation password again. Both entries must match to generate the encrypted backup.",
       "requirements": "Your password must have at least 6 characters."
+    }
+  },
+  "backupCreation": {
+    "title": "Create encrypted backup",
+    "subtitle": "02 / Generating backup",
+    "processingTitle": "Making a copy\nof your entries.",
+    "recordCount": "{count} weight entries",
+    "waitNote": "Keep the app open while your backup is being created.",
+    "complete": "Complete",
+    "steps": {
+      "read": {
+        "label": "Read entries from this device",
+        "pending": "Waiting to read entries",
+        "processing": "Reading entries from this device…"
+      },
+      "encrypt": {
+        "label": "Generate encrypted backup image",
+        "pending": "Waiting for entries to load",
+        "processing": "Processing on this device…"
+      },
+      "prepare": {
+        "label": "Prepare to save",
+        "pending": "Waiting for encryption to finish",
+        "processing": "Preparing to save…"
+      }
     },
-    "generationUnavailable": "Backup generation is not available yet."
+    "preview": {
+      "title": "Your backup is ready",
+      "subtitle": "02 / Review encrypted backup",
+      "brandTitle": "Daily Weight",
+      "imageType": "Encrypted backup image",
+      "countLabel": "weight entries",
+      "encrypted": "Encrypted",
+      "formatLabel": "Backup format",
+      "formatValue": "Encrypted image",
+      "restoreLabel": "Needed to restore",
+      "restoreValue": "Original image + password",
+      "warningTitle": "Keep the original image",
+      "warningMessage": "Save the original backup image somewhere safe. Don't take a screenshot, compress it, or change its format. This can damage the data inside the image and prevent you from restoring it.",
+      "localNote": "You keep this backup. It won't be uploaded automatically.",
+      "save": "Save to Photos"
+    },
+    "mockTitle": "Demo preview",
+    "mockNotice": "Demo preview. No real backup data is included.",
+    "mockSaveMessage": "This demonstrates the creation flow. There is no backup image to save yet."
   },
   "settingsPrivacy": {
     "title": "Data and privacy",

@@ -58,6 +58,7 @@ export default function SettingsPrivacyPage() {
                     value=""
                     navigationIndicator="arrow"
                     unavailableHint={text.backupUnavailable}
+                    onPress={action === 'create' ? controller.openBackupPassword : undefined}
                     disabled={!active || opening}
                     testID={`privacy-backup-${action}`}
                   />
