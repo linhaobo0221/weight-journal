@@ -3,7 +3,7 @@ import { appScreens } from '@/shared/constants/routes';
 import { useTabSlide } from '../hooks/useTabSlide';
 import { AppTabBar } from '../ui/AppTabBar';
 
-/** 底栏保持挂载；录入编辑页由父级 Native Stack 管理。 */
+/** 保留已访问 Tab 的视图，避免快速 slide 与原生视图分离竞争导致设置内层 Stack 白屏。 */
 export default function TabsLayout() {
   const screenOptions = useTabSlide();
 
@@ -11,6 +11,7 @@ export default function TabsLayout() {
     <Tabs
       initialRouteName={appScreens.today}
       backBehavior="history"
+      detachInactiveScreens={false}
       screenOptions={screenOptions}
       tabBar={(props) => <AppTabBar {...props} />}
     >

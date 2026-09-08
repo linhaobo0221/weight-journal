@@ -32,7 +32,7 @@ COMMIT 后回读确认身高，再让 AppSettingsProvider 重读 SQLite，成功
 ## 文件和复用计划
 
 - app/(tabs)/settings/height.tsx 只接线；SettingsHeightPage 与独立 .styles.ts 组合标题、选择卡、说明、清除、保存及错误状态。
-- SettingsHeightPicker / SettingsHeightAbout 及各自样式负责本页视觉；复用 AppText、AnimatedReadout、PrimaryButton、InlineErrorNotice 和共通动画。数字大小跟随系统至 1.5 倍，文字不缩小，窄屏允许水平查看。
+- SettingsHeightPicker / SettingsHeightAbout 及各自样式负责本页视觉；复用 AppText、AnimatedReadout、PrimaryButton、InlineErrorNotice 和共通动画。按 2026-09-09 [固定字号合同](typography-requirements.md)，主数字固定 72 号 / 144 宽槽、读数区域 101 高，全部文字不随系统字号放大或缩小，窄屏允许水平查看。
 - 将已有 HeightRuler / HeightRulerLabel 及样式移至 shared/ui，范围通过厘米参数传入，避免 shared 依赖 feature；引导消费者同步迁移，保留原来几何、SVG、标签和手势。身高模型移至 settings 并公开给引导，避免跨 feature 深层导入；不复制滑尺或改变目标页。
 - useSettingsHeightController 只协调身高会话、草稿、保存与返回；settingsStorage 增加参数化身高更新，继续复用数据库 owner。设置主行扩展真实点击状态，其余未接入入口继续明确不可用。
 

@@ -89,6 +89,7 @@ export function BackupPasswordField({
 
         <TextInput
           ref={inputRef}
+          allowFontScaling={false}
           value={value}
           onChangeText={onChange}
           editable={editable}

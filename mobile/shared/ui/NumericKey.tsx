@@ -31,7 +31,7 @@ export function NumericKey({ value, label, disabled, onPress }: Props) {
           </View>
         ) : (
           <View style={styles.textSlot}>
-            <AppText language="en" weight="medium" maxFontSizeMultiplier={1.5} style={styles.text}>
+            <AppText language="en" weight="medium" style={styles.text}>
               {value}
             </AppText>
           </View>

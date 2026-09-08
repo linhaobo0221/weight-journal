@@ -15,7 +15,7 @@ import { styles } from './ReminderTimePage.styles';
 function ReminderTimeEditor({ period }: { period: ReminderPeriod }) {
   const controller = useReminderTimeController(period);
 
-  const { language, copy, scale } = controller;
+  const { language, copy } = controller;
   const content = copy.reminderTime[period];
 
   return (
@@ -38,7 +38,6 @@ function ReminderTimeEditor({ period }: { period: ReminderPeriod }) {
             tone={period === 'evening' ? 'night' : 'day'}
             label={content.label}
             language={language}
-            scale={scale}
             displayProps={controller.displayProps}
           />
 
@@ -52,7 +51,6 @@ function ReminderTimeEditor({ period }: { period: ReminderPeriod }) {
               minute: copy.reminderTime.minute,
               hint: copy.reminderTime.wheelHint,
             }}
-            scale={scale}
             reduceMotion={controller.reduceMotion}
           />
 

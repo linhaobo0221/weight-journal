@@ -1,4 +1,4 @@
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { heightRange } from '@/features/settings/model/height';
 import type { useRuler } from '@/shared/hooks/useRuler';
 import type { AppLanguage } from '@/shared/i18n/language';
@@ -6,7 +6,7 @@ import type { Translations } from '@/shared/i18n/translations';
 import { AnimatedReadout } from '@/shared/ui/AnimatedReadout';
 import { AppText } from '@/shared/ui/AppText';
 import { HeightRuler } from '@/shared/ui/HeightRuler';
-import { getHeightReadoutStyles, styles } from './SettingsHeightPicker.styles';
+import { styles } from './SettingsHeightPicker.styles';
 
 type Props = Readonly<{
   language: AppLanguage;
@@ -28,10 +28,6 @@ export function SettingsHeightPicker({
   ruler,
   onAdjust,
 }: Props) {
-  const { fontScale } = useWindowDimensions();
-
-  const readoutStyles = getHeightReadoutStyles(fontScale);
-
   return (
     <View style={styles.card} testID="settings-height-picker">
       <View style={styles.labelSlot}>
@@ -44,7 +40,7 @@ export function SettingsHeightPicker({
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.readoutContent}
-        style={[styles.readoutViewport, readoutStyles.viewport]}
+        style={styles.readoutViewport}
         alwaysBounceHorizontal={false}
         contentInsetAdjustmentBehavior="never"
         accessibilityElementsHidden
@@ -54,11 +50,11 @@ export function SettingsHeightPicker({
           <AnimatedReadout
             animatedProps={ruler.readoutProps}
             defaultValue={unselected ? '—' : String(valueCm)}
-            style={[styles.number, readoutStyles.number]}
+            style={styles.number}
             testID="settings-height-readout"
           />
 
-          <AppText language={language} maxFontSizeMultiplier={1.5} style={styles.unit}>
+          <AppText language={language} style={styles.unit}>
             {copy.unit}
           </AppText>
         </View>

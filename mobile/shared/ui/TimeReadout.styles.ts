@@ -26,6 +26,9 @@ export const styles = StyleSheet.create({
   readout: { marginTop: 6.5 },
 
   time: {
+    // 固定设计字号；保留 87 高的原生居中区域，不设置段落行高。
+    fontSize: 62,
+    height: 87,
     padding: 0,
     fontFamily: fontFamilies.latin.regular,
     fontVariant: ['tabular-nums'],
@@ -37,8 +40,3 @@ export const styles = StyleSheet.create({
 
   eveningTime: { color: colors.white },
 });
-
-export function getTimeReadoutSize(fontScale: number) {
-  // 62 号数字只跟随系统字号倍率；保留 87 高的原生居中区域，不设置段落行高。
-  return { fontSize: 62 * fontScale, height: 87 * fontScale };
-}

@@ -12,20 +12,11 @@ type Props = {
   label: string;
   hint: string;
   language: AppLanguage;
-  scale: number;
   reduceMotion: boolean;
   testID: string;
 };
 
-export function TimeWheelColumn({
-  wheel,
-  label,
-  hint,
-  language,
-  scale,
-  reduceMotion,
-  testID,
-}: Props) {
+export function TimeWheelColumn({ wheel, label, hint, language, reduceMotion, testID }: Props) {
   return (
     <GestureDetector gesture={wheel.gesture}>
       <View
@@ -66,7 +57,6 @@ export function TimeWheelColumn({
               position={wheel.position}
               count={wheel.count}
               slot={slot}
-              scale={scale}
               reduceMotion={reduceMotion}
             />
           ))}

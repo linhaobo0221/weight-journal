@@ -15,12 +15,11 @@ type Props = {
   position: SharedValue<number>;
   count: number;
   slot: number;
-  scale: number;
   reduceMotion: boolean;
 };
 
 /** 固定槽位同时承载文字、位移和聚焦，不逐帧触发 React 渲染。 */
-export function useTimeWheelItem({ position, count, slot, scale, reduceMotion }: Props) {
+export function useTimeWheelItem({ position, count, slot, reduceMotion }: Props) {
   const tick = useDerivedValue(() =>
     getRulerSlotTick({ position: position.get(), slot, count: timeWheel.slotCount, interval: 1 }),
   );
@@ -49,9 +48,9 @@ export function useTimeWheelItem({ position, count, slot, scale, reduceMotion }:
     transform: [
       {
         translateY:
-          (timeWheel.visibleRows * timeWheel.rowHeight * scale) / 2 -
-          (timeWheel.itemHeight * scale) / 2 +
-          (tick.get() - position.get()) * timeWheel.rowHeight * scale,
+          (timeWheel.visibleRows * timeWheel.rowHeight) / 2 -
+          timeWheel.itemHeight / 2 +
+          (tick.get() - position.get()) * timeWheel.rowHeight,
       },
     ],
   }));

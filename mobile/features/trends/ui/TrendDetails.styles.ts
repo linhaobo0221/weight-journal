@@ -1,4 +1,4 @@
-import { StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { colors, spacing } from '@/shared/constants/designTokens';
 
 // 图卡、图例和选中日读数的静态样式；数据分组与数值格式分别由组件和呈现模型负责。
@@ -29,9 +29,16 @@ export const styles = StyleSheet.create({
 
   numberSlot: { minWidth: 112 },
 
-  number: { fontSize: 48, lineHeight: 67, letterSpacing: -1.5, color: colors.ink },
+  // 67 行高相对 52 的布局占位居中，上下各回收 7.5，保留完整文字行高。
+  number: {
+    fontSize: 48,
+    lineHeight: 67,
+    letterSpacing: -1.5,
+    color: colors.ink,
+    marginVertical: (52 - 67) / 2,
+  },
 
-  unitSlot: { width: 30 },
+  unitSlot: { width: 30, paddingTop: 23.5, paddingBottom: 0.5 },
 
   unit: { fontSize: 18, lineHeight: 25, color: colors.muted },
 
@@ -83,16 +90,3 @@ export const styles = StyleSheet.create({
 
   metricValue: { fontSize: 28, lineHeight: 36, color: colors.ink },
 });
-
-/**
- * 沿用现有均值排版：67 的文字行高相对 52 的布局占位居中，上下各回收 7.5 外边距。
- * 按系统字号同步缩放外边距，保留 Text 本身的完整行高，不给原生文字锁定裁切高度。
- */
-export function meanNumberLayout(fontScale: number): TextStyle {
-  return { marginVertical: ((52 - 67) / 2) * fontScale };
-}
-
-/** 单位字号较小，按既有上下内距与大数字对齐；系统字号变化时同步调整内距。 */
-export function meanUnitLayout(fontScale: number): ViewStyle {
-  return { paddingTop: 23.5 * fontScale, paddingBottom: 0.5 * fontScale };
-}

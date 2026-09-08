@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { Platform, useWindowDimensions } from 'react-native';
+import { Platform } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 import { useAnimatedProps } from 'react-native-reanimated';
 import { runOnUISync } from 'react-native-worklets';
@@ -33,17 +33,14 @@ function resetTimePicker({ minuteOfDay, hour, minute }: ResetColumns): void {
 /** 共用两列、预览和原子停止；不持有业务草稿、路由或持久化。 */
 export function useTimePicker({ initialMinuteOfDay, active }: Props) {
   const { appActive, reduceMotion } = useMotionPreferences();
-  const { fontScale } = useWindowDimensions();
 
   // 两列共用稳定的父级手势，轮内拖动优先于页面纵向滚动。
   const scrollGesture = useMemo(() => Gesture.Native(), []);
 
-  const scale = Math.max(1, Math.min(fontScale, 1.5));
-
   const options = {
     active: active && appActive,
     reduceMotion,
-    rowHeight: timeWheel.rowHeight * scale,
+    rowHeight: timeWheel.rowHeight,
     scrollGesture,
   };
 
@@ -85,5 +82,5 @@ export function useTimePicker({ initialMinuteOfDay, active }: Props) {
     [resetHour, resetMinute],
   );
 
-  return { hour, minute, scale, reduceMotion, scrollGesture, displayProps, stop, reset };
+  return { hour, minute, reduceMotion, scrollGesture, displayProps, stop, reset };
 }

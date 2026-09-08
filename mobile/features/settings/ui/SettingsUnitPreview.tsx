@@ -23,12 +23,12 @@ export function SettingsUnitPreview({ language, label, value, symbol, descriptor
 
       <View style={styles.readout} accessibilityLiveRegion="polite">
         <View style={styles.amount}>
-          <AppText language={language} style={styles.value} maxFontSizeMultiplier={1.5}>
+          <AppText language={language} style={styles.value}>
             {value}
           </AppText>
 
           <View style={styles.unitSlot}>
-            <AppText language={language} style={styles.unit} maxFontSizeMultiplier={1.5}>
+            <AppText language={language} style={styles.unit}>
               {symbol}
             </AppText>
           </View>

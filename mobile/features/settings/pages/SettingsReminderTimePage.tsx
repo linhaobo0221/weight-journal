@@ -51,7 +51,6 @@ function SettingsReminderTimeEditor({ period }: { readonly period: ReminderPerio
                 tone={period === 'evening' ? 'night' : 'day'}
                 label={content.label}
                 language={language}
-                scale={picker.scale}
                 displayProps={picker.displayProps}
               />
 
@@ -65,7 +64,6 @@ function SettingsReminderTimeEditor({ period }: { readonly period: ReminderPerio
                   minute: copy.reminderTime.minute,
                   hint: copy.reminderTime.wheelHint,
                 }}
-                scale={picker.scale}
                 reduceMotion={picker.reduceMotion}
               />
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import Svg, { Line, Path, Rect } from 'react-native-svg';
@@ -32,11 +32,9 @@ export function TrendChart({ view, copy, enabled, onSelect }: Props) {
   // 首帧使用基准宽度，onLayout 后按实际容器宽度重算；不会拉伸一个固定尺寸位图。
   const [width, setWidth] = useState<number>(chartFrame.width);
 
-  const { fontScale } = useWindowDimensions();
-
-  // 周期、极值、单位或字号变化可能改变刻度文字宽度，需要重新测量左侧留白。
+  // 周期、极值或单位变化可能改变刻度文字宽度，需要重新测量左侧留白。
   // 当前选中日期不属于 key，拖动时不会反复清空测量结果或改变纵轴范围。
-  const axisKey = `${view.data.period}:${view.data.minimum}:${view.data.maximum}:${view.weightUnit}:${fontScale}`;
+  const axisKey = `${view.data.period}:${view.data.minimum}:${view.data.maximum}:${view.weightUnit}`;
 
   const [axis, setAxis] = useState({ key: axisKey, width: 30 });
 

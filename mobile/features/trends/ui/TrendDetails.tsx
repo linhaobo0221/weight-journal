@@ -1,9 +1,9 @@
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import type { Translations } from '@/shared/i18n/translations';
 import { AppText } from '@/shared/ui/AppText';
 import type { TrendPresentation } from '../model/trendPresentation';
 import { TrendChart } from './TrendChart';
-import { meanNumberLayout, meanUnitLayout, styles } from './TrendDetails.styles';
+import { styles } from './TrendDetails.styles';
 
 type Props = {
   view: TrendPresentation;
@@ -20,8 +20,6 @@ type Props = {
 export function TrendDetails({ view, copy, enabled, onSelect }: Props) {
   const { language } = view;
 
-  const { fontScale } = useWindowDimensions();
-
   return (
     <View style={styles.group}>
       <View style={styles.card}>
@@ -35,12 +33,12 @@ export function TrendDetails({ view, copy, enabled, onSelect }: Props) {
 
             <View style={styles.meanValue}>
               <View style={styles.numberSlot}>
-                <AppText language={language} style={[styles.number, meanNumberLayout(fontScale)]}>
+                <AppText language={language} style={styles.number}>
                   {view.average}
                 </AppText>
               </View>
 
-              <View style={[styles.unitSlot, meanUnitLayout(fontScale)]}>
+              <View style={styles.unitSlot}>
                 <AppText language={language} style={styles.unit}>
                   {view.unit}
                 </AppText>

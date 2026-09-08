@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { type ReactNode, useRef } from 'react';
+import { ScrollView, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import MoonIcon from '@/assets/onboarding/icon-moon.svg';
 import SunIcon from '@/assets/onboarding/icon-sun.svg';
@@ -10,21 +10,21 @@ import { AppText } from '@/shared/ui/AppText';
 import { styles } from './WeightEntryReadout.styles';
 
 type Props = {
-  language: AppLanguage;
-  period: RecordPeriod;
-  periodLabel: string;
-  date: string;
-  value: string;
-  unit: string;
-  previous: string;
-  hint: string;
-  invalid: boolean;
-  errorTitle: string;
-  errorRange: string;
-  active: boolean;
-  inputLabel: string;
-  saveNotice: ReactNode;
-  hasSaveError: boolean;
+  readonly language: AppLanguage;
+  readonly period: RecordPeriod;
+  readonly periodLabel: string;
+  readonly date: string;
+  readonly value: string;
+  readonly unit: string;
+  readonly previous: string;
+  readonly hint: string;
+  readonly invalid: boolean;
+  readonly errorTitle: string;
+  readonly errorRange: string;
+  readonly active: boolean;
+  readonly inputLabel: string;
+  readonly saveNotice: ReactNode;
+  readonly hasSaveError: boolean;
 };
 
 /** 只读文字完全由 NumericKeypad 控制，没有原生输入、焦点或光标。 */
@@ -45,10 +45,11 @@ export function WeightEntryReadout({
   saveNotice,
   hasSaveError,
 }: Props) {
+  const readoutScroll = useRef<ScrollView>(null);
+
   const error = useErrorMessageMotion(invalid ? errorTitle : null, active);
 
   const Icon = period === 'morning' ? SunIcon : MoonIcon;
-  const longValue = value.length >= 5;
 
   return (
     <View style={styles.readout}>
@@ -70,30 +71,32 @@ export function WeightEntryReadout({
         </AppText>
       </View>
 
-      <View style={styles.valueRow}>
-        <View
-          style={[styles.valueSlot, (period === 'evening' || longValue) && styles.wideValueSlot]}
+      <ScrollView
+        ref={readoutScroll}
+        horizontal
+        alwaysBounceHorizontal={false}
+        contentInsetAdjustmentBehavior="never"
+        style={styles.valueViewport}
+        contentContainerStyle={styles.valueRow}
+        onContentSizeChange={() => readoutScroll.current?.scrollToEnd({ animated: false })}
+        testID="weight-entry-readout-scroll"
+      >
+        <AppText
+          language="en"
+          selectable={false}
+          numberOfLines={1}
+          accessibilityLabel={`${inputLabel}: ${value || '—'} ${unit}`}
+          accessibilityHint={hint}
+          style={[styles.value, invalid && styles.invalidText]}
+          testID="weight-entry-value"
         >
-          <AppText
-            language="en"
-            selectable={false}
-            numberOfLines={1}
-            maxFontSizeMultiplier={1.5}
-            accessibilityLabel={`${inputLabel}: ${value || '—'} ${unit}`}
-            accessibilityHint={hint}
-            style={[styles.value, longValue && styles.longValue, invalid && styles.invalidText]}
-            testID="weight-entry-value"
-          >
-            {value || '—'}
-          </AppText>
-        </View>
+          {value || '—'}
+        </AppText>
 
-        <View style={styles.unitSlot}>
-          <AppText language={language} maxFontSizeMultiplier={1.5} style={styles.unit}>
-            {unit}
-          </AppText>
-        </View>
-      </View>
+        <AppText language={language} style={styles.unit}>
+          {unit}
+        </AppText>
+      </ScrollView>
 
       {error.displayMessage ? (
         <>

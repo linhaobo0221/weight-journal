@@ -4,13 +4,21 @@
 
 所有共通 UI 同时遵守 [Figma UI 还原强制规则](app-development-workflow.md#figma-ui-fidelity)：逐层核对实例与叶子节点，按真实 padding、gap 和尺寸语义实现，不能用 minHeight 代替内部排版。固定键盘按键、图标等几何控件继续遵守各自合同；文字与内容容器必须保证完整显示。调整共通组件时必须复核全部直接消费者。
 
+全部共通文字与数字按 2026-09-09 最新 [固定字号合同](typography-requirements.md) 实现：系统字体放大或缩小均不改变 App 字号、行高及配套布局；由 AppText 和原生文字例外共同落实。下述控件原本的设计字号与位置驱动聚焦保留。
+
 ## 数据加载卡片
 
-趋势与统计 Tab 共用 mobile/shared/ui/DataLoadingCard.tsx，样式在 DataLoadingCard.styles.ts，圆点为 mobile/assets/shared/loading-dot.svg。沿用趋势页获批加载状态：白色卡片、24 圆角、左右内距 20、顶部 175、底部 126；三颗 8×8 静态圆点间距 12，透明度依次为 0.35 / 0.65 / 1；圆点与文案间距 22，两段文案间距 10。内容按字体行高与真实内距自然撑开，不锁死卡片高度。
+今天、趋势与统计 Tab 共用 mobile/shared/ui/DataLoadingCard.tsx，样式在 DataLoadingCard.styles.ts，圆点为 mobile/assets/shared/loading-dot.svg。沿用趋势页获批加载状态：白色卡片、24 圆角、左右内距 20、顶部 175、底部 126；三颗 8×8 静态圆点间距 12，透明度依次为 0.35 / 0.65 / 1；圆点与文案间距 22，两段文案间距 10。内容按字体行高与真实内距自然撑开，不锁死卡片高度。
 
 组件只接收 language、title、caption、可选 testID，不读取业务状态、数据库或路由。页面统一传入 common.loadingRecordsTitle / loadingRecordsCaption 三语文案，标题和说明均居中，字体沿用 AppText；读屏作为 busy 的 progressbar 播报，装饰圆点隐藏。静态圆点与文案现由 DataLoadingMessage / 独立样式承载；DataLoadingCard 组合该内容并保留趋势 / 统计布局，历史详情也使用该卡片。历史月读取页按 106:1997 添加月份、星期行和分隔线后组合同一个 DataLoadingMessage，未向共通组件添加页面专用标志。
 
 加载时机由各自 Controller 的真实读取状态决定：loading 且尚无完整 presentation 时显示；刷新期间已有完整快照则继续显示该快照，成功后切换为真实内容或空状态，失败由现有错误提示与重试负责。组件无计时器、循环动画或人为延时。
+
+晨晚新增、编辑及历史补录直接复用 DataLoadingMessage，在固定数字键盘上方的可用区域居中；沿用同一圆点、字体和 common 三语文案，不复制趋势卡片的纵向留白。进入后台不能主动清空已加载内容或输入草稿，也不能把生命周期变化伪装成记录加载；前台刷新沿用各自 Controller 的已有快照和事务边界。
+
+## 后台玻璃遮罩
+
+全 App 共用 shared/ui/AppPrivacyBoundary.tsx 与相邻样式，通过根层唯一的 MotionPreferencesProvider 读取生命周期。inactive / background 时原页面保持挂载，叠加 light、强度 40、10% 纸色的真实原生模糊；active 立即移除。遮罩不显示加载信息、不计时、不导航、不修改输入草稿或数据库。iOS 使用现有 FullWindowOverlay 覆盖 App 窗口，Android 根页面与独立原生 Modal 分别复用同一 BlurTargetView / BlurView 边界。完整覆盖范围、已批准依赖及平台边界见 [后台玻璃遮罩](app-background-privacy.md)。
 
 ## 晨晚读数与空月份
 
@@ -28,9 +36,10 @@
 
 - 唯一入口：mobile/shared/ui/NumericKeypad.tsx，包含纸色面板和四行按键；单键为 NumericKey.tsx；各自样式在相邻 .styles.ts。NumericKeypad 接收 onKey、无障碍文案、disabled，以及业务按钮 / 注释 children，不读取业务状态、不写 SQLite、不负责路由。
 - 面板使用 #FCFAF7、顶部圆角 28、顶部及左右内距 24、底内距 14；真实底部安全区由键盘面板自身添加一次。根导航不裁去底部区域；页面背景延伸到屏幕底边，底栏、引导按钮区与键盘分别负责自身的底部安全间距，不叠加固定的 Home Indicator 占位。键盘与按钮之间、按钮与下方注释之间均为 16。面板固定在页面底部，上方内容可按可用高度滚动；不绘制 Figma 的设备边框、系统状态栏或 Home Indicator。
-- 排列固定为 1 2 3 / 4 5 6 / 7 8 9 / . 0 删除。三列等宽，列间距 9、行间距 8；393 宽基准下单键 109×56，四行区域 345×248。单键和行高固定 56，不再以文字加 padding 撑高；四行固定 248。白色按键、圆角 16；数字为 Inter Medium 26 / 32，水平、垂直居中，最大系统字号倍率 1.5，在 56 高槽内呈现。删除图标采用 Figma 88:42 原始 SVG（22×14，置于 24×24 槽位），不是 Unicode 字符或近似系统图标。
+- 排列固定为 1 2 3 / 4 5 6 / 7 8 9 / . 0 删除。三列等宽，列间距 9、行间距 8；393 宽基准下单键 109×56，四行区域 345×248。单键和行高固定 56，不再以文字加 padding 撑高；四行固定 248。白色按键、圆角 16；数字为 Inter Medium 26 / 32，水平、垂直居中，固定设计字号，在 56 高槽内呈现，不跟随系统字体大小。删除图标采用 Figma 88:42 原始 SVG（22×14，置于 24×24 槽位），不是 Unicode 字符或近似系统图标。
 - 参数唯一来源为 shared/constants/numericKeypad.ts 与 designTokens.ts；M04 按压由 shared/hooks/useNumericKeyMotion.ts 在 UI 线程驱动。按下背景使用已有中性线色 #E4E6DF，60 ms linear；松开回白色，100 ms (0.2,0,0,1)。没有震动、缩放或额外循环。Reduce Motion 立即切换；禁用、离页、后台或卸载取消补间并复位。
 - 产品方最新要求：晨晚数值仅使用 AppText 只读文字，由自定义数字键盘控制；不创建 TextInput，不自动聚焦，不显示光标、选择菜单或系统键盘。删除隐藏测量文字和手算字符宽度，真实字形自然排版，数字 / 单位按文字基线对齐。M04 原文中的光标要求已被本条覆盖；共通键盘本身不隐含系统输入能力。数值 / Latin 使用 Inter，辅助文字按实际语言分段显示。
+- 共用 WeightEntryReadout 的整数、小数与无效输入均使用 Inter Regular 88 / 104、默认数字字形及相同基线；不得启用 tabular-nums，它会将 Inter 的 1 替换为带底横线的等宽版本，与键盘的默认数字字形不一致。禁止按字符数切换字号或晨晚数值槽宽，覆盖早期五字符 64 号变体。数字与单位按自然宽度组成居中行，间距 8；小屏或长数值超出屏宽时允许横向滚动，并在内容宽度变化后立即露出末尾，不缩字、不截断小数。系统字号变化不改变读数和单位大小。
 - 当前晨晚两个录入会话复用同一页面与键盘。体重范围、精度、上次值、失败重试属于 records 的输入合同，详见 [晨晚录入方案](weight-recording.md)，不塞入共通 UI。现有身高 / 目标滑尺和提醒时间滚轮仍使用各自已批准的只读输入方式。
 
 交付时核对：共通入口、资源、几何、字体、快速输入与删除、禁用 / 错误同步、Reduce Motion 和持久化动作边界。Codex 仅做静态与双端 bundle；键盘实际呈现和触控由产品方验收。
@@ -71,7 +80,7 @@ SwitchTrack 仅呈现视觉，外层 Pressable 负责点击区域、switch 角�
 
 双列循环、原子停止 / 重置和 UI 线程时间预览由 shared/hooks/useTimePicker / useTimeWheel / useTimeWheelItem 维护，几何与计算位于 shared/constants/timeWheel.ts 和 shared/utils/timeWheel.ts。共通层只接收展示文案、配色和交互状态，不依赖 feature 的草稿、路由或 SQLite；原引导消费者同步迁移，不保留重复实现。
 
-时间预览只跟随既有系统字号倍率，禁止按宽度缩字；卡片按真实内容、padding 与 gap 排版，保存按钮紧跟提示卡，底栏和真实底部安全区由各自页面宿主持有一次。禁用、保存及返回只停止运动，中央选中数字保留静态字号、字重与颜色；只有 Reduce Motion 使用既有降级规则。引导保存只合并草稿，设置保存先停止并读出两列，再按独立数据合同提交。
+时间预览固定为 62 号，保留 87 高的原生居中区域；时间轮行距固定 38、中央 28 / 相邻 21，均不跟随系统字号，也不按宽度缩字。卡片按真实内容、padding 与 gap 排版，保存按钮紧跟提示卡，底栏和真实底部安全区由各自页面宿主持有一次。禁用、保存及返回只停止运动，中央选中数字保留静态字号、字重与颜色；只有 Reduce Motion 使用既有降级规则。引导保存只合并草稿，设置保存先停止并读出两列，再按独立数据合同提交。
 
 所有组件与静态样式继续分文件。新增相同呈现前先查本文和现有消费者，代码审查必须核对复用入口、几何、配色、手势与可访问性；视觉或交互风格的变更需有明确产品要求并同步本文。
 
@@ -79,6 +88,6 @@ SwitchTrack 仅呈现视觉，外层 Pressable 负责点击区域、switch 角�
 
 以下对齐与三语翻译要求持续有效。页面尺寸、内外间距和安全区按 [Figma UI 还原强制规则](app-development-workflow.md#figma-ui-fidelity) 处理；历史回滚不作为保留错误布局的依据：
 
-- HeightPicker / GoalPicker 共用 feature 内 MeasurementReadout 与 useMeasurementReadoutStyle；单位按文字基线对齐，数值两侧等宽留位保证数字自身居中。目标标签与身高采用同一左内距 20、上内距 18 和 24 高标题行。
+- HeightPicker / GoalPicker 共用 feature 内 MeasurementReadout 与 useMeasurementReadoutStyle；单位按文字基线对齐，数值两侧等宽留位保证数字自身居中。读数固定 64 号、单位 19 号、读数区域 90 高；两侧各保留至少 40 的单位空间，超宽时横向查看，不按容器宽度缩字。目标标签与身高采用同一左内距 20、上内距 18 和 24 高标题行。
 - TimeReadout 的大时间靠左、垂直居中；TimeWheelItem 的小时 / 分钟按列水平、垂直居中，均删除导致偏下的固定段落行高。时间轮保持 38 行距、五行、中央 28 / 相邻 21 字号。
 - 复用仅服务相同的只读数值合同；组件 / 样式仍分文件，不新增架构或依赖。Gesture → 共通 Ruler / TimeWheel Hook → 各自 Controller 的动作路径保持。引导仍只改内存草稿、最后通知页统一提交；独立设置仅在明确保存时更新本次字段。

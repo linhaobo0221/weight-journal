@@ -6,7 +6,6 @@ import { Pressable, Text, View } from 'react-native';
 import { AppSettingsProvider, readSettings, type UserSettings } from '@/features/settings';
 import { reportStartupFailure } from '@/features/startup/api/startupDiagnostics';
 import { fontResources } from '@/shared/constants/fonts';
-import { MotionPreferencesProvider } from '@/shared/hooks/MotionPreferences';
 import { resolveLanguage } from '@/shared/i18n/language';
 import { translations } from '@/shared/i18n/translations';
 import { styles } from './AppBootstrap.styles';
@@ -103,14 +102,16 @@ export default function AppBootstrap({ children }: PropsWithChildren) {
 
     const copy = translations[language].common;
 
-    // 资源失败页有意使用系统字体，不将其当作正式 App 字体回退。
+    // 资源失败页有意使用系统字体，但仍固定字号；不将其当作正式 App 字体回退。
     return (
       <View onLayout={revealContent} style={[styles.background, styles.error]}>
-        <Text accessibilityRole="header" style={styles.errorTitle}>
+        <Text allowFontScaling={false} accessibilityRole="header" style={styles.errorTitle}>
           {copy.startupErrorTitle}
         </Text>
 
-        <Text style={styles.errorBody}>{copy.startupErrorBody}</Text>
+        <Text allowFontScaling={false} style={styles.errorBody}>
+          {copy.startupErrorBody}
+        </Text>
 
         <Pressable
           accessibilityRole="button"
@@ -118,7 +119,9 @@ export default function AppBootstrap({ children }: PropsWithChildren) {
           onPress={retry}
           style={({ pressed }) => [styles.retry, pressed && styles.retryPressed]}
         >
-          <Text style={styles.retryLabel}>{copy.retry}</Text>
+          <Text allowFontScaling={false} style={styles.retryLabel}>
+            {copy.retry}
+          </Text>
         </Pressable>
       </View>
     );
@@ -126,9 +129,7 @@ export default function AppBootstrap({ children }: PropsWithChildren) {
 
   return (
     <View onLayout={revealContent} style={styles.background}>
-      <MotionPreferencesProvider>
-        <AppSettingsProvider initialSettings={state.settings}>{children}</AppSettingsProvider>
-      </MotionPreferencesProvider>
+      <AppSettingsProvider initialSettings={state.settings}>{children}</AppSettingsProvider>
     </View>
   );
 }

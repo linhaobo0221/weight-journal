@@ -1,4 +1,4 @@
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { AppLanguage } from '@/shared/i18n/language';
 import { AppText } from '@/shared/ui/AppText';
 import { styles } from './HistoryHeader.styles';
@@ -11,10 +11,6 @@ type Props = {
 };
 
 export function HistoryHeader({ language, title, subtitle, toggle }: Props) {
-  const { fontScale } = useWindowDimensions();
-
-  const scaled = fontScale > 1;
-
   return (
     <View style={styles.header}>
       <View style={styles.row}>
@@ -22,7 +18,7 @@ export function HistoryHeader({ language, title, subtitle, toggle }: Props) {
           language={language}
           weight="bold"
           accessibilityRole="header"
-          style={[styles.title, !!toggle && !scaled && styles.titleWithToggle]}
+          style={[styles.title, !!toggle && styles.titleWithToggle]}
         >
           {title}
         </AppText>
@@ -36,11 +32,7 @@ export function HistoryHeader({ language, title, subtitle, toggle }: Props) {
             accessibilityState={{ disabled: toggle.disabled }}
             hitSlop={4}
             testID="history-switch-view"
-            style={({ pressed }) => [
-              styles.toggle,
-              !scaled && styles.toggleDock,
-              pressed && styles.pressed,
-            ]}
+            style={({ pressed }) => [styles.toggle, styles.toggleDock, pressed && styles.pressed]}
           >
             <AppText language={language} weight="medium" style={styles.toggleLabel}>
               {toggle.label}

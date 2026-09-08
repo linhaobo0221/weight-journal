@@ -1,4 +1,4 @@
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useGoalReadoutStyle } from '@/features/settings/hooks/useGoalReadoutStyle';
 import { goalMinTick } from '@/features/settings/model/goalWeight';
 import type { useRuler } from '@/shared/hooks/useRuler';
@@ -7,7 +7,7 @@ import type { Translations } from '@/shared/i18n/translations';
 import { AnimatedReadout } from '@/shared/ui/AnimatedReadout';
 import { AppText } from '@/shared/ui/AppText';
 import { DecimalRuler } from '@/shared/ui/DecimalRuler';
-import { getGoalReadoutViewportStyle, styles } from './SettingsGoalPicker.styles';
+import { styles } from './SettingsGoalPicker.styles';
 
 type Props = {
   readonly language: AppLanguage;
@@ -33,8 +33,7 @@ export function SettingsGoalPicker({
   ruler,
   onAdjust,
 }: Props) {
-  const { fontScale } = useWindowDimensions();
-  const numberStyle = useGoalReadoutStyle({ text: ruler.readoutText, fontScale });
+  const numberStyle = useGoalReadoutStyle(ruler.readoutText);
 
   return (
     <View style={styles.card} testID="settings-goal-picker">
@@ -48,7 +47,7 @@ export function SettingsGoalPicker({
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.readoutContent}
-        style={[styles.readoutViewport, getGoalReadoutViewportStyle(fontScale)]}
+        style={styles.readoutViewport}
         alwaysBounceHorizontal={false}
         contentInsetAdjustmentBehavior="never"
         accessibilityElementsHidden
@@ -62,7 +61,7 @@ export function SettingsGoalPicker({
             testID="settings-goal-readout"
           />
 
-          <AppText language={language} maxFontSizeMultiplier={1.5} style={styles.unit}>
+          <AppText language={language} style={styles.unit}>
             {unit}
           </AppText>
         </View>

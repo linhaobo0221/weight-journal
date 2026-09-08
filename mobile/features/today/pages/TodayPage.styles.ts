@@ -6,8 +6,6 @@ export const styles = StyleSheet.create({
 
   scroll: { flex: 1 },
 
-  loading: { ...typography.body, color: colors.muted },
-
   content: {
     paddingHorizontal: spacing.page,
     paddingTop: spacing.small,

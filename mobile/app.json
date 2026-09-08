@@ -10,7 +10,7 @@
     "ios": {
       "bundleIdentifier": "com.weight.journal",
       "supportsTablet": false,
-      "icon": "./assets/images/icon.png",
+      "icon": "./assets/brand/DailyWeight.icon",
       "config": {
         "usesNonExemptEncryption": false
       },

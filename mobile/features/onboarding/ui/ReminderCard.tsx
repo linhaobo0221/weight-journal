@@ -51,7 +51,6 @@ export function ReminderCard({ period, language, copy, reminder, onToggle, onEdi
             <View style={styles.timeSlot}>
               <AppText
                 language={language}
-                maxFontSizeMultiplier={1.5}
                 numberOfLines={1}
                 style={[styles.time, night && styles.nightTime]}
               >

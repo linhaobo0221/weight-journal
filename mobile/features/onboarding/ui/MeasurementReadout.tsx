@@ -1,11 +1,10 @@
-import { useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useMeasurementReadoutStyle } from '@/features/onboarding/hooks/useMeasurementReadoutStyle';
 import type { useRuler } from '@/shared/hooks/useRuler';
 import type { AppLanguage } from '@/shared/i18n/language';
 import { AnimatedReadout } from '@/shared/ui/AnimatedReadout';
 import { AppText } from '@/shared/ui/AppText';
-import { getReadoutSize, styles } from './MeasurementReadout.styles';
+import { styles } from './MeasurementReadout.styles';
 
 type Props = {
   language: AppLanguage;
@@ -25,24 +24,21 @@ export function MeasurementReadout({
   ruler,
   testID,
 }: Props) {
-  const { fontScale } = useWindowDimensions();
-
-  const [width, setWidth] = useState(0);
-
   const numberStyle = useMeasurementReadoutStyle({
     tick: ruler.selectedTick,
     fractionDigits,
-    fontScale,
-    width,
   });
 
   return (
-    <View
-      style={[styles.readout, getReadoutSize(fontScale)]}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+    <ScrollView
+      horizontal
+      style={styles.readout}
+      contentContainerStyle={styles.readoutContent}
+      alwaysBounceHorizontal={false}
+      showsHorizontalScrollIndicator={false}
+      contentInsetAdjustmentBehavior="never"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      pointerEvents="none"
     >
       <View style={styles.row}>
         <View style={styles.side} />
@@ -54,16 +50,10 @@ export function MeasurementReadout({
           testID={testID}
         />
 
-        <AppText
-          accessible={false}
-          language={language}
-          maxFontSizeMultiplier={1.5}
-          numberOfLines={1}
-          style={styles.unit}
-        >
+        <AppText accessible={false} language={language} numberOfLines={1} style={styles.unit}>
           {unit}
         </AppText>
       </View>
-    </View>
+    </ScrollView>
   );
 }

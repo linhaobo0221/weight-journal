@@ -1,4 +1,4 @@
-import { StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { colors, radii, spacing, typography } from '@/shared/constants/designTokens';
 import { measurementRuler } from '@/shared/constants/measurementRuler';
 import { fontFamilies } from '@/shared/utils/fontRuns';
@@ -17,13 +17,15 @@ export const styles = StyleSheet.create({
   label: { ...typography.body, color: colors.muted },
 
   // 104:473 的 101 行高在 96 文本框垂直居中，从卡内 y48.5 开始。
-  readoutViewport: { marginTop: 6.5, flexGrow: 0 },
+  readoutViewport: { marginTop: 6.5, flexGrow: 0, height: 101 },
 
   readoutContent: { alignItems: 'center' },
 
   readout: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.card },
 
   number: {
+    width: 144,
+    fontSize: 72,
     padding: 0,
     fontFamily: fontFamilies.latin.regular,
     fontVariant: ['tabular-nums'],
@@ -41,15 +43,3 @@ export const styles = StyleSheet.create({
 
   hint: { ...typography.progress, color: colors.muted },
 });
-
-export function getHeightReadoutStyles(
-  fontScale: number,
-): Readonly<{ viewport: ViewStyle; number: TextStyle }> {
-  const scale = Math.max(1, Math.min(fontScale, 1.5));
-
-  return {
-    viewport: { height: 101 * scale },
-
-    number: { width: 144 * scale, fontSize: 72 * scale },
-  };
-}

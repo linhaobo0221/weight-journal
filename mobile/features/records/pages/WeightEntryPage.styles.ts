@@ -14,11 +14,12 @@ export const styles = StyleSheet.create({
     gap: spacing.small,
   },
 
+  // 键盘固定在底部，共通加载提示只在上方实际可用区域居中。
+  loadingContent: { flexGrow: 1, justifyContent: 'center' },
+
   localOnlySlot: { width: '100%', minHeight: 18, justifyContent: 'center' },
 
   localOnly: { ...typography.progress, textAlign: 'center', color: colors.muted },
-
-  loading: { ...typography.body, color: colors.muted, textAlign: 'center' },
 });
 
 export function getScrollContentStyle(endSpace: number): ViewStyle {

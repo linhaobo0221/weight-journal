@@ -7,6 +7,7 @@ import { TodaySummary } from '@/features/today/ui/TodaySummary';
 import { spacing } from '@/shared/constants/designTokens';
 import { useScrollEndSpace } from '@/shared/hooks/useScrollEndSpace';
 import { AppText } from '@/shared/ui/AppText';
+import { DataLoadingCard } from '@/shared/ui/DataLoadingCard';
 import { InlineErrorNotice } from '@/shared/ui/InlineErrorNotice';
 import { getScrollContentStyle, styles } from './TodayPage.styles';
 
@@ -86,9 +87,12 @@ export default function TodayPage() {
           </View>
 
           {loading && !presentation && (
-            <AppText language={language} style={styles.loading}>
-              {copy.entry.loading}
-            </AppText>
+            <DataLoadingCard
+              language={language}
+              title={copy.common.loadingRecordsTitle}
+              caption={copy.common.loadingRecordsCaption}
+              testID="today-records-loading"
+            />
           )}
 
           <InlineErrorNotice

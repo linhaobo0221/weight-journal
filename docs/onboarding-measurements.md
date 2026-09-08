@@ -57,7 +57,7 @@ Figma motion context 未提供滑尺关键帧（nodes 为空）；滑尺行为�
 - 新交互、跳过及卸载递增交互版本，旧 UI → RN 排队回调不能覆盖新值。手势终态保留可刷新的选择标记，确保在提交回调尚未抵达时返回 / 进入后台也能保留最后刻度。
 - 只通过滑尺或读屏增减选择；首次无草稿时显示 160 cm，已有选择优先恢复。大数字使用原有只读原生控件接受 UI 线程数字更新，明确关闭编辑、焦点、软键盘、光标、文本菜单与触摸；不保留“轻点输入”、可点击数字或输入事件。
 - 为读屏提供 adjustable 角色、范围、当前值和增减动作，每次 1 cm；不逐帧播报。实际数字与 cm 使用 Inter，说明与混排使用 AppText。
-- 说明卡与页脚允许自然增高和滚动。大号身高数值及 cm 最多跟随系统放大至 1.5 倍，并同步扩大读数区域；装饰刻度标签保持固定大小，读屏由滑尺的可调整数值统一表达。正文继续跟随系统字号。
+- 说明卡与页脚允许自然增高和滚动。按 2026-09-09 [固定字号合同](typography-requirements.md)，身高 / 目标主读数保持 64 号、单位 19 号及 90 高区域，正文与装饰标签同样不随系统字号改变。主读数不按容器宽度缩字，超宽时横向查看；读屏由滑尺的可调整数值统一表达。
 - 页面其余文字沿用原始 Figma；三语 height 的 edit / done / rangeError 已随编辑功能移除，rulerHint 只说明滑动。该提示是本次产品交互文案，不属于 Figma 原文。
 
 实现参考：[Reanimated 官方 Slider 示例](https://docs.swmansion.com/react-native-reanimated/examples/slider/)、[Worklets scheduleOnRN](https://docs.swmansion.com/react-native-worklets/docs/threading/scheduleOnRN/)。

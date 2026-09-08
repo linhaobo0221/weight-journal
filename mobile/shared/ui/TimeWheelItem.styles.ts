@@ -3,7 +3,7 @@ import { timeWheel } from '@/shared/constants/timeWheel';
 import { fontFamilies } from '@/shared/utils/fontRuns';
 
 export const styles = StyleSheet.create({
-  slot: { position: 'absolute', top: 0, left: 0, right: 0 },
+  slot: { position: 'absolute', top: 0, left: 0, right: 0, height: timeWheel.itemHeight },
 
   number: {
     position: 'absolute',
@@ -16,18 +16,11 @@ export const styles = StyleSheet.create({
     textAlignVertical: 'center',
     includeFontPadding: false,
     fontVariant: ['tabular-nums'],
+    // 不设置段落行高，由原生输入控件保持字形垂直居中。
+    fontSize: timeWheel.fontSize,
   },
 
   regular: { fontFamily: fontFamilies.latin.regular },
 
   medium: { fontFamily: fontFamilies.latin.medium },
 });
-
-export function getItemSize(scale: number) {
-  return { height: timeWheel.itemHeight * scale };
-}
-
-export function getNumberSize(scale: number) {
-  // 固定段落行高会使 UITextField 字形偏离原生垂直中心，因此不设置 lineHeight。
-  return { fontSize: timeWheel.fontSize * scale };
-}

@@ -2,11 +2,12 @@ import { StyleSheet } from 'react-native';
 import { colors, spacing, typography } from '@/shared/constants/designTokens';
 
 export const styles = StyleSheet.create({
-  readout: { minHeight: 274, alignItems: 'center', gap: spacing.small },
+  // 默认说明下方的 30 留白由通知槽前的 8 间距与底部 22 组成，长文案自然增高。
+  readout: { alignItems: 'center', gap: spacing.small, paddingBottom: 22 },
 
   period: {
     width: 220,
-    minHeight: 28,
+    paddingVertical: 2,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -15,17 +16,19 @@ export const styles = StyleSheet.create({
 
   icon: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
 
-  periodLabel: { width: 112, minHeight: 24, justifyContent: 'center' },
+  periodLabel: { width: 112, paddingVertical: 2 },
 
   periodText: { ...typography.body, color: colors.ink },
 
-  dateSlot: { width: '100%', minHeight: 20, justifyContent: 'center' },
+  dateSlot: { width: '100%', paddingVertical: 1 },
 
   date: { ...typography.caption, color: colors.muted, textAlign: 'center' },
 
+  // 大字号保留真实字宽；超过屏宽时横向查看，不能缩字或截断小数。
+  valueViewport: { alignSelf: 'stretch', flexGrow: 0, flexShrink: 0 },
+
   valueRow: {
-    width: '100%',
-    minHeight: 112,
+    flexGrow: 1,
     paddingVertical: 4,
     flexDirection: 'row',
     alignItems: 'baseline',
@@ -33,23 +36,27 @@ export const styles = StyleSheet.create({
     gap: spacing.small,
   },
 
-  valueSlot: { minWidth: 180, minHeight: 104, flexShrink: 1, justifyContent: 'center' },
+  // 沿用 Inter 默认数字；tabular-nums 会把 1 替换为带底横线的字形。
+  // 整数、小数及错误状态共享字号和行高，输入变化只改变文字的自然宽度。
+  value: {
+    fontSize: 88,
+    lineHeight: 104,
+    flexShrink: 0,
+    color: colors.ink,
+    textAlign: 'left',
+  },
 
-  wideValueSlot: { minWidth: 208 },
-
-  value: { fontSize: 88, lineHeight: 104, color: colors.ink, textAlign: 'left' },
-
-  // Reuse the Figma five-character variant for every long value, including valid lb / 斤 readings.
-  longValue: { fontSize: 64 },
-
-  // 31 pt 行高和缩放后的字形都必须落在原生布局边界内。
-  unitSlot: { minWidth: 35, minHeight: 31, justifyContent: 'center' },
-
-  unit: { fontSize: 22, lineHeight: 31, color: colors.muted, textAlign: 'left' },
+  unit: {
+    minWidth: 35,
+    flexShrink: 0,
+    fontSize: 22,
+    lineHeight: 31,
+    color: colors.muted,
+    textAlign: 'left',
+  },
 
   previous: {
     width: 202,
-    minHeight: 32,
     maxWidth: '100%',
     paddingHorizontal: spacing.optionGap,
     paddingVertical: 7,
@@ -58,11 +65,11 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  previousTextSlot: { minHeight: 18, justifyContent: 'center' },
+  previousTextSlot: { paddingVertical: 0.5 },
 
   previousText: { ...typography.progress, color: colors.muted, textAlign: 'center' },
 
-  hintSlot: { width: '100%', minHeight: 20, justifyContent: 'center' },
+  hintSlot: { width: '100%', paddingVertical: 1.5 },
 
   hint: { ...typography.progress, color: colors.muted, textAlign: 'center' },
 

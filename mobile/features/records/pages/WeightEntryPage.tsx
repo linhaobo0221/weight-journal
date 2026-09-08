@@ -8,6 +8,7 @@ import { spacing } from '@/shared/constants/designTokens';
 import { appRoutes } from '@/shared/constants/routes';
 import { useScrollEndSpace } from '@/shared/hooks/useScrollEndSpace';
 import { AppText } from '@/shared/ui/AppText';
+import { DataLoadingMessage } from '@/shared/ui/DataLoadingMessage';
 import { InlineErrorNotice } from '@/shared/ui/InlineErrorNotice';
 import { NumericKeypad } from '@/shared/ui/NumericKeypad';
 import { PrimaryButton } from '@/shared/ui/PrimaryButton';
@@ -18,6 +19,8 @@ function WeightEntryScreen({ period, date }: { period: RecordPeriod; date?: stri
   const editor = useWeightEntryController(period, date);
 
   const { language, copy } = editor;
+
+  const loadingRecords = editor.load.kind === 'loading' && !editor.load.failed;
 
   const { endSpace, onViewportLayout, onBodyLayout } = useScrollEndSpace(
     spacing.regular,
@@ -45,7 +48,10 @@ function WeightEntryScreen({ period, date }: { period: RecordPeriod; date?: stri
         contentInsetAdjustmentBehavior="never"
         alwaysBounceVertical={false}
       >
-        <View style={styles.content} onLayout={onBodyLayout}>
+        <View
+          style={[styles.content, loadingRecords && styles.loadingContent]}
+          onLayout={onBodyLayout}
+        >
           {editor.load.kind === 'ready' && (
             <WeightEntryReadout
               language={language}
@@ -79,10 +85,13 @@ function WeightEntryScreen({ period, date }: { period: RecordPeriod; date?: stri
             />
           )}
 
-          {editor.load.kind === 'loading' && !editor.load.failed && (
-            <AppText language={language} style={styles.loading}>
-              {copy.entry.loading}
-            </AppText>
+          {loadingRecords && (
+            <DataLoadingMessage
+              language={language}
+              title={copy.common.loadingRecordsTitle}
+              caption={copy.common.loadingRecordsCaption}
+              testID="weight-entry-records-loading"
+            />
           )}
 
           <InlineErrorNotice

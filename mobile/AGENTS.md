@@ -40,6 +40,10 @@
 
 ## 当前项目事实
 
+2026-09-09 产品方明确要求全部 App 文字、数字和输入框保持设计字号，不随系统字体设置放大或缩小。AppText 在父文字及混排片段统一关闭字号缩放，禁止消费者覆盖；AnimatedReadout、滑尺标签、口令输入与启动错误文字遵守同一策略。移除手动 fontScale、配套行距 / 留白及布局分支；引导读数也不再按宽度缩字，超宽数值沿用横向查看。此合同覆盖旧的系统跟随与 1.5 倍上限，读屏、Reduce Motion 和获批聚焦动效保持。详见 [字体规范](../docs/typography-requirements.md)。
+
+2026-09-09 产品方批准全 App 后台玻璃遮罩及新增 Expo 官方 expo-blur ~57.0.2。共通 AppPrivacyBoundary 保留当前页面与草稿，在 inactive / background 叠加真实模糊，active 移除；根层与 Android 原生 Modal 复用同一组件。加载提示仅用于真实读取，今天与趋势共用 DataLoadingCard，晨晚录入复用 DataLoadingMessage。生命周期 Provider 已提升至根 layout，字体、SQLite 与首屏布局的 Splash 门槛保持。完整合同见 [后台玻璃遮罩](../docs/app-background-privacy.md)。
+
 2026-09-06 起从获批空白基线重建；2026-09-07 接通完整三语引导、最终系统通知权限与 SQLite 单事务保存，随后接入晨晚体重录入 / 编辑及今天四态。本表记录当前实现；后续需求逐项建立，不恢复旧文档中的业务与架构假设。视觉与实际运行由产品方验收。
 
 趋势与日历可按产品方授权预览共用的内存假数据：mobile/.env 中 EXPO_PUBLIC_TRENDS_MOCK、EXPO_PUBLIC_CALENDAR_MOCK 各自为 1 时启用，0 或未设置回到 SQLite；不得改用源码布尔常量控制。样例由 records/data/mockWeightScenarios.ts 定义、mockWeightRecords.ts 转换，EXPO_PUBLIC_WEIGHT_MOCK_SCENARIO 选择固定场景与预览日期，仅两个 Controller 显式选择，不写库、不混合真数据；真实数据规则仍适用于关闭 mock 后的两页以及今天、录入和设置。完整边界见 [mock 合同](../docs/weight-recording.md#趋势与日历的-mock-开关及数据边界)。
