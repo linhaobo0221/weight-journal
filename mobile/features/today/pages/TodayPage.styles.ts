@@ -3,13 +3,17 @@ import { colors, spacing, typography } from '@/shared/constants/designTokens';
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
+
   scroll: { flex: 1 },
+
   loading: { ...typography.body, color: colors.muted },
+
   content: {
     paddingHorizontal: spacing.page,
     paddingTop: spacing.small,
     gap: spacing.regular,
   },
+
   header: {
     height: 64,
     flexDirection: 'row',
@@ -17,11 +21,17 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.small,
   },
+
   titleGroup: { width: 190, flexShrink: 1, height: 64, gap: spacing.micro },
+
   titleSlot: { width: 180, maxWidth: '100%', height: 40, justifyContent: 'center' },
+
   title: { ...typography.title, color: colors.ink },
+
   dateSlot: { height: 20, justifyContent: 'center' },
+
   date: { ...typography.caption, color: colors.muted },
+
   badge: {
     width: 146,
     height: 32,
@@ -32,7 +42,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+
   badgeLabelSlot: { width: '100%', height: 18, justifyContent: 'center' },
+
   badgeLabel: { ...typography.progress, color: colors.ink, textAlign: 'center' },
 });
 

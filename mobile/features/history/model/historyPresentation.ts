@@ -4,24 +4,82 @@ import { formatLocalDate } from '@/shared/utils/localDate';
 import { formatWeight, formatWeightDifference, type WeightUnit } from '@/shared/utils/weight';
 import type { HistoryDay, HistorySelection } from './historyMonth';
 
+function formatHistoryDate(
+  value: Date,
+  language: AppLanguage,
+  options: Intl.DateTimeFormatOptions,
+) {
+  return new Intl.DateTimeFormat(language, { ...options, timeZone: 'UTC' }).format(value);
+}
+
 export function historyDateParts(date: string, language: AppLanguage) {
   const value = new Date(`${date}T12:00:00Z`);
-  const format = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(language, { ...options, timeZone: 'UTC' }).format(value);
-  const title = format({ month: 'long', day: 'numeric' });
-  const weekday = format({ weekday: 'short' });
+
+  const title = formatHistoryDate(value, language, { month: 'long', day: 'numeric' });
+  const weekday = formatHistoryDate(value, language, { weekday: 'short' });
+
   return {
     title,
-    month: format({ year: 'numeric', month: 'long' }),
+    month: formatHistoryDate(value, language, { year: 'numeric', month: 'long' }),
+
     subtitle:
       (language === 'en' ? date.slice(0, 4) : `${date.slice(0, 4)}年`) +
       ' · ' +
-      format({ weekday: 'long' }),
+      formatHistoryDate(value, language, { weekday: 'long' }),
+
     selected: language === 'ja' ? `${title}（${weekday}）` : `${title} · ${weekday}`,
+
     row:
       date.slice(5).replace('-', '/') +
       '\n' +
-      format({ weekday: language === 'ja' ? 'long' : 'short' }),
+      formatHistoryDate(value, language, { weekday: language === 'ja' ? 'long' : 'short' }),
+  };
+}
+
+function formatHistoryWeight(unit: WeightUnit, grams: number | null) {
+  return grams === null ? '—' : formatWeight(grams, unit);
+}
+
+function historyWeightWithUnit(symbol: string, value: string) {
+  return value === '—' ? value : `${value} ${symbol}`;
+}
+
+function historyDayDelta(unit: WeightUnit, day?: HistoryDay) {
+  return formatWeightDifference(
+    day?.morning && day.evening ? day.evening.grams - day.morning.grams : null,
+    unit,
+  );
+}
+
+function presentHistoryRow(
+  unit: WeightUnit,
+  language: AppLanguage,
+  symbol: string,
+  labels: Translations['history'],
+  day: HistoryDay,
+) {
+  return {
+    date: day.date,
+    dateLabel: historyDateParts(day.date, language).row,
+    morning: formatHistoryWeight(unit, day.morning?.grams ?? null),
+    evening: formatHistoryWeight(unit, day.evening?.grams ?? null),
+    delta: historyDayDelta(unit, day),
+
+    label:
+      formatLocalDate(day.date, language) +
+      ', ' +
+      labels.morning +
+      ' ' +
+      historyWeightWithUnit(symbol, formatHistoryWeight(unit, day.morning?.grams ?? null)) +
+      ', ' +
+      labels.evening +
+      ' ' +
+      historyWeightWithUnit(symbol, formatHistoryWeight(unit, day.evening?.grams ?? null)) +
+      ', ' +
+      labels.dailyDifference.replace(
+        '{value}',
+        historyWeightWithUnit(symbol, historyDayDelta(unit, day)),
+      ),
   };
 }
 
@@ -36,33 +94,9 @@ export function presentHistory(
   const symbol = copy.unit.symbols[unit];
   const labels = copy.history;
   const dayMap = new Map(data.days.map((day) => [day.date, day]));
-  const number = (grams: number | null) => (grams === null ? '—' : formatWeight(grams, unit));
-  const withUnit = (value: string) => (value === '—' ? value : `${value} ${symbol}`);
-  const delta = (day?: HistoryDay) =>
-    formatWeightDifference(
-      day?.morning && day.evening ? day.evening.grams - day.morning.grams : null,
-      unit,
-    );
-  const reading = (day: HistoryDay) => ({
-    date: day.date,
-    dateLabel: historyDateParts(day.date, language).row,
-    morning: number(day.morning?.grams ?? null),
-    evening: number(day.evening?.grams ?? null),
-    delta: delta(day),
-    label:
-      formatLocalDate(day.date, language) +
-      ', ' +
-      labels.morning +
-      ' ' +
-      withUnit(number(day.morning?.grams ?? null)) +
-      ', ' +
-      labels.evening +
-      ' ' +
-      withUnit(number(day.evening?.grams ?? null)) +
-      ', ' +
-      labels.dailyDifference.replace('{value}', withUnit(delta(day))),
-  });
+
   const selectedDay = date ? dayMap.get(date) : undefined;
+
   return {
     month: data.month,
     monthLabel: historyDateParts(`${data.month}-01`, language).month,
@@ -71,18 +105,30 @@ export function presentHistory(
     copy: labels,
     unit: symbol,
     weekdays: copy.calendar.weekdays,
+
     // Calendar placeholders stay out of the measurement snapshot and recorded-day count.
     rows: data.weeks
       .flat()
       .filter((key) => key.startsWith(`${data.month}-`) && key <= today)
-      .map((key) => reading(dayMap.get(key) ?? { date: key, morning: null, evening: null })),
+      .map((key) =>
+        presentHistoryRow(
+          unit,
+          language,
+          symbol,
+          labels,
+          dayMap.get(key) ?? { date: key, morning: null, evening: null },
+        ),
+      ),
+
     weeks: data.weeks.map((week) =>
       week.map((key) => {
         const day = dayMap.get(key);
         const outside = !key.startsWith(`${data.month}-`);
+
         const periods = (['morning', 'evening'] as const)
           .filter((period) => day?.[period])
           .map((period) => labels[period]);
+
         return {
           date: key,
           day: String(Number(key.slice(-2))),
@@ -91,6 +137,7 @@ export function presentHistory(
           evening: !!day?.evening,
           selected: key === date,
           selectable: !outside && key <= today,
+
           label:
             formatLocalDate(key, language) +
             ', ' +
@@ -100,40 +147,68 @@ export function presentHistory(
         };
       }),
     ),
+
     selected:
       date && date <= today
         ? {
             date,
             label: historyDateParts(date, language).selected,
+
             morning: labels.selectedMorning.replace(
               '{value}',
-              withUnit(number(selectedDay?.morning?.grams ?? null)),
+              historyWeightWithUnit(
+                symbol,
+                formatHistoryWeight(unit, selectedDay?.morning?.grams ?? null),
+              ),
             ),
+
             evening: labels.selectedEvening.replace(
               '{value}',
-              withUnit(number(selectedDay?.evening?.grams ?? null)),
+              historyWeightWithUnit(
+                symbol,
+                formatHistoryWeight(unit, selectedDay?.evening?.grams ?? null),
+              ),
             ),
-            delta: labels.dailyDifference.replace('{value}', withUnit(delta(selectedDay))),
+
+            delta: labels.dailyDifference.replace(
+              '{value}',
+              historyWeightWithUnit(symbol, historyDayDelta(unit, selectedDay)),
+            ),
           }
         : null,
+
     statistics: [
-      { key: 'high', label: labels.high, value: withUnit(number(data.high?.grams ?? null)) },
-      { key: 'low', label: labels.low, value: withUnit(number(data.low?.grams ?? null)) },
+      {
+        key: 'high',
+        label: labels.high,
+        value: historyWeightWithUnit(symbol, formatHistoryWeight(unit, data.high?.grams ?? null)),
+      },
+
+      {
+        key: 'low',
+        label: labels.low,
+        value: historyWeightWithUnit(symbol, formatHistoryWeight(unit, data.low?.grams ?? null)),
+      },
+
       {
         key: 'days',
         label: labels.days,
+
         value: (data.days.length === 1 ? labels.dayCountOne : labels.dayCount).replace(
           '{count}',
           String(data.days.length),
         ),
       },
+
       {
         key: 'change',
         label: labels.morningChange,
-        value: withUnit(formatWeightDifference(data.morningChange, unit)),
+        value: historyWeightWithUnit(symbol, formatWeightDifference(data.morningChange, unit)),
       },
     ],
   };
 }
+
 export type HistoryPresentation = ReturnType<typeof presentHistory>;
+
 export type HistoryCell = HistoryPresentation['weeks'][number][number];

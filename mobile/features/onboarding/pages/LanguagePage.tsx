@@ -18,18 +18,21 @@ import { styles } from './LanguagePage.styles';
 export default function LanguagePage() {
   const router = useRouter();
   const { language, draftLanguage, copy, setDraftLanguage } = useOnboardingDraft();
+
   const labels = {
     system: copy.language.system,
     'zh-CN': copy.language.chinese,
     ja: copy.language.japanese,
     en: copy.language.english,
   };
+
   const labelLanguages: Record<LanguagePreference, AppLanguage> = {
     system: language,
     'zh-CN': language === 'en' ? 'en' : 'zh-CN',
     ja: language === 'en' ? 'en' : 'ja',
     en: 'en',
   };
+
   return (
     <OnboardingScreen
       footer={
@@ -47,15 +50,18 @@ export default function LanguagePage() {
         language={language}
         back={{
           label: copy.common.back,
+
           onPress: () => {
             if (router.canGoBack()) router.back();
             else router.replace(onboardingRoutes.welcome);
           },
         }}
       />
+
       <View style={styles.greeting}>
         <LanguageGreeting language={language} copy={copy.language} />
       </View>
+
       <View
         style={styles.options}
         accessibilityRole="radiogroup"
@@ -73,6 +79,7 @@ export default function LanguagePage() {
           />
         ))}
       </View>
+
       <View style={styles.noteBox}>
         <AppText language={language} style={styles.note}>
           {copy.language.note}

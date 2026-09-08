@@ -7,6 +7,7 @@ export const appRoutes = {
   historyDay: '/history-day',
   weightEntry: '/weight-entry',
 } as const;
+
 export const appScreens = {
   tabs: '(tabs)',
   today: 'today',

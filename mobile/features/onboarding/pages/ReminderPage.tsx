@@ -12,7 +12,9 @@ import { styles } from './ReminderPage.styles';
 export default function ReminderPage() {
   const router = useRouter();
   const controller = useReminderController();
+
   const { language, copy } = controller;
+
   return (
     <OnboardingScreen
       footer={
@@ -30,12 +32,14 @@ export default function ReminderPage() {
         step={5}
         back={{
           label: copy.common.back,
+
           onPress: () => {
             if (router.canGoBack()) router.back();
             else router.replace(onboardingRoutes.goal);
           },
         }}
       />
+
       <View style={styles.cards}>
         <ReminderCard
           period="morning"
@@ -45,6 +49,7 @@ export default function ReminderPage() {
           onToggle={() => controller.toggle('morning')}
           onEditTime={() => controller.editTime('morning')}
         />
+
         <ReminderCard
           period="evening"
           language={language}
@@ -54,6 +59,7 @@ export default function ReminderPage() {
           onEditTime={() => controller.editTime('evening')}
         />
       </View>
+
       <View style={styles.noteBox}>
         <AppText language={language} style={styles.note}>
           {copy.reminder.note}

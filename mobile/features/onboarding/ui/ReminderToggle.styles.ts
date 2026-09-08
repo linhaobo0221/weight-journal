@@ -12,9 +12,13 @@ export const styles = StyleSheet.create({
     gap: spacing.regular,
     backgroundColor: colors.white,
   },
+
   labelSlot: { width: 125, height: 24, justifyContent: 'center' },
+
   label: { ...typography.body, color: colors.ink },
+
   track: { width: reminderToggle.width, height: reminderToggle.height, borderRadius: radii.full },
+
   thumb: {
     position: 'absolute',
     left: 0,

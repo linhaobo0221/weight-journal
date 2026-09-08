@@ -12,6 +12,7 @@ type Props = Omit<TextProps, 'children'> & {
 /** App text primitive: actual language and glyph runs determine the font, including numbers. */
 export function AppText({ children, language, weight = 'regular', style, ...props }: Props) {
   const base = language === 'en' ? 'latin' : language;
+
   return (
     <Text
       {...props}

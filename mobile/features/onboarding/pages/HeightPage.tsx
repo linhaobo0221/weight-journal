@@ -14,7 +14,9 @@ import { styles } from './HeightPage.styles';
 export default function HeightPage() {
   const router = useRouter();
   const controller = useHeightController();
+
   const { language, copy } = controller;
+
   return (
     <OnboardingScreen
       footer={
@@ -28,6 +30,7 @@ export default function HeightPage() {
             }}
             testID="height-continue"
           />
+
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={copy.height.skip}
@@ -52,12 +55,14 @@ export default function HeightPage() {
         language={language}
         back={{
           label: copy.common.back,
+
           onPress: () => {
             if (router.canGoBack()) router.back();
             else router.replace(onboardingRoutes.unit);
           },
         }}
       />
+
       <View style={styles.picker}>
         <HeightPicker
           language={language}
@@ -67,6 +72,7 @@ export default function HeightPage() {
           onAdjust={controller.adjustHeight}
         />
       </View>
+
       <View style={styles.about}>
         <HeightAbout language={language} copy={copy.height} />
       </View>

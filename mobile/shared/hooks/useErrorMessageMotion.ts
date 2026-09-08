@@ -13,19 +13,27 @@ import { useMotionPreferences } from './MotionPreferences';
 /** Retain error copy through its exit; a late animation callback cannot dismiss a newer error. */
 export function useErrorMessageMotion(message: string | null, active: boolean) {
   const { reduceMotion, appActive } = useMotionPreferences();
+
   const [displayMessage, setDisplayMessage] = useState(message);
+
   const opacity = useSharedValue(0);
+
   const generation = useRef(0);
+
   const clear = useCallback((version: number) => {
     if (generation.current === version) setDisplayMessage(null);
   }, []);
 
   useLayoutEffect(() => {
     const version = ++generation.current;
+
     cancelAnimation(opacity);
+
     if (message) setDisplayMessage(message);
+
     if (!active || !appActive || reduceMotion) {
       opacity.value = message ? 1 : 0;
+
       if (!message) setDisplayMessage(null);
     } else {
       opacity.value = withTiming(
@@ -39,6 +47,7 @@ export function useErrorMessageMotion(message: string | null, active: boolean) {
         },
       );
     }
+
     return () => {
       generation.current += 1;
       cancelAnimation(opacity);
@@ -46,5 +55,6 @@ export function useErrorMessageMotion(message: string | null, active: boolean) {
   }, [message, active, appActive, reduceMotion, opacity, clear]);
 
   const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
+
   return { displayMessage, style };
 }

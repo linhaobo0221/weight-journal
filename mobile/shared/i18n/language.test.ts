@@ -24,10 +24,12 @@ describe('app language', () => {
   it('ships every welcome, language and error message in all three catalogs', () => {
     for (const catalog of Object.values(translations)) {
       expect(Object.keys(catalog)).toEqual(Object.keys(translations['zh-CN']));
+
       for (const group of ['welcome', 'language', 'common'] as const) {
         expect(Object.keys(catalog[group]).sort()).toEqual(
           Object.keys(translations['zh-CN'][group]).sort(),
         );
+
         for (const message of Object.values(catalog[group])) expect(message.trim()).not.toBe('');
       }
     }

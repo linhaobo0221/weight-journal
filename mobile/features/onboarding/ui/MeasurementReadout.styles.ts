@@ -8,8 +8,11 @@ export function getReadoutSize(fontScale: number) {
 
 export const styles = StyleSheet.create({
   readout: { alignSelf: 'stretch', justifyContent: 'center' },
+
   row: { flexDirection: 'row', alignItems: 'baseline' },
+
   side: { flex: 1, paddingRight: spacing.small },
+
   number: {
     padding: 0,
     fontFamily: fontFamilies.latin.regular,
@@ -19,5 +22,6 @@ export const styles = StyleSheet.create({
     color: colors.ink,
     // Let the native field measure its font height so its Yoga and visible baselines agree.
   },
+
   unit: { flex: 1, paddingLeft: spacing.small, fontSize: 19, color: colors.muted },
 });

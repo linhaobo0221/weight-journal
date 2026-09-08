@@ -24,18 +24,26 @@ export function useTimeWheelItem({ position, count, slot, scale, reduceMotion }:
   const tick = useDerivedValue(() =>
     getRulerSlotTick(position.get(), slot, timeWheel.slotCount, 1),
   );
+
   const distance = useDerivedValue(() => Math.abs(tick.get() - position.get()));
+
   const focus = useDerivedValue(() => {
     if (reduceMotion) return tick.get() === Math.round(position.get()) ? 1 : 0;
+
     const proximity = Math.max(0, 1 - distance.get());
+
     return proximity * proximity * (3 - 2 * proximity);
   });
+
   const textProps = useAnimatedProps(() => {
     const text = formatTimePart(wrapTimeValue(tick.get(), count));
+
     return { text, defaultValue: text };
   });
+
   const slotStyle = useAnimatedStyle(() => ({
     opacity: interpolate(distance.get(), [0, 1, 2, 2.5], [1, 1, 0.5, 0], 'clamp'),
+
     transform: [
       {
         translateY:
@@ -45,8 +53,10 @@ export function useTimeWheelItem({ position, count, slot, scale, reduceMotion }:
       },
     ],
   }));
+
   const numberStyle = useAnimatedStyle(() => ({
     color: interpolateColor(focus.get(), [0, 1], [colors.muted, colors.ink]),
+
     transform: [
       {
         scale: reduceMotion
@@ -55,8 +65,10 @@ export function useTimeWheelItem({ position, count, slot, scale, reduceMotion }:
       },
     ],
   }));
+
   // Blend real font weights instead of synthesizing a changing font weight mid-gesture.
   const regularStyle = useAnimatedStyle(() => ({ opacity: 1 - focus.get() }));
   const mediumStyle = useAnimatedStyle(() => ({ opacity: focus.get() }));
+
   return { textProps, slotStyle, numberStyle, regularStyle, mediumStyle };
 }

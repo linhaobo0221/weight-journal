@@ -6,6 +6,7 @@ import { useAppSettings } from '@/features/settings';
 import { presentToday } from '@/features/today/model/todayPresentation';
 import { appRoutes } from '@/shared/constants/routes';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
+import { useLocalDateRefresh } from '@/shared/hooks/useLocalDateRefresh';
 import { resolveLanguage } from '@/shared/i18n/language';
 import { translations } from '@/shared/i18n/translations';
 import { formatLocalDate, localDateKey } from '@/shared/utils/localDate';
@@ -18,56 +19,63 @@ export function useTodayViewModel() {
   const locales = useLocales();
   const focused = useIsFocused();
   const router = useRouter();
+
   const { appActive } = useMotionPreferences();
+
   const [dateKey, setDateKey] = useState(() => localDateKey(new Date()));
   const [snapshot, setSnapshot] = useState<Snapshot>({ data: null, loading: true, error: false });
+
   const readRequest = useRef(0);
   const navigating = useRef(false);
+
   const language = resolveLanguage(
     settings?.language ?? 'system',
     locales.map((locale) => locale.languageTag),
   );
+
   const copy = translations[language];
   const active = focused && appActive;
   const records = snapshot.data;
   const canRecord = records?.date === dateKey && !snapshot.loading && !snapshot.error && active;
+
   const presentation = records && settings ? presentToday(records, settings, language, copy) : null;
 
-  const record = (period: RecordPeriod) => {
-    if (!presentation || !canRecord || navigating.current) return;
-    navigating.current = true;
-    router.push({ pathname: appRoutes.weightEntry, params: { period } });
-  };
+  const record = useCallback(
+    (period: RecordPeriod) => {
+      if (!presentation || !canRecord || navigating.current) return;
 
-  useEffect(() => {
-    if (!appActive) return;
-    let timer: ReturnType<typeof setTimeout>;
-    const refresh = () => {
-      const now = new Date();
-      setDateKey(localDateKey(now));
-      const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-      timer = setTimeout(refresh, Math.max(1, next.getTime() - now.getTime()));
-    };
-    refresh();
-    return () => clearTimeout(timer);
-  }, [appActive]);
+      navigating.current = true;
+      router.push({ pathname: appRoutes.weightEntry, params: { period } });
+    },
+    [presentation, canRecord, router],
+  );
+
+  useLocalDateRefresh(appActive, setDateKey);
+
   useEffect(() => {
     if (focused) navigating.current = false;
   }, [focused]);
+
   const refresh = useCallback(async () => {
     if (!active) return;
+
     const request = ++readRequest.current;
+
     setSnapshot((current) => ({ ...current, loading: true }));
+
     try {
       const data = await readDayRecords(dateKey);
+
       if (request === readRequest.current) setSnapshot({ data, loading: false, error: false });
     } catch {
       if (request === readRequest.current)
         setSnapshot((current) => ({ ...current, loading: false, error: true }));
     }
   }, [dateKey, active]);
+
   useEffect(() => {
     void refresh();
+
     return () => {
       readRequest.current += 1;
     };

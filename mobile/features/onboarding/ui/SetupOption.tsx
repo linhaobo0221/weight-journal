@@ -24,11 +24,13 @@ export function SetupOption({ label, textLanguage, language, selected, onPress, 
       testID={testID}
     >
       <View pointerEvents="none" style={[styles.outline, selected && styles.selectedOutline]} />
+
       <View style={styles.labelBox}>
         <AppText language={textLanguage} weight="medium" style={styles.label}>
           {label}
         </AppText>
       </View>
+
       <View
         style={styles.indicatorBox}
         accessibilityElementsHidden

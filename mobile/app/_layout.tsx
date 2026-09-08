@@ -15,6 +15,7 @@ export default function RootLayout() {
           <OnboardingLayout />
         </OnboardingDraftProvider>
       </AppBootstrap>
+
       <StatusBar style="dark" />
     </GestureHandlerRootView>
   );

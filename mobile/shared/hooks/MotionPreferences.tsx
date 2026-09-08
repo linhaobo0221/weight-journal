@@ -4,36 +4,46 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 const MotionContext = createContext({ reduceMotion: true, appActive: true });
 
+type MotionSubscription = { active: boolean; revision: number };
+
+/** 请求代次属于当前订阅；迟到的系统偏好查询不能覆盖更新的系统事件或已卸载订阅。 */
+function refreshReducedMotion(session: MotionSubscription, onChange: (value: boolean) => void) {
+  const revision = ++session.revision;
+
+  void AccessibilityInfo.isReduceMotionEnabled()
+    .then((value) => {
+      if (session.active && revision === session.revision) onChange(value);
+    })
+    .catch(() => {
+      if (session.active && revision === session.revision) onChange(true);
+    });
+}
+
 /** One subscription boundary for live system accessibility and foreground changes. */
 export function MotionPreferencesProvider({ children }: PropsWithChildren) {
   const initialReducedMotion = useReducedMotion();
+
   const [reduceMotion, setReduceMotion] = useState(initialReducedMotion);
   const [appActive, setAppActive] = useState(AppState.currentState === 'active');
 
   useEffect(() => {
-    let active = true;
-    let revision = 0;
-    const refresh = () => {
-      const currentRevision = ++revision;
-      void AccessibilityInfo.isReduceMotionEnabled()
-        .then((value) => {
-          if (active && currentRevision === revision) setReduceMotion(value);
-        })
-        .catch(() => {
-          if (active && currentRevision === revision) setReduceMotion(true);
-        });
-    };
+    const session: MotionSubscription = { active: true, revision: 0 };
+
     const accessibility = AccessibilityInfo.addEventListener('reduceMotionChanged', (value) => {
-      revision += 1;
+      session.revision += 1;
       setReduceMotion(value);
     });
+
     const appState = AppState.addEventListener('change', (value) => {
       setAppActive(value === 'active');
-      if (value === 'active') refresh();
+
+      if (value === 'active') refreshReducedMotion(session, setReduceMotion);
     });
-    refresh();
+
+    refreshReducedMotion(session, setReduceMotion);
+
     return () => {
-      active = false;
+      session.active = false;
       accessibility.remove();
       appState.remove();
     };

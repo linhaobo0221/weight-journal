@@ -22,11 +22,13 @@ export function WeightPairCard({ language, unit, periods, disabled, onRecord, te
   return (
     <View style={styles.card} testID={`${testID}-weight-card`}>
       <HorizonArtwork />
+
       {(['morning', 'evening'] as const).map((period) => {
         const evening = period === 'evening';
         const Icon = evening ? MoonIcon : SunIcon;
         const value = periods[period];
         const action = value.action;
+
         return (
           <Pressable
             key={period}
@@ -43,6 +45,7 @@ export function WeightPairCard({ language, unit, periods, disabled, onRecord, te
                 <View style={styles.icon} accessibilityElementsHidden>
                   <Icon width={20} height={20} />
                 </View>
+
                 <View style={styles.labelSlot}>
                   <AppText
                     language={language}
@@ -57,6 +60,7 @@ export function WeightPairCard({ language, unit, periods, disabled, onRecord, te
                   </AppText>
                 </View>
               </View>
+
               <View style={styles.actionSlot}>
                 <AppText
                   language={language}
@@ -70,18 +74,21 @@ export function WeightPairCard({ language, unit, periods, disabled, onRecord, te
                 </AppText>
               </View>
             </View>
+
             <View style={styles.valueRow}>
               <View style={styles.valueSlot}>
                 <AppText language="en" style={[styles.value, evening && styles.eveningText]}>
                   {value.value}
                 </AppText>
               </View>
+
               <View style={styles.unitSlot}>
                 <AppText language={language} style={[styles.unit, evening && styles.eveningMuted]}>
                   {unit}
                 </AppText>
               </View>
             </View>
+
             <View style={styles.hintSlot}>
               <AppText
                 language={language}

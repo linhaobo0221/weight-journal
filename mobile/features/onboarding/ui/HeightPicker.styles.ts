@@ -9,13 +9,17 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: radii.card,
   },
+
   heading: {
     width: 210,
     maxWidth: '100%',
     height: 24,
     justifyContent: 'center',
   },
+
   label: { ...typography.body, color: colors.muted, flexShrink: 1 },
+
   readout: { marginTop: spacing.section },
+
   ruler: { marginTop: 25 },
 });

@@ -30,37 +30,47 @@ type SettingsRow = {
   updated_at: number;
 };
 
+function decodeNullableBoolean(value: number | null) {
+  return value === null ? null : value === 1;
+}
+
+function isOptionalTimestamp(value: number | null) {
+  return value === null || (Number.isSafeInteger(value) && value > 0);
+}
+
 function decodeSettings(row: SettingsRow): UserSettings {
-  const nullableBoolean = (value: number | null) => (value === null ? null : value === 1);
   const settings: UserSettings = {
     language: row.language_preference,
     weightUnit: row.weight_unit,
     heightCm: row.height_cm,
     goalWeightGrams: row.goal_weight_grams,
+
     reminders: {
       morning: {
         enabled: row.morning_reminder_enabled === 1,
         minuteOfDay: row.morning_reminder_minute,
       },
+
       evening: {
         enabled: row.evening_reminder_enabled === 1,
         minuteOfDay: row.evening_reminder_minute,
       },
     },
+
     notification: {
       authorization: row.notification_authorization,
-      allowed: nullableBoolean(row.notification_allowed),
-      canAskAgain: nullableBoolean(row.notification_can_ask_again),
+      allowed: decodeNullableBoolean(row.notification_allowed),
+      canAskAgain: decodeNullableBoolean(row.notification_can_ask_again),
       checkedAt: row.notification_checked_at,
       lastChoice: row.notification_last_choice,
       syncState: row.notification_sync_state,
       syncedAt: row.notification_synced_at,
     },
+
     completedAt: row.onboarding_completed_at,
     updatedAt: row.updated_at,
   };
-  const timestamp = (value: number | null) =>
-    value === null || (Number.isSafeInteger(value) && value > 0);
+
   if (
     row.id !== 1 ||
     !isSettingsDraftValid(settings) ||
@@ -71,8 +81,8 @@ function decodeSettings(row: SettingsRow): UserSettings {
     !authorizationStates.includes(row.notification_authorization) ||
     !['requested', 'skipped'].includes(row.notification_last_choice) ||
     !['pending', 'synced', 'error'].includes(row.notification_sync_state) ||
-    !timestamp(row.notification_checked_at) ||
-    !timestamp(row.notification_synced_at) ||
+    !isOptionalTimestamp(row.notification_checked_at) ||
+    !isOptionalTimestamp(row.notification_synced_at) ||
     !Number.isSafeInteger(settings.completedAt) ||
     settings.completedAt <= 0 ||
     !Number.isSafeInteger(settings.updatedAt) ||
@@ -80,12 +90,14 @@ function decodeSettings(row: SettingsRow): UserSettings {
   ) {
     throw new Error('INVALID_SAVED_SETTINGS');
   }
+
   return settings;
 }
 
 export async function readSettings(): Promise<UserSettings | null> {
   const db = await getSettingsDatabase();
   const row = await db.getFirstAsync<SettingsRow>('SELECT * FROM app_settings WHERE id = 1');
+
   return row ? decodeSettings(row) : null;
 }
 
@@ -96,16 +108,22 @@ export async function persistInitialSettings(
   choice: PermissionChoice,
 ): Promise<UserSettings> {
   if (!isSettingsDraftValid(draft)) throw new Error('INVALID_SETTINGS_DRAFT');
+
   const db = await getSettingsDatabase();
+
   await db.withExclusiveTransactionAsync(async (txn) => {
     const existing = await txn.getFirstAsync<SettingsRow>(
       'SELECT * FROM app_settings WHERE id = 1',
     );
+
     if (existing) {
       decodeSettings(existing);
+
       return;
     }
+
     const now = Date.now();
+
     await txn.runAsync(
       `INSERT INTO app_settings (
       id, language_preference, weight_unit, height_cm, goal_weight_grams,
@@ -130,8 +148,11 @@ export async function persistInitialSettings(
       now,
     );
   });
+
   const saved = await readSettings();
+
   if (!saved) throw new Error('MISSING_COMMITTED_SETTINGS');
+
   return saved;
 }
 
@@ -142,6 +163,7 @@ export async function updateNotificationObservation(
 ): Promise<void> {
   const db = await getSettingsDatabase();
   const now = Date.now();
+
   await db.runAsync(
     `UPDATE app_settings SET
     notification_authorization = ?, notification_allowed = ?, notification_can_ask_again = ?,

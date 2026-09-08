@@ -10,8 +10,12 @@ export const styles = StyleSheet.create({
     borderRadius: radii.card,
     backgroundColor: colors.white,
   },
+
   weekdays: { flexDirection: 'row', marginBottom: 8 },
+
   weekdaySlot: { flex: 1, paddingVertical: 1.5 },
+
   weekday: { fontSize: 12, lineHeight: 17, color: colors.muted, textAlign: 'center' },
+
   week: { flexDirection: 'row', alignItems: 'stretch' },
 });

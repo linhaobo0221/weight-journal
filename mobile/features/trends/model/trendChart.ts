@@ -1,10 +1,15 @@
 import { gramsPerWeightUnit, type WeightUnit } from '@/shared/utils/weight';
+import { buildTrendAxis } from './trendAxis';
 import type { TrendPeriod } from './trendRange';
 import type { TrendData } from './trendSnapshot';
 
-const minimumAxisSpanGrams = 1000;
+// 包含顶部和底部：四条网格线形成三个等距间隔。
 const axisTickCount = 4;
 
+/**
+ * 图表的逻辑像素坐标基准。width 是首次布局前的宽度，之后使用容器实测宽度。
+ * top / bottom 限定折线的纵向绘图区，其余高度用于选中带和下方日期文字。
+ */
 export const chartFrame = {
   width: 305,
   height: 198,
@@ -14,8 +19,14 @@ export const chartFrame = {
   right: 2,
 } as const;
 
+/**
+ * 周图与月图沿用各自的点径、线宽和选中带尺寸；数值缩放仍共用同一纵轴算法。
+ * axisWidth 是原生文字实测的刻度宽度，超过默认 30 时增加左侧留白，避免压住图线。
+ * 返回的 left / right 同时供绘图与手势命中计算使用，保证触摸日期与点的位置一致。
+ */
 export function chartGeometry(period: TrendPeriod, width: number, axisWidth = 30) {
   const extra = Math.max(0, axisWidth - 30);
+
   return period === 'week'
     ? {
         left: 45 + extra,
@@ -41,51 +52,84 @@ export function chartGeometry(period: TrendPeriod, width: number, axisWidth = 30
       };
 }
 
-/** One date lattice for both series; never bridge a missing day or invent a control point. */
+// 按日历索引等距分配横坐标，首日和末日分别对应左右端点。
+// 分母是完整日期数减一，而非有记录的天数；稀疏数据也保持整周 / 整月跨度。
+function trendXAt(geometry: ReturnType<typeof chartGeometry>, dayCount: number, index: number) {
+  return geometry.left + (index * (geometry.right - geometry.left)) / (dayCount - 1);
+}
+
+// SVG 的 y 向下增大，所以用“轴最大值 - 体重”：体重越大，点越靠上。
+// 坐标始终用克计算；显示单位只影响后面的标签。空轴的中线值仅是兜底坐标，
+// 正常空数据没有记录点，不会因此绘制一条虚构的水平线。
+function trendYAt(axisMaximum: number | null, span: number, grams: number) {
+  return axisMaximum === null
+    ? (chartFrame.top + chartFrame.bottom) / 2
+    : chartFrame.top + ((axisMaximum - grams) / span) * (chartFrame.bottom - chartFrame.top);
+}
+
+// 每个时段独立生成路径，但使用同一 trendXAt / trendYAt。晨重高于晚重时自然位于其上方，
+// 高低关系反转时自然交叉；不按大小交换时段，相等的读数保留重合坐标。
+function buildTrendSeries(
+  data: TrendData,
+  geometry: ReturnType<typeof chartGeometry>,
+  axisMaximum: number | null,
+  span: number,
+  period: 'morning' | 'evening',
+) {
+  let path = '';
+  let connected = false;
+  const points: { date: string; index: number; x: number; y: number }[] = [];
+
+  for (const [index, day] of data.days.entries()) {
+    const value = day[period];
+
+    if (value === null) {
+      // 当前时段缺测就断开连接；另一时段是否有值不影响这条线。
+      connected = false;
+
+      continue;
+    }
+
+    const x = trendXAt(geometry, data.days.length, index);
+    const y = trendYAt(axisMaximum, span, value);
+
+    // M 移动到新片段起点，L 连接前一天的实际记录；缺测后的首点重新用 M。
+    // 单独保存 points，使孤立点即使没有可见线段也能显示和被选中。
+    path += `${connected ? 'L' : 'M'} ${x} ${y} `;
+    points.push({ date: day.date, index, x, y });
+    connected = true;
+  }
+
+  return { period, path, points };
+}
+
+/**
+ * 将已计算的趋势数据转换为 SVG 路径、记录点、纵轴刻度和横轴标签。
+ * 此层只负责坐标与呈现，不读取数据库，也不重新计算均值或同期差额。
+ * data.days 必须是完整日历范围：周为 7 天，月为实际 28–31 天，缺测仍占据日期位置。
+ */
 export function buildTrendChart(data: TrendData, unit: WeightUnit, width: number, axisWidth = 30) {
   const geometry = chartGeometry(data.period, width, axisWidth);
-  const xAt = (index: number) =>
-    geometry.left + (index * (geometry.right - geometry.left)) / (data.days.length - 1);
-  const span =
-    data.maximum === null || data.minimum === null
-      ? 0
-      : Math.max(minimumAxisSpanGrams, data.maximum - data.minimum);
-  const axisMaximum =
-    data.maximum === null || data.minimum === null
-      ? null
-      : (data.maximum + data.minimum + span) / 2;
-  const yAt = (grams: number) =>
-    axisMaximum === null
-      ? (chartFrame.top + chartFrame.bottom) / 2
-      : chartFrame.top + ((axisMaximum - grams) / span) * (chartFrame.bottom - chartFrame.top);
-  const series = (period: 'morning' | 'evening') => {
-    let path = '';
-    let connected = false;
-    const points: { date: string; index: number; x: number; y: number }[] = [];
-    for (const [index, day] of data.days.entries()) {
-      const value = day[period];
-      if (value === null) {
-        connected = false;
-        continue;
-      }
-      const x = xAt(index);
-      const y = yAt(value);
-      path += `${connected ? 'L' : 'M'} ${x} ${y} `;
-      points.push({ date: day.date, index, x, y });
-      connected = true;
-    }
-    return { period, path, points };
-  };
+
+  const axis = buildTrendAxis(data.minimum, data.maximum);
+  const span = axis?.span ?? 0;
+  const axisMaximum = axis?.maximum ?? null;
+
+  // 刻度在显示跨度上等分。间隔小于 1 个显示单位时保留两位小数，
+  // 否则保留一位；只精简多余的末尾 0，显示舍入不反向修改点坐标。
   const tickIntervals = axisTickCount - 1;
   const stepInUnit = span / tickIntervals / gramsPerWeightUnit[unit];
   const precision = stepInUnit < 1 ? 2 : 1;
+
   const ticks = Array.from({ length: axisTickCount }, (_, index) => {
     const fraction = index / tickIntervals;
     const y = chartFrame.top + fraction * (chartFrame.bottom - chartFrame.top);
     const value = axisMaximum === null ? null : axisMaximum - span * fraction;
+
     return {
       index,
       y,
+
       label:
         value === null
           ? index === 2
@@ -94,15 +138,29 @@ export function buildTrendChart(data: TrendData, unit: WeightUnit, width: number
           : (value / gramsPerWeightUnit[unit]).toFixed(precision).replace(/(\.\d)0$/, '$1'),
     };
   });
+
+  // 周图标注每天；月图只选四个接近等分位置的日期标签，包含月初和月末。
+  // 减少的是文字标签数量，不是记录点数量，也不会把日期聚合成四个数据点。
   const indices =
     data.period === 'week'
       ? data.days.map((_, index) => index)
       : [0, 1, 2, 3].map((index) => Math.round((index * (data.days.length - 1)) / 3));
+
   return {
     geometry,
     gridLeft: chartFrame.gridLeft + Math.max(0, axisWidth - 30),
-    series: [series('morning'), series('evening')],
+
+    series: [
+      buildTrendSeries(data, geometry, axisMaximum, span, 'morning'),
+      buildTrendSeries(data, geometry, axisMaximum, span, 'evening'),
+    ],
+
     ticks,
-    dates: indices.map((index) => ({ index, x: xAt(index), date: data.days[index].date })),
+
+    dates: indices.map((index) => ({
+      index,
+      x: trendXAt(geometry, data.days.length, index),
+      date: data.days[index].date,
+    })),
   };
 }

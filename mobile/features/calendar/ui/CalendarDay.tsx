@@ -27,23 +27,28 @@ export function CalendarDay({
   onSelect,
 }: Props) {
   const highlight = useSelectionOpacity(selected, active);
+
   const evening = period === 'evening';
   const readingColor = evening ? styles.eveningReading : styles.morningReading;
   const recorded = cell.weight !== null;
+
   const contents = (
     <>
       <Animated.View
         pointerEvents="none"
         style={[styles.highlight, evening && styles.eveningHighlight, highlight]}
       />
+
       <AppText language={language} weight={selected ? 'medium' : 'regular'} style={styles.date}>
         {cell.day}
       </AppText>
+
       {cell.weight !== null && (
         <View style={styles.readings}>
           <AppText language={language} style={[styles.delta, selected && readingColor]}>
             {cell.delta}
           </AppText>
+
           <AppText language={language} weight="medium" style={[styles.weight, readingColor]}>
             {cell.weight}
           </AppText>
@@ -51,6 +56,7 @@ export function CalendarDay({
       )}
     </>
   );
+
   if (!recorded) {
     return (
       <View
@@ -63,6 +69,7 @@ export function CalendarDay({
       </View>
     );
   }
+
   return (
     <Pressable
       style={({ pressed }) => [styles.cell, pressed && styles.pressed]}

@@ -9,6 +9,7 @@ import {
 } from '@/features/settings';
 
 export type CompletionResult = { kind: 'saved' } | { kind: 'invalid' } | { kind: 'storage-error' };
+
 let completion: Promise<CompletionResult> | null = null;
 
 async function submit(
@@ -17,14 +18,18 @@ async function submit(
   channelName: string,
 ): Promise<CompletionResult> {
   if (!isSettingsDraftValid(draft)) return { kind: 'invalid' };
+
   try {
     // An uncertain prior COMMIT must not repeat a system prompt or overwrite settings.
     if (await readSettings()) return { kind: 'saved' };
+
     const permission =
       choice === 'requested'
         ? await requestNotificationPermission(channelName)
         : await readNotificationPermission();
+
     await persistInitialSettings(draft, permission, choice);
+
     return { kind: 'saved' };
   } catch {
     return { kind: 'storage-error' };
@@ -41,5 +46,6 @@ export function completeOnboarding(
     completion = submit(draft, choice, channelName).finally(() => {
       completion = null;
     });
+
   return completion;
 }

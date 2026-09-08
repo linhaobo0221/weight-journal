@@ -15,7 +15,9 @@ import { contentEndSpace, styles } from './CalendarPage.styles';
 
 export default function CalendarPage() {
   const controller = useCalendarController();
+
   const { presentation, previous, display, language, copy, active, loading, error } = controller;
+
   const transition = useCalendarTransition(
     display.transition,
     display.kind,
@@ -24,14 +26,21 @@ export default function CalendarPage() {
     active,
     controller.finishTransition,
   );
+
   const scroll = useRef<ScrollView>(null);
+
   const scrollToTop = useRef({
     scrollToTop: () => scroll.current?.scrollTo({ y: 0, animated: false }),
   });
+
   useScrollToTop(scrollToTop);
+
   const { endSpace, onViewportLayout, onBodyLayout } = useScrollEndSpace(28, spacing.small);
+
   const enabled = active && !loading && !error;
+
   if (!controller.ready) return null;
+
   return (
     <View style={styles.screen} testID={`calendar-${presentation?.period ?? 'morning'}-screen`}>
       <ScrollView
@@ -54,6 +63,7 @@ export default function CalendarPage() {
             transition={transition}
             onMove={controller.moveMonth}
           />
+
           <View style={styles.period}>
             <CalendarPeriodControl
               period={presentation?.period ?? 'morning'}
@@ -64,6 +74,7 @@ export default function CalendarPage() {
               onSelect={controller.selectPeriod}
             />
           </View>
+
           <View style={styles.body}>
             {loading && !presentation && (
               <DataLoadingCard
@@ -73,6 +84,7 @@ export default function CalendarPage() {
                 testID="calendar-loading"
               />
             )}
+
             <InlineErrorNotice
               message={error ? copy.entry.loadError : null}
               language={language}
@@ -80,6 +92,7 @@ export default function CalendarPage() {
               retry={{ label: copy.common.retry, onPress: controller.retry, disabled: loading }}
               testID="calendar-load-error"
             />
+
             {presentation && (
               <View>
                 <Animated.View style={transition.current}>
@@ -92,6 +105,7 @@ export default function CalendarPage() {
                     onRecordToday={controller.recordToday}
                   />
                 </Animated.View>
+
                 {previous && (
                   <Animated.View
                     pointerEvents="none"

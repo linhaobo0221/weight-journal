@@ -17,10 +17,15 @@ import { contentEndSpace, styles } from './HistoryDayPage.styles';
 
 function HistoryDayScreen({ date }: { date: string }) {
   const controller = useHistoryDayController(date);
+
   const { active, language, copy, presentation } = controller;
+
   const { endSpace, onViewportLayout, onBodyLayout } = useScrollEndSpace(20, 8);
+
   if (!controller.ready) return null;
+
   const labels = presentation ?? historyDateParts(date, language);
+
   return (
     <SafeAreaView edges={['bottom']} style={styles.screen} testID="history-day-detail">
       <ScrollView
@@ -47,9 +52,11 @@ function HistoryDayScreen({ date }: { date: string }) {
               {copy.history.back}
             </AppText>
           </Pressable>
+
           <View style={styles.header}>
             <HistoryHeader language={language} title={labels.title} subtitle={labels.subtitle} />
           </View>
+
           <View style={styles.body}>
             {controller.loading && !presentation && !controller.error && (
               <DataLoadingCard
@@ -59,6 +66,7 @@ function HistoryDayScreen({ date }: { date: string }) {
                 testID="history-day-loading"
               />
             )}
+
             <InlineErrorNotice
               language={language}
               active={active}
@@ -70,6 +78,7 @@ function HistoryDayScreen({ date }: { date: string }) {
               }}
               testID="history-day-load-error"
             />
+
             {presentation && (
               <>
                 <WeightPairCard
@@ -80,6 +89,7 @@ function HistoryDayScreen({ date }: { date: string }) {
                   onRecord={controller.edit}
                   testID="history"
                 />
+
                 <HistoryDayMetrics
                   language={language}
                   dailyLabel={copy.history.detailDailyDifference}
@@ -87,6 +97,7 @@ function HistoryDayScreen({ date }: { date: string }) {
                   overnightLabel={copy.history.detailOvernightChange}
                   overnight={presentation.overnightChange}
                 />
+
                 {!presentation.empty && (
                   <Pressable
                     onPress={controller.openDelete}
@@ -111,6 +122,7 @@ function HistoryDayScreen({ date }: { date: string }) {
           </View>
         </View>
       </ScrollView>
+
       <DeleteDayDialog
         open={controller.dialogOpen}
         active={active}
@@ -127,9 +139,12 @@ function HistoryDayScreen({ date }: { date: string }) {
     </SafeAreaView>
   );
 }
+
 export default function HistoryDayPage() {
   const { date } = useLocalSearchParams<{ date?: string | string[] }>();
+
   if (typeof date !== 'string' || !isLocalDateKey(date) || date > localDateKey(new Date()))
     return <Redirect href={appRoutes.history} />;
+
   return <HistoryDayScreen key={date} date={date} />;
 }

@@ -14,10 +14,12 @@ type Props = {
   onSelect: (date: string) => void;
   onOpen: (date: string) => void;
 };
+
 export function HistoryContent({ view, active, enabled, navigation, onSelect, onOpen }: Props) {
   return (
     <View style={view.mode === 'list' ? styles.list : styles.calendar}>
       <HistoryMonthControl {...navigation} language={view.language} label={view.monthLabel} />
+
       {view.mode === 'list' ? (
         <HistoryList view={view} enabled={enabled} onOpen={onOpen} />
       ) : (

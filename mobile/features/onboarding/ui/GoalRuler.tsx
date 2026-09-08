@@ -26,12 +26,14 @@ type Props = {
 /** The visible window is bounded by layout width, independent of the selectable mass range. */
 export function GoalRuler({ ruler, language, label, hint, unit, value, maxTick, onAdjust }: Props) {
   const [width, setWidth] = useState(0);
+
   const tileCount = Math.ceil(width / measurementRuler.tileWidth) + 2;
   // Keep extra labels beyond both edges so a growing glyph never recycles inside the viewport.
   const labelCount = Math.ceil(width / (goalRuler.labelStep * measurementRuler.tickWidth)) + 4;
   // Identity belongs to a reusable physical slot, rather than its changing displayed value.
   const tileSlots = Array.from({ length: tileCount }, (_, slot) => slot);
   const labelSlots = Array.from({ length: labelCount }, (_, slot) => slot);
+
   return (
     <GestureDetector gesture={ruler.gesture}>
       <View
@@ -49,6 +51,7 @@ export function GoalRuler({ ruler, language, label, hint, unit, value, maxTick, 
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={({ nativeEvent }) => {
           if (nativeEvent.actionName === 'increment') onAdjust(1);
+
           if (nativeEvent.actionName === 'decrement') onAdjust(-1);
         }}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
@@ -72,6 +75,7 @@ export function GoalRuler({ ruler, language, label, hint, unit, value, maxTick, 
                 position={ruler.position}
               />
             ))}
+
             {labelSlots.map((slot) => (
               <GoalRulerLabel
                 key={slot}
@@ -83,6 +87,7 @@ export function GoalRuler({ ruler, language, label, hint, unit, value, maxTick, 
                 focusEnabled={ruler.focusEnabled}
               />
             ))}
+
             <RulerIndicator
               width={measurementRuler.indicatorWidth}
               height={measurementRuler.indicatorHeight}

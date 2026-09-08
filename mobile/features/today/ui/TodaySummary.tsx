@@ -15,6 +15,7 @@ type Props = {
 /** Missing records remain missing in metrics, chart points and goal progress. */
 export function TodaySummary({ language, copy, presentation }: Props) {
   const { goal, metrics, rhythm } = presentation;
+
   return (
     <View style={styles.summary}>
       <View style={styles.metrics}>
@@ -25,6 +26,7 @@ export function TodaySummary({ language, copy, presentation }: Props) {
                 {copy[key]}
               </AppText>
             </View>
+
             <View style={styles.metricValueSlot}>
               <AppText language={language} weight="medium" style={styles.metricValue}>
                 {metrics[key]}
@@ -33,6 +35,7 @@ export function TodaySummary({ language, copy, presentation }: Props) {
           </View>
         ))}
       </View>
+
       <View style={styles.rhythm}>
         <View style={styles.rhythmHeading}>
           <View style={styles.rhythmTitleSlot}>
@@ -45,14 +48,17 @@ export function TodaySummary({ language, copy, presentation }: Props) {
               {copy.rhythm}
             </AppText>
           </View>
+
           <View style={styles.rhythmHintSlot}>
             <AppText language={language} numberOfLines={1} style={styles.rhythmHint}>
               {rhythm.hint}
             </AppText>
           </View>
         </View>
+
         <TodayRhythmChart language={language} rhythm={rhythm} />
       </View>
+
       <View style={styles.goal}>
         <View style={styles.goalHeading}>
           <View style={styles.goalLabelSlot}>
@@ -61,12 +67,14 @@ export function TodaySummary({ language, copy, presentation }: Props) {
               style={styles.goalLabel}
             >{`${copy.goalWeight}  ${goal.label}`}</AppText>
           </View>
+
           <View style={styles.goalPercentSlot}>
             <AppText language="en" style={styles.goalPercent}>
               {goal.percent === null ? '—' : `${goal.percent}%`}
             </AppText>
           </View>
         </View>
+
         <View
           style={styles.goalTrack}
           accessibilityRole="progressbar"
@@ -78,6 +86,7 @@ export function TodaySummary({ language, copy, presentation }: Props) {
             <View style={[styles.goalFill, getGoalFillStyle(goal.percent)]} />
           )}
         </View>
+
         <View style={styles.goalDistanceSlot}>
           <AppText language={language} style={styles.goalDistance}>
             {copy.goalRemaining.replace('{value}', goal.remaining)}

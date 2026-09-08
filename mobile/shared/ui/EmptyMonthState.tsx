@@ -36,17 +36,20 @@ export function EmptyMonthState({
         >
           <EmptyMonth width="100%" height="100%" />
         </View>
+
         <View style={styles.titleSlot}>
           <AppText language={language} weight="medium" style={styles.title}>
             {title}
           </AppText>
         </View>
+
         <View style={styles.descriptionSlot}>
           <AppText language={language} style={styles.description}>
             {description}
           </AppText>
         </View>
       </View>
+
       <PrimaryButton
         language={language}
         label={actionLabel}

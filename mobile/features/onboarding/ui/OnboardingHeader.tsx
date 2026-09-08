@@ -27,10 +27,12 @@ export function OnboardingHeader({ title, subtitle, language, back }: Props) {
           <BackIcon width={24} height={24} accessible={false} />
         </Pressable>
       )}
+
       <View style={styles.copy}>
         <AppText accessibilityRole="header" language={language} weight="bold" style={styles.title}>
           {title}
         </AppText>
+
         <View style={styles.subtitleBox}>
           <AppText language={language} style={styles.subtitle}>
             {subtitle}

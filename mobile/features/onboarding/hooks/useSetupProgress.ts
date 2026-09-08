@@ -16,13 +16,17 @@ import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 export function useSetupProgress() {
   const { reduceMotion, appActive } = useMotionPreferences();
   const focused = useIsFocused();
+
   const opacity = useSharedValue(reduceMotion ? 1 : 0);
+
   useEffect(() => {
     if (reduceMotion || !focused || !appActive) {
       cancelAnimation(opacity);
       opacity.set(1);
+
       return;
     }
+
     opacity.set(
       withTiming(1, {
         duration: motion.M02.stepDuration,
@@ -30,10 +34,12 @@ export function useSetupProgress() {
         reduceMotion: ReduceMotion.Never,
       }),
     );
+
     return () => {
       cancelAnimation(opacity);
       opacity.set(1);
     };
   }, [reduceMotion, focused, appActive, opacity]);
+
   return useAnimatedStyle(() => ({ opacity: opacity.get() }));
 }

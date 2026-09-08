@@ -20,14 +20,19 @@ export function useCalendarTransition(
   finish: (id: number) => void,
 ) {
   const { reduceMotion } = useMotionPreferences();
+
   const progress = useSharedValue(1);
+
   useLayoutEffect(() => {
     cancelAnimation(progress);
+
     if (!pending || !active || reduceMotion) {
       progress.value = 1;
+
       if (pending) finish(id);
     } else {
       progress.value = 0;
+
       progress.value = withTiming(
         1,
         {
@@ -39,16 +44,21 @@ export function useCalendarTransition(
         },
       );
     }
+
     return () => cancelAnimation(progress);
   }, [id, kind, pending, active, reduceMotion, finish, progress]);
+
   const offset =
     kind === 'month' && !reduceMotion && active ? direction * motion.M06.monthOffset : 0;
+
   return {
     current: useAnimatedStyle(() => ({ opacity: progress.value })),
     previous: useAnimatedStyle(() => ({ opacity: 1 - progress.value })),
+
     currentGrid: useAnimatedStyle(() => ({
       transform: [{ translateX: (1 - progress.value) * offset }],
     })),
+
     previousGrid: useAnimatedStyle(() => ({
       transform: [{ translateX: -progress.value * offset }],
     })),

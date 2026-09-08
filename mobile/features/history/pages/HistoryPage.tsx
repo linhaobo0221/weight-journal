@@ -15,13 +15,19 @@ import { contentEndSpace, styles } from './HistoryPage.styles';
 
 export default function HistoryPage() {
   const controller = useHistoryController();
+
   const { active, language, copy, presentation, previous, display } = controller;
+
   const scroll = useRef<ScrollView>(null);
+
   const scrollToTop = useRef({
     scrollToTop: () => scroll.current?.scrollTo({ y: 0, animated: false }),
   });
+
   useScrollToTop(scrollToTop);
+
   const { endSpace, onViewportLayout, onBodyLayout } = useScrollEndSpace(20, 8);
+
   const transition = useHistoryTransition(
     display.transition,
     display.kind,
@@ -30,8 +36,11 @@ export default function HistoryPage() {
     active,
     controller.finishTransition,
   );
+
   if (!controller.ready) return null;
+
   const initialLoading = !presentation && controller.loading && !controller.error;
+
   const navigation = {
     previousLabel: copy.calendar.previousMonth,
     nextLabel: copy.calendar.nextMonth,
@@ -39,11 +48,13 @@ export default function HistoryPage() {
     canNext: controller.canNext,
     onMove: controller.moveMonth,
   };
+
   const content = {
     navigation,
     onSelect: controller.selectDay,
     onOpen: controller.openDay,
   };
+
   return (
     <View style={styles.screen} testID="history-page">
       <ScrollView
@@ -75,6 +86,7 @@ export default function HistoryPage() {
                 : undefined
             }
           />
+
           <View style={styles.body}>
             <InlineErrorNotice
               language={language}
@@ -87,9 +99,11 @@ export default function HistoryPage() {
               }}
               testID="history-load-error"
             />
+
             {initialLoading && (
               <HistoryLoading language={language} copy={copy} month={controller.queryMonth} />
             )}
+
             {!presentation && !initialLoading && (
               <HistoryMonthControl
                 {...navigation}
@@ -97,6 +111,7 @@ export default function HistoryPage() {
                 label={historyDateParts(`${controller.queryMonth}-01`, language).month}
               />
             )}
+
             {presentation && (
               <View>
                 <Animated.View style={transition.current}>
@@ -107,6 +122,7 @@ export default function HistoryPage() {
                     active={active && !previous}
                   />
                 </Animated.View>
+
                 {previous && (
                   <Animated.View
                     pointerEvents="none"

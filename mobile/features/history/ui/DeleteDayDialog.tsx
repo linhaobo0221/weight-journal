@@ -22,6 +22,7 @@ type Props = {
   onCancel: () => void;
   onClosed: () => void;
 };
+
 export function DeleteDayDialog({
   open,
   active,
@@ -37,6 +38,7 @@ export function DeleteDayDialog({
 }: Props) {
   const transition = useDeleteDialogMotion(open, active, onClosed);
   const insets = useSafeAreaInsets();
+
   return (
     <Modal
       visible={transition.visible}
@@ -48,6 +50,7 @@ export function DeleteDayDialog({
     >
       <View style={styles.overlay} accessibilityViewIsModal>
         <Animated.View pointerEvents="none" style={[styles.scrim, transition.overlayStyle]} />
+
         <ScrollView
           contentContainerStyle={overlayContent(insets)}
           alwaysBounceVertical={false}
@@ -67,16 +70,19 @@ export function DeleteDayDialog({
                 {copy.deleteTitle}
               </AppText>
             </View>
+
             <View style={styles.subtitleSlot}>
               <AppText language={language} style={styles.subtitle}>
                 {copy.deleteSubtitle.replace('{date}', date)}
               </AppText>
             </View>
+
             <View style={styles.descriptionSlot}>
               <AppText language={language} style={styles.description}>
                 {copy.deleteDescription.replace('{date}', date.replaceAll(' ', ''))}
               </AppText>
             </View>
+
             <View style={styles.actions}>
               <InlineErrorNotice
                 language={language}
@@ -84,6 +90,7 @@ export function DeleteDayDialog({
                 active={active}
                 testID="history-delete-error"
               />
+
               <PrimaryButton
                 language={language}
                 tone="danger"
@@ -92,6 +99,7 @@ export function DeleteDayDialog({
                 onPress={onConfirm}
                 testID="history-confirm-delete"
               />
+
               <Pressable
                 onPress={onCancel}
                 disabled={busy || !open}

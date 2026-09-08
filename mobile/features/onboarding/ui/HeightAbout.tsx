@@ -14,11 +14,13 @@ export function HeightAbout({ language, copy }: Props) {
           {copy.aboutTitle}
         </AppText>
       </View>
+
       <View style={styles.formulaBox}>
         <AppText language={language} style={styles.formula}>
           {copy.formula}
         </AppText>
       </View>
+
       <View style={styles.aboutBox}>
         <AppText language={language} style={styles.about}>
           {copy.about}

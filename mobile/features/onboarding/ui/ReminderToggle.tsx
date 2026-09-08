@@ -12,8 +12,10 @@ type Props = {
   onToggle: () => void;
   testID: string;
 };
+
 export function ReminderToggle({ label, language, value, onToggle, testID }: Props) {
   const motion = useReminderToggle(value);
+
   return (
     <Pressable
       accessibilityRole="switch"
@@ -30,6 +32,7 @@ export function ReminderToggle({ label, language, value, onToggle, testID }: Pro
           {label}
         </AppText>
       </View>
+
       <Animated.View style={[styles.track, motion.trackStyle]} accessible={false}>
         <Animated.View style={[styles.thumb, motion.thumbStyle]} />
       </Animated.View>

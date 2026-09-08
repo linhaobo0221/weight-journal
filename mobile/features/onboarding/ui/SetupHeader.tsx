@@ -11,6 +11,7 @@ type Props = {
   step: NonNullable<ComponentProps<typeof SetupProgress>['currentStep']>;
   back?: ComponentProps<typeof OnboardingHeader>['back'];
 };
+
 export function SetupHeader({ language, copy, step, back }: Props) {
   return (
     <>
@@ -20,6 +21,7 @@ export function SetupHeader({ language, copy, step, back }: Props) {
         subtitle={copy.subtitle}
         back={back}
       />
+
       <View style={styles.progress}>
         <SetupProgress
           language={language}

@@ -35,6 +35,7 @@ export function CalendarHeader({
         <AppText language={language} weight="bold" accessibilityRole="header" style={styles.title}>
           {copy.title}
         </AppText>
+
         <View style={styles.month} accessibilityState={{ busy }}>
           <Pressable
             accessibilityRole="button"
@@ -49,6 +50,7 @@ export function CalendarHeader({
               {'‹'}
             </AppText>
           </Pressable>
+
           <View style={styles.monthLabel}>
             <Animated.View style={transition.current}>
               <AppText
@@ -60,6 +62,7 @@ export function CalendarHeader({
                 {month}
               </AppText>
             </Animated.View>
+
             {previousMonth && (
               <Animated.View
                 pointerEvents="none"
@@ -73,6 +76,7 @@ export function CalendarHeader({
               </Animated.View>
             )}
           </View>
+
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={copy.nextMonth}
@@ -88,6 +92,7 @@ export function CalendarHeader({
           </Pressable>
         </View>
       </View>
+
       <View style={styles.subtitleSlot}>
         <AppText language={language} style={styles.subtitle}>
           {copy.subtitle}

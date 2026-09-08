@@ -11,6 +11,7 @@ import { styles } from './PrivacyPage.styles';
 export default function PrivacyPage() {
   const router = useRouter();
   const { language, copy } = useOnboardingDraft();
+
   return (
     <OnboardingScreen
       footer={
@@ -28,10 +29,12 @@ export default function PrivacyPage() {
         step={6}
         back={{
           label: copy.common.back,
+
           onPress: () =>
             router.canGoBack() ? router.back() : router.replace(onboardingRoutes.reminder),
         }}
       />
+
       <View style={styles.content}>
         <PrivacyDetails language={language} copy={copy.privacy} />
       </View>

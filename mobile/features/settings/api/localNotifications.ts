@@ -21,6 +21,7 @@ import type {
 import type { Translations } from '@/shared/i18n/translations';
 
 const channelId = 'weight-record-reminders';
+
 const identifiers: Record<ReminderPeriod, string> = {
   morning: 'daily-weight-morning',
   evening: 'daily-weight-evening',
@@ -33,7 +34,9 @@ export async function clearAppReminders(): Promise<void> {
     'weight-journal.reminder.morning',
     'weight-journal.reminder.evening',
   ];
+
   const scheduled = await getAllScheduledNotificationsAsync();
+
   for (const identifier of reminderIdentifiers) {
     if (scheduled.some((request) => request.identifier === identifier)) {
       await cancelScheduledNotificationAsync(identifier);
@@ -60,21 +63,27 @@ export const unknownPermission: NotificationPermission = {
 
 function decodePermission(raw: NotificationPermissionsStatus): NotificationPermission {
   let authorization: NotificationPermission['authorization'];
+
   switch (raw.ios?.status) {
     case IosAuthorizationStatus.NOT_DETERMINED:
       authorization = 'not_determined';
+
       break;
     case IosAuthorizationStatus.DENIED:
       authorization = 'denied';
+
       break;
     case IosAuthorizationStatus.AUTHORIZED:
       authorization = 'authorized';
+
       break;
     case IosAuthorizationStatus.PROVISIONAL:
       authorization = 'provisional';
+
       break;
     case IosAuthorizationStatus.EPHEMERAL:
       authorization = 'ephemeral';
+
       break;
     default:
       authorization = raw.granted
@@ -83,6 +92,7 @@ function decodePermission(raw: NotificationPermissionsStatus): NotificationPermi
           ? 'denied'
           : 'not_determined';
   }
+
   return {
     authorization,
     allowed: ['authorized', 'provisional', 'ephemeral'].includes(authorization),
@@ -94,10 +104,13 @@ function decodePermission(raw: NotificationPermissionsStatus): NotificationPermi
 export async function readNotificationPermission(): Promise<NotificationPermission> {
   try {
     const permission = decodePermission(await getPermissionsAsync());
+
     if (Platform.OS === 'android' && permission.allowed) {
       const channel = await getNotificationChannelAsync(channelId);
+
       if (channel?.importance === AndroidImportance.NONE) return { ...permission, allowed: false };
     }
+
     return permission;
   } catch {
     return { ...unknownPermission };
@@ -106,8 +119,11 @@ export async function readNotificationPermission(): Promise<NotificationPermissi
 
 async function ensureReminderChannel(name: string): Promise<void> {
   if (Platform.OS !== 'android') return;
+
   const existing = await getNotificationChannelAsync(channelId);
+
   if (existing) return;
+
   await setNotificationChannelAsync(channelId, {
     name,
     importance: AndroidImportance.DEFAULT,
@@ -123,14 +139,18 @@ export async function requestNotificationPermission(
 ): Promise<NotificationPermission> {
   try {
     await ensureReminderChannel(channelName);
+
     const current = await readNotificationPermission();
+
     if (current.authorization === 'authorized' || current.canAskAgain === false) return current;
+
     await requestPermissionsAsync({
       ios: { allowAlert: true, allowSound: false, allowBadge: false },
     });
   } catch {
     // A native request error must not block saving the wizard or be recorded as a denial.
   }
+
   return readNotificationPermission();
 }
 
@@ -142,18 +162,25 @@ export async function applyLocalReminders(
 ): Promise<void> {
   // An unknown observation must not erase working schedules as though permission was denied.
   if (permission.allowed === null) throw new Error('NOTIFICATION_PERMISSION_UNAVAILABLE');
+
   if (permission.allowed) await ensureReminderChannel(copy.reminder.title);
+
   const scheduled = await getAllScheduledNotificationsAsync();
+
   for (const period of ['morning', 'evening'] as const) {
     const identifier = identifiers[period];
     const preference = settings.reminders[period];
     const existing = scheduled.find((request) => request.identifier === identifier);
+
     if (!permission.allowed || !preference.enabled) {
       if (existing) await cancelScheduledNotificationAsync(identifier);
+
       continue;
     }
+
     const content = copy.notification[period];
     const timeZoneOffset = new Date().getTimezoneOffset();
+
     if (
       existing?.content.data?.minuteOfDay === preference.minuteOfDay &&
       existing.content.data.timeZoneOffset === timeZoneOffset &&
@@ -161,15 +188,20 @@ export async function applyLocalReminders(
       existing.content.body === content.body
     )
       continue;
+
     if (existing) await cancelScheduledNotificationAsync(identifier);
+
     await scheduleNotificationAsync({
       identifier,
+
       content: {
         title: content.title,
         body: content.body,
         sound: false,
+
         data: { minuteOfDay: preference.minuteOfDay, timeZoneOffset },
       },
+
       trigger: {
         type: SchedulableTriggerInputTypes.DAILY,
         channelId,

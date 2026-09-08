@@ -10,6 +10,7 @@ import { AppText } from '@/shared/ui/AppText';
 import { styles } from './TodayRhythmChart.styles';
 
 const pointKeys = ['lastNight', 'thisMorning', 'tonight'] as const;
+
 type Props = {
   language: AppLanguage;
   rhythm: TodayPresentation['rhythm'];
@@ -18,7 +19,9 @@ type Props = {
 /** Available readings keep their own dots; the connecting line requires all three readings. */
 export function TodayRhythmChart({ language, rhythm }: Props) {
   const [width, setWidth] = useState(0);
+
   const geometry = rhythmGeometry(rhythm.values, width);
+
   return (
     <View
       style={styles.chart}
@@ -34,6 +37,7 @@ export function TodayRhythmChart({ language, rhythm }: Props) {
           </View>
         ))}
       </View>
+
       <View
         style={styles.plot}
         accessibilityElementsHidden
@@ -51,6 +55,7 @@ export function TodayRhythmChart({ language, rhythm }: Props) {
                 testID="today-rhythm-line"
               />
             )}
+
             {geometry.points.map((point) => (
               <Circle
                 key={pointKeys[point.index]}
@@ -63,6 +68,7 @@ export function TodayRhythmChart({ language, rhythm }: Props) {
           </Svg>
         )}
       </View>
+
       <View style={styles.row}>
         {pointKeys.map((key, index) => (
           <View key={key} style={[styles.column, styles.labelSlot]}>

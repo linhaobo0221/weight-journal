@@ -6,6 +6,7 @@ export const numericKeypad = {
   columnGap: 9,
   fontSize: 26,
   lineHeight: 32,
+
   rows: [
     ['1', '2', '3'],
     ['4', '5', '6'],
@@ -13,4 +14,5 @@ export const numericKeypad = {
     ['.', '0', 'delete'],
   ],
 } as const;
+
 export type NumericKeyValue = (typeof numericKeypad.rows)[number][number];

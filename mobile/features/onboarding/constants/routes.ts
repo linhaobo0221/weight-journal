@@ -12,6 +12,7 @@ export const onboardingRoutes = {
   notificationPermission: '/notification-permission',
   complete: appRoutes.today,
 } as const;
+
 export const onboardingScreens = {
   welcome: 'index',
   language: 'language',

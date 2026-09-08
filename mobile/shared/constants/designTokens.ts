@@ -35,11 +35,18 @@ export const radii = { button: 20, card: 24, horizon: 28, full: 999 } as const;
 
 export const typography = {
   title: { fontSize: 28, lineHeight: 40 },
+
   statement: { fontSize: 28, lineHeight: 39 },
+
   greeting: { fontSize: 30, lineHeight: 42 },
+
   body: { fontSize: 14, lineHeight: 20 },
+
   caption: { fontSize: 13, lineHeight: 18 },
+
   label: { fontSize: 16, lineHeight: 22 },
+
   progress: { fontSize: 12, lineHeight: 17 },
+
   languageBadge: { fontSize: 12, lineHeight: 20 },
 } as const;

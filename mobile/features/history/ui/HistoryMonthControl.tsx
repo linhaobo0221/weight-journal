@@ -12,6 +12,7 @@ type Props = {
   canNext: boolean;
   onMove: (direction: -1 | 1) => void;
 };
+
 export function HistoryMonthControl({
   language,
   label,
@@ -39,11 +40,13 @@ export function HistoryMonthControl({
           ‹
         </AppText>
       </Pressable>
+
       <View style={styles.labelSlot}>
         <AppText language={language} weight="medium" style={styles.label}>
           {label}
         </AppText>
       </View>
+
       <Pressable
         onPress={() => onMove(1)}
         disabled={!canNext}

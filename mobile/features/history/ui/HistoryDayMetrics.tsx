@@ -10,6 +10,7 @@ type Props = {
   overnightLabel: string;
   overnight: string;
 };
+
 export function HistoryDayMetrics({
   language,
   dailyLabel,
@@ -27,11 +28,13 @@ export function HistoryDayMetrics({
           <AppText language={language} style={styles.label}>
             {metric.label}
           </AppText>
+
           <AppText language={language} style={styles.value}>
             {metric.value}
           </AppText>
         </View>
       ))}
+
       <View style={styles.divider} />
     </View>
   );

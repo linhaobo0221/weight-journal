@@ -5,6 +5,28 @@ import type { Translations } from '@/shared/i18n/translations';
 import { formatWeightDifference } from '@/shared/utils/weight';
 import { historyDateParts } from './historyPresentation';
 
+function presentHistoryPeriod(
+  records: DayRecords,
+  settings: UserSettings,
+  copy: Translations,
+  key: RecordPeriod,
+) {
+  const value = presentWeightPeriod(records[key], key, settings, copy);
+
+  return records[key] ? value : { ...value, hint: copy.history.notRecorded };
+}
+
+function formatHistoryDayDifference(
+  settings: UserSettings,
+  unit: string,
+  later: number | undefined,
+  earlier: number | undefined,
+) {
+  return later === undefined || earlier === undefined
+    ? '—'
+    : `${formatWeightDifference(later - earlier, settings.weightUnit)} ${unit}`;
+}
+
 export function presentHistoryDay(
   records: DayRecords,
   settings: UserSettings,
@@ -12,21 +34,30 @@ export function presentHistoryDay(
   copy: Translations,
 ) {
   const unit = copy.unit.symbols[settings.weightUnit];
-  const period = (key: RecordPeriod) => {
-    const value = presentWeightPeriod(records[key], key, settings, copy);
-    return records[key] ? value : { ...value, hint: copy.history.notRecorded };
-  };
-  const difference = (later: number | undefined, earlier: number | undefined) =>
-    later === undefined || earlier === undefined
-      ? '—'
-      : `${formatWeightDifference(later - earlier, settings.weightUnit)} ${unit}`;
+
   return {
     ...historyDateParts(records.date, language),
     date: records.date,
     unit,
     empty: !records.morning && !records.evening,
-    periods: { morning: period('morning'), evening: period('evening') },
-    dailyDifference: difference(records.evening?.grams, records.morning?.grams),
-    overnightChange: difference(records.morning?.grams, records.lastNight?.grams),
+
+    periods: {
+      morning: presentHistoryPeriod(records, settings, copy, 'morning'),
+      evening: presentHistoryPeriod(records, settings, copy, 'evening'),
+    },
+
+    dailyDifference: formatHistoryDayDifference(
+      settings,
+      unit,
+      records.evening?.grams,
+      records.morning?.grams,
+    ),
+
+    overnightChange: formatHistoryDayDifference(
+      settings,
+      unit,
+      records.morning?.grams,
+      records.lastNight?.grams,
+    ),
   };
 }

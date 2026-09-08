@@ -11,6 +11,7 @@ type Props = { value: NumericKeyValue; label: string; disabled: boolean; onPress
 /** Same touch target, feedback and font contract for decimal, digits and backspace. */
 export function NumericKey({ value, label, disabled, onPress }: Props) {
   const feedback = useNumericKeyMotion(disabled);
+
   return (
     <Animated.View style={[styles.key, feedback.style, disabled && styles.disabled]}>
       <Pressable

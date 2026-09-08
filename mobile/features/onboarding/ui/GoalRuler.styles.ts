@@ -10,7 +10,9 @@ export function getGoalIndicatorPosition(width: number) {
 
 export const styles = StyleSheet.create({
   viewport: { height: measurementRuler.height, overflow: 'hidden', alignSelf: 'stretch' },
+
   artwork: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+
   tile: {
     position: 'absolute',
     left: 0,
@@ -18,7 +20,9 @@ export const styles = StyleSheet.create({
     height: measurementRuler.tileHeight,
     overflow: 'hidden',
   },
+
   tileArtwork: { display: 'flex', width: measurementRuler.tileSvgWidth },
+
   labelSlot: {
     position: 'absolute',
     left: 0,
@@ -26,6 +30,7 @@ export const styles = StyleSheet.create({
     width: goalRuler.labelWidth,
     height: 16.5,
   },
+
   label: {
     width: goalRuler.labelWidth,
     height: 16.5,
@@ -38,6 +43,7 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
     includeFontPadding: false,
   },
+
   indicator: {
     position: 'absolute',
     top: measurementRuler.baseline - measurementRuler.indicatorHeight,

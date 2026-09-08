@@ -17,12 +17,14 @@ export function LanguageGreeting({
         <AppText language={language} weight="bold" style={styles.greeting}>
           {copy.greeting}
         </AppText>
+
         <View style={styles.badgeBox}>
           <AppText language={language} style={styles.badge}>
             {copy.currentLanguage}
           </AppText>
         </View>
       </View>
+
       <View style={styles.descriptionBox}>
         <AppText language={language} style={styles.description}>
           {copy.description}

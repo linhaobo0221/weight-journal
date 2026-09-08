@@ -21,28 +21,35 @@ export function HorizonCard({ language, copy }: Props) {
         importantForAccessibility="no-hide-descendants"
       >
         <HorizonBase width="100%" height="100%" preserveAspectRatio="none" />
+
         <View style={styles.art}>
           <HorizonSun width="100%" height="100%" preserveAspectRatio="none" />
         </View>
+
         <View style={styles.art}>
           <HorizonNight width="100%" height="100%" preserveAspectRatio="none" />
         </View>
+
         <View style={styles.art}>
           <HorizonMoon width="100%" height="100%" preserveAspectRatio="none" />
         </View>
       </View>
+
       <View style={styles.morning}>
         <AppText language={language} weight="medium" style={styles.morningLabel}>
           {copy.morning}
         </AppText>
+
         <AppText language={language} style={styles.morningTime}>
           {copy.morningTime}
         </AppText>
       </View>
+
       <View style={styles.evening}>
         <AppText language={language} weight="medium" style={styles.eveningLabel}>
           {copy.evening}
         </AppText>
+
         <AppText language={language} style={styles.eveningTime}>
           {copy.eveningTime}
         </AppText>

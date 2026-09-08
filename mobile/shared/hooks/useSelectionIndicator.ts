@@ -17,15 +17,22 @@ export function useSelectionIndicator(
   easing: readonly [number, number, number, number],
 ) {
   const { reduceMotion, appActive } = useMotionPreferences();
+
   const position = useSharedValue(x);
+
   const lastWidth = useRef(0);
+
   useLayoutEffect(() => {
     cancelAnimation(position);
+
     const animate =
       width > 0 && width === lastWidth.current && active && appActive && !reduceMotion;
+
     position.value = animate ? withTiming(x, { duration, easing: Easing.bezier(...easing) }) : x;
     lastWidth.current = width;
+
     return () => cancelAnimation(position);
   }, [x, width, active, appActive, reduceMotion, duration, easing, position]);
+
   return useAnimatedStyle(() => ({ transform: [{ translateX: position.value }] }));
 }

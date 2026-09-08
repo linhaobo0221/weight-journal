@@ -4,6 +4,7 @@ import {
   cancelAnimation,
   Easing,
   ReduceMotion,
+  type SharedValue,
   useDerivedValue,
   useSharedValue,
   withDecay,
@@ -22,6 +23,58 @@ type Props = {
   scrollGesture: ReturnType<typeof Gesture.Native>;
 };
 
+function finishTimeWheel(
+  version: number,
+  revision: SharedValue<number>,
+  destination: number,
+  count: number,
+  position: SharedValue<number>,
+  publish: (next: number, version: number) => void,
+) {
+  'worklet';
+
+  if (version !== revision.get()) return;
+
+  const next = wrapTimeValue(destination, count);
+
+  // Rebase only after settling. Visible slots repeat identically across the seam.
+  position.set(next);
+  scheduleOnRN(publish, next, version);
+}
+
+function settleTimeWheel(
+  revision: SharedValue<number>,
+  position: SharedValue<number>,
+  count: number,
+  publish: (next: number, version: number) => void,
+  animate: boolean,
+) {
+  'worklet';
+
+  const version = revision.get();
+  const destination = Math.round(position.get());
+
+  if (!animate) {
+    finishTimeWheel(version, revision, destination, count, position, publish);
+
+    return;
+  }
+
+  position.set(
+    withTiming(
+      destination,
+      {
+        duration: timeWheel.snapDuration,
+        easing: Easing.bezier(...timeWheel.snapEasing),
+        reduceMotion: ReduceMotion.Never,
+      },
+      (finished) => {
+        if (finished) finishTimeWheel(version, revision, destination, count, position, publish);
+      },
+    ),
+  );
+}
+
 /** Each column owns a transient, cyclic selection. It never publishes to the wizard draft. */
 export function useTimeWheel({
   initialValue,
@@ -35,8 +88,11 @@ export function useTimeWheel({
   const start = useSharedValue(initialValue);
   const revision = useSharedValue(0);
   const gestureRevision = useSharedValue(0);
+
   const mounted = useRef(true);
+
   const [value, setValue] = useState(initialValue);
+
   const selected = useDerivedValue(() => wrapTimeValue(position.get(), count));
 
   const publish = useCallback(
@@ -51,51 +107,29 @@ export function useTimeWheel({
     'worklet';
     revision.set(revision.get() + 1);
     cancelAnimation(position);
+
     const next = wrapTimeValue(position.get(), count);
+
     position.set(next);
+
     return next;
   }, [count, position, revision]);
 
-  const adjust = (direction: 1 | -1) => {
-    if (!active) return;
-    scheduleOnUI(() => {
-      'worklet';
-      const next = wrapTimeValue(stopOnUI() + direction, count);
-      position.set(next);
-      scheduleOnRN(publish, next, revision.get());
-    });
-  };
+  const adjust = useCallback(
+    (direction: 1 | -1) => {
+      if (!active) return;
 
-  const settle = (animate: boolean) => {
-    'worklet';
-    const version = revision.get();
-    const destination = Math.round(position.get());
-    const finish = () => {
-      'worklet';
-      if (version !== revision.get()) return;
-      const next = wrapTimeValue(destination, count);
-      // Rebase only after settling. Visible slots repeat identically across the seam.
-      position.set(next);
-      scheduleOnRN(publish, next, version);
-    };
-    if (!animate) {
-      finish();
-      return;
-    }
-    position.set(
-      withTiming(
-        destination,
-        {
-          duration: timeWheel.snapDuration,
-          easing: Easing.bezier(...timeWheel.snapEasing),
-          reduceMotion: ReduceMotion.Never,
-        },
-        (finished) => {
-          if (finished) finish();
-        },
-      ),
-    );
-  };
+      scheduleOnUI(() => {
+        'worklet';
+
+        const next = wrapTimeValue(stopOnUI() + direction, count);
+
+        position.set(next);
+        scheduleOnRN(publish, next, revision.get());
+      });
+    },
+    [active, stopOnUI, count, position, publish, revision],
+  );
 
   const gesture = Gesture.Pan()
     .enabled(active)
@@ -107,26 +141,34 @@ export function useTimeWheel({
       revision.set(revision.get() + 1);
       gestureRevision.set(revision.get());
       cancelAnimation(position);
+
       // Preserve the fractional position when catching an in-flight wheel.
       const current = position.get();
+
       position.set(current - Math.floor(current / count) * count);
       start.set(position.get());
     })
     .onUpdate((event) => {
       if (gestureRevision.get() !== revision.get()) return;
+
       position.set(start.get() - event.translationY / rowHeight);
     })
     .onEnd((event, success) => {
       if (!success || gestureRevision.get() !== revision.get()) return;
+
       if (reduceMotion) {
-        settle(false);
+        settleTimeWheel(revision, position, count, publish, false);
+
         return;
       }
+
       const version = revision.get();
+
       const velocity = Math.max(
         -timeWheel.maxVelocity,
         Math.min(timeWheel.maxVelocity, -event.velocityY),
       );
+
       position.set(
         withDecay(
           {
@@ -136,20 +178,24 @@ export function useTimeWheel({
             reduceMotion: ReduceMotion.Never,
           },
           (finished) => {
-            if (finished && version === revision.get()) settle(true);
+            if (finished && version === revision.get())
+              settleTimeWheel(revision, position, count, publish, true);
           },
         ),
       );
     })
     .onFinalize((_event, success) => {
-      if (!success && gestureRevision.get() === revision.get()) settle(false);
+      if (!success && gestureRevision.get() === revision.get())
+        settleTimeWheel(revision, position, count, publish, false);
     });
 
   useEffect(() => {
     if (!active || reduceMotion) {
       scheduleOnUI(() => {
         'worklet';
+
         const next = stopOnUI();
+
         scheduleOnRN(publish, next, revision.get());
       });
     }
@@ -157,6 +203,7 @@ export function useTimeWheel({
 
   useEffect(() => {
     mounted.current = true;
+
     return () => {
       mounted.current = false;
       scheduleOnUI(stopOnUI);

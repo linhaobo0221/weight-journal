@@ -7,6 +7,7 @@ type Props = { view: CalendarPresentation };
 
 export function CalendarStatistics({ view }: Props) {
   const rows = [view.statistics.slice(0, 2), view.statistics.slice(2)];
+
   return (
     <View style={styles.statistics} testID="calendar-statistics">
       {rows.map((row) => (
@@ -18,6 +19,7 @@ export function CalendarStatistics({ view }: Props) {
                   {statistic.label}
                 </AppText>
               </View>
+
               <View style={styles.valueSlot}>
                 <AppText language={view.language} style={styles.value}>
                   {statistic.value}

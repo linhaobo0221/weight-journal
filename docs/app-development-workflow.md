@@ -155,3 +155,59 @@ npm exec -- expo export --platform ios --platform android --output-dir /tmp/weig
 本次重建数据库从 v1 开始，使用 daily-weight-v1.sqlite；只在新库首次初始化时清理已知旧数据库与旧提醒，后续普通启动保留新数据。schema 创建与版本标记原子提交，逐步引导不落库，最后通知页任一选项统一保存的要求继续有效。字段、清理名单、时点、失败与并发合同见 [新数据库 v1 与 Splash](startup-and-database-v1.md)。后续升级继续沿用新文件并设计保留数据的迁移，不得再次归零。
 
 产品方另行授权的 npm run start:reset 是开发例外：必须同时满足 __DEV__ 和显式开发开关，每次完整启动 / Reload 在 Splash 内撤销已知提醒、事务清空 app_settings，再读取空设置进入欢迎页；不改变 schema、不在 Fast Refresh 或同一轮引导中重复删除。普通启动和正式版本保留数据，迁移不能借用此例外。实现或扩展该命令前必读 [开发专用重置合同](startup-and-database-v1.md#开发专用重置命令)；Codex 不实际启动 App 验收。
+
+<a id="app-code-style"></a>
+
+## 9. 函数层级与逻辑空行：最高强制规约
+
+**MUST｜2026-09-08 产品方明确要求。这两项是 App 代码交付的硬门槛，适用于所有现有与新增的逻辑、UI、Hook、样式、路由及测试。不能以函数短、只调用一次、历史代码或格式工具已通过为由跳过。**
+
+### 禁止局部命名辅助函数
+
+- 禁止在另一个函数、循环或回调中定义 `function helper()`、`const helper = () => …`、`const helper = function …`，不论是否只有一行。尤其禁止在 `map` / `filter` / `reduce` 的逐项回调中再次定义查找、计算或格式化函数。
+- 纯逻辑放在所属模块顶层，以有意义的名称和明确参数表达输入输出。只有一个简单使用点时可直接计算；已存在相同语义的工具则直接复用。不把捕获变量换成模块级可变状态，不创建通用 Manager、无职责 helpers 文件或层层转发。
+- React 的 Hook 绑定、Effect 清理、数组遍历、Promise、原生事件和 Reanimated 所需的匿名回调可以直接传给 API。它们是调用合同的一部分，内部仍不得定义命名辅助函数。响应式事件入口在组件 / Hook 顶层通过 `useCallback` 绑定真实的 props、state 和 ref，依赖必须完整；不能把纯计算塞进 `useCallback` 来逃避提取。
+- 共用的 UI 线程逻辑提取为模块顶层 worklet，显式传入共享值和参数；保持线程边界、交互版本检查与取消处理。禁止将 worklet 直接改成普通 JS 调用，或引入捕获错误值的闭包。
+- 对象方法、访问器、局部对象里的箭头函数、函数工厂、返回函数、先声明再赋值、类型断言和包一层 Hook 都不能用来隐藏同一个问题。审查必须看实际职责和捕获的数据，而不只看语法形式；直接传给原生 API 或 JSX 的对象回调仍遵守上一条的 API 边界。
+
+反例（禁止）：
+
+```ts
+function buildDays(records: WeightRecord[], dates: string[]) {
+  const weightAt = (date: string) => records.find((record) => record.date === date);
+
+  return dates.map((date) => {
+    const change = (value: number, baseline: number) => value - baseline;
+
+    return { record: weightAt(date), difference: change(62400, 61900) };
+  });
+}
+```
+
+正例：查询及差额函数位于模块顶层；遍历仅传入当前日期所需的数据。
+
+```ts
+function weightAt(weights: ReadonlyMap<string, number>, date: string): number | null {
+  return weights.get(date) ?? null;
+}
+
+function weightChange(value: number | null, baseline: number | null): number | null {
+  return value === null || baseline === null ? null : value - baseline;
+}
+```
+
+### 必须按逻辑分组留一个空行
+
+- 导入区与声明区、不同类型 / 函数定义、不同计算阶段、校验与正常流程、循环与循环后的处理、提交前准备与异步调用、状态发布与最终返回之间必须有一个空行。
+- 多行声明、多行调用、Hook 回调绑定与相邻语句分隔；同一职责的短变量声明可以连续排列，最多四条。不同职责即使均为单行也必须分组，不能把整段 Controller 压成一列声明。
+- `if`、`for`、`while`、`switch`、`try` 等控制块与相邻语句分隔，`return` / `throw` / `continue` 等结束或跳转语句前分隔。单语句块无需为首条语句额外加空行；不能把 `else` / `catch` / `finally` 拆离所属结构。
+- 注释与所属代码保持紧邻，分组空行放在注释之前；多行注释不代替分组空行。不在代码中堆连续空行。
+- JSX 的独立区域和多行子组件之间留空行，嵌入表达式前后的换行不能变成有意义的文本空格；同一组件的 props 保持连续。样式对象之间留空行，同一对象的短属性保持紧凑。
+
+### 自动检查与交付
+
+- `tools/check-app-code-style.mjs` 使用 Mobile 已安装的 TypeScript 解析源码，扫描全部受版本控制范围内的 App 实现和测试，不执行 App、数据库或运行型测试。检查局部命名函数和可机械判断的分组空行，输出文件与行号；生成目录和第三方依赖不属于 App 源码。
+- 根目录及 Mobile 的 `npm run check` / `check:write`、lint 和 CI 静态阶段均接入该检查。`npm run check:app-code` 可单独运行；任何违规均以非零状态阻止检查通过，禁止关闭规则或添加存量白名单。
+- 自动工具不能判断全部业务语义。交付前仍须人工检查命名、参数、声明分组、JSX 阅读顺序、Hook 依赖及异步 / worklet 清理；再执行 TypeScript 与 iOS、Android bundle。只做空行整理的文件应核对去除注释与空白后的语法保持一致。
+- 本次规则整改只调整函数组织和源码排版，沿用已批准的计算公式、数据合同、SQL、事务及写入时点；不改变三语文案、UI 参数、导航或数据配置。
+- 日期刷新复用 `shared/hooks/useLocalDateRefresh.ts`：今天、趋势、统计和历史具有相同的本地午夜计时与取消合同，由共通 Hook 持有计时器；是否激活、mock 日期及跨月选择仍由各自 Controller 决定，旧重复计时实现已移除。其余业务计算保留在所属 Feature，未增加通用业务管理层。

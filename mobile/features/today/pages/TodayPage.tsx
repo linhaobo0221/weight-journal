@@ -13,14 +13,18 @@ import { getScrollContentStyle, styles } from './TodayPage.styles';
 /** SQLite owns all four today states; the same card survives refreshes and save returns. */
 export default function TodayPage() {
   const scroll = useRef<ScrollView>(null);
+
   const scrollToTop = useRef({
     scrollToTop: () => scroll.current?.scrollTo({ y: 0, animated: false }),
   });
+
   useScrollToTop(scrollToTop);
+
   const { endSpace, onViewportLayout, onBodyLayout } = useScrollEndSpace(
     spacing.card,
     spacing.small,
   );
+
   const {
     ready,
     language,
@@ -34,7 +38,9 @@ export default function TodayPage() {
     record,
     retry,
   } = useTodayViewModel();
+
   if (!ready) return null;
+
   return (
     <View style={styles.screen} testID={presentation?.screenId ?? 'today-loading'}>
       <ScrollView
@@ -58,12 +64,14 @@ export default function TodayPage() {
                   {copy.today.title}
                 </AppText>
               </View>
+
               <View style={styles.dateSlot}>
                 <AppText language={language} style={styles.date}>
                   {date}
                 </AppText>
               </View>
             </View>
+
             {presentation && (
               <View style={styles.badge}>
                 <View style={styles.badgeLabelSlot}>
@@ -74,11 +82,13 @@ export default function TodayPage() {
               </View>
             )}
           </View>
+
           {loading && !presentation && (
             <AppText language={language} style={styles.loading}>
               {copy.entry.loading}
             </AppText>
           )}
+
           <InlineErrorNotice
             language={language}
             message={error ? copy.entry.loadError : null}
@@ -86,6 +96,7 @@ export default function TodayPage() {
             retry={{ label: copy.common.retry, onPress: retry, disabled: loading }}
             testID="today-load-error"
           />
+
           {presentation && (
             <>
               <WeightPairCard
@@ -96,6 +107,7 @@ export default function TodayPage() {
                 disabled={!canRecord}
                 onRecord={record}
               />
+
               <TodaySummary language={language} copy={copy.today} presentation={presentation} />
             </>
           )}

@@ -10,6 +10,7 @@ export function useHeightController() {
   const { language, copy, draftHeightCm, setDraftHeightCm } = useOnboardingDraft();
   const focused = useIsFocused();
   const { reduceMotion, appActive } = useMotionPreferences();
+
   const [rulerValue, setRulerValue] = useState(draftHeightCm ?? heightRange.initial);
 
   const commitRuler = useCallback(
@@ -30,17 +31,21 @@ export function useHeightController() {
     onCommit: commitRuler,
   });
 
-  const skip = () => {
+  const skip = useCallback(() => {
     ruler.setValue(heightRange.initial);
     setRulerValue(heightRange.initial);
     setDraftHeightCm(null);
-  };
+  }, [ruler, setDraftHeightCm]);
 
-  const adjustHeight = (direction: 1 | -1) => {
-    const cm = clampHeight(ruler.stop() + direction * heightRange.step);
-    ruler.setValue(cm);
-    commitRuler(cm);
-  };
+  const adjustHeight = useCallback(
+    (direction: 1 | -1) => {
+      const cm = clampHeight(ruler.stop() + direction * heightRange.step);
+
+      ruler.setValue(cm);
+      commitRuler(cm);
+    },
+    [ruler, commitRuler],
+  );
 
   return {
     language,

@@ -4,6 +4,7 @@ import { colors, radii, spacing, typography } from '@/shared/constants/designTok
 
 export const styles = StyleSheet.create({
   art: StyleSheet.absoluteFill,
+
   card: {
     height: 322,
     backgroundColor: colors.peach,
@@ -14,6 +15,7 @@ export const styles = StyleSheet.create({
     paddingBottom: 26,
     justifyContent: 'space-between',
   },
+
   morning: {
     height: 22,
     flexDirection: 'row',
@@ -21,6 +23,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.small,
   },
+
   evening: {
     height: 22,
     flexDirection: 'row',
@@ -28,8 +31,12 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.small,
   },
+
   morningLabel: { ...typography.caption, width: 120, flexShrink: 1, color: colors.ink },
+
   morningTime: { ...typography.caption, width: 94, color: colors.muted, textAlign: 'right' },
+
   eveningLabel: { ...typography.caption, width: 120, flexShrink: 1, color: colors.white },
+
   eveningTime: { ...typography.caption, width: 94, color: colors.nightMuted, textAlign: 'right' },
 });

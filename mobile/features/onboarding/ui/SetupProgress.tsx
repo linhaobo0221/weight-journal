@@ -20,6 +20,7 @@ export function SetupProgress({
   currentStep: (typeof steps)[number];
 }) {
   const currentStyle = useSetupProgress();
+
   return (
     <View
       style={styles.progress}
@@ -34,12 +35,14 @@ export function SetupProgress({
             {label}
           </AppText>
         </View>
+
         <View style={styles.valueSlot}>
           <AppText language={language} style={[styles.label, styles.value]}>
             {value}
           </AppText>
         </View>
       </View>
+
       <View style={styles.bars}>
         {steps.map((step) => (
           <View key={step} style={styles.bar}>

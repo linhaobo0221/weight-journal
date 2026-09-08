@@ -16,11 +16,14 @@ import { getScrollContentStyle, styles } from './WeightEntryPage.styles';
 
 function WeightEntryScreen({ period, date }: { period: RecordPeriod; date?: string }) {
   const editor = useWeightEntryController(period, date);
+
   const { language, copy } = editor;
+
   const { endSpace, onViewportLayout, onBodyLayout } = useScrollEndSpace(
     spacing.regular,
     spacing.small,
   );
+
   return (
     <View
       style={[styles.screen, period === 'evening' && styles.evening]}
@@ -34,6 +37,7 @@ function WeightEntryScreen({ period, date }: { period: RecordPeriod; date?: stri
         disabled={editor.busy}
         onBack={editor.back}
       />
+
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={getScrollContentStyle(endSpace)}
@@ -78,6 +82,7 @@ function WeightEntryScreen({ period, date }: { period: RecordPeriod; date?: stri
               {copy.entry.loading}
             </AppText>
           ) : null}
+
           <InlineErrorNotice
             language={language}
             active={editor.active}
@@ -93,6 +98,7 @@ function WeightEntryScreen({ period, date }: { period: RecordPeriod; date?: stri
           />
         </View>
       </ScrollView>
+
       <NumericKeypad
         onKey={editor.key}
         deleteLabel={copy.entry.delete}
@@ -106,6 +112,7 @@ function WeightEntryScreen({ period, date }: { period: RecordPeriod; date?: stri
           disabled={!editor.canSave}
           testID="weight-entry-save"
         />
+
         <View style={styles.localOnlySlot}>
           <AppText language={language} style={styles.localOnly}>
             {copy.entry.localOnly}
@@ -121,12 +128,15 @@ export default function WeightEntryPage() {
     period?: string | string[];
     date?: string | string[];
   }>();
+
   if (!isRecordPeriod(period)) return <Redirect href={appRoutes.today} />;
+
   if (
     date !== undefined &&
     (typeof date !== 'string' || !isLocalDateKey(date) || date > localDateKey(new Date()))
   ) {
     return <Redirect href={appRoutes.history} />;
   }
+
   return <WeightEntryScreen key={`${period}-${date ?? 'today'}`} period={period} date={date} />;
 }

@@ -16,10 +16,12 @@ export function UnitPreview({ language, label, unit, symbol }: Props) {
           {label}
         </AppText>
       </View>
+
       <View style={styles.readout} accessibilityLiveRegion="polite">
         <AppText language={language} style={styles.value}>
           {getWeightPreview(unit)}
         </AppText>
+
         <AppText language={language} style={styles.unit}>
           {symbol}
         </AppText>

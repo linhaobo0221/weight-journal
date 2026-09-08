@@ -12,7 +12,9 @@ import { styles } from './NotificationPermissionPage.styles';
 export default function NotificationPermissionPage() {
   const router = useRouter();
   const controller = useCompletionController();
+
   const { language, copy, busy, error } = controller;
+
   return (
     <OnboardingScreen
       footer={
@@ -26,6 +28,7 @@ export default function NotificationPermissionPage() {
             }}
             testID="notification-allow"
           />
+
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={copy.notification.skip}
@@ -52,10 +55,12 @@ export default function NotificationPermissionPage() {
         back={{
           label: copy.common.back,
           disabled: busy,
+
           onPress: () =>
             router.canGoBack() ? router.back() : router.replace(onboardingRoutes.privacy),
         }}
       />
+
       <View style={styles.preview}>
         <NotificationPreview
           language={language}
@@ -63,16 +68,19 @@ export default function NotificationPermissionPage() {
           reminders={controller.reminders}
         />
       </View>
+
       <View style={styles.promiseBox}>
         <AppText language={language} weight="bold" style={styles.promise}>
           {copy.notification.promise}
         </AppText>
       </View>
+
       <View style={styles.explanationBox}>
         <AppText language={language} style={styles.explanation}>
           {copy.notification.explanation}
         </AppText>
       </View>
+
       {error && (
         <AppText
           language={language}

@@ -11,6 +11,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.small,
   },
+
   back: {
     width: 44,
     height: 44,
@@ -19,10 +20,16 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+
   titleSlot: { width: 210, flexShrink: 1, minHeight: 28, justifyContent: 'center' },
+
   title: { fontSize: 18, lineHeight: 25, textAlign: 'center', color: colors.ink },
+
   unitSlot: { width: 44, minHeight: 24, justifyContent: 'center' },
+
   unit: { ...typography.body, color: colors.muted, textAlign: 'center' },
+
   pressed: { backgroundColor: colors.line },
+
   disabled: { opacity: 0.5 },
 });

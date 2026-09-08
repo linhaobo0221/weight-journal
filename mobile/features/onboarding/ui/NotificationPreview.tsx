@@ -13,6 +13,7 @@ type Props = {
   copy: Translations['notification'];
   reminders: SettingsDraft['reminders'];
 };
+
 export function NotificationPreview({ language, copy, reminders }: Props) {
   return (
     <View style={styles.preview}>
@@ -21,14 +22,17 @@ export function NotificationPreview({ language, copy, reminders }: Props) {
           {copy.preview}
         </AppText>
       </View>
+
       <View style={styles.cards}>
         {(['morning', 'evening'] as const).map((period) => {
           const Icon = period === 'morning' ? SunIcon : MoonIcon;
+
           return (
             <View key={period} style={[styles.card, !reminders[period].enabled && styles.disabled]}>
               <View style={styles.badge}>
                 <Icon width={20} height={20} style={styles.icon} accessible={false} />
               </View>
+
               <View style={styles.content}>
                 <View style={styles.heading}>
                   <View style={styles.appNameBox}>
@@ -36,22 +40,26 @@ export function NotificationPreview({ language, copy, reminders }: Props) {
                       {copy.appName}
                     </AppText>
                   </View>
+
                   <View style={styles.timeBox}>
                     <AppText language={language} style={styles.time}>
                       {formatLocalTime(reminders[period].minuteOfDay)}
                     </AppText>
                   </View>
                 </View>
+
                 <View style={styles.titleBox}>
                   <AppText language={language} weight="medium" style={styles.title}>
                     {copy[period].title}
                   </AppText>
                 </View>
+
                 <View style={styles.bodyBox}>
                   <AppText language={language} style={styles.body}>
                     {copy[period].body}
                   </AppText>
                 </View>
+
                 {!reminders[period].enabled && (
                   <AppText language={language} style={styles.disabledLabel}>
                     {copy.disabled}

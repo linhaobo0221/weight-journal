@@ -8,6 +8,7 @@ type Props = {
   enabled: boolean;
   onOpen: (date: string) => void;
 };
+
 function HistoryRow({
   row,
   view,
@@ -30,32 +31,39 @@ function HistoryRow({
           {row.dateLabel}
         </AppText>
       </View>
+
       <View style={styles.weightColumn}>
         <AppText language={view.language} style={[styles.weight, styles.morning]}>
           {row.morning}
         </AppText>
       </View>
+
       <View style={styles.weightColumn}>
         <AppText language={view.language} style={[styles.weight, styles.evening]}>
           {row.evening}
         </AppText>
       </View>
+
       <View style={styles.deltaColumn}>
         <AppText language={view.language} style={styles.delta}>
           {row.delta}
         </AppText>
       </View>
+
       <View style={styles.arrowColumn}>
         <AppText language={view.language} style={styles.arrow}>
           ›
         </AppText>
       </View>
+
       {showDivider && <View style={styles.divider} />}
     </Pressable>
   );
 }
+
 export function HistoryList(props: Props) {
   const { view } = props;
+
   return (
     <View style={styles.table} testID="history-list">
       <View style={styles.header}>
@@ -64,22 +72,26 @@ export function HistoryList(props: Props) {
             {view.copy.date}
           </AppText>
         </View>
+
         <View style={styles.weightColumn}>
           <AppText language={view.language} style={[styles.headerLabel, styles.morning]}>
             {view.copy.morning}
           </AppText>
         </View>
+
         <View style={styles.weightColumn}>
           <AppText language={view.language} style={[styles.headerLabel, styles.evening]}>
             {view.copy.evening}
           </AppText>
         </View>
+
         <View style={styles.lastHeaderColumn}>
           <AppText language={view.language} style={styles.headerLabel}>
             {`${view.copy.difference} / ${view.unit}`}
           </AppText>
         </View>
       </View>
+
       {view.rows.map((row, index) => (
         <HistoryRow
           key={row.date}

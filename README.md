@@ -31,6 +31,8 @@ npm run start:reset
 
 技术栈及已有依赖版本保留。`react-native-code-rules` 固定使用 [Git Tag v0.2.0](https://github.com/linhaobo0221/react-native-code-rules/tree/v0.2.0) 的归档；上游该标签内的 `package.json` 仍标为 `0.1.0`，实际依赖来源由下载地址与 lockfile 锁定。
 
+趋势与统计支持通过 mobile/.env 独立选择真实数据或固定样例；EXPO_PUBLIC_WEIGHT_MOCK_SCENARIO 可切换 1 / 3 / 7 / 14 天、完整月份、晨晚交叉、断档及纵轴边界等场景。每组自带预览日期，无需修改设备时钟，也不写入 SQLite。配置、场景清单和新纵轴规则见 [趋势场景预览](docs/trend-axis-preview.md)。
+
 后续开发先读 [AGENTS.md](AGENTS.md)、[Mobile 规则](mobile/AGENTS.md) 与 [App 开发流程](docs/app-development-workflow.md)：组件与样式必须分文件；数据库设计及变动时间点必须先沟通留档；只给中文 Figma 时自行查找日英对应页并更新翻译；页面级切换必须使用 slide。
 
 欢迎插画按产品方最新授权采用静态呈现：从首帧完整显示原始晨晚分区、弧形分界与太阳/月亮，已移除波浪和装饰淡入。页面导航继续使用 Native Stack 的横向 slide，按钮与步骤条反馈保留；选择原因、Reduce Motion 和警告修复见开发记录。

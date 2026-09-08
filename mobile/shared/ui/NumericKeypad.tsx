@@ -38,6 +38,7 @@ export function NumericKeypad({
           </View>
         ))}
       </View>
+
       {children}
     </SafeAreaView>
   );

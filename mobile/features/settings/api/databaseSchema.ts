@@ -39,6 +39,7 @@ export const recordIndexes = {
     sql: 'CREATE INDEX weight_records_period_date ON weight_records (period, record_date)',
     columns: ['period', 'record_date'],
   },
+
   weight_records_recorded_at: {
     sql: 'CREATE INDEX weight_records_recorded_at ON weight_records (recorded_at)',
     columns: ['recorded_at'],

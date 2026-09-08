@@ -13,6 +13,7 @@ export function getNumberSize(scale: number) {
 
 export const styles = StyleSheet.create({
   slot: { position: 'absolute', top: 0, left: 0, right: 0 },
+
   number: {
     position: 'absolute',
     top: 0,
@@ -25,6 +26,8 @@ export const styles = StyleSheet.create({
     includeFontPadding: false,
     fontVariant: ['tabular-nums'],
   },
+
   regular: { fontFamily: fontFamilies.latin.regular },
+
   medium: { fontFamily: fontFamilies.latin.medium },
 });

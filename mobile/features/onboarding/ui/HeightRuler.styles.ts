@@ -31,9 +31,13 @@ export function getIndicatorPosition(width: number) {
 
 export const styles = StyleSheet.create({
   viewport: { height: measurementRuler.height, overflow: 'hidden' },
+
   artwork: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+
   track: { position: 'absolute', top: 0, width: trackWidth, height: measurementRuler.height },
+
   ticks: { width: trackWidth, height: measurementRuler.baseline, overflow: 'hidden' },
+
   // A boundary tick belongs only to the next tile, preserving its 35% opacity.
   tile: {
     position: 'absolute',
@@ -42,8 +46,11 @@ export const styles = StyleSheet.create({
     height: measurementRuler.tileHeight,
     overflow: 'hidden',
   },
+
   lastTile: { width: measurementRuler.tileSvgWidth },
+
   tileArtwork: { display: 'flex' },
+
   label: {
     position: 'absolute',
     top: measurementRuler.labelTop,
@@ -56,6 +63,7 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
     includeFontPadding: false,
   },
+
   indicator: {
     position: 'absolute',
     top: measurementRuler.baseline - measurementRuler.indicatorHeight,

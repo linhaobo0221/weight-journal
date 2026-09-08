@@ -9,9 +9,12 @@ type Props = {
   subtitle: string;
   toggle?: { label: string; disabled: boolean; onPress: () => void };
 };
+
 export function HistoryHeader({ language, title, subtitle, toggle }: Props) {
   const { fontScale } = useWindowDimensions();
+
   const scaled = fontScale > 1;
+
   return (
     <View style={styles.header}>
       <View style={styles.row}>
@@ -23,6 +26,7 @@ export function HistoryHeader({ language, title, subtitle, toggle }: Props) {
         >
           {title}
         </AppText>
+
         {toggle && (
           <Pressable
             onPress={toggle.onPress}
@@ -44,6 +48,7 @@ export function HistoryHeader({ language, title, subtitle, toggle }: Props) {
           </Pressable>
         )}
       </View>
+
       <View style={styles.subtitleSlot}>
         <AppText language={language} style={styles.subtitle}>
           {subtitle}

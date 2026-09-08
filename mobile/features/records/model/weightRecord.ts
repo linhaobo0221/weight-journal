@@ -1,7 +1,9 @@
 import { isLocalDateKey } from '@/shared/utils/localDate';
 
 export const recordPeriods = ['morning', 'evening'] as const;
+
 export type RecordPeriod = (typeof recordPeriods)[number];
+
 export const recordWeightLimits = { min: 20000, max: 300000 } as const;
 
 export type WeightRecord = {
@@ -19,8 +21,11 @@ export type SaveWeightCommand = Omit<WeightRecord, 'revision'> & {
   expectedRevision: number | null;
   expectedMutationId: string | null;
 };
+
 export type RecordVersion = Pick<WeightRecord, 'period' | 'revision' | 'mutationId'>;
+
 export type DeleteWeightDayCommand = { date: string; expected: readonly RecordVersion[] };
+
 export type DayRecords = {
   date: string;
   morning: WeightRecord | null;
@@ -41,18 +46,21 @@ export function isRecordMutationId(value: unknown): value is string {
   );
 }
 
+function isPositiveInteger(value: number) {
+  return Number.isSafeInteger(value) && value > 0;
+}
+
 export function isWeightRecordValid(record: WeightRecord): boolean {
-  const positiveInteger = (value: number) => Number.isSafeInteger(value) && value > 0;
   return (
     isLocalDateKey(record.date) &&
     isRecordPeriod(record.period) &&
     Number.isSafeInteger(record.grams) &&
     record.grams >= recordWeightLimits.min &&
     record.grams <= recordWeightLimits.max &&
-    positiveInteger(record.recordedAt) &&
+    isPositiveInteger(record.recordedAt) &&
     Number.isFinite(new Date(record.recordedAt + record.utcOffsetMinutes * 60_000).getTime()) &&
-    positiveInteger(record.updatedAt) &&
-    positiveInteger(record.revision) &&
+    isPositiveInteger(record.updatedAt) &&
+    isPositiveInteger(record.revision) &&
     Number.isInteger(record.utcOffsetMinutes) &&
     Math.abs(record.utcOffsetMinutes) <= 840 &&
     isRecordMutationId(record.mutationId)

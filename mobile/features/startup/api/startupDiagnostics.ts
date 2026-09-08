@@ -33,10 +33,14 @@ const nativeMethods = [
 /** Allowlisted diagnostics only: never log SQL, paths, saved values or the raw exception. */
 export function reportStartupFailure(stage: 'fonts' | 'settings', error: unknown): void {
   if (!__DEV__) return;
+
   const message = error instanceof Error ? error.message : '';
+
   const nativeCode =
     typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
+
   const knownCode = knownCodes.find((code) => message === code || nativeCode === code);
+
   const patterns = [
     [/no such table/i, 'SQLITE_TABLE_MISSING'],
     [/no such column/i, 'SQLITE_COLUMN_MISSING'],
@@ -50,7 +54,9 @@ export function reportStartupFailure(stage: 'fonts' | 'settings', error: unknown
     [/shared object|rejected.*type|cannot convert|casting/i, 'NATIVE_ARGUMENT_ERROR'],
     [/download|network request failed|could not be loaded/i, 'RESOURCE_LOAD_FAILED'],
   ] as const;
+
   const code = knownCode ?? patterns.find(([pattern]) => pattern.test(message))?.[1] ?? 'UNKNOWN';
   const operation = nativeMethods.find((method) => message.includes(`.${method}`)) ?? null;
+
   console.info('[startup:failed]', { stage, code, operation });
 }

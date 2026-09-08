@@ -29,7 +29,9 @@ export function CalendarPeriodControl({
   onSelect,
 }: Props) {
   const [width, setWidth] = useState(0);
+
   const itemWidth = Math.max(0, (width - 8) / 2);
+
   const indicator = useSelectionIndicator(
     period === 'morning' ? 0 : itemWidth,
     itemWidth,
@@ -37,6 +39,7 @@ export function CalendarPeriodControl({
     motion.M06.periodDuration,
     motion.M06.easing,
   );
+
   return (
     <View
       style={styles.control}
@@ -52,8 +55,10 @@ export function CalendarPeriodControl({
           indicator,
         ]}
       />
+
       {(['morning', 'evening'] as const).map((key) => {
         const Icon = key === 'morning' ? SunIcon : MoonIcon;
+
         return (
           <Pressable
             key={key}
@@ -72,6 +77,7 @@ export function CalendarPeriodControl({
             >
               <Icon width={20} height={20} />
             </View>
+
             <View style={styles.labelSlot}>
               <AppText
                 language={language}

@@ -15,9 +15,12 @@ import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 export function useGoalController() {
   const { language, copy, draftWeightUnit, draftGoalWeightGrams, setDraftGoalWeightGrams } =
     useOnboardingDraft();
+
   const focused = useIsFocused();
   const { appActive, reduceMotion } = useMotionPreferences();
+
   const previousUnit = useRef(draftWeightUnit);
+
   const value = getGoalTick(draftGoalWeightGrams ?? goalPreviewGrams, draftWeightUnit);
   const maxTick = getGoalMaxTick(draftWeightUnit);
 
@@ -25,6 +28,7 @@ export function useGoalController() {
     (tick: number) => setDraftGoalWeightGrams(goalTickToGrams(tick, draftWeightUnit)),
     [draftWeightUnit, setDraftGoalWeightGrams],
   );
+
   const ruler = useRuler({
     initialValue: value,
     min: goalMinTick,
@@ -34,22 +38,28 @@ export function useGoalController() {
     reduceMotion,
     onCommit: commitRuler,
   });
+
   const { setValue } = ruler;
 
-  const skip = () => {
+  const skip = useCallback(() => {
     setValue(getGoalTick(goalPreviewGrams, draftWeightUnit));
     setDraftGoalWeightGrams(null);
-  };
+  }, [setValue, draftWeightUnit, setDraftGoalWeightGrams]);
 
-  const adjustGoal = (direction: 1 | -1) => {
-    const tick = ruler.stop() + direction;
-    setValue(tick);
-    commitRuler(tick);
-  };
+  const adjustGoal = useCallback(
+    (direction: 1 | -1) => {
+      const tick = ruler.stop() + direction;
+
+      setValue(tick);
+      commitRuler(tick);
+    },
+    [ruler, setValue, commitRuler],
+  );
 
   // Reposition only for unit changes. A completed drag must never reset a newer active gesture.
   useEffect(() => {
     if (previousUnit.current === draftWeightUnit) return;
+
     previousUnit.current = draftWeightUnit;
     setValue(value);
   }, [draftWeightUnit, value, setValue]);

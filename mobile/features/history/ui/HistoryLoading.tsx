@@ -21,6 +21,7 @@ export function HistoryLoading({
           {month.replace('-', ' / ')}
         </AppText>
       </View>
+
       <View style={styles.card}>
         <View style={styles.weekdays}>
           {copy.calendar.weekdays.map((day) => (
@@ -29,7 +30,9 @@ export function HistoryLoading({
             </AppText>
           ))}
         </View>
+
         <View style={styles.divider} />
+
         <View style={styles.message}>
           <DataLoadingMessage
             language={language}

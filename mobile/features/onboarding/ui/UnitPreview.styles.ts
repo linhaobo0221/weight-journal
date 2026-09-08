@@ -9,8 +9,11 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.peach,
     borderRadius: radii.card,
   },
+
   labelBox: { height: 20, justifyContent: 'center' },
+
   label: { ...typography.progress, color: colors.muted },
+
   readout: {
     marginTop: 14,
     flexDirection: 'row',
@@ -18,6 +21,8 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.small,
   },
+
   value: { fontSize: 58, lineHeight: 81, color: colors.ink },
+
   unit: { fontSize: 20, lineHeight: 28, color: colors.muted },
 });

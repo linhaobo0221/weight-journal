@@ -23,6 +23,7 @@ export function CalendarGrid({ view, active, enabled, onSelect }: Props) {
           </View>
         ))}
       </View>
+
       {view.weeks.map((week) => (
         <View key={week[0].date} style={styles.week}>
           {week.map((cell) => (

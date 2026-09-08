@@ -1,4 +1,5 @@
 export const weightUnits = ['kg', 'jin', 'lb'] as const;
+
 export type WeightUnit = (typeof weightUnits)[number];
 
 export const gramsPerWeightUnit: Record<WeightUnit, number> = {
@@ -14,6 +15,8 @@ export function formatWeight(grams: number, unit: WeightUnit): string {
 /** Round once in the display unit; a rounded zero has no sign. */
 export function formatWeightDifference(grams: number | null, unit: WeightUnit): string {
   if (grams === null) return '—';
+
   const absolute = formatWeight(Math.abs(grams), unit);
+
   return `${Number(absolute) === 0 ? '' : grams < 0 ? '−' : '+'}${absolute}`;
 }

@@ -12,7 +12,9 @@ import { styles } from './GoalPage.styles';
 export default function GoalPage() {
   const router = useRouter();
   const controller = useGoalController();
+
   const { language, copy } = controller;
+
   return (
     <OnboardingScreen
       footer={
@@ -26,6 +28,7 @@ export default function GoalPage() {
               router.navigate(onboardingRoutes.reminder);
             }}
           />
+
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={copy.goal.skip}
@@ -50,10 +53,12 @@ export default function GoalPage() {
         step={4}
         back={{
           label: copy.common.back,
+
           onPress: () =>
             router.canGoBack() ? router.back() : router.replace(onboardingRoutes.height),
         }}
       />
+
       <View style={styles.target}>
         <GoalPicker
           language={language}
@@ -65,12 +70,14 @@ export default function GoalPage() {
           onAdjust={controller.adjustGoal}
         />
       </View>
+
       <View style={styles.info}>
         <View style={styles.infoTitleBox}>
           <AppText language={language} weight="medium" style={styles.infoTitle}>
             {copy.goal.infoTitle}
           </AppText>
         </View>
+
         <View style={styles.infoBodyBox}>
           <AppText language={language} style={styles.infoBody}>
             {copy.goal.info}

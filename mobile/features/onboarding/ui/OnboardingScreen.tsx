@@ -19,6 +19,7 @@ export function OnboardingScreen({ children, footer }: PropsWithChildren<{ foote
     >
       {children}
       <View style={styles.spacer} />
+
       <SafeAreaView edges={['bottom']}>
         <View style={styles.footer}>{footer}</View>
       </SafeAreaView>

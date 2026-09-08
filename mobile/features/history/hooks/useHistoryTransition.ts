@@ -20,14 +20,19 @@ export function useHistoryTransition(
   finish: (id: number) => void,
 ) {
   const { reduceMotion } = useMotionPreferences();
+
   const progress = useSharedValue(1);
+
   useLayoutEffect(() => {
     cancelAnimation(progress);
+
     if (!pending || !active || reduceMotion) {
       progress.value = 1;
+
       if (pending) finish(id);
     } else {
       progress.value = 0;
+
       progress.value = withTiming(
         1,
         {
@@ -39,15 +44,19 @@ export function useHistoryTransition(
         },
       );
     }
+
     return () => cancelAnimation(progress);
   }, [id, kind, pending, active, reduceMotion, finish, progress]);
+
   const offset =
     kind === 'month' && active && !reduceMotion ? direction * motion.M06.monthOffset : 0;
+
   return {
     current: useAnimatedStyle(() => ({
       opacity: progress.value,
       transform: [{ translateX: (1 - progress.value) * offset }],
     })),
+
     previous: useAnimatedStyle(() => ({
       opacity: 1 - progress.value,
       transform: [{ translateX: -progress.value * offset }],

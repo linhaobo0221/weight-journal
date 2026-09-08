@@ -13,8 +13,10 @@ import { styles } from './UnitPage.styles';
 /** The unit choice changes an uncommitted preference and its display preview. */
 export default function UnitPage() {
   const router = useRouter();
+
   const { language, copy, draftWeightUnit, availableWeightUnits, setDraftWeightUnit } =
     useOnboardingDraft();
+
   return (
     <OnboardingScreen
       footer={
@@ -32,12 +34,14 @@ export default function UnitPage() {
         language={language}
         back={{
           label: copy.common.back,
+
           onPress: () => {
             if (router.canGoBack()) router.back();
             else router.replace(onboardingRoutes.language);
           },
         }}
       />
+
       <View style={styles.preview}>
         <UnitPreview
           language={language}
@@ -46,6 +50,7 @@ export default function UnitPage() {
           symbol={copy.unit.symbols[draftWeightUnit]}
         />
       </View>
+
       <View
         style={styles.options}
         accessibilityRole="radiogroup"
@@ -63,6 +68,7 @@ export default function UnitPage() {
           />
         ))}
       </View>
+
       {availableWeightUnits.includes('jin') && (
         <View style={styles.conversion}>
           <AppText language={language} style={styles.note}>
@@ -70,6 +76,7 @@ export default function UnitPage() {
           </AppText>
         </View>
       )}
+
       <View style={styles.noteBox}>
         <AppText language={language} style={styles.note}>
           {copy.unit.note}

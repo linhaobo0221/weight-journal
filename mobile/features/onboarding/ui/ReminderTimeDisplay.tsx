@@ -16,22 +16,27 @@ type Props = {
   scale: number;
   displayProps: ReturnType<typeof useReminderTimeController>['displayProps'];
 };
+
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 export function ReminderTimeDisplay({ period, language, label, scale, displayProps }: Props) {
   const [width, setWidth] = useState(0);
+
   const evening = period === 'evening';
   const Icon = evening ? MoonIcon : SunIcon;
+
   return (
     <View style={[styles.card, evening && styles.evening]}>
       <View style={styles.heading}>
         <View style={styles.iconSlot}>
           <Icon width={20} height={20} style={styles.icon} accessible={false} />
         </View>
+
         <AppText language={language} style={[styles.label, evening && styles.eveningLabel]}>
           {label}
         </AppText>
       </View>
+
       <View style={styles.readout} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         <AnimatedTextInput
           animatedProps={displayProps}

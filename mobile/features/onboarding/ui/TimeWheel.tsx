@@ -19,6 +19,7 @@ type Props = {
 /** One shared two-column picker for both reminder periods. */
 export function TimeWheel({ hour, minute, tone, language, copy, scale, reduceMotion }: Props) {
   const layout = getWheelLayout(scale);
+
   return (
     <View style={[styles.card, layout.card]} testID="reminder-time-wheel">
       <View
@@ -29,10 +30,12 @@ export function TimeWheel({ hour, minute, tone, language, copy, scale, reduceMot
         <AppText language={language} maxFontSizeMultiplier={1.5} style={styles.label}>
           {copy.hour}
         </AppText>
+
         <AppText language={language} maxFontSizeMultiplier={1.5} style={styles.label}>
           {copy.minute}
         </AppText>
       </View>
+
       <View style={[styles.viewport, layout.viewport]}>
         <View
           pointerEvents="none"
@@ -42,6 +45,7 @@ export function TimeWheel({ hour, minute, tone, language, copy, scale, reduceMot
             tone === 'evening' && styles.eveningSelection,
           ]}
         />
+
         <TimeWheelColumn
           wheel={hour}
           label={copy.hour}
@@ -51,6 +55,7 @@ export function TimeWheel({ hour, minute, tone, language, copy, scale, reduceMot
           reduceMotion={reduceMotion}
           testID="reminder-time-hour"
         />
+
         <TimeWheelColumn
           wheel={minute}
           label={copy.minute}
@@ -60,6 +65,7 @@ export function TimeWheel({ hour, minute, tone, language, copy, scale, reduceMot
           reduceMotion={reduceMotion}
           testID="reminder-time-minute"
         />
+
         <View pointerEvents="none" style={[styles.colon, layout.colon]}>
           <AppText
             language={language}

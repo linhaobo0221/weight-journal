@@ -13,7 +13,9 @@ export default function OnboardingLayout() {
   const { settings } = useAppSettings();
   const pathname = usePathname();
   const { period } = useGlobalSearchParams<{ period?: string }>();
+
   const entry = pathname === appRoutes.weightEntry;
+
   return (
     <SafeAreaView
       edges={['top', 'left', 'right']}
@@ -39,6 +41,7 @@ export default function OnboardingLayout() {
           <Stack.Screen name={onboardingScreens.privacy} />
           <Stack.Screen name={onboardingScreens.notificationPermission} />
         </Stack.Protected>
+
         <Stack.Protected guard={settings !== null}>
           <Stack.Screen name={onboardingScreens.complete} />
           <Stack.Screen name={appScreens.weightEntry} />

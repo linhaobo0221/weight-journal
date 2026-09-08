@@ -9,9 +9,13 @@ export const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 21,
   },
+
   metric: { flex: 1, paddingHorizontal: 20, gap: 7 },
+
   label: { flexGrow: 1, fontSize: 13, lineHeight: 18, paddingVertical: 2, color: colors.muted },
+
   value: { fontSize: 28, lineHeight: 39, paddingVertical: 1.5, color: colors.ink },
+
   divider: {
     position: 'absolute',
     left: '50%',

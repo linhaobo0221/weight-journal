@@ -17,7 +17,9 @@ type Props = {
 /** Persistent, recoverable local-task feedback using Figma 106:1991 and M08. */
 export function InlineErrorNotice({ message, detail, language, active, retry, testID }: Props) {
   const feedback = useErrorMessageMotion(message, active);
+
   if (!feedback.displayMessage) return null;
+
   return (
     <Animated.View style={[styles.notice, feedback.style]} testID={testID}>
       <View style={styles.copy}>
@@ -30,12 +32,14 @@ export function InlineErrorNotice({ message, detail, language, active, retry, te
         >
           {feedback.displayMessage}
         </AppText>
+
         {detail && (
           <AppText language={language} style={styles.detail}>
             {detail}
           </AppText>
         )}
       </View>
+
       {retry && (
         <Pressable
           onPress={retry.onPress}

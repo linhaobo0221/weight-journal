@@ -46,25 +46,30 @@ export function WeightEntryReadout({
   hasSaveError,
 }: Props) {
   const error = useErrorMessageMotion(invalid ? errorTitle : null, active);
+
   const Icon = period === 'morning' ? SunIcon : MoonIcon;
   const longValue = value.length >= 5;
+
   return (
     <View style={styles.readout}>
       <View style={styles.period}>
         <View style={styles.icon}>
           <Icon width={20} height={20} accessible={false} />
         </View>
+
         <View style={styles.periodLabel}>
           <AppText language={language} style={styles.periodText}>
             {periodLabel}
           </AppText>
         </View>
       </View>
+
       <View style={styles.dateSlot}>
         <AppText language={language} style={styles.date}>
           {date}
         </AppText>
       </View>
+
       <View style={styles.valueRow}>
         <View
           style={[styles.valueSlot, (period === 'evening' || longValue) && styles.wideValueSlot]}
@@ -82,12 +87,14 @@ export function WeightEntryReadout({
             {value || '—'}
           </AppText>
         </View>
+
         <View style={styles.unitSlot}>
           <AppText language={language} maxFontSizeMultiplier={1.5} style={styles.unit}>
             {unit}
           </AppText>
         </View>
       </View>
+
       {error.displayMessage ? (
         <>
           <Animated.View style={[styles.previous, styles.errorBackground, error.style]}>
@@ -101,6 +108,7 @@ export function WeightEntryReadout({
               </AppText>
             </View>
           </Animated.View>
+
           <Animated.View style={[styles.hintSlot, error.style]}>
             <AppText language={language} style={[styles.hint, styles.error]}>
               {errorRange}
@@ -116,6 +124,7 @@ export function WeightEntryReadout({
               </AppText>
             </View>
           </View>
+
           {!hasSaveError && (
             <View style={styles.hintSlot}>
               <AppText language={language} style={styles.hint}>
@@ -125,6 +134,7 @@ export function WeightEntryReadout({
           )}
         </>
       )}
+
       <View style={styles.notice}>{saveNotice}</View>
     </View>
   );

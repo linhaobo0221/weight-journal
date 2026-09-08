@@ -4,9 +4,13 @@ import { colors, radii, spacing, typography } from '@/shared/constants/designTok
 
 export const styles = StyleSheet.create({
   background: { flex: 1, backgroundColor: colors.paper },
+
   error: { justifyContent: 'center', padding: spacing.page, gap: spacing.regular },
+
   errorTitle: { ...typography.title, color: colors.ink },
+
   errorBody: { ...typography.body, color: colors.muted },
+
   retry: {
     minHeight: 56,
     borderRadius: radii.button,
@@ -14,6 +18,8 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+
   retryPressed: { backgroundColor: colors.actionPressed },
+
   retryLabel: { ...typography.label, color: colors.white },
 });

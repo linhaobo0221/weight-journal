@@ -13,6 +13,8 @@ export const styles = StyleSheet.create({
     borderTopLeftRadius: radii.horizon,
     borderTopRightRadius: radii.horizon,
   },
+
   keys: { width: '100%', gap: numericKeypad.rowGap },
+
   row: { height: numericKeypad.keyHeight, flexDirection: 'row', gap: numericKeypad.columnGap },
 });

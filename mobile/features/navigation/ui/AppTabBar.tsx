@@ -25,21 +25,27 @@ const items = [
   { key: 'history', Icon: HistoryIcon, width: 24, height: 24 },
   { key: 'settings', Icon: SettingsIcon, width: 18.624, height: 18.624 },
 ] as const;
+
 /** Single fixed navigation surface; unimplemented destinations are explicitly disabled. */
 export function AppTabBar({ state, navigation }: BottomTabBarProps) {
   const { settings } = useAppSettings();
   const locales = useLocales();
   const { appActive } = useMotionPreferences();
   const reportHeight = useContext(BottomTabBarHeightCallbackContext);
+
   const language = resolveLanguage(
     settings?.language ?? 'system',
     locales.map((locale) => locale.languageTag),
   );
+
   const copy = translations[language].today.tabs;
+
   const [width, setWidth] = useState(0);
+
   const itemWidth = Math.min(64, Math.max(0, (width - 8) / items.length));
   const gap = Math.max(0, (width - 8 - itemWidth * items.length) / (items.length - 1));
   const selectedIndex = items.findIndex((item) => item.key === state.routes[state.index].name);
+
   const indicator = useSelectionIndicator(
     Math.max(0, selectedIndex) * (itemWidth + gap),
     itemWidth,
@@ -47,6 +53,7 @@ export function AppTabBar({ state, navigation }: BottomTabBarProps) {
     motion.M07.indicatorDuration,
     motion.M07.easing,
   );
+
   return (
     <SafeAreaView
       edges={['bottom']}
@@ -63,10 +70,12 @@ export function AppTabBar({ state, navigation }: BottomTabBarProps) {
           pointerEvents="none"
           style={[styles.indicator, indicatorWidth(itemWidth), indicator]}
         />
+
         {items.map(({ key, Icon, width, height }) => {
           const route = state.routes.find((candidate) => candidate.name === key);
           const selected = route?.key === state.routes[state.index].key;
           const disabled = !route || !appActive;
+
           return (
             <Pressable
               key={key}
@@ -76,11 +85,13 @@ export function AppTabBar({ state, navigation }: BottomTabBarProps) {
               disabled={disabled}
               onPress={() => {
                 if (!route) return;
+
                 const event = navigation.emit({
                   type: 'tabPress',
                   target: route.key,
                   canPreventDefault: true,
                 });
+
                 if (!selected && !event.defaultPrevented)
                   navigation.navigate(route.name, route.params);
               }}
@@ -93,6 +104,7 @@ export function AppTabBar({ state, navigation }: BottomTabBarProps) {
               <View style={styles.icon} accessibilityElementsHidden>
                 <Icon width={width} height={height} />
               </View>
+
               <View style={styles.labelSlot}>
                 <AppText language={language} weight="medium" numberOfLines={1} style={styles.label}>
                   {copy[key]}

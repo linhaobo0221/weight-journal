@@ -1,4 +1,12 @@
-import { createContext, type PropsWithChildren, use, useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  type PropsWithChildren,
+  use,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { readSettings } from '@/features/settings/api/settingsStorage';
 import type { UserSettings } from '@/features/settings/model/userSettings';
 import { refreshNotifications } from '@/features/settings/use-cases/refreshNotifications';
@@ -8,6 +16,7 @@ type SettingsContextValue = {
   settings: UserSettings | null;
   reloadSettings: () => Promise<void>;
 };
+
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 /** Read-through snapshot only; editable wizard state lives outside this provider. */
@@ -16,25 +25,32 @@ export function AppSettingsProvider({
   initialSettings,
 }: PropsWithChildren<{ initialSettings: UserSettings | null }>) {
   const [settings, setSettings] = useState(initialSettings);
+
   const { appActive } = useMotionPreferences();
+
   const revision = useRef(0);
+
   const completed = settings !== null;
 
-  const reloadSettings = async () => {
+  const reloadSettings = useCallback(async () => {
     const current = ++revision.current;
     const saved = await readSettings();
+
     if (current === revision.current) setSettings(saved);
-  };
+  }, []);
 
   useEffect(() => {
     if (!completed || !appActive) return;
+
     const current = ++revision.current;
     let disposed = false;
+
     void refreshNotifications()
       .then((saved) => {
         if (!disposed && current === revision.current) setSettings(saved);
       })
       .catch(() => undefined);
+
     return () => {
       disposed = true;
     };
@@ -45,6 +61,8 @@ export function AppSettingsProvider({
 
 export function useAppSettings(): SettingsContextValue {
   const context = use(SettingsContext);
+
   if (!context) throw new Error('AppSettingsProvider is required');
+
   return context;
 }

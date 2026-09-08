@@ -24,6 +24,7 @@ export function HeightPicker({ language, copy, value, ruler, onAdjust }: Props) 
           {copy.label}
         </AppText>
       </View>
+
       <View style={styles.readout}>
         <MeasurementReadout
           language={language}
@@ -34,6 +35,7 @@ export function HeightPicker({ language, copy, value, ruler, onAdjust }: Props) 
           testID="height-readout"
         />
       </View>
+
       <View style={styles.ruler}>
         <HeightRuler
           ruler={ruler}

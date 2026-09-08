@@ -23,12 +23,14 @@ export function useGoalRulerTile({ position, slot, count, width, maxTick }: Slot
   const start = useDerivedValue(() =>
     getRulerSlotTick(position.get(), slot, count, measurementRuler.tileSteps),
   );
+
   const inset = useDerivedValue(() =>
     Math.min(
       measurementRuler.tileWidth,
       Math.max(0, goalMinTick - start.get()) * measurementRuler.tickWidth,
     ),
   );
+
   const tileStyle = useAnimatedStyle(() => ({
     width: Math.max(
       0,
@@ -37,6 +39,7 @@ export function useGoalRulerTile({ position, slot, count, width, maxTick }: Slot
         (maxTick - start.get()) * measurementRuler.tickWidth + 1,
       ) - inset.get(),
     ),
+
     transform: [
       {
         translateX:
@@ -47,7 +50,9 @@ export function useGoalRulerTile({ position, slot, count, width, maxTick }: Slot
       },
     ],
   }));
+
   const artworkStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -inset.get() }] }));
+
   return { tileStyle, artworkStyle };
 }
 
@@ -65,6 +70,7 @@ export function useGoalRulerLabel({
   const tick = useDerivedValue(() =>
     getRulerSlotTick(position.get(), slot, count, goalRuler.labelStep),
   );
+
   const labelStyle = useAnimatedStyle(() => ({
     transform: [
       {
@@ -74,12 +80,16 @@ export function useGoalRulerLabel({
           goalRuler.labelWidth / 2,
       },
     ],
+
     opacity: tick.get() >= goalMinTick && tick.get() <= maxTick ? 1 : 0,
   }));
+
   const labelProps = useAnimatedProps(() => ({
     text: String(tick.get() / goalTicksPerUnit),
     defaultValue: String(tick.get() / goalTicksPerUnit),
   }));
+
   const focusStyle = useRulerLabelStyle(position, tick, focusEnabled, goalRuler.focusRadius);
+
   return { labelStyle, labelProps, focusStyle };
 }

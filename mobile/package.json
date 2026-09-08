@@ -55,14 +55,15 @@
     "build:ios:production": "npx --yes eas-cli@23.0.0 build --platform ios --profile production",
     "submit:ios:production": "npx --yes eas-cli@23.0.0 submit --platform ios --profile production --latest",
     "metadata:ios:production": "npx --yes eas-cli@23.0.0 metadata:lint --profile production && npx --yes eas-cli@23.0.0 metadata:push --profile production",
-    "lint": "biome lint .",
-    "lint:fix": "biome lint --write .",
+    "lint": "biome lint . && node ../tools/check-app-code-style.mjs",
+    "lint:fix": "biome lint --write . && node ../tools/check-app-code-style.mjs",
     "format": "biome format --write .",
     "format:check": "biome format .",
-    "check": "biome check .",
-    "check:write": "biome check --write .",
-    "ci": "biome ci .",
-    "typecheck": "tsc --noEmit"
+    "check": "biome check . && node ../tools/check-app-code-style.mjs",
+    "check:write": "biome check --write . && node ../tools/check-app-code-style.mjs",
+    "ci": "biome ci . && node ../tools/check-app-code-style.mjs",
+    "typecheck": "tsc --noEmit",
+    "check:app-code": "node ../tools/check-app-code-style.mjs"
   },
   "private": true
 }

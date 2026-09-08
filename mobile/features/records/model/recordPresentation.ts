@@ -21,13 +21,17 @@ export function presentWeightPeriod(
 ): WeightPeriodReadout {
   const body = copy.today[period];
   const label = period === 'morning' ? copy.today.morningRecorded : copy.today.eveningRecorded;
+
   return {
     recorded: record !== null,
     action: record ? copy.today.edit : copy.today.record,
+
     label: record
       ? label.replace('{time}', formatRecordedTime(record.recordedAt, record.utcOffsetMinutes))
       : body.label,
+
     value: record ? formatWeight(record.grams, settings.weightUnit) : '—',
+
     hint: record
       ? copy.today.bmi.replace(
           '{value}',

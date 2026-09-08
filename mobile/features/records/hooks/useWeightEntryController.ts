@@ -25,9 +25,11 @@ import { formatRecordedTime } from '@/shared/utils/localTime';
 import { formatWeight } from '@/shared/utils/weight';
 
 type EntrySource = { current: WeightRecord | null; previous: WeightRecord | null };
+
 type LoadState =
   | { kind: 'loading' | 'error'; failed: boolean }
   | { kind: 'ready'; source: EntrySource };
+
 type SaveState = { kind: 'idle' | 'saving' | 'error' | 'conflict' | 'saved'; error: string | null };
 
 /** Sole editor action boundary: validate → locked transaction/readback → navigate on real success. */
@@ -36,30 +38,39 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
   const focused = useIsFocused();
   const { settings } = useAppSettings();
   const locales = useLocales();
+
   const { appActive } = useMotionPreferences();
+
   const [openedAt] = useState(() => new Date());
   const [load, setLoad] = useState<LoadState>({ kind: 'loading', failed: false });
   const [saveState, setSaveState] = useState<SaveState>({ kind: 'idle', error: null });
   const [value, setValue] = useState('');
+
   const loadRequest = useRef(0);
   const draft = useRef('');
   const locked = useRef(false);
   const closing = useRef(false);
+
   const mounted = useRef(true);
   const attempt = useRef<SaveWeightCommand | null>(null);
+
   const language = resolveLanguage(
     settings?.language ?? 'system',
     locales.map((locale) => locale.languageTag),
   );
+
   const copy = translations[language];
   const weightUnit = settings?.weightUnit ?? 'kg';
   const unit = copy.unit.symbols[weightUnit];
   const dateKey = recordDate ?? localDateKey(openedAt);
+
   const source = load.kind === 'ready' ? load.source : null;
   const initialGrams = source?.current?.grams ?? source?.previous?.grams ?? null;
   const grams = parseWeightInput(value, weightUnit, initialGrams);
   const active = focused && appActive;
+
   const busy = saveState.kind === 'saving' || saveState.kind === 'saved';
+
   const canSave =
     !!settings &&
     source !== null &&
@@ -68,16 +79,21 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
     active &&
     dateKey <= localDateKey(new Date()) &&
     saveState.kind !== 'conflict';
+
   const invalid = source !== null && value.length > 0 && grams === null;
   const range = inputWeightRange(weightUnit);
+
   const errorRange = copy.entry.invalidRange
     .replace('{min}', range.min)
     .replace('{max}', range.max)
     .replace('{unit}', unit);
+
   const previous = source?.current ?? source?.previous;
+
   const previousText = (
     source?.current ? copy.entry.original : copy.entry[period].previous
   ).replace('{value}', previous ? `${formatWeight(previous.grams, weightUnit)} ${unit}` : '—');
+
   const time = formatRecordedTime(
     source?.current?.recordedAt ?? openedAt.getTime(),
     source?.current?.utcOffsetMinutes ?? -openedAt.getTimezoneOffset(),
@@ -87,21 +103,31 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
     /* Preserve this in-flight transaction. */
   });
 
-  const key = (keyValue: NumericKeyValue) => {
-    if (locked.current || closing.current || !source || !active || saveState.kind === 'conflict')
-      return;
-    const normalized = appendWeightKey(draft.current, keyValue);
-    if (normalized !== draft.current) attempt.current = null;
-    draft.current = normalized;
-    setValue(normalized);
-  };
-  const back = () => {
+  const key = useCallback(
+    (keyValue: NumericKeyValue) => {
+      if (locked.current || closing.current || !source || !active || saveState.kind === 'conflict')
+        return;
+
+      const normalized = appendWeightKey(draft.current, keyValue);
+
+      if (normalized !== draft.current) attempt.current = null;
+
+      draft.current = normalized;
+      setValue(normalized);
+    },
+    [source, active, saveState],
+  );
+
+  const back = useCallback(() => {
     if (locked.current || closing.current) return;
+
     closing.current = true;
+
     if (router.canGoBack()) router.back();
     else router.replace(recordDate ? appRoutes.history : appRoutes.today);
-  };
-  const save = async () => {
+  }, [router, recordDate]);
+
+  const save = useCallback(async () => {
     if (
       locked.current ||
       closing.current ||
@@ -110,10 +136,14 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
       dateKey > localDateKey(new Date())
     )
       return;
+
     const parsed = parseWeightInput(draft.current, weightUnit, initialGrams);
+
     if (parsed === null) return;
+
     locked.current = true;
     setSaveState((current) => ({ kind: 'saving', error: current.error }));
+
     try {
       const command: SaveWeightCommand = attempt.current ?? {
         date: dateKey,
@@ -126,9 +156,13 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
         expectedMutationId: source.current?.mutationId ?? null,
         mutationId: randomUUID(),
       };
+
       attempt.current = command;
+
       const result = await saveWeightRecord(command);
+
       if (!mounted.current) return;
+
       if (result.kind === 'conflict')
         setSaveState({ kind: 'conflict', error: copy.entry.conflict });
       else setSaveState({ kind: 'saved', error: null });
@@ -137,22 +171,29 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
     } finally {
       locked.current = false;
     }
-  };
+  }, [canSave, source, dateKey, weightUnit, initialGrams, openedAt, copy, period]);
 
   useEffect(() => {
     mounted.current = true;
+
     return () => {
       mounted.current = false;
     };
   }, []);
+
   const reload = useCallback(async () => {
     const request = ++loadRequest.current;
+
     setLoad((current) => ({ kind: 'loading', failed: 'failed' in current && current.failed }));
+
     try {
       const loaded = await readEntryRecords(dateKey, period);
+
       if (request !== loadRequest.current) return;
+
       const initial = loaded.current?.grams ?? loaded.previous?.grams;
       const text = initial == null ? '' : formatWeight(initial, weightUnit);
+
       draft.current = text;
       setValue(text);
       setLoad({ kind: 'ready', source: loaded });
@@ -160,16 +201,21 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
       if (request === loadRequest.current) setLoad({ kind: 'error', failed: true });
     }
   }, [dateKey, period, weightUnit]);
+
   useEffect(() => {
     void reload();
+
     return () => {
       loadRequest.current += 1;
     };
   }, [reload]);
+
   useEffect(() => {
     // Render the saved state first so the native removal guard has been released.
     if (saveState.kind !== 'saved' || !active || closing.current) return;
+
     closing.current = true;
+
     if (router.canGoBack()) router.back();
     else router.replace(recordDate ? appRoutes.history : appRoutes.today);
   }, [saveState.kind, active, router, recordDate]);
@@ -189,11 +235,13 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
     title: source?.current ? copy.entry[period].editTitle : copy.entry[period].title,
     periodLabel: `${copy.entry[period].period} · ${time}`,
     date: formatLocalDate(dateKey, language),
+
     saveLabel: busy
       ? copy.common.saving
       : source?.current
         ? copy.entry.saveChanges
         : copy.entry.save,
+
     saveError: saveState.error,
     conflict: saveState.kind === 'conflict',
     key,

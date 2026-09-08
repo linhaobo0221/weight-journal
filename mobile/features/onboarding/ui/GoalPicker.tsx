@@ -26,6 +26,7 @@ export function GoalPicker({ language, copy, unit, value, maxTick, ruler, onAdju
           {copy.label}
         </AppText>
       </View>
+
       <View style={styles.readout}>
         <MeasurementReadout
           language={language}
@@ -36,6 +37,7 @@ export function GoalPicker({ language, copy, unit, value, maxTick, ruler, onAdju
           testID="goal-readout"
         />
       </View>
+
       <View style={styles.ruler}>
         <GoalRuler
           ruler={ruler}

@@ -33,12 +33,14 @@ export function DataLoadingMessage({ language, title, caption, testID }: Props) 
         <LoadingDot style={styles.secondDot} />
         <LoadingDot />
       </View>
+
       <View style={styles.copy}>
         <View style={styles.titleSlot}>
           <AppText language={language} weight="medium" style={styles.title}>
             {title}
           </AppText>
         </View>
+
         <View style={styles.captionSlot}>
           <AppText language={language} style={styles.caption}>
             {caption}

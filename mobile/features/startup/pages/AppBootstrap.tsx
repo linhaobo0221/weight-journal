@@ -1,7 +1,7 @@
 import { isLoaded, loadAsync } from 'expo-font';
 import { getLocales } from 'expo-localization';
 import * as SplashScreen from 'expo-splash-screen';
-import { type PropsWithChildren, useEffect, useRef, useState } from 'react';
+import { type PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { AppSettingsProvider, readSettings, type UserSettings } from '@/features/settings';
 import { reportStartupFailure } from '@/features/startup/api/startupDiagnostics';
@@ -18,67 +18,85 @@ type StartupState =
   | { status: 'error' }
   | { status: 'ready'; settings: UserSettings | null };
 
+/** 字体与设置并行读取；只有两项均成功才把启动快照交给页面发布。 */
+async function loadStartupSettings(): Promise<UserSettings | null> {
+  const [, settings] = await Promise.all([
+    loadAsync(fontResources)
+      .then(() => {
+        if (!Object.keys(fontResources).every(isLoaded)) {
+          throw new Error('INCOMPLETE_STARTUP_FONTS');
+        }
+      })
+      .catch((error: unknown) => {
+        reportStartupFailure('fonts', error);
+
+        throw error;
+      }),
+
+    readSettings().catch((error: unknown) => {
+      reportStartupFailure('settings', error);
+
+      throw error;
+    }),
+  ]);
+
+  return settings;
+}
+
 /** Formal UI waits for fonts and the authoritative SQLite completion state. */
 export default function AppBootstrap({ children }: PropsWithChildren) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<StartupState>({ status: 'loading' });
+
   const splashHidden = useRef(false);
 
-  const revealContent = () => {
+  const revealContent = useCallback(() => {
     if (splashHidden.current) return;
+
     splashHidden.current = true;
+
     void SplashScreen.hideAsync().catch(() => {
       splashHidden.current = false;
     });
-  };
+  }, []);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt deliberately reopens failed startup resources when the user retries.
   useEffect(() => {
     let disposed = false;
-    const initialize = async () => {
-      try {
-        const [, settings] = await Promise.all([
-          loadAsync(fontResources)
-            .then(() => {
-              if (!Object.keys(fontResources).every(isLoaded)) {
-                throw new Error('INCOMPLETE_STARTUP_FONTS');
-              }
-            })
-            .catch((error: unknown) => {
-              reportStartupFailure('fonts', error);
-              throw error;
-            }),
-          readSettings().catch((error: unknown) => {
-            reportStartupFailure('settings', error);
-            throw error;
-          }),
-        ]);
-        // Mount ready content first; its native layout callback dismisses the splash.
+
+    void loadStartupSettings()
+      .then((settings) => {
+        // 先挂载就绪内容，再由其原生布局回调隐藏 Splash。
         if (!disposed) setState({ status: 'ready', settings });
-      } catch {
+      })
+      .catch(() => {
         if (!disposed) setState({ status: 'error' });
-      }
-    };
-    void initialize();
+      });
+
     return () => {
       disposed = true;
     };
   }, [attempt]);
 
   if (state.status === 'loading') return null;
+
   if (state.status === 'error') {
     const language = resolveLanguage(
       'system',
       getLocales().map((locale) => locale.languageTag),
     );
+
     const copy = translations[language].common;
+
     // Resource failure UI intentionally uses a system font; it is not the formal app UI.
     return (
       <View onLayout={revealContent} style={[styles.background, styles.error]}>
         <Text accessibilityRole="header" style={styles.errorTitle}>
           {copy.startupErrorTitle}
         </Text>
+
         <Text style={styles.errorBody}>{copy.startupErrorBody}</Text>
+
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={copy.retry}
@@ -93,6 +111,7 @@ export default function AppBootstrap({ children }: PropsWithChildren) {
       </View>
     );
   }
+
   return (
     <View onLayout={revealContent} style={styles.background}>
       <MotionPreferencesProvider>

@@ -28,6 +28,44 @@ type Props = {
   onCommit: (tick: number) => void;
 };
 
+function settleRuler(
+  interactionId: SharedValue<number>,
+  selectedTick: SharedValue<number>,
+  offset: SharedValue<number>,
+  min: number,
+  commitIfCurrent: (tick: number, revision: number) => void,
+  animate: boolean,
+) {
+  'worklet';
+
+  const revision = interactionId.get();
+  const tick = selectedTick.get();
+  const destination = (tick - min) * measurementRuler.tickWidth;
+
+  if (!animate) {
+    offset.set(destination);
+    scheduleOnRN(commitIfCurrent, tick, revision);
+
+    return;
+  }
+
+  offset.set(
+    withTiming(
+      destination,
+      {
+        duration: measurementRuler.snapDuration,
+        easing: Easing.bezier(...measurementRuler.snapEasing),
+        reduceMotion: ReduceMotion.Never,
+      },
+      (finished) => {
+        if (finished && interactionId.get() === revision) {
+          scheduleOnRN(commitIfCurrent, tick, revision);
+        }
+      },
+    ),
+  );
+}
+
 /** Motion stays on the UI thread; only gesture boundaries publish to React. */
 export function useRuler({
   initialValue,
@@ -39,18 +77,23 @@ export function useRuler({
   onCommit,
 }: Props) {
   const maxOffset = (max - min) * measurementRuler.tickWidth;
+
   const offset = useSharedValue(
     (clampRulerTick(initialValue, min, max) - min) * measurementRuler.tickWidth,
   );
+
   const startOffset = useSharedValue(0);
   // Keep a gesture value flushable even when its final RN callback is still queued.
   const hasGestureValue = useSharedValue(false);
   const interactionId = useSharedValue(0);
   const gestureId = useSharedValue(0);
+
   const mounted = useRef(true);
+
   const selectedTick = useDerivedValue(() =>
     clampRulerTick(min + offset.get() / measurementRuler.tickWidth, min, max),
   );
+
   // The label focus follows sub-tick movement; committed values stay integer ticks.
   const position = useDerivedValue(() => min + offset.get() / measurementRuler.tickWidth);
 
@@ -75,37 +118,13 @@ export function useRuler({
   const stop = useCallback(() => {
     const tick = selectedTick.get();
     const needsCommit = hasGestureValue.get();
+
     setValue(tick);
+
     if (needsCommit) onCommit(tick);
+
     return tick;
   }, [hasGestureValue, onCommit, selectedTick, setValue]);
-
-  const settle = (animate: boolean) => {
-    'worklet';
-    const revision = interactionId.get();
-    const tick = selectedTick.get();
-    const destination = (tick - min) * measurementRuler.tickWidth;
-    if (!animate) {
-      offset.set(destination);
-      scheduleOnRN(commitIfCurrent, tick, revision);
-      return;
-    }
-    offset.set(
-      withTiming(
-        destination,
-        {
-          duration: measurementRuler.snapDuration,
-          easing: Easing.bezier(...measurementRuler.snapEasing),
-          reduceMotion: ReduceMotion.Never,
-        },
-        (finished) => {
-          if (finished && interactionId.get() === revision) {
-            scheduleOnRN(commitIfCurrent, tick, revision);
-          }
-        },
-      ),
-    );
-  };
 
   const gesture = Gesture.Pan()
     .enabled(active)
@@ -120,23 +139,30 @@ export function useRuler({
     })
     .onStart(() => {
       if (gestureId.get() !== interactionId.get()) return;
+
       hasGestureValue.set(true);
     })
     .onUpdate((event) => {
       if (gestureId.get() !== interactionId.get()) return;
+
       offset.set(Math.min(maxOffset, Math.max(0, startOffset.get() - event.translationX)));
     })
     .onEnd((event, success) => {
       if (!success || gestureId.get() !== interactionId.get()) return;
+
       if (reduceMotion) {
-        settle(false);
+        settleRuler(interactionId, selectedTick, offset, min, commitIfCurrent, false);
+
         return;
       }
+
       const revision = interactionId.get();
+
       const velocity = Math.max(
         -measurementRuler.maxVelocity,
         Math.min(measurementRuler.maxVelocity, -event.velocityX),
       );
+
       offset.set(
         withDecay(
           {
@@ -147,14 +173,15 @@ export function useRuler({
             reduceMotion: ReduceMotion.Never,
           },
           (finished) => {
-            if (finished && interactionId.get() === revision) settle(true);
+            if (finished && interactionId.get() === revision)
+              settleRuler(interactionId, selectedTick, offset, min, commitIfCurrent, true);
           },
         ),
       );
     })
     .onFinalize((_event, success) => {
       if (!success && gestureId.get() === interactionId.get() && hasGestureValue.get())
-        settle(false);
+        settleRuler(interactionId, selectedTick, offset, min, commitIfCurrent, false);
     });
 
   useEffect(() => {
@@ -163,6 +190,7 @@ export function useRuler({
 
   useEffect(() => {
     mounted.current = true;
+
     return () => {
       stop();
       mounted.current = false;
@@ -170,6 +198,7 @@ export function useRuler({
   }, [stop]);
 
   const trackStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -offset.get() }] }));
+
   // TextInput exposes the native text prop on both iOS and Android.
   const readoutProps = useAnimatedProps(() => ({
     text: (selectedTick.get() / 10 ** fractionDigits).toFixed(fractionDigits),
@@ -199,12 +228,14 @@ export function useRulerLabelStyle(
     const labelTick = typeof tick === 'number' ? tick : tick.get();
     const proximity = Math.max(0, 1 - Math.abs(center - labelTick) / focusRadius);
     const focus = proximity * proximity * (3 - 2 * proximity);
+
     return {
       color: focusEnabled
         ? interpolateColor(focus, [0, 1], [colors.rulerLabel, colors.rulerTick])
         : Math.round(center) === labelTick
           ? colors.rulerTick
           : colors.rulerLabel,
+
       // Lift the growing label into the existing viewport instead of clipping its lower edge.
       transform: [
         { translateY: focusEnabled ? -measurementRuler.focusLift * focus : 0 },

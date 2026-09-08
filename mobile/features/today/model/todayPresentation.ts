@@ -1,9 +1,4 @@
-import {
-  type DayRecords,
-  presentWeightPeriod,
-  type RecordPeriod,
-  type WeightRecord,
-} from '@/features/records';
+import { type DayRecords, presentWeightPeriod, type WeightRecord } from '@/features/records';
 import type { UserSettings } from '@/features/settings';
 import type { AppLanguage } from '@/shared/i18n/language';
 import type { Translations } from '@/shared/i18n/translations';
@@ -11,6 +6,17 @@ import { formatWeight, formatWeightDifference } from '@/shared/utils/weight';
 import { goalProgress } from './goalProgress';
 
 export type RhythmValues = readonly [number | null, number | null, number | null];
+
+function formatTodayDifference(
+  settings: UserSettings,
+  unit: string,
+  later: WeightRecord | null,
+  earlier: WeightRecord | null,
+) {
+  if (!later || !earlier) return '—';
+
+  return `${formatWeightDifference(later.grams - earlier.grams, settings.weightUnit)} ${unit}`;
+}
 
 /** Missing measurements remain absent throughout metrics and the graph gate. */
 export function presentToday(
@@ -20,24 +26,27 @@ export function presentToday(
   copy: Translations,
 ) {
   const unit = copy.unit.symbols[settings.weightUnit];
-  const period = (key: RecordPeriod) => presentWeightPeriod(records[key], key, settings, copy);
-  const difference = (later: WeightRecord | null, earlier: WeightRecord | null) => {
-    if (!later || !earlier) return '—';
-    return `${formatWeightDifference(later.grams - earlier.grams, settings.weightUnit)} ${unit}`;
-  };
+
   const morning = records.morning !== null;
   const evening = records.evening !== null;
   const goal = settings.goalWeightGrams;
   const latest = records.latest;
+
   const values: RhythmValues = [
     records.lastNight?.grams ?? null,
     records.morning?.grams ?? null,
     records.evening?.grams ?? null,
   ];
+
   return {
     language,
     unit,
-    periods: { morning: period('morning'), evening: period('evening') },
+
+    periods: {
+      morning: presentWeightPeriod(records.morning, 'morning', settings, copy),
+      evening: presentWeightPeriod(records.evening, 'evening', settings, copy),
+    },
+
     status:
       morning && evening
         ? copy.today.completeStatus
@@ -46,6 +55,7 @@ export function presentToday(
           : evening
             ? copy.today.eveningStatus
             : copy.today.status.replace('{count}', '0'),
+
     screenId:
       morning && evening
         ? 'today-both-complete'
@@ -54,16 +64,20 @@ export function presentToday(
           : evening
             ? 'today-evening-recorded'
             : 'today-both-unrecorded',
+
     metrics: {
-      dailyDifference: difference(records.evening, records.morning),
-      overnightChange: difference(records.morning, records.lastNight),
+      dailyDifference: formatTodayDifference(settings, unit, records.evening, records.morning),
+      overnightChange: formatTodayDifference(settings, unit, records.morning, records.lastNight),
     },
+
     rhythm: {
       values,
       labels: [copy.today.lastNight, copy.today.thisMorning, copy.today.tonight],
+
       displays: values.map((value) =>
         value === null ? '—' : formatWeight(value, settings.weightUnit),
       ),
+
       hint:
         morning && evening
           ? records.lastNight
@@ -75,15 +89,18 @@ export function presentToday(
               ? copy.today.morningPending
               : copy.today.rhythmHint,
     },
+
     goal: {
       label:
         goal === null
           ? copy.completion.unset
           : `${formatWeight(goal, settings.weightUnit)} ${unit}`,
+
       remaining:
         goal !== null && latest
           ? `${formatWeight(Math.abs(latest.grams - goal), settings.weightUnit)} ${unit}`
           : '—',
+
       percent: goalProgress(records.first?.grams ?? null, latest?.grams ?? null, goal),
     },
   };

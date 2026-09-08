@@ -32,6 +32,7 @@ export function CalendarContent({
           {view.comparison}
         </AppText>
       </View>
+
       {view.empty ? (
         <EmptyMonthState
           language={view.language}
@@ -48,6 +49,7 @@ export function CalendarContent({
           <Animated.View style={gridStyle}>
             <CalendarGrid view={view} active={active} enabled={enabled} onSelect={onSelect} />
           </Animated.View>
+
           <View style={styles.statistics}>
             <CalendarStatistics view={view} />
           </View>

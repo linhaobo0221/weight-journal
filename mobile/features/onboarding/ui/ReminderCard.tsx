@@ -23,6 +23,7 @@ export function ReminderCard({ period, language, copy, reminder, onToggle, onEdi
   const Icon = night ? MoonIcon : SunIcon;
   const content = copy[period];
   const time = formatLocalTime(reminder.minuteOfDay);
+
   return (
     <View style={styles.card}>
       <ReminderToggle
@@ -32,11 +33,13 @@ export function ReminderCard({ period, language, copy, reminder, onToggle, onEdi
         onToggle={onToggle}
         testID={`${period}-toggle`}
       />
+
       <View style={[styles.body, night ? styles.evening : styles.morning]}>
         <View style={styles.row}>
           <View style={styles.iconSlot}>
             <Icon width={20} height={20} style={styles.icon} accessible={false} />
           </View>
+
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${content.label} ${time}`}
@@ -55,6 +58,7 @@ export function ReminderCard({ period, language, copy, reminder, onToggle, onEdi
                 {time}
               </AppText>
             </View>
+
             <View style={styles.arrowSlot}>
               <AppText
                 language={language}
@@ -66,12 +70,14 @@ export function ReminderCard({ period, language, copy, reminder, onToggle, onEdi
             </View>
           </Pressable>
         </View>
+
         <View style={styles.secondary}>
           <View style={styles.descriptionSlot}>
             <AppText language={language} style={[styles.description, night && styles.nightMuted]}>
               {content.description}
             </AppText>
           </View>
+
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${content.label} · ${copy.edit}`}

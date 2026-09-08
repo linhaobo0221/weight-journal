@@ -31,6 +31,7 @@ export function WeightEntryHeader({ language, title, unit, backLabel, disabled, 
       >
         <BackIcon width={24} height={24} accessible={false} />
       </Pressable>
+
       <View style={styles.titleSlot}>
         <AppText
           language={language}
@@ -41,6 +42,7 @@ export function WeightEntryHeader({ language, title, unit, backLabel, disabled, 
           {title}
         </AppText>
       </View>
+
       <View style={styles.unitSlot}>
         <AppText language={language} style={styles.unit}>
           {unit}

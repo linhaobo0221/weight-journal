@@ -3,6 +3,7 @@ import { colors, radii } from '@/shared/constants/designTokens';
 
 export const styles = StyleSheet.create({
   content: { gap: 16 },
+
   // Shared history/statistics empty month, Figma 106:1669.
   card: {
     paddingTop: 20,
@@ -11,9 +12,14 @@ export const styles = StyleSheet.create({
     borderRadius: radii.horizon,
     backgroundColor: colors.white,
   },
+
   illustration: { width: 265, maxWidth: '100%', aspectRatio: 265 / 204, alignSelf: 'center' },
+
   titleSlot: { marginTop: 16, paddingVertical: 1.5 },
+
   title: { fontSize: 22, lineHeight: 31, color: colors.ink, textAlign: 'center' },
+
   descriptionSlot: { marginTop: 13, paddingHorizontal: 10, paddingVertical: 2 },
+
   description: { fontSize: 14, lineHeight: 24, color: colors.muted, textAlign: 'center' },
 });

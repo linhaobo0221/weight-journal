@@ -8,6 +8,7 @@ import { styles } from './GoalRuler.styles';
 /** A clipped source SVG tile; adjacent tiles never double the translucent boundary stroke. */
 export function GoalRulerTile(props: Parameters<typeof useGoalRulerTile>[0]) {
   const { tileStyle, artworkStyle } = useGoalRulerTile(props);
+
   return (
     <Animated.View style={[styles.tile, tileStyle]}>
       <Animated.View style={artworkStyle}>

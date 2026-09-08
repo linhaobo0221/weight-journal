@@ -11,6 +11,20 @@ export type CalendarSelection = {
   date: string | null;
 };
 
+function presentCalendarExtreme(
+  unit: WeightUnit,
+  symbol: string,
+  labels: Translations['calendar'],
+  key: 'high' | 'low',
+  entry: CalendarEntry | null,
+) {
+  return {
+    key,
+    label: `${labels[key]} · ${entry?.date.slice(5).replace('-', '/') ?? '—'}`,
+    value: entry ? `${formatWeight(entry.grams, unit)} ${symbol}` : '—',
+  };
+}
+
 export function presentCalendar(
   selection: CalendarSelection,
   unit: WeightUnit,
@@ -21,13 +35,9 @@ export function presentCalendar(
   const records = data.periods[period];
   const symbol = copy.unit.symbols[unit];
   const labels = copy.calendar;
+
   const entryMap = new Map(records.entries.map((entry) => [entry.date, entry]));
-  const difference = (grams: number | null) => formatWeightDifference(grams, unit);
-  const extreme = (key: 'high' | 'low', entry: CalendarEntry | null) => ({
-    key,
-    label: `${labels[key]} · ${entry?.date.slice(5).replace('-', '/') ?? '—'}`,
-    value: entry ? `${formatWeight(entry.grams, unit)} ${symbol}` : '—',
-  });
+
   return {
     month: data.month,
     monthLabel: data.month.replace('-', '/'),
@@ -37,42 +47,54 @@ export function presentCalendar(
     selectedDate: date,
     empty: records.entries.length === 0,
     comparison: labels.comparison[period].replace('{unit}', symbol),
+
     weeks: data.weeks.map((week) =>
       week.map((key) => {
         const entry = entryMap.get(key);
         const weight = entry ? formatWeight(entry.grams, unit) : null;
-        const delta = difference(entry?.difference ?? null);
+        const delta = formatWeightDifference(entry?.difference ?? null, unit);
+
         return {
           date: key,
           day: String(Number(key.slice(-2))),
           outside: !key.startsWith(data.month),
           weight,
           delta,
+
           label: entry
             ? `${formatLocalDate(key, language)}, ${labels.period[period]}, ${labels.cellChange.replace('{value}', delta === '—' ? delta : `${delta} ${symbol}`)}, ${weight} ${symbol}`
             : formatLocalDate(key, language),
         };
       }),
     ),
+
     statistics: [
-      extreme('high', records.high),
-      extreme('low', records.low),
+      presentCalendarExtreme(unit, symbol, labels, 'high', records.high),
+      presentCalendarExtreme(unit, symbol, labels, 'low', records.low),
+
       {
         key: 'days',
         label: labels.days,
+
         value: (records.entries.length === 1 ? labels.dayCountOne : labels.dayCount).replace(
           '{count}',
           String(records.entries.length),
         ),
       },
+
       {
         key: 'change',
         label: labels.change,
-        value: records.change === null ? '—' : `${difference(records.change)} ${symbol}`,
+
+        value:
+          records.change === null
+            ? '—'
+            : `${formatWeightDifference(records.change, unit)} ${symbol}`,
       },
     ],
   };
 }
 
 export type CalendarPresentation = ReturnType<typeof presentCalendar>;
+
 export type CalendarCell = CalendarPresentation['weeks'][number][number];

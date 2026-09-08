@@ -12,9 +12,13 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.small,
   },
+
   copy: { flex: 1, gap: 2 },
+
   title: { ...typography.body, minHeight: 22, color: colors.error },
+
   detail: { ...typography.progress, minHeight: 20, color: colors.error },
+
   retry: {
     minHeight: 44,
     minWidth: 70,
@@ -25,7 +29,10 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     maxWidth: '40%',
   },
+
   retryText: { ...typography.body, color: colors.error, textAlign: 'center' },
+
   pressed: { backgroundColor: colors.line },
+
   disabled: { opacity: 0.5 },
 });

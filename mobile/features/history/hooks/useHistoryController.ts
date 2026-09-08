@@ -5,6 +5,7 @@ import { readWeightRange } from '@/features/records';
 import { useAppSettings } from '@/features/settings';
 import { appRoutes } from '@/shared/constants/routes';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
+import { useLocalDateRefresh } from '@/shared/hooks/useLocalDateRefresh';
 import { resolveLanguage } from '@/shared/i18n/language';
 import { translations } from '@/shared/i18n/translations';
 import {
@@ -30,11 +31,15 @@ export function useHistoryController() {
   const locales = useLocales();
   const router = useRouter();
   const focused = useIsFocused();
+
   const { appActive } = useMotionPreferences();
+
   const active = focused && appActive;
+
   const [today, setToday] = useState(() => localDateKey(new Date()));
   const [query, setQuery] = useState(() => ({ month: today.slice(0, 7) }));
   const [load, setLoad] = useState({ loading: true, error: false });
+
   const [display, setDisplay] = useState<Display>({
     current: null,
     previous: null,
@@ -42,24 +47,30 @@ export function useHistoryController() {
     kind: 'refresh',
     direction: 0,
   });
+
   const request = useRef(0);
   const navigating = useRef(false);
   const reading = useRef(true);
   const lastToday = useRef(today);
+
   const language = resolveLanguage(
     settings?.language ?? 'system',
     locales.map((locale) => locale.languageTag),
   );
+
   const copy = translations[language];
   const unit = settings?.weightUnit ?? 'kg';
+
   const presentation = useMemo(
     () => display.current && presentHistory(display.current, unit, language, copy, today),
     [display.current, unit, language, copy, today],
   );
+
   const previous = useMemo(
     () => display.previous && presentHistory(display.previous, unit, language, copy, today),
     [display.previous, unit, language, copy, today],
   );
+
   const enabled =
     active &&
     !load.loading &&
@@ -69,38 +80,51 @@ export function useHistoryController() {
 
   const refresh = useCallback(async () => {
     if (!active) return;
+
     const wallDay = localDateKey(new Date());
     const currentDay = today < wallDay ? today : wallDay;
+
     if (query.month > currentDay.slice(0, 7)) {
       setQuery({ month: currentDay.slice(0, 7) });
+
       return;
     }
+
     const id = ++request.current;
+
     reading.current = true;
     setLoad((current) => ({ ...current, loading: true }));
+
     try {
       const range = localMonthRange(`${query.month}-01`);
+
       const rows = await readWeightRange(
         range.start,
         range.end > currentDay ? currentDay : range.end,
       );
+
       if (id !== request.current) return;
+
       const data = buildHistoryMonth(query.month, rows);
+
       setDisplay((current) => {
         const old = current.current;
         const changed = old !== null && old.data.month !== data.month;
+
         return {
           current: {
             data,
             mode: old?.mode ?? 'list',
             date: selectHistoryDate(data, changed ? null : (old?.date ?? null), currentDay),
           },
+
           previous: changed ? old : null,
           transition: current.transition + 1,
           kind: changed ? 'month' : 'refresh',
           direction: changed ? (data.month > old.data.month ? 1 : -1) : 0,
         };
       });
+
       setLoad({ loading: false, error: false });
     } catch {
       if (id === request.current) setLoad({ loading: false, error: true });
@@ -109,61 +133,88 @@ export function useHistoryController() {
     }
   }, [active, query, today]);
 
-  const moveMonth = (direction: -1 | 1) => {
-    const latestMonth = localDateKey(new Date()).slice(0, 7);
-    const next = offsetMonth(query.month, direction);
-    if (!active || !next || next > latestMonth) return;
-    request.current += 1;
-    reading.current = true;
-    setLoad((current) => ({ ...current, loading: true }));
-    setQuery((current) => {
-      const month = offsetMonth(current.month, direction);
-      return { month: month && month <= latestMonth ? month : current.month };
-    });
-  };
-  const switchMode = () => {
+  const moveMonth = useCallback(
+    (direction: -1 | 1) => {
+      const latestMonth = localDateKey(new Date()).slice(0, 7);
+      const next = offsetMonth(query.month, direction);
+
+      if (!active || !next || next > latestMonth) return;
+
+      request.current += 1;
+      reading.current = true;
+      setLoad((current) => ({ ...current, loading: true }));
+
+      setQuery((current) => {
+        const month = offsetMonth(current.month, direction);
+
+        return { month: month && month <= latestMonth ? month : current.month };
+      });
+    },
+    [query, active],
+  );
+
+  const switchMode = useCallback(() => {
     if (!active) return;
+
     setDisplay((current) => {
       const old = current.current;
+
       if (!old) return current;
+
       return {
         current: { ...old, mode: old.mode === 'list' ? 'calendar' : 'list' },
+
         previous: old,
         transition: current.transition + 1,
         kind: 'mode',
         direction: 0,
       };
     });
-  };
-  const selectDay = (date: string) => {
-    if (!enabled || reading.current) return;
-    setDisplay((current) => {
-      const old = current.current;
+  }, [active]);
+
+  const selectDay = useCallback(
+    (date: string) => {
+      if (!enabled || reading.current) return;
+
+      setDisplay((current) => {
+        const old = current.current;
+
+        if (
+          !old?.data.weeks.some((week) => week.includes(date)) ||
+          !date.startsWith(`${old.data.month}-`) ||
+          date > localDateKey(new Date())
+        )
+          return current;
+
+        return { ...current, current: { ...old, date } };
+      });
+    },
+    [enabled],
+  );
+
+  const openDay = useCallback(
+    (date: string) => {
       if (
-        !old?.data.weeks.some((week) => week.includes(date)) ||
-        !date.startsWith(`${old.data.month}-`) ||
+        !enabled ||
+        reading.current ||
+        navigating.current ||
+        !isLocalDateKey(date) ||
+        !date.startsWith(`${display.current?.data.month}-`) ||
         date > localDateKey(new Date())
       )
-        return current;
-      return { ...current, current: { ...old, date } };
-    });
-  };
-  const openDay = (date: string) => {
-    if (
-      !enabled ||
-      reading.current ||
-      navigating.current ||
-      !isLocalDateKey(date) ||
-      !date.startsWith(`${display.current?.data.month}-`) ||
-      date > localDateKey(new Date())
-    )
-      return;
-    navigating.current = true;
-    setDisplay((current) =>
-      current.current ? { ...current, current: { ...current.current, date } } : current,
-    );
-    router.push({ pathname: appRoutes.historyDay, params: { date } });
-  };
+        return;
+
+      navigating.current = true;
+
+      setDisplay((current) =>
+        current.current ? { ...current, current: { ...current.current, date } } : current,
+      );
+
+      router.push({ pathname: appRoutes.historyDay, params: { date } });
+    },
+    [enabled, display, router],
+  );
+
   const finishTransition = useCallback((id: number) => {
     setDisplay((current) =>
       current.transition === id && current.previous ? { ...current, previous: null } : current,
@@ -173,29 +224,27 @@ export function useHistoryController() {
   useEffect(() => {
     if (focused) navigating.current = false;
   }, [focused]);
-  useEffect(() => {
-    if (!active) return;
-    let timer: ReturnType<typeof setTimeout>;
-    const checkDay = () => {
-      const now = new Date();
-      const nextToday = localDateKey(now);
-      const oldMonth = lastToday.current.slice(0, 7);
-      lastToday.current = nextToday;
-      setToday(nextToday);
-      const newMonth = nextToday.slice(0, 7);
-      setQuery((current) =>
-        current.month > newMonth || (oldMonth !== newMonth && current.month === oldMonth)
-          ? { month: newMonth }
-          : current,
-      );
-      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-      timer = setTimeout(checkDay, Math.max(1, midnight.getTime() - now.getTime()));
-    };
-    checkDay();
-    return () => clearTimeout(timer);
-  }, [active]);
+
+  const acceptDeviceDate = useCallback((nextToday: string) => {
+    const oldMonth = lastToday.current.slice(0, 7);
+
+    lastToday.current = nextToday;
+    setToday(nextToday);
+
+    const newMonth = nextToday.slice(0, 7);
+
+    setQuery((current) =>
+      current.month > newMonth || (oldMonth !== newMonth && current.month === oldMonth)
+        ? { month: newMonth }
+        : current,
+    );
+  }, []);
+
+  useLocalDateRefresh(active, acceptDeviceDate);
+
   useEffect(() => {
     void refresh();
+
     return () => {
       request.current += 1;
     };

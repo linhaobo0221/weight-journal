@@ -30,6 +30,7 @@ const tiles = Array.from(
   { length: Math.ceil((heightRange.max - heightRange.min) / measurementRuler.tileSteps) },
   (_, i) => i,
 );
+
 const labels = Array.from(
   { length: (heightRange.max - heightRange.min) / measurementRuler.labelStep + 1 },
   (_, i) => heightRange.min + i * measurementRuler.labelStep,
@@ -38,6 +39,7 @@ const labels = Array.from(
 /** An actual-width viewport keeps the selected line fixed while bottom-aligned ticks move. */
 export function HeightRuler({ ruler, language, label, hint, value, onAdjust }: Props) {
   const [width, setWidth] = useState(0);
+
   return (
     <GestureDetector gesture={ruler.gesture}>
       <View
@@ -55,6 +57,7 @@ export function HeightRuler({ ruler, language, label, hint, value, onAdjust }: P
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={({ nativeEvent }) => {
           if (nativeEvent.actionName === 'increment') onAdjust(1);
+
           if (nativeEvent.actionName === 'decrement') onAdjust(-1);
         }}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
@@ -88,6 +91,7 @@ export function HeightRuler({ ruler, language, label, hint, value, onAdjust }: P
                   </View>
                 ))}
               </View>
+
               {labels.map((cm) => (
                 <HeightRulerLabel
                   key={cm}
@@ -97,6 +101,7 @@ export function HeightRuler({ ruler, language, label, hint, value, onAdjust }: P
                 />
               ))}
             </Animated.View>
+
             <RulerIndicator
               width={measurementRuler.indicatorWidth}
               height={measurementRuler.indicatorHeight}

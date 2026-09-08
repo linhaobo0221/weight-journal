@@ -13,6 +13,7 @@ type Props = {
   onSelect: (date: string) => void;
   onOpen: (date: string) => void;
 };
+
 function HistoryCalendarDay({
   cell,
   language,
@@ -27,7 +28,9 @@ function HistoryCalendarDay({
   onSelect: (date: string) => void;
 }) {
   const selection = useSelectionOpacity(cell.selected, active);
+
   const disabled = !enabled || !cell.selectable;
+
   return (
     <Pressable
       onPress={() => onSelect(cell.date)}
@@ -43,9 +46,11 @@ function HistoryCalendarDay({
       testID={`history-day-${cell.date}`}
     >
       <Animated.View pointerEvents="none" style={[styles.highlight, selection]} />
+
       <AppText language={language} weight={cell.selected ? 'medium' : 'regular'} style={styles.day}>
         {cell.day}
       </AppText>
+
       <View
         style={styles.dots}
         accessibilityElementsHidden
@@ -57,6 +62,7 @@ function HistoryCalendarDay({
     </Pressable>
   );
 }
+
 export function HistoryCalendar({ view, enabled, active, onSelect, onOpen }: Props) {
   return (
     <View style={styles.content} testID="history-calendar">
@@ -68,6 +74,7 @@ export function HistoryCalendar({ view, enabled, active, onSelect, onOpen }: Pro
             </AppText>
           ))}
         </View>
+
         <View style={styles.weeks}>
           {view.weeks.map((week) => (
             <View key={week[0].date} style={styles.week}>
@@ -85,6 +92,7 @@ export function HistoryCalendar({ view, enabled, active, onSelect, onOpen }: Pro
           ))}
         </View>
       </View>
+
       <View style={styles.legend}>
         {(['morning', 'evening'] as const).map((period) => (
           <View style={styles.legendGroup} key={period}>
@@ -94,6 +102,7 @@ export function HistoryCalendar({ view, enabled, active, onSelect, onOpen }: Pro
                 period === 'morning' ? styles.morningDot : styles.eveningDot,
               ]}
             />
+
             <AppText
               language={view.language}
               style={[
@@ -105,16 +114,19 @@ export function HistoryCalendar({ view, enabled, active, onSelect, onOpen }: Pro
             </AppText>
           </View>
         ))}
+
         <AppText language={view.language} style={styles.instruction}>
           {view.copy.legendInstruction.replace('{unit}', view.unit)}
         </AppText>
       </View>
+
       {view.selected && (
         <View style={styles.selectedCard}>
           <View style={styles.selectedHeader}>
             <AppText language={view.language} weight="medium" style={styles.selectedDate}>
               {view.selected.label}
             </AppText>
+
             <Pressable
               onPress={() => view.selected && onOpen(view.selected.date)}
               disabled={!enabled}
@@ -134,23 +146,28 @@ export function HistoryCalendar({ view, enabled, active, onSelect, onOpen }: Pro
               </AppText>
             </Pressable>
           </View>
+
           <View style={styles.selectedReadings}>
             <AppText language={view.language} style={[styles.selectedValue, styles.morningReading]}>
               {view.selected.morning}
             </AppText>
+
             <AppText language={view.language} style={[styles.selectedValue, styles.eveningReading]}>
               {view.selected.evening}
             </AppText>
           </View>
+
           <AppText language={view.language} style={styles.selectedDelta}>
             {view.selected.delta}
           </AppText>
         </View>
       )}
+
       <View style={styles.summary}>
         <AppText language={view.language} weight="medium" style={styles.summaryTitle}>
           {view.copy.monthSummary}
         </AppText>
+
         <View style={styles.metrics}>
           {[view.statistics.slice(0, 2), view.statistics.slice(2)].map((row) => (
             <View key={row[0].key} style={styles.metricRow}>
@@ -159,6 +176,7 @@ export function HistoryCalendar({ view, enabled, active, onSelect, onOpen }: Pro
                   <AppText language={view.language} style={styles.metricLabel}>
                     {metric.label}
                   </AppText>
+
                   <AppText language={view.language} style={styles.metricValue}>
                     {metric.value}
                   </AppText>

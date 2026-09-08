@@ -28,13 +28,16 @@ export function MeasurementReadout({
   testID,
 }: Props) {
   const { fontScale } = useWindowDimensions();
+
   const [width, setWidth] = useState(0);
+
   const numberStyle = useMeasurementReadoutStyle(
     ruler.selectedTick,
     fractionDigits,
     fontScale,
     width,
   );
+
   return (
     <View
       style={[styles.readout, getReadoutSize(fontScale)]}
@@ -45,6 +48,7 @@ export function MeasurementReadout({
     >
       <View style={styles.row}>
         <View style={styles.side} />
+
         <AnimatedTextInput
           defaultValue={(value / 10 ** fractionDigits).toFixed(fractionDigits)}
           animatedProps={ruler.readoutProps}
@@ -59,6 +63,7 @@ export function MeasurementReadout({
           style={[styles.number, numberStyle]}
           testID={testID}
         />
+
         <AppText
           accessible={false}
           language={language}

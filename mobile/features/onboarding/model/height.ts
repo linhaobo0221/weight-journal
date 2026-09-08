@@ -3,5 +3,6 @@ export const heightRange = { min: 100, max: 250, initial: 160, step: 1 } as cons
 
 export function clampHeight(cm: number): number {
   'worklet';
+
   return Math.min(heightRange.max, Math.max(heightRange.min, Math.round(cm)));
 }

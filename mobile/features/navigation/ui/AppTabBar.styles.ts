@@ -3,6 +3,7 @@ import { colors, radii, spacing } from '@/shared/constants/designTokens';
 
 export const styles = StyleSheet.create({
   footer: { paddingHorizontal: spacing.page, backgroundColor: colors.paper },
+
   bar: {
     padding: 4,
     flexDirection: 'row',
@@ -11,6 +12,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: radii.card,
   },
+
   item: {
     width: 64,
     flexShrink: 1,
@@ -20,6 +22,7 @@ export const styles = StyleSheet.create({
     gap: 4,
     borderRadius: radii.button,
   },
+
   indicator: {
     position: 'absolute',
     top: 4,
@@ -28,9 +31,13 @@ export const styles = StyleSheet.create({
     borderRadius: radii.button,
     backgroundColor: colors.peach,
   },
+
   pressed: { backgroundColor: colors.line },
+
   icon: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
+
   labelSlot: { width: '100%', justifyContent: 'center' },
+
   label: { fontSize: 12, lineHeight: 18, color: colors.ink, textAlign: 'center' },
 });
 

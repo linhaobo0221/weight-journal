@@ -13,12 +13,15 @@ export async function resetDevelopmentDatabase(db: SQLiteDatabase): Promise<void
   if (!runtime.__dailyWeightDevelopmentDatabaseReset) {
     runtime.__dailyWeightDevelopmentDatabaseReset = (async () => {
       await clearAppReminders();
+
       await db.withExclusiveTransactionAsync(async (txn) => {
         await txn.execAsync('DELETE FROM app_settings');
       });
+
       console.info('[settings:development-reset]');
     })().catch((error: unknown) => {
       delete runtime.__dailyWeightDevelopmentDatabaseReset;
+
       throw new Error('DEVELOPMENT_DATABASE_RESET_FAILED', { cause: error });
     });
   }
