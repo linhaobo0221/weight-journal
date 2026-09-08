@@ -65,6 +65,8 @@ export default function SettingsPage() {
             label={copy.settings.height}
             value={presentation.height}
             unavailableHint={copy.settings.unavailableHint}
+            onPress={controller.editHeight}
+            disabled={!active || busy || controller.saveError}
             testID="settings-height"
           />
 

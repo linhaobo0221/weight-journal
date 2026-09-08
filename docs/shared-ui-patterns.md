@@ -39,13 +39,15 @@
 - 中央指示线固定、宽 2 / 高 24；普通线宽 1，长线高 20、短线高 12。所有竖线底端统一对齐，差异向上延伸。当前手势区高 81、共同底边 44、每最小刻度宽 10；卡片内侧留白 20，透明刻度拼接不得叠色。
 - 保留整数数字标签和 Inter 字体；标签靠近中央连续放大、离开恢复，最大 1.6 倍、上移最多 5。缩放只改变标签呈现，不改变刻度间距和选中值。
 - 保留现有跟手、惯性、最近刻度吸附、快速反向与中断规则。Reduce Motion 保留直接拖动与合法值，取消惯性、补间和放大；不增加震感、装饰循环或键盘入口。
+
+2026-09-08 保存反馈修正：手势可交互状态与标签聚焦外观分开。保存、失败待重试及返回转场禁用滑尺时，useRuler 仍先停止位移，但保留当前刻度的静态大小、上移与颜色，避免身高 / 目标页在返回前闪回普通字号。后台与离页同样停止运动而保留静态选择，不启动新动画；只有 Reduce Motion 取消聚焦变换。该规则覆盖早期“后台 / 离页恢复普通比例”的处理；范围、吸附、保存时点均不变。
 - 业务层明确最小步进、范围、单位及提交时点。身高为 1 cm / 每 5 cm 一个数字；目标为 0.1 kg / 0.1 斤 / 0.1 lb / 每 1 单位一个数字。不能把单位变化当作重新填写，也不能把预览值自动保存。
 
 2026-09-08 设置目标页的最新修正：产品方要求把「当前 / 初始」移到进度条下方并删除重复的起始信息，恢复与引导相同的滑尺数字。设置直接复用完整的 DecimalRuler，保持上述 81 高、刻度几何、标签位置与中央聚焦；此前临时的 ticks 外观、标签开关与触控扩展已删除。页面利用原上下文占用的空间容纳数字，保存继续跟随内容；身高、引导目标与时间轮的原有呈现保持。详情见 [设置布局修正](settings-goal.md#2026-09-08-真机反馈后的布局修正)。
 
-共通入口位于 mobile/shared/：constants/measurementRuler.ts、constants/decimalRuler.ts、hooks/useRuler.ts、hooks/useDecimalRulerArtwork.ts、utils/ruler.ts 与 ui/DecimalRuler。使用者为引导 HeightPicker、GoalPicker 和设置 SettingsGoalPicker；身高图块组合仍在引导 HeightRuler，目标克值换算归属 settings/model/goalWeight.ts 并经公开入口共用。旧私有滑尺入口已迁移删除，资源共用 mobile/assets/shared/ruler-ticks.svg 和 ruler-indicator.svg。只读原生数字共用 AnimatedReadout，设置未选择时显示空值但不提交预览。参数、完整数据合同见 [身高](onboarding-measurements.md)、[引导目标](onboarding-goal-ruler.md)、[设置目标](settings-goal.md) 与 [动画规范](ui-animation-requirements.md)。
+共通入口位于 mobile/shared/：constants/measurementRuler.ts、constants/decimalRuler.ts、hooks/useRuler.ts、hooks/useDecimalRulerArtwork.ts、utils/ruler.ts 与 ui/DecimalRuler、ui/HeightRuler。使用者为引导 HeightPicker、GoalPicker 和设置 SettingsHeightPicker、SettingsGoalPicker；HeightRuler、HeightRulerLabel 与样式已整体提升至 shared，最小 / 最大厘米由消费者提供，几何和手势不变。身高模型及目标克值换算归属 settings/model/height.ts、goalWeight.ts，并经公开入口共用。旧私有滑尺入口已迁移删除，资源共用 mobile/assets/shared/ruler-ticks.svg 和 ruler-indicator.svg。只读原生数字共用 AnimatedReadout，设置未选择时显示空值但不提交预览。参数、完整数据合同见 [引导身高](onboarding-measurements.md)、[设置身高](settings-height.md)、[引导目标](onboarding-goal-ruler.md)、[设置目标](settings-goal.md) 与 [动画规范](ui-animation-requirements.md)。
 
-目前消费者都在 onboarding，现有实现保留在 feature 内；这不缩小本规范的全项目强制范围。新增跨 feature 消费者时，在同一变更中把语义中立的滑尺 primitive、参数和手势能力提升到 shared，迁移全部消费者并删除旧入口；不得跨 feature 深路径导入私有组件、复制另一套参数，或把单位换算 / 数据库 / 路由塞进通用 UI。
+跨 feature 的滑尺、参数和手势能力已提升到 shared，并迁移全部消费者、删除旧入口。后续仍不得跨 feature 深路径导入私有组件、复制另一套参数，或把单位换算 / 数据库 / 路由塞进通用 UI。
 
 ## 提醒开关
 

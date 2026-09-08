@@ -5,6 +5,11 @@ import {
   isGoalWeightCommandValid,
 } from '@/features/settings/model/goalWeight';
 import {
+  type HeightCommand,
+  type HeightSaveResult,
+  isHeightCommandValid,
+} from '@/features/settings/model/height';
+import {
   authorizationStates,
   isSettingsDraftValid,
   type NotificationPermission,
@@ -105,6 +110,55 @@ export async function readSettings(): Promise<UserSettings | null> {
   const row = await db.getFirstAsync<SettingsRow>('SELECT * FROM app_settings WHERE id = 1');
 
   return row ? decodeSettings(row) : null;
+}
+
+/** 仅核对和更新身高，独立的目标、提醒及权限刷新不能被整行覆盖。 */
+export async function persistHeight(command: HeightCommand): Promise<HeightSaveResult> {
+  if (!isHeightCommandValid(command)) {
+    throw new Error('INVALID_HEIGHT_COMMAND');
+  }
+
+  const db = await getSettingsDatabase();
+  let conflict = false;
+
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const row = await txn.getFirstAsync<SettingsRow>('SELECT * FROM app_settings WHERE id = 1');
+
+    if (!row) {
+      throw new Error('MISSING_SAVED_SETTINGS');
+    }
+
+    const saved = decodeSettings(row);
+
+    // COMMIT 后回读或快照发布中断时，重试同一命令不再次改写身高。
+    if (saved.heightCm === command.heightCm) {
+      return;
+    }
+
+    if (saved.heightCm !== command.expectedHeightCm) {
+      conflict = true;
+
+      return;
+    }
+
+    await txn.runAsync(
+      'UPDATE app_settings SET height_cm = ?, updated_at = ? WHERE id = 1',
+      command.heightCm,
+      Date.now(),
+    );
+  });
+
+  if (conflict) {
+    return { kind: 'conflict' };
+  }
+
+  const saved = await readSettings();
+
+  if (!saved || saved.heightCm !== command.heightCm) {
+    throw new Error('UNCONFIRMED_HEIGHT_SAVE');
+  }
+
+  return { kind: 'saved', settings: saved };
 }
 
 /** 目标和单位按会话原值核对；权限观察刷新不能造成无关冲突或被本次修改覆盖。 */

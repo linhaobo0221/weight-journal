@@ -376,5 +376,24 @@
     "saveError": "The save result could not be confirmed. Your goal is preserved. Please try again.",
     "conflict": "Your goal or unit has changed. Reload the latest settings before editing.",
     "reload": "Reload settings"
+  },
+  "settingsHeight": {
+    "title": "Height",
+    "subtitle": "Settings / Weight and body",
+    "label": "My height",
+    "unit": "cm",
+    "hint": "Optional · Centimeters",
+    "aboutTitle": "What is BMI?",
+    "aboutBody": "Your height is used to estimate your BMI (body mass index). It stays on this device and is never uploaded.",
+    "clearEffect": "Clearing your height means new entries won't include an estimated BMI.",
+    "clear": "Clear height",
+    "save": "Save",
+    "unset": "Height not set",
+    "clearHint": "Clear this height selection. Save to apply the change.",
+    "clearPending": "Height cleared. Save to apply the change.",
+    "saveError": "Your height could not be confirmed as saved. Please try again.",
+    "conflict": "Your height has changed. Reload it before editing again.",
+    "reload": "Reload",
+    "rulerHint": "Swipe left or right to choose your height."
   }
 }

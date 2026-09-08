@@ -376,5 +376,24 @@
     "saveError": "暂时无法确认保存结果。已保留本次目标，请重试。",
     "conflict": "目标或单位已发生变化。请重新读取最新设置后调整。",
     "reload": "重新读取"
+  },
+  "settingsHeight": {
+    "title": "身高",
+    "subtitle": "设置 / 体重与身体",
+    "label": "我的身高",
+    "unit": "cm",
+    "hint": "选填 · 厘米",
+    "aboutTitle": "什么是 BMI？",
+    "aboutBody": "身高用于计算推测 BMI（身体质量指数）。数据仅保存在本机，不上传。",
+    "clearEffect": "清除后，新记录将无法计算推测 BMI。",
+    "clear": "清除身高",
+    "save": "保存",
+    "unset": "未设置身高",
+    "clearHint": "清除本次身高选择，保存后生效。",
+    "clearPending": "身高已清除，点击保存后生效。",
+    "saveError": "尚未确认身高保存成功，请重试。",
+    "conflict": "身高已发生变化，请重新读取后再编辑。",
+    "reload": "重新读取",
+    "rulerHint": "左右滑动选择身高。"
   }
 }

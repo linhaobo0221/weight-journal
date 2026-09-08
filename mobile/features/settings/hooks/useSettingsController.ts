@@ -162,6 +162,12 @@ export function useSettingsController() {
     }
   }, [active, settings, router]);
 
+  const editHeight = useCallback(() => {
+    if (active && settings && !submitting.current && !pendingCommand.current) {
+      router.push(appRoutes.settingsHeight);
+    }
+  }, [active, settings, router]);
+
   const retryNotifications = useCallback(async () => {
     if (!active || submitting.current) {
       return;
@@ -247,6 +253,7 @@ export function useSettingsController() {
     hasRecordsSnapshot: snapshot.records !== null,
     canToggle: active && !busy && !saveError,
     editGoal,
+    editHeight,
     toggleReminder,
     retrySave,
     retryNotifications,

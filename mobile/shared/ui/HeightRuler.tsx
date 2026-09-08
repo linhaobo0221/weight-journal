@@ -4,7 +4,6 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import RulerIndicator from '@/assets/shared/ruler-indicator.svg';
 import RulerTicks from '@/assets/shared/ruler-ticks.svg';
-import { heightRange } from '@/features/onboarding/model/height';
 import { colors } from '@/shared/constants/designTokens';
 import { measurementRuler } from '@/shared/constants/measurementRuler';
 import type { useRuler } from '@/shared/hooks/useRuler';
@@ -17,28 +16,43 @@ import {
 } from './HeightRuler.styles';
 import { HeightRulerLabel } from './HeightRulerLabel';
 
-type Props = {
+type Props = Readonly<{
   ruler: ReturnType<typeof useRuler>;
   language: AppLanguage;
   label: string;
   hint: string;
-  value: number;
+  valueCm: number;
+  minCm: number;
+  maxCm: number;
+  valueText?: string;
+  disabled?: boolean;
   onAdjust: (direction: 1 | -1) => void;
-};
-
-const tiles = Array.from(
-  { length: Math.ceil((heightRange.max - heightRange.min) / measurementRuler.tileSteps) },
-  (_, i) => i,
-);
-
-const labels = Array.from(
-  { length: (heightRange.max - heightRange.min) / measurementRuler.labelStep + 1 },
-  (_, i) => heightRange.min + i * measurementRuler.labelStep,
-);
+}>;
 
 /** 视窗采用实际宽度，选中线固定，刻度底端对齐并随手势移动。 */
-export function HeightRuler({ ruler, language, label, hint, value, onAdjust }: Props) {
+export function HeightRuler({
+  ruler,
+  language,
+  label,
+  hint,
+  valueCm,
+  minCm,
+  maxCm,
+  valueText,
+  disabled = false,
+  onAdjust,
+}: Props) {
   const [width, setWidth] = useState(0);
+
+  const tiles = Array.from(
+    { length: Math.ceil((maxCm - minCm) / measurementRuler.tileSteps) },
+    (_, index) => index,
+  );
+
+  const labels = Array.from(
+    { length: Math.floor((maxCm - minCm) / measurementRuler.labelStep) + 1 },
+    (_, index) => minCm + index * measurementRuler.labelStep,
+  );
 
   return (
     <GestureDetector gesture={ruler.gesture}>
@@ -48,14 +62,19 @@ export function HeightRuler({ ruler, language, label, hint, value, onAdjust }: P
         accessibilityLanguage={language}
         accessibilityLabel={label}
         accessibilityHint={hint}
+        accessibilityState={{ disabled }}
         accessibilityValue={{
-          min: heightRange.min,
-          max: heightRange.max,
-          now: value,
-          text: `${value} cm`,
+          min: minCm,
+          max: maxCm,
+          now: valueText === undefined ? valueCm : undefined,
+          text: valueText ?? `${valueCm} cm`,
         }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={({ nativeEvent }) => {
+          if (disabled) {
+            return;
+          }
+
           if (nativeEvent.actionName === 'increment') {
             onAdjust(1);
           }
@@ -75,7 +94,9 @@ export function HeightRuler({ ruler, language, label, hint, value, onAdjust }: P
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           >
-            <Animated.View style={[styles.track, getTrackPosition(width), ruler.trackStyle]}>
+            <Animated.View
+              style={[styles.track, getTrackPosition({ width, minCm, maxCm }), ruler.trackStyle]}
+            >
               <View style={styles.ticks}>
                 {tiles.map((index) => (
                   <View
@@ -96,10 +117,11 @@ export function HeightRuler({ ruler, language, label, hint, value, onAdjust }: P
                 ))}
               </View>
 
-              {labels.map((cm) => (
+              {labels.map((heightCm) => (
                 <HeightRulerLabel
-                  key={cm}
-                  cm={cm}
+                  key={heightCm}
+                  heightCm={heightCm}
+                  minCm={minCm}
                   position={ruler.position}
                   focusEnabled={ruler.focusEnabled}
                 />

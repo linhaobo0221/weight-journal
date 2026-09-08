@@ -6,6 +6,7 @@ export const appRoutes = {
   history: '/history',
   settings: '/settings',
   settingsGoal: '/settings/goal-weight',
+  settingsHeight: '/settings/height',
   historyDay: '/history-day',
   weightEntry: '/weight-entry',
 } as const;

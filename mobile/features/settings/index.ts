@@ -14,6 +14,7 @@ export {
   goalPreviewGrams,
   goalTickToGrams,
 } from './model/goalWeight';
+export { clampHeight, heightRange } from './model/height';
 export type {
   NotificationPermission,
   PermissionChoice,

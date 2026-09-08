@@ -251,11 +251,12 @@ export function useRuler({
     defaultValue: readoutText.get(),
   }));
 
+  // 禁用手势只停止位移，保留静态聚焦外观，避免保存和返回前数字突然缩小。
   return {
     gesture,
     position,
     selectedTick,
-    focusEnabled: active && !reduceMotion,
+    focusEnabled: !reduceMotion,
     trackStyle,
     readoutProps,
     readoutText,

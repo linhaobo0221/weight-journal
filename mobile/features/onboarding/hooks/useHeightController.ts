@@ -1,7 +1,7 @@
 import { useIsFocused } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useOnboardingDraft } from '@/features/onboarding/hooks/OnboardingDraftProvider';
-import { clampHeight, heightRange } from '@/features/onboarding/model/height';
+import { clampHeight, heightRange } from '@/features/settings';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 import { useRuler } from '@/shared/hooks/useRuler';
 

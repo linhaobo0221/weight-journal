@@ -11,6 +11,8 @@ export const styles = StyleSheet.create({
     borderRadius: 16,
   },
 
+  pressed: { backgroundColor: colors.peach },
+
   // 24 高文本槽在 28 高内区居中，按 20 行高折算为上下各 4；默认行共 60。
   labelSlot: { flex: 1, paddingVertical: 4 },
 

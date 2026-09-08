@@ -41,7 +41,7 @@
 - 晨晚录入及今天四态已接入；当前 schema 2 在同一 daily-weight-v1.sqlite 内增加 weight_records，保留 v1 设置。录入只在保存时事务落库；三点折线须昨晚 / 今晨 / 今晚全部有真实记录；目标进度按首次与最新记录计算。数据与三语节点见 [晨晚录入方案](docs/weight-recording.md)。数字键盘（面板、按键、反馈）必须复用 [共通 UI](docs/shared-ui-patterns.md#键盘输入--必须沿用)，后续键盘输入沿用同一视觉。
 - 统计 Tab（内部 calendar）已接入晨重、晚重及当月空状态；沿用 schema 2 只读查询，日期差额对比上一条同一时段真实记录，月统计仅使用当前月份与时段。日期点击仅选中，“记录今天”进入今天 Tab。数据与交互合同见 [日历方案](docs/calendar.md)。
 - 历史 Tab 已接入列表 / 日历、单日详情、历史晨晚编辑与整日删除确认。历史只读 SQLite，月份最多到当前月；当前月截至今天、过去月份全部日期均显示，空行可按选中日期补录，最后一行无分隔线。录入传 date 并复用数字键盘，仅在保存时写入，拒绝未来日期，已有记录保留原时刻；保存同时校验 revision 与 mutation_id，删除核对预览时的完整版本集合并在独占事务提交后确认该日为空。成功返回并刷新，失败保留输入或弹窗；没有 schema 变更。三语节点、统计口径、M06 / M09 与数据边界见 [历史完整流程](docs/history.md)。
-- 设置主画面已接入五项 Tab、三语与真实本机设置。晨晚开关点击后单事务更新对应偏好，回读后发布，再协调本地通知；未知权限仍撤销明确关闭的时段，失败可重试。共用引导开关视觉与动效、records 目标进度，不改 schema；目标卡片编辑进入 /settings/goal-weight，保存 / 清除仅在点击保存后事务落库并回读，保留底栏与 slide；其他编辑与备份页尚未接入。数据边界见 [设置方案](docs/settings.md) 与 [目标编辑](docs/settings-goal.md)。
+- 设置主画面已接入五项 Tab、三语与真实本机设置。晨晚开关点击后单事务更新对应偏好，回读后发布，再协调本地通知；未知权限仍撤销明确关闭的时段，失败可重试。共用引导开关视觉与动效、records 目标进度，不改 schema；目标卡片编辑进入 /settings/goal-weight，保存 / 清除仅在点击保存后事务落库并回读，保留底栏与 slide；身高行进入 /settings/height，复用完整身高滑尺，仅保存时事务更新 height_cm 并回读，清除先改草稿。其他编辑与备份页尚未接入。数据边界见 [设置方案](docs/settings.md)、[目标编辑](docs/settings-goal.md) 与 [身高编辑](docs/settings-height.md)。
 - 产品方批准趋势与日历的内存 mock 预览，分别由 mobile/.env 的 EXPO_PUBLIC_TRENDS_MOCK、EXPO_PUBLIC_CALENDAR_MOCK 控制；1 为假数据，0 或未设置为 SQLite 真数据，禁止在代码中写死启用。两页共用 records 的固定样例，由 EXPO_PUBLIC_WEIGHT_MOCK_SCENARIO 选择场景及预览日期，不混入或写入真实记录；今天、录入、设置和 reset 仍遵守原合同。配置及数据边界见 [mock 合同](docs/weight-recording.md#趋势与日历的-mock-开关及数据边界)。
 - 后续产品方只提供中文 Figma 节点时，Codex 自行查找同文件日英对应页并更新三语翻译；三语共用中文稿的设计参数。完整流程见 App 开发流程。
 - Codex 默认只执行静态检查及 iOS、Android bundle 检查；不做原生编译、模拟器、实机或浏览器画面检查。运行与视觉验收由产品方负责，不能把 bundle 通过当成原生验收通过。

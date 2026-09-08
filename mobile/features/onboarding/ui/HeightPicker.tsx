@@ -1,10 +1,11 @@
 import { View } from 'react-native';
-import { HeightRuler } from '@/features/onboarding/ui/HeightRuler';
 import { MeasurementReadout } from '@/features/onboarding/ui/MeasurementReadout';
+import { heightRange } from '@/features/settings';
 import type { useRuler } from '@/shared/hooks/useRuler';
 import type { AppLanguage } from '@/shared/i18n/language';
 import type { Translations } from '@/shared/i18n/translations';
 import { AppText } from '@/shared/ui/AppText';
+import { HeightRuler } from '@/shared/ui/HeightRuler';
 import { styles } from './HeightPicker.styles';
 
 type Props = {
@@ -42,7 +43,9 @@ export function HeightPicker({ language, copy, value, ruler, onAdjust }: Props) 
           language={language}
           label={copy.label}
           hint={copy.rulerHint}
-          value={value}
+          valueCm={value}
+          minCm={heightRange.min}
+          maxCm={heightRange.max}
           onAdjust={onAdjust}
         />
       </View>

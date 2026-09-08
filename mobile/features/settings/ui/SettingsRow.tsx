@@ -3,16 +3,18 @@ import type { AppLanguage } from '@/shared/i18n/language';
 import { AppText } from '@/shared/ui/AppText';
 import { styles } from './SettingsRow.styles';
 
-type Props = {
+type Props = Readonly<{
   label: string;
   value: string;
   language: AppLanguage;
   valueLanguage?: AppLanguage;
   unavailableHint: string;
   testID: string;
-};
+  onPress?: () => void;
+  disabled?: boolean;
+}>;
 
-/** 独立编辑页尚未接入，保持设计外观并向读屏明确不可操作。 */
+/** 已接入的设置行提供真实编辑入口；其余行仍向读屏明确不可操作。 */
 export function SettingsRow({
   label,
   value,
@@ -20,15 +22,21 @@ export function SettingsRow({
   valueLanguage,
   unavailableHint,
   testID,
+  onPress,
+  disabled = false,
 }: Props) {
+  const unavailable = onPress === undefined;
+  const interactionDisabled = unavailable || disabled;
+
   return (
     <Pressable
-      disabled
+      disabled={interactionDisabled}
+      onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${label} ${value}`.trim()}
-      accessibilityHint={unavailableHint}
-      accessibilityState={{ disabled: true }}
-      style={styles.row}
+      accessibilityHint={unavailable ? unavailableHint : undefined}
+      accessibilityState={{ disabled: interactionDisabled }}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       testID={testID}
     >
       <View style={styles.labelSlot}>

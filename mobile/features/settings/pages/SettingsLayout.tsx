@@ -19,6 +19,8 @@ export default function SettingsLayout() {
     >
       <Stack.Screen name="index" />
       <Stack.Screen name="goal-weight" />
+
+      <Stack.Screen name="height" />
     </Stack>
   );
 }
