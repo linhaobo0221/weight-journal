@@ -174,6 +174,15 @@ export function useSettingsController() {
     }
   }, [active, settings, router]);
 
+  const editReminderTime = useCallback(
+    (period: ReminderPeriod) => {
+      if (active && settings && !submitting.current && !pendingCommand.current) {
+        router.push({ pathname: appRoutes.settingsReminderTime, params: { period } });
+      }
+    },
+    [active, settings, router],
+  );
+
   const retryNotifications = useCallback(async () => {
     if (!active || submitting.current) {
       return;
@@ -261,6 +270,7 @@ export function useSettingsController() {
     editGoal,
     editHeight,
     editUnit,
+    editReminderTime,
     toggleReminder,
     retrySave,
     retryNotifications,

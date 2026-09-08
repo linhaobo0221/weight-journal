@@ -22,6 +22,7 @@ export default function SettingsLayout() {
 
       <Stack.Screen name="height" />
       <Stack.Screen name="weight-unit" />
+      <Stack.Screen name="reminder-time" />
     </Stack>
   );
 }

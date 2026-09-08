@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
-import { timeWheel } from '@/features/onboarding/constants/timeWheel';
 import { colors, radii, spacing, typography } from '@/shared/constants/designTokens';
+import { timeWheel } from '@/shared/constants/timeWheel';
 
 export const styles = StyleSheet.create({
   card: {
@@ -43,7 +43,8 @@ export function getWheelLayout(scale: number) {
   return {
     card: { paddingTop: 12 * scale, paddingBottom: 13 * scale },
 
-    labels: { minHeight: 20 * scale, marginBottom: 7 * scale },
+    // 标签行高 17，在 Figma 的 20 高文字槽内各留 1.5；文字仍可自然换行。
+    labels: { paddingVertical: 1.5 * scale, marginBottom: 7 * scale },
 
     viewport: { height },
 

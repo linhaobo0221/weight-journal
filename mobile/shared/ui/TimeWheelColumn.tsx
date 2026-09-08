@@ -1,9 +1,9 @@
 import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { timeWheelSlots } from '@/features/onboarding/constants/timeWheel';
-import type { useTimeWheel } from '@/features/onboarding/hooks/useTimeWheel';
-import { formatTimePart } from '@/features/onboarding/model/reminderTime';
+import { timeWheelSlots } from '@/shared/constants/timeWheel';
+import type { useTimeWheel } from '@/shared/hooks/useTimeWheel';
 import type { AppLanguage } from '@/shared/i18n/language';
+import { formatTimePart } from '@/shared/utils/timeWheel';
 import { styles } from './TimeWheelColumn.styles';
 import { TimeWheelItem } from './TimeWheelItem';
 
@@ -35,6 +35,7 @@ export function TimeWheelColumn({
         accessibilityLabel={label}
         accessibilityLanguage={language}
         accessibilityHint={hint}
+        accessibilityState={{ disabled: wheel.disabled }}
         accessibilityValue={{
           min: 0,
           max: wheel.count - 1,

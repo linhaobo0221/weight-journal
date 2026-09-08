@@ -12,7 +12,8 @@ type Props = {
   enabled: boolean;
   disabled: boolean;
   busy: boolean;
-  unavailableHint: string;
+  editHint: string;
+  onEditTime: () => void;
   onToggle: () => void;
   testID: string;
 };
@@ -25,7 +26,8 @@ export function SettingsReminderRow({
   enabled,
   disabled,
   busy,
-  unavailableHint,
+  editHint,
+  onEditTime,
   onToggle,
   testID,
 }: Props) {
@@ -40,17 +42,28 @@ export function SettingsReminderRow({
       </View>
 
       <Pressable
-        disabled
+        disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={`${label} ${time}`}
-        accessibilityHint={unavailableHint}
-        accessibilityState={{ disabled: true }}
+        accessibilityHint={editHint}
+        accessibilityState={{ disabled, busy }}
+        onPress={onEditTime}
+        hitSlop={{ top: 6, bottom: 6, left: 8, right: 8 }}
         style={styles.timeSlot}
         testID={`${testID}-time`}
       >
-        <AppText language={language} style={styles.time}>
-          {time}
-        </AppText>
+        {({ pressed }) => (
+          <View style={styles.timeContent}>
+            <View
+              pointerEvents="none"
+              style={[styles.timeFeedback, pressed && styles.timePressed]}
+            />
+
+            <AppText language={language} style={styles.time}>
+              {time}
+            </AppText>
+          </View>
+        )}
       </Pressable>
 
       <Pressable

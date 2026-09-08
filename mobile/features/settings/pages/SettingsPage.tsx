@@ -91,7 +91,8 @@ export default function SettingsPage() {
               enabled={settings.reminders[period].enabled}
               disabled={!controller.canToggle}
               busy={busy}
-              unavailableHint={copy.settings.unavailableHint}
+              editHint={copy.reminder.edit}
+              onEditTime={() => controller.editReminderTime(period)}
               onToggle={() => controller.toggleReminder(period)}
               testID={`settings-${period}`}
             />

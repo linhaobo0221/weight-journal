@@ -5,11 +5,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { onboardingRoutes } from '@/features/onboarding/constants/routes';
 import { useReminderTimeController } from '@/features/onboarding/hooks/useReminderTimeController';
 import { OnboardingHeader } from '@/features/onboarding/ui/OnboardingHeader';
-import { ReminderTimeDisplay } from '@/features/onboarding/ui/ReminderTimeDisplay';
-import { TimeWheel } from '@/features/onboarding/ui/TimeWheel';
 import type { ReminderPeriod } from '@/features/settings';
-import { AppText } from '@/shared/ui/AppText';
+import { InfoNotice } from '@/shared/ui/InfoNotice';
 import { PrimaryButton } from '@/shared/ui/PrimaryButton';
+import { TimeReadout } from '@/shared/ui/TimeReadout';
+import { TimeWheel } from '@/shared/ui/TimeWheel';
 import { styles } from './ReminderTimePage.styles';
 
 function ReminderTimeEditor({ period }: { period: ReminderPeriod }) {
@@ -24,7 +24,7 @@ function ReminderTimeEditor({ period }: { period: ReminderPeriod }) {
         style={styles.screen}
         contentContainerStyle={styles.content}
         contentInsetAdjustmentBehavior="never"
-        showsVerticalScrollIndicator={false}
+        alwaysBounceVertical={false}
       >
         <OnboardingHeader
           title={content.title}
@@ -34,8 +34,8 @@ function ReminderTimeEditor({ period }: { period: ReminderPeriod }) {
         />
 
         <View style={styles.body}>
-          <ReminderTimeDisplay
-            period={period}
+          <TimeReadout
+            tone={period === 'evening' ? 'night' : 'day'}
             label={content.label}
             language={language}
             scale={scale}
@@ -45,22 +45,18 @@ function ReminderTimeEditor({ period }: { period: ReminderPeriod }) {
           <TimeWheel
             hour={controller.hour}
             minute={controller.minute}
-            tone={period}
+            tone={period === 'evening' ? 'cool' : 'warm'}
             language={language}
-            copy={copy.reminderTime}
+            labels={{
+              hour: copy.reminderTime.hour,
+              minute: copy.reminderTime.minute,
+              hint: copy.reminderTime.wheelHint,
+            }}
             scale={scale}
             reduceMotion={controller.reduceMotion}
           />
 
-          <View style={styles.notice}>
-            <AppText language={language} weight="medium" style={styles.noticeTitle}>
-              {content.noticeTitle}
-            </AppText>
-
-            <AppText language={language} style={styles.noticeBody}>
-              {content.noticeBody}
-            </AppText>
-          </View>
+          <InfoNotice language={language} title={content.noticeTitle} body={content.noticeBody} />
         </View>
 
         <SafeAreaView edges={['bottom']} style={styles.footer}>

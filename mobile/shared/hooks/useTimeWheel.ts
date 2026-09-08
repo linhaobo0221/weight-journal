@@ -11,8 +11,8 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
-import { timeWheel } from '@/features/onboarding/constants/timeWheel';
-import { wrapTimeValue } from '@/features/onboarding/model/reminderTime';
+import { timeWheel } from '@/shared/constants/timeWheel';
+import { wrapTimeValue } from '@/shared/utils/timeWheel';
 
 type SettleTimeWheelOptions = {
   revision: SharedValue<number>;
@@ -96,7 +96,7 @@ function settleTimeWheel({
   );
 }
 
-/** 每列只持有临时循环选择，不直接更新引导草稿。 */
+/** 每列只持有临时循环选择，提交边界由调用方决定。 */
 export function useTimeWheel({
   initialValue,
   count,
@@ -137,6 +137,19 @@ export function useTimeWheel({
 
     return next;
   }, [count, position, revision]);
+
+  const resetOnUI = useCallback(
+    (nextValue: number) => {
+      'worklet';
+      stopOnUI();
+
+      const next = wrapTimeValue(nextValue, count);
+
+      position.set(next);
+      scheduleOnRN(publish, next, revision.get());
+    },
+    [stopOnUI, count, position, publish, revision],
+  );
 
   const adjust = useCallback(
     (direction: 1 | -1) => {
@@ -241,5 +254,15 @@ export function useTimeWheel({
     };
   }, [stopOnUI]);
 
-  return { gesture, position, selected, value, count, adjust, stopOnUI };
+  return {
+    gesture,
+    position,
+    selected,
+    value,
+    count,
+    disabled: !active,
+    adjust,
+    stopOnUI,
+    resetOnUI,
+  };
 }

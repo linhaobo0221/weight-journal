@@ -6,10 +6,10 @@ import {
   useAnimatedStyle,
   useDerivedValue,
 } from 'react-native-reanimated';
-import { timeWheel } from '@/features/onboarding/constants/timeWheel';
-import { formatTimePart, wrapTimeValue } from '@/features/onboarding/model/reminderTime';
 import { colors } from '@/shared/constants/designTokens';
+import { timeWheel } from '@/shared/constants/timeWheel';
 import { getRulerSlotTick } from '@/shared/utils/ruler';
+import { formatTimePart, wrapTimeValue } from '@/shared/utils/timeWheel';
 
 type Props = {
   position: SharedValue<number>;

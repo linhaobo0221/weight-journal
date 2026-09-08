@@ -63,7 +63,11 @@ SwitchTrack 仅呈现视觉，外层 Pressable 负责点击区域、switch 角�
 
 ## 时间滚轮
 
-晨间和晚间的时间选择使用同一个双列滚轮，遵守 [提醒时间页合同](onboarding-reminder-time.md)。它是循环的小时 / 分钟选择，与有范围、不同单位的横向滑尺语义不同；复用已有字体、颜色、手势库和位置驱动原则，保持独立的时间交互 Hook，不给横向滑尺增加页面特判。
+引导与设置的晨间 / 晚间时间选择共用 shared 的 TimeReadout、TimeWheel / TimeWheelColumn / TimeWheelItem 与 InfoNotice，遵守 [引导时间页合同](onboarding-reminder-time.md) 和 [设置时间页合同](settings-reminder-time.md)。它是循环的小时 / 分钟选择，与有范围、不同单位的横向滑尺语义不同；复用已有字体、颜色、手势库和位置驱动原则，保持独立的时间交互 Hook，不给横向滑尺增加页面特判。
+
+双列循环、原子停止 / 重置和 UI 线程时间预览由 shared/hooks/useTimePicker / useTimeWheel / useTimeWheelItem 维护，几何与计算位于 shared/constants/timeWheel.ts 和 shared/utils/timeWheel.ts。共通层只接收展示文案、配色和交互状态，不依赖 feature 的草稿、路由或 SQLite；原引导消费者同步迁移，不保留重复实现。
+
+时间预览只跟随既有系统字号倍率，禁止按宽度缩字；卡片按真实内容、padding 与 gap 排版，保存按钮紧跟提示卡，底栏和真实底部安全区由各自页面宿主持有一次。禁用、保存及返回只停止运动，中央选中数字保留静态字号、字重与颜色；只有 Reduce Motion 使用既有降级规则。引导保存只合并草稿，设置保存先停止并读出两列，再按独立数据合同提交。
 
 所有组件与静态样式继续分文件。新增相同呈现前先查本文和现有消费者，代码审查必须核对复用入口、几何、配色、手势与可访问性；视觉或交互风格的变更需有明确产品要求并同步本文。
 
@@ -72,5 +76,5 @@ SwitchTrack 仅呈现视觉，外层 Pressable 负责点击区域、switch 角�
 以下对齐与三语翻译要求持续有效。页面尺寸、内外间距和安全区按 [Figma UI 还原强制规则](app-development-workflow.md#figma-ui-fidelity) 处理；历史回滚不作为保留错误布局的依据：
 
 - HeightPicker / GoalPicker 共用 feature 内 MeasurementReadout 与 useMeasurementReadoutStyle；单位按文字基线对齐，数值两侧等宽留位保证数字自身居中。目标标签与身高采用同一左内距 20、上内距 18 和 24 高标题行。
-- ReminderTimeDisplay 的大时间靠左、垂直居中；TimeWheelItem 的小时 / 分钟按列水平、垂直居中，均删除导致偏下的固定段落行高。时间轮保持 38 行距、五行、中央 28 / 相邻 21 字号。
-- 复用仅服务相同的只读数值合同；组件 / 样式仍分文件，不新增架构或依赖。Gesture → 原有 Ruler / TimeWheel Hook → 原 Controller → 内存草稿的动作路径和最后通知页的提交边界保持。
+- TimeReadout 的大时间靠左、垂直居中；TimeWheelItem 的小时 / 分钟按列水平、垂直居中，均删除导致偏下的固定段落行高。时间轮保持 38 行距、五行、中央 28 / 相邻 21 字号。
+- 复用仅服务相同的只读数值合同；组件 / 样式仍分文件，不新增架构或依赖。Gesture → 共通 Ruler / TimeWheel Hook → 各自 Controller 的动作路径保持。引导仍只改内存草稿、最后通知页统一提交；独立设置仅在明确保存时更新本次字段。

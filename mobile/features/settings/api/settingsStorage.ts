@@ -10,6 +10,11 @@ import {
   isHeightCommandValid,
 } from '@/features/settings/model/height';
 import {
+  isReminderTimeCommandValid,
+  type ReminderTimeCommand,
+  type ReminderTimeSaveResult,
+} from '@/features/settings/model/reminderTime';
+import {
   authorizationStates,
   isSettingsDraftValid,
   type NotificationPermission,
@@ -269,6 +274,63 @@ export async function persistGoalWeight(command: GoalWeightCommand): Promise<Goa
     saved.weightUnit !== command.weightUnit
   ) {
     throw new Error('UNCONFIRMED_GOAL_WEIGHT_SAVE');
+  }
+
+  return { kind: 'saved', settings: saved };
+}
+
+/** 时间与通知待协调状态原子提交，不覆盖开关、另一时段或权限观察。 */
+export async function persistReminderTime(
+  command: ReminderTimeCommand,
+): Promise<ReminderTimeSaveResult> {
+  if (!isReminderTimeCommandValid(command)) {
+    throw new Error('INVALID_REMINDER_TIME_COMMAND');
+  }
+
+  const db = await getSettingsDatabase();
+  let conflict = false;
+
+  const column =
+    command.period === 'morning' ? 'morning_reminder_minute' : 'evening_reminder_minute';
+
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const row = await txn.getFirstAsync<SettingsRow>('SELECT * FROM app_settings WHERE id = 1');
+
+    if (!row) {
+      throw new Error('MISSING_SAVED_SETTINGS');
+    }
+
+    const saved = decodeSettings(row);
+    const minuteOfDay = saved.reminders[command.period].minuteOfDay;
+
+    // 回读或快照发布失败后的同命令重试，不重复改写已提交的时间。
+    if (minuteOfDay === command.minuteOfDay) {
+      return;
+    }
+
+    if (minuteOfDay !== command.expectedMinuteOfDay) {
+      conflict = true;
+
+      return;
+    }
+
+    // 列名仅取已验证时段的固定映射；值通过参数绑定，系统排程留在事务外。
+    await txn.runAsync(
+      `UPDATE app_settings SET ${column} = ?, notification_sync_state = 'pending',
+        notification_synced_at = NULL, updated_at = ? WHERE id = 1`,
+      command.minuteOfDay,
+      Date.now(),
+    );
+  });
+
+  if (conflict) {
+    return { kind: 'conflict' };
+  }
+
+  const saved = await readSettings();
+
+  if (!saved || saved.reminders[command.period].minuteOfDay !== command.minuteOfDay) {
+    throw new Error('UNCONFIRMED_REMINDER_TIME_SAVE');
   }
 
   return { kind: 'saved', settings: saved };

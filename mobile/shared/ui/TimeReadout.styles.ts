@@ -4,7 +4,6 @@ import { fontFamilies } from '@/shared/utils/fontRuns';
 
 export const styles = StyleSheet.create({
   card: {
-    minHeight: 142,
     paddingHorizontal: spacing.card,
     paddingTop: 18,
     paddingBottom: 6.5,
@@ -14,7 +13,7 @@ export const styles = StyleSheet.create({
 
   evening: { backgroundColor: colors.night },
 
-  heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, minHeight: 24 },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.small },
 
   iconSlot: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center', top: 2 },
 
@@ -39,9 +38,7 @@ export const styles = StyleSheet.create({
   eveningTime: { color: colors.white },
 });
 
-export function getTimeReadoutSize(scale: number, width: number) {
-  // 时间由五个等宽字符组成；大字号时按实际可用宽度适配。
-  const fitScale = width > 0 ? Math.min(scale, width / 200) : scale;
-
-  return { fontSize: 62 * fitScale, height: 87 * fitScale };
+export function getTimeReadoutSize(fontScale: number) {
+  // 62 号数字只跟随系统字号倍率；保留 87 高的原生居中区域，不设置段落行高。
+  return { fontSize: 62 * fontScale, height: 87 * fontScale };
 }

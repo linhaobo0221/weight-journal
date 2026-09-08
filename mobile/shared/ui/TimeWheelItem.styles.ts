@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { timeWheel } from '@/features/onboarding/constants/timeWheel';
+import { timeWheel } from '@/shared/constants/timeWheel';
 import { fontFamilies } from '@/shared/utils/fontRuns';
 
 export const styles = StyleSheet.create({

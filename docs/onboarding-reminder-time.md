@@ -1,6 +1,10 @@
 # 晨晚提醒时间编辑
 
-最新保留修正：大时间靠左、垂直居中；小时 / 分钟滚轮数字按列水平、垂直居中，均取消固定段落行高。上一轮紧凑布局与固定页脚调整已撤回；继续使用下文原始卡片尺寸、38 行距与页面结构，三语翻译保留。详见 [数值对齐](shared-ui-patterns.md#数值对齐)。
+本文件的会话与保存合同针对首次引导；独立设置使用同一套 shared 时间控件，字段提交与通知更新见 [设置提醒时间](settings-reminder-time.md)。
+
+最新布局合同：大时间靠左、垂直居中；小时 / 分钟滚轮数字按列水平、垂直居中，均取消固定段落行高。卡片按真实内容、内距与间隔排版，不使用 minHeight 凑高度；大时间只跟随既有系统字号倍率，不根据容器宽度缩字。保留 38 行距与随内容排列的保存按钮，字体和长文案需要更多空间时自然增长、允许页面滚动。详见 [数值对齐](shared-ui-patterns.md#数值对齐)。
+
+提示卡按实际文字高度分配垂直对齐留白，正文超过设计文字槽时直接撑开；不锁死文字或整卡高度。滚轮标签以行高和上下对齐留白形成内容区域；图标、选中条及五行滚轮仍按各自固定几何处理。页面在内容可容纳时不强制回弹，真实溢出时保留滚动提示。
 
 2026-09-07 产品方要求将提醒时间改为 Figma 双列上下滚轮，并实现 iOS 风格的中央放大、远离缩小、惯性与吸附。本方案在代码修改前记录；没有新增依赖或数据库写入。
 
@@ -20,7 +24,7 @@
 | 104:654 / 104:697，107:1722 / 107:1725 | 复用 OnboardingHeader，标题 28 / 40，副标题 13 / 18，44 px 返回按钮 |
 | 104:659 / 104:702 | 晨间杏色 / 晚间夜色的 142 px 时间预览卡，圆角 28；24 px 图标槽 / 20 px 原始太阳和月亮，时间 Inter 62 |
 | 104:666 / 104:708，内部 104:667–104:680 / 104:709–104:722 | 同一小时 / 分钟滚轮；白色 242 px 卡片，中心选中条高 46 / 圆角 14，晨间杏色、晚间淡蓝 #EAF0F8；行距 38，静止五行，中央 28、相邻 21、最外两行半透明 |
-| notice/info 102:181 的本页实例 | 同一提示卡、三语 Figma 原文，16 px 横向留白 / 20 圆角 / 最小高 88；长文本自然增高 |
+| notice/info 102:181 的本页实例 | 同一提示卡、三语文案，16 px 横向留白 / 20 圆角；由内距、标题和居中的正文组成，长文本自然增高 |
 | 104:684 / 104:726 | 复用 PrimaryButton，保存时间后返回提醒概览 |
 | 状态栏 / Home / 设备外框、108:1791 / 108:1824 Tabs | 系统 UI 由设备负责。当前属于 onboarding 子流程，不创建尚未实施的五个正式 Tab，不改变完成后的入口 |
 
@@ -50,10 +54,10 @@
 | mobile/app/reminder-time.tsx、features/onboarding/constants/routes.ts、pages/OnboardingLayout.tsx | 极薄入口、路由常量、守卫下注册，沿用 slide |
 | mobile/features/onboarding/pages/ReminderTimePage.tsx / .styles.ts | 组合标题、时间预览、双轮、说明与保存；小屏与长文本允许滚动 |
 | mobile/features/onboarding/hooks/useReminderTimeController.ts | 校验时段、初始化编辑会话、保存 / 返回与生命周期编排；不接触 SQLite |
-| mobile/features/onboarding/hooks/useTimeWheel.ts、useTimeWheelItem.ts | 循环滚轮、惯性 / 吸附、连续放大 / 颜色 / 透明度、取消及读屏；UI 线程更新 |
-| mobile/features/onboarding/constants/timeWheel.ts、model/reminderTime.ts | Figma 几何、工程动效参数、合法循环值 / 格式计算；替换旧输入解析 |
-| mobile/features/onboarding/ui/TimeWheel.tsx、TimeWheelColumn.tsx、TimeWheelItem.tsx 及独立样式 | 双列共同选中背景、各列手势、复用的可视数字，禁止键盘和触摸焦点 |
-| mobile/features/onboarding/ui/ReminderTimeDisplay.tsx / .styles.ts | 晨晚两种配色的实时只读时间，现有 Figma 图标 |
+| mobile/shared/hooks/useTimePicker.ts、useTimeWheel.ts、useTimeWheelItem.ts | 循环滚轮、惯性 / 吸附、连续放大 / 颜色 / 透明度、取消及读屏；UI 线程更新 |
+| mobile/shared/constants/timeWheel.ts、utils/timeWheel.ts | Figma 几何、工程动效参数、合法循环值 / 格式计算；替换旧输入解析 |
+| mobile/shared/ui/TimeWheel.tsx、TimeWheelColumn.tsx、TimeWheelItem.tsx 及独立样式 | 双列共同选中背景、各列手势、复用的可视数字，禁止键盘和触摸焦点 |
+| mobile/shared/ui/TimeReadout.tsx、InfoNotice.tsx 及独立样式 | 晨晚两种配色的实时只读时间与自然排版提示卡，现有 Figma 图标 |
 | mobile/features/onboarding/pages/ReminderPage.tsx、hooks/useReminderController.ts、ui/ReminderCard.tsx / .styles.ts | 将原卡片输入换为进入编辑页，删除失效键盘 / 错误状态与样式；开关保持 |
 | mobile/shared/constants/designTokens.ts、shared/i18n/translations/*.json | 增加已获批 Figma mist 颜色和三语时间页原文；移除不再使用的非法输入提示 |
 | docs/shared-ui-patterns.md、app-development-workflow.md、ui-animation-requirements.md、onboarding-completion.md、mobile/AGENTS.md | 登记横向滑尺强制复用、时间轮合同、数据时点、当前事实与检查 |

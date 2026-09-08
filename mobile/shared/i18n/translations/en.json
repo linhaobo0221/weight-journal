@@ -106,13 +106,13 @@
     "save": "Save time",
     "wheelHint": "Swipe up or down, or use the increment and decrement actions to adjust the time.",
     "morning": {
-      "title": "Morning reminder",
+      "title": "Morning reminder time",
       "label": "Morning reminder · Daily",
       "noticeTitle": "Your morning weigh-in",
       "noticeBody": "Log after waking up and having a bowel movement, before eating. Try to keep your measuring conditions consistent."
     },
     "evening": {
-      "title": "Evening reminder",
+      "title": "Evening reminder time",
       "label": "Evening reminder · Daily",
       "noticeTitle": "Your bedtime weigh-in",
       "noticeBody": "Log before bed, after a bowel movement. Try to weigh yourself at a similar time each night for easier comparisons."
@@ -416,5 +416,11 @@
     "saveError": "Could not confirm that your weight unit was saved. Please retry.",
     "conflict": "Your weight unit has changed. Reload before choosing again.",
     "reload": "Reload"
+  },
+  "settingsReminderTime": {
+    "saveError": "We could not confirm whether the reminder time was saved. Your selection is still here. Please try again.",
+    "conflict": "The reminder time has changed elsewhere. Reload it before making another change.",
+    "reload": "Reload",
+    "syncError": "The time was saved, but reminders could not be updated. Please try again."
   }
 }
