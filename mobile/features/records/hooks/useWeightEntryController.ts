@@ -63,7 +63,7 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
   const dateKey = recordDate ?? localDateKey(openedAt);
 
   const source = load.kind === 'ready' ? load.source : null;
-  const initialGrams = source?.current?.grams ?? source?.previous?.grams ?? null;
+  const initialGrams = source?.current?.grams ?? null;
   const weightGrams = parseWeightInput(value, weightUnit, initialGrams);
   const active = focused && appActive;
 
@@ -206,7 +206,8 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
         return;
       }
 
-      const initialGrams = loaded.current?.grams ?? loaded.previous?.grams;
+      // 新增记录从空草稿开始，上次体重仅作参考，避免直接保存为本次测量。
+      const initialGrams = loaded.current?.grams;
       const text = initialGrams == null ? '' : formatWeight(initialGrams, weightUnit);
 
       draft.current = text;
