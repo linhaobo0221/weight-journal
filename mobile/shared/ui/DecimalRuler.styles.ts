@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { goalRuler } from '@/features/onboarding/constants/goalRuler';
-import { measurementRuler } from '@/features/onboarding/constants/measurementRuler';
+import { decimalRuler } from '@/shared/constants/decimalRuler';
 import { colors } from '@/shared/constants/designTokens';
+import { measurementRuler } from '@/shared/constants/measurementRuler';
 import { fontFamilies } from '@/shared/utils/fontRuns';
 
 export const styles = StyleSheet.create({
@@ -9,10 +9,18 @@ export const styles = StyleSheet.create({
 
   artwork: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
 
+  marks: {
+    position: 'absolute',
+    top: measurementRuler.baseline - measurementRuler.indicatorHeight,
+    left: 0,
+    right: 0,
+    height: measurementRuler.indicatorHeight,
+  },
+
   tile: {
     position: 'absolute',
     left: 0,
-    top: measurementRuler.baseline - measurementRuler.tileHeight,
+    top: measurementRuler.indicatorHeight - measurementRuler.tileHeight,
     height: measurementRuler.tileHeight,
     overflow: 'hidden',
   },
@@ -23,12 +31,12 @@ export const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     top: measurementRuler.labelTop,
-    width: goalRuler.labelWidth,
+    width: decimalRuler.labelWidth,
     height: 16.5,
   },
 
   label: {
-    width: goalRuler.labelWidth,
+    width: decimalRuler.labelWidth,
     height: 16.5,
     padding: 0,
     paddingTop: 1.5,
@@ -42,11 +50,11 @@ export const styles = StyleSheet.create({
 
   indicator: {
     position: 'absolute',
-    top: measurementRuler.baseline - measurementRuler.indicatorHeight,
+    top: 0,
     display: 'flex',
   },
 });
 
-export function getGoalIndicatorPosition(width: number) {
+export function getDecimalIndicatorPosition(width: number) {
   return { left: (width - 1) / 2 - measurementRuler.indicatorWidth / 2 };
 }

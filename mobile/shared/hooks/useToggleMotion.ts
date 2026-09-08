@@ -8,11 +8,11 @@ import {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { reminderToggle } from '@/features/onboarding/constants/reminderToggle';
 import { colors } from '@/shared/constants/designTokens';
+import { toggleSwitch } from '@/shared/constants/toggleSwitch';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 
-export function useReminderToggle(value: boolean) {
+export function useToggleMotion(value: boolean) {
   const focused = useIsFocused();
   const { appActive, reduceMotion } = useMotionPreferences();
 
@@ -25,9 +25,7 @@ export function useReminderToggle(value: boolean) {
     (down: boolean) => {
       const destination = down ? 1 : 0;
 
-      pressed.set(
-        animated ? withTiming(destination, { duration: reminderToggle.pressDuration }) : 0,
-      );
+      pressed.set(animated ? withTiming(destination, { duration: toggleSwitch.pressDuration }) : 0);
     },
     [pressed, animated],
   );
@@ -40,8 +38,8 @@ export function useReminderToggle(value: boolean) {
     progress.set(
       animated
         ? withTiming(destination, {
-            duration: reminderToggle.duration,
-            easing: Easing.bezier(...reminderToggle.easing),
+            duration: toggleSwitch.duration,
+            easing: Easing.bezier(...toggleSwitch.easing),
           })
         : destination,
     );
@@ -62,13 +60,13 @@ export function useReminderToggle(value: boolean) {
   }));
 
   const thumbStyle = useAnimatedStyle(() => {
-    const stretch = pressed.get() * reminderToggle.pressStretch;
+    const stretch = pressed.get() * toggleSwitch.pressStretch;
 
     return {
-      width: reminderToggle.thumb + stretch,
+      width: toggleSwitch.thumb + stretch,
 
       transform: [
-        { translateX: reminderToggle.inset + progress.get() * (reminderToggle.travel - stretch) },
+        { translateX: toggleSwitch.inset + progress.get() * (toggleSwitch.travel - stretch) },
       ],
     };
   });

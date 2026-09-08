@@ -1,9 +1,9 @@
 import { useIsFocused } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useOnboardingDraft } from '@/features/onboarding/hooks/OnboardingDraftProvider';
-import { useRuler } from '@/features/onboarding/hooks/useRuler';
 import { clampHeight, heightRange } from '@/features/onboarding/model/height';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
+import { useRuler } from '@/shared/hooks/useRuler';
 
 /** 滑尺预览与用户明确选择的身高草稿分开，预览不能自动算作填写。 */
 export function useHeightController() {

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { TextInput, useWindowDimensions, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { useWindowDimensions, View } from 'react-native';
 import { useMeasurementReadoutStyle } from '@/features/onboarding/hooks/useMeasurementReadoutStyle';
-import type { useRuler } from '@/features/onboarding/hooks/useRuler';
+import type { useRuler } from '@/shared/hooks/useRuler';
 import type { AppLanguage } from '@/shared/i18n/language';
+import { AnimatedReadout } from '@/shared/ui/AnimatedReadout';
 import { AppText } from '@/shared/ui/AppText';
 import { getReadoutSize, styles } from './MeasurementReadout.styles';
 
@@ -15,8 +15,6 @@ type Props = {
   ruler: ReturnType<typeof useRuler>;
   testID: string;
 };
-
-const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 /** 单位按原生文字基线对齐；左右等宽槽位保证数值自身居中。 */
 export function MeasurementReadout({
@@ -49,17 +47,9 @@ export function MeasurementReadout({
       <View style={styles.row}>
         <View style={styles.side} />
 
-        <AnimatedTextInput
+        <AnimatedReadout
           defaultValue={(value / 10 ** fractionDigits).toFixed(fractionDigits)}
           animatedProps={ruler.readoutProps}
-          editable={false}
-          focusable={false}
-          showSoftInputOnFocus={false}
-          contextMenuHidden
-          caretHidden
-          accessible={false}
-          allowFontScaling={false}
-          underlineColorAndroid="transparent"
           style={[styles.number, numberStyle]}
           testID={testID}
         />

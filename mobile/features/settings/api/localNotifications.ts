@@ -166,33 +166,41 @@ export async function requestNotificationPermission(
 
 /** 稳定标识使中断后的协调可重试替换，避免重复安排提醒。 */
 export async function applyLocalReminders(
-  settings: UserSettings,
-  permission: NotificationPermission,
-  copy: Translations,
+  settings: Readonly<UserSettings>,
+  permission: Readonly<NotificationPermission>,
+  copy: Readonly<Translations>,
 ): Promise<void> {
-  // 未知权限不能当成拒绝，不能据此清除仍有效的提醒安排。
-  if (permission.allowed === null) {
-    throw new Error('NOTIFICATION_PERMISSION_UNAVAILABLE');
-  }
-
-  if (permission.allowed) {
-    await ensureReminderChannel(copy.reminder.title);
-  }
-
   const scheduled = await getAllScheduledNotificationsAsync();
 
+  const enabledPeriods = (['morning', 'evening'] as const).filter(
+    (period) => settings.reminders[period].enabled,
+  );
+
+  // 先处理明确关闭的时段，避免另一时段安排失败阻止撤销；未知权限不能当成拒绝。
   for (const period of ['morning', 'evening'] as const) {
     const identifier = identifiers[period];
     const preference = settings.reminders[period];
     const existing = scheduled.find((request) => request.identifier === identifier);
 
-    if (!permission.allowed || !preference.enabled) {
-      if (existing) {
-        await cancelScheduledNotificationAsync(identifier);
-      }
-
-      continue;
+    if (existing && (permission.allowed === false || !preference.enabled)) {
+      await cancelScheduledNotificationAsync(identifier);
     }
+  }
+
+  if (permission.allowed === null && enabledPeriods.length > 0) {
+    throw new Error('NOTIFICATION_PERMISSION_UNAVAILABLE');
+  }
+
+  if (!permission.allowed || enabledPeriods.length === 0) {
+    return;
+  }
+
+  await ensureReminderChannel(copy.reminder.title);
+
+  for (const period of enabledPeriods) {
+    const identifier = identifiers[period];
+    const preference = settings.reminders[period];
+    const existing = scheduled.find((request) => request.identifier === identifier);
 
     const content = copy.notification[period];
     const timeZoneOffset = new Date().getTimezoneOffset();

@@ -1,10 +1,16 @@
 import { getSettingsDatabase } from '@/features/settings/api/settingsDatabase';
 import {
+  type GoalWeightCommand,
+  type GoalWeightSaveResult,
+  isGoalWeightCommandValid,
+} from '@/features/settings/model/goalWeight';
+import {
   authorizationStates,
   isSettingsDraftValid,
   type NotificationPermission,
   type NotificationSyncState,
   type PermissionChoice,
+  type ReminderEnabledCommand,
   type SettingsDraft,
   type UserSettings,
 } from '@/features/settings/model/userSettings';
@@ -99,6 +105,109 @@ export async function readSettings(): Promise<UserSettings | null> {
   const row = await db.getFirstAsync<SettingsRow>('SELECT * FROM app_settings WHERE id = 1');
 
   return row ? decodeSettings(row) : null;
+}
+
+/** 目标和单位按会话原值核对；权限观察刷新不能造成无关冲突或被本次修改覆盖。 */
+export async function persistGoalWeight(command: GoalWeightCommand): Promise<GoalWeightSaveResult> {
+  if (!isGoalWeightCommandValid(command)) {
+    throw new Error('INVALID_GOAL_WEIGHT_COMMAND');
+  }
+
+  const db = await getSettingsDatabase();
+  let conflict = false;
+
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const row = await txn.getFirstAsync<SettingsRow>('SELECT * FROM app_settings WHERE id = 1');
+
+    if (!row) {
+      throw new Error('MISSING_SAVED_SETTINGS');
+    }
+
+    const saved = decodeSettings(row);
+
+    if (saved.weightUnit !== command.weightUnit) {
+      conflict = true;
+
+      return;
+    }
+
+    // 上次 COMMIT 成功但回读中断时，重试同一目标不再次改写设置。
+    if (saved.goalWeightGrams === command.goalWeightGrams) {
+      return;
+    }
+
+    if (saved.goalWeightGrams !== command.expectedGoalWeightGrams) {
+      conflict = true;
+
+      return;
+    }
+
+    await txn.runAsync(
+      'UPDATE app_settings SET goal_weight_grams = ?, updated_at = ? WHERE id = 1',
+      command.goalWeightGrams,
+      Date.now(),
+    );
+  });
+
+  if (conflict) {
+    return { kind: 'conflict' };
+  }
+
+  const saved = await readSettings();
+
+  if (
+    !saved ||
+    saved.goalWeightGrams !== command.goalWeightGrams ||
+    saved.weightUnit !== command.weightUnit
+  ) {
+    throw new Error('UNCONFIRMED_GOAL_WEIGHT_SAVE');
+  }
+
+  return { kind: 'saved', settings: saved };
+}
+
+/** 独立设置只修改本次偏好；重试提交同一目标值，不再次反转开关。 */
+export async function persistReminderEnabled(
+  command: ReminderEnabledCommand,
+): Promise<UserSettings> {
+  if (!['morning', 'evening'].includes(command.period) || typeof command.enabled !== 'boolean') {
+    throw new Error('INVALID_REMINDER_COMMAND');
+  }
+
+  const db = await getSettingsDatabase();
+
+  const column =
+    command.period === 'morning' ? 'morning_reminder_enabled' : 'evening_reminder_enabled';
+
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const row = await txn.getFirstAsync<SettingsRow>('SELECT * FROM app_settings WHERE id = 1');
+
+    if (!row) {
+      throw new Error('MISSING_SAVED_SETTINGS');
+    }
+
+    const saved = decodeSettings(row);
+
+    if (saved.reminders[command.period].enabled === command.enabled) {
+      return;
+    }
+
+    // 列名仅取已校验时段的固定映射；权限和两个时间字段均不被偏好修改覆盖。
+    await txn.runAsync(
+      `UPDATE app_settings SET ${column} = ?, notification_sync_state = 'pending',
+        notification_synced_at = NULL, updated_at = ? WHERE id = 1`,
+      Number(command.enabled),
+      Date.now(),
+    );
+  });
+
+  const saved = await readSettings();
+
+  if (!saved || saved.reminders[command.period].enabled !== command.enabled) {
+    throw new Error('UNCONFIRMED_REMINDER_SAVE');
+  }
+
+  return saved;
 }
 
 /** COMMIT 是引导完成边界；重试不覆盖已经完成的设置。 */

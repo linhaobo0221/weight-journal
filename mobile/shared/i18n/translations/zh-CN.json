@@ -331,5 +331,50 @@
       "low": "最低",
       "comparison": "对比上月"
     }
+  },
+  "settings": {
+    "title": "设置",
+    "subtitle": "让记录，成为自己的节奏",
+    "goalWeight": "目标体重",
+    "edit": "编辑 ›",
+    "goalRemaining": "还差 {value}",
+    "height": "身高",
+    "weightUnit": "体重单位",
+    "reminders": {
+      "morning": "晨间提醒",
+      "evening": "晚间提醒"
+    },
+    "appLanguage": "App 语言",
+    "dataPrivacy": "数据与隐私",
+    "loading": "正在读取…",
+    "loadError": "暂时无法读取本机设置或记录，请重试。",
+    "saveError": "无法确认提醒设置是否已保存，请重试。",
+    "unavailableHint": "此编辑页面尚未接入。",
+    "notifications": {
+      "permission": "系统通知尚未开启，提醒偏好已保留。",
+      "unknown": "暂时无法确认系统通知权限，请重试。",
+      "sync": "提醒偏好已保存，但本机提醒安排失败，请重试。"
+    },
+    "openSystemSettings": "系统设置",
+    "systemSettingsError": "暂时无法打开系统设置，请重试。"
+  },
+  "settingsGoal": {
+    "title": "目标体重",
+    "subtitle": "设置 / 体重与身体",
+    "context": "当前 {current}     初始 {starting}",
+    "remainingLabel": "距离目标还剩",
+    "noticeTitle": "按自己的节奏",
+    "noticeBody": "目标仅用于个人参考，随时可以修改或清除。",
+    "clear": "清除目标",
+    "save": "保存修改",
+    "rulerHint": "左右滑动调整，每格 0.1 {unit}。",
+    "unset": "未设置",
+    "unsetHint": "滑动标尺选择目标，保存后生效。",
+    "clearHint": "先清空本页目标，点击保存修改后生效。",
+    "clearPending": "目标将被清除，点击保存修改后生效。",
+    "recordsError": "暂时无法读取体重记录，请重试。",
+    "saveError": "暂时无法确认保存结果。已保留本次目标，请重试。",
+    "conflict": "目标或单位已发生变化。请重新读取最新设置后调整。",
+    "reload": "重新读取"
   }
 }

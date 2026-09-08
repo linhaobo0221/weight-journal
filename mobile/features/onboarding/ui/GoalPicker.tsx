@@ -1,10 +1,11 @@
 import { View } from 'react-native';
-import type { useRuler } from '@/features/onboarding/hooks/useRuler';
-import { GoalRuler } from '@/features/onboarding/ui/GoalRuler';
 import { MeasurementReadout } from '@/features/onboarding/ui/MeasurementReadout';
+import { goalMinTick } from '@/features/settings';
+import type { useRuler } from '@/shared/hooks/useRuler';
 import type { AppLanguage } from '@/shared/i18n/language';
 import type { Translations } from '@/shared/i18n/translations';
 import { AppText } from '@/shared/ui/AppText';
+import { DecimalRuler } from '@/shared/ui/DecimalRuler';
 import { styles } from './GoalPicker.styles';
 
 type Props = {
@@ -39,13 +40,14 @@ export function GoalPicker({ language, copy, unit, value, maxTick, ruler, onAdju
       </View>
 
       <View style={styles.ruler}>
-        <GoalRuler
+        <DecimalRuler
           ruler={ruler}
           language={language}
           label={copy.label}
           hint={copy.rulerHint.replace('{unit}', unit)}
           unit={unit}
           value={value}
+          minTick={goalMinTick}
           maxTick={maxTick}
           onAdjust={onAdjust}
         />

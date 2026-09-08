@@ -4,6 +4,8 @@ export const appRoutes = {
   trends: '/trends',
   calendar: '/calendar',
   history: '/history',
+  settings: '/settings',
+  settingsGoal: '/settings/goal-weight',
   historyDay: '/history-day',
   weightEntry: '/weight-entry',
 } as const;
@@ -14,6 +16,7 @@ export const appScreens = {
   trends: 'trends',
   calendar: 'calendar',
   history: 'history',
+  settings: 'settings',
   historyDay: 'history-day',
   weightEntry: 'weight-entry',
 } as const;

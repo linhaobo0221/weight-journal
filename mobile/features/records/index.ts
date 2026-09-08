@@ -3,6 +3,7 @@ export { deleteWeightDay } from './api/deleteWeightDay';
 export { readCalendarMonth, readDayRecords, readWeightRange } from './api/weightRecords';
 export { createMockCalendarMonth, createMockWeightRecords } from './data/mockWeightRecords';
 export { findMockWeightScenario } from './data/mockWeightScenarios';
+export { goalProgress } from './model/goalProgress';
 export { presentWeightPeriod, type WeightPeriodReadout } from './model/recordPresentation';
 export type {
   DayRecords,

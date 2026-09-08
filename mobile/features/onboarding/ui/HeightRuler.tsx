@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import RulerIndicator from '@/assets/onboarding/ruler-indicator.svg';
-import RulerTicks from '@/assets/onboarding/ruler-ticks.svg';
-import { measurementRuler } from '@/features/onboarding/constants/measurementRuler';
-import type { useRuler } from '@/features/onboarding/hooks/useRuler';
+import RulerIndicator from '@/assets/shared/ruler-indicator.svg';
+import RulerTicks from '@/assets/shared/ruler-ticks.svg';
 import { heightRange } from '@/features/onboarding/model/height';
 import { colors } from '@/shared/constants/designTokens';
+import { measurementRuler } from '@/shared/constants/measurementRuler';
+import type { useRuler } from '@/shared/hooks/useRuler';
 import type { AppLanguage } from '@/shared/i18n/language';
 import {
   getIndicatorPosition,

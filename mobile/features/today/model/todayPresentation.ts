@@ -1,9 +1,13 @@
-import { type DayRecords, presentWeightPeriod, type WeightRecord } from '@/features/records';
+import {
+  type DayRecords,
+  goalProgress,
+  presentWeightPeriod,
+  type WeightRecord,
+} from '@/features/records';
 import type { UserSettings } from '@/features/settings';
 import type { AppLanguage } from '@/shared/i18n/language';
 import type { Translations } from '@/shared/i18n/translations';
 import { formatWeight, formatWeightDifference } from '@/shared/utils/weight';
-import { goalProgress } from './goalProgress';
 
 export type TodayPresentation = {
   language: AppLanguage;

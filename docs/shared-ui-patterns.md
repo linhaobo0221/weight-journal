@@ -41,9 +41,17 @@
 - 保留现有跟手、惯性、最近刻度吸附、快速反向与中断规则。Reduce Motion 保留直接拖动与合法值，取消惯性、补间和放大；不增加震感、装饰循环或键盘入口。
 - 业务层明确最小步进、范围、单位及提交时点。身高为 1 cm / 每 5 cm 一个数字；目标为 0.1 kg / 0.1 斤 / 0.1 lb / 每 1 单位一个数字。不能把单位变化当作重新填写，也不能把预览值自动保存。
 
-现有入口（均位于 mobile/features/onboarding/）：constants/measurementRuler.ts、hooks/useRuler.ts、ui/HeightRuler.tsx、ui/GoalRuler.tsx。实际使用者为 HeightPicker、GoalPicker；各自的业务换算留在对应 Controller / Model。资源共用 mobile/assets/onboarding/ruler-ticks.svg 和 ruler-indicator.svg，参数、完整数据合同见 [身高](onboarding-measurements.md)、[目标](onboarding-goal-ruler.md) 与 [动画规范](ui-animation-requirements.md)。
+2026-09-08 设置目标页的最新修正：产品方要求把「当前 / 初始」移到进度条下方并删除重复的起始信息，恢复与引导相同的滑尺数字。设置直接复用完整的 DecimalRuler，保持上述 81 高、刻度几何、标签位置与中央聚焦；此前临时的 ticks 外观、标签开关与触控扩展已删除。页面利用原上下文占用的空间容纳数字，保存继续跟随内容；身高、引导目标与时间轮的原有呈现保持。详情见 [设置布局修正](settings-goal.md#2026-09-08-真机反馈后的布局修正)。
+
+共通入口位于 mobile/shared/：constants/measurementRuler.ts、constants/decimalRuler.ts、hooks/useRuler.ts、hooks/useDecimalRulerArtwork.ts、utils/ruler.ts 与 ui/DecimalRuler。使用者为引导 HeightPicker、GoalPicker 和设置 SettingsGoalPicker；身高图块组合仍在引导 HeightRuler，目标克值换算归属 settings/model/goalWeight.ts 并经公开入口共用。旧私有滑尺入口已迁移删除，资源共用 mobile/assets/shared/ruler-ticks.svg 和 ruler-indicator.svg。只读原生数字共用 AnimatedReadout，设置未选择时显示空值但不提交预览。参数、完整数据合同见 [身高](onboarding-measurements.md)、[引导目标](onboarding-goal-ruler.md)、[设置目标](settings-goal.md) 与 [动画规范](ui-animation-requirements.md)。
 
 目前消费者都在 onboarding，现有实现保留在 feature 内；这不缩小本规范的全项目强制范围。新增跨 feature 消费者时，在同一变更中把语义中立的滑尺 primitive、参数和手势能力提升到 shared，迁移全部消费者并删除旧入口；不得跨 feature 深路径导入私有组件、复制另一套参数，或把单位换算 / 数据库 / 路由塞进通用 UI。
+
+## 提醒开关
+
+引导晨晚提醒与设置主画面共用 shared/ui/SwitchTrack.tsx、独立的 SwitchTrack.styles.ts、shared/hooks/useToggleMotion.ts 和 shared/constants/toggleSwitch.ts。轨道 44×24、圆钮 20×20、内距 2，关闭使用 line、开启使用 action；横移 / 颜色 220 ms，按压延展 4 px / 100 ms，沿用已批准的 iOS 风格动效。Reduce Motion、后台和离页停止补间并保持真实终态，不加震感。
+
+SwitchTrack 仅呈现视觉，外层 Pressable 负责点击区域、switch 角色、checked / disabled / busy 和文本。引导 ReminderToggle 仍以整行切换内存草稿；设置 SettingsReminderRow 的时间入口与开关分开，开关提交 SQLite 并回读后才更新。两者业务提交合同不同，不把持久化或路由加入共通组件。
 
 ## 时间滚轮
 

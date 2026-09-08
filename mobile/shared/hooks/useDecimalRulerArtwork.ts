@@ -4,22 +4,22 @@ import {
   useAnimatedStyle,
   useDerivedValue,
 } from 'react-native-reanimated';
-import { goalRuler } from '@/features/onboarding/constants/goalRuler';
-import { measurementRuler } from '@/features/onboarding/constants/measurementRuler';
-import { useRulerLabelStyle } from '@/features/onboarding/hooks/useRuler';
-import { goalMinTick, goalTicksPerUnit } from '@/features/onboarding/model/goalWeight';
-import { getRulerSlotTick } from '@/features/onboarding/model/ruler';
+import { decimalRuler } from '@/shared/constants/decimalRuler';
+import { measurementRuler } from '@/shared/constants/measurementRuler';
+import { useRulerLabelStyle } from '@/shared/hooks/useRuler';
+import { getRulerSlotTick } from '@/shared/utils/ruler';
 
 type Slot = {
   position: SharedValue<number>;
   slot: number;
   count: number;
   width: number;
+  minTick: number;
   maxTick: number;
 };
 
 /** 仅呈现导出图块的可见部分，并保留正数下界。 */
-export function useGoalRulerTile({ position, slot, count, width, maxTick }: Slot) {
+export function useDecimalRulerTile({ position, slot, count, width, minTick, maxTick }: Slot) {
   const start = useDerivedValue(() =>
     getRulerSlotTick({
       position: position.get(),
@@ -32,7 +32,7 @@ export function useGoalRulerTile({ position, slot, count, width, maxTick }: Slot
   const inset = useDerivedValue(() =>
     Math.min(
       measurementRuler.tileWidth,
-      Math.max(0, goalMinTick - start.get()) * measurementRuler.tickWidth,
+      Math.max(0, minTick - start.get()) * measurementRuler.tickWidth,
     ),
   );
 
@@ -62,18 +62,19 @@ export function useGoalRulerTile({ position, slot, count, width, maxTick }: Slot
 }
 
 /** 标签槽位的文字、位置和聚焦同时在 UI 线程更新。 */
-export function useGoalRulerLabel({
+export function useDecimalRulerLabel({
   position,
   slot,
   count,
   width,
+  minTick,
   maxTick,
   focusEnabled,
 }: Slot & {
   focusEnabled: boolean;
 }) {
   const tick = useDerivedValue(() =>
-    getRulerSlotTick({ position: position.get(), slot, count, interval: goalRuler.labelStep }),
+    getRulerSlotTick({ position: position.get(), slot, count, interval: decimalRuler.labelStep }),
   );
 
   const labelStyle = useAnimatedStyle(() => ({
@@ -82,23 +83,23 @@ export function useGoalRulerLabel({
         translateX:
           (width - 1) / 2 +
           (tick.get() - position.get()) * measurementRuler.tickWidth -
-          goalRuler.labelWidth / 2,
+          decimalRuler.labelWidth / 2,
       },
     ],
 
-    opacity: tick.get() >= goalMinTick && tick.get() <= maxTick ? 1 : 0,
+    opacity: tick.get() >= minTick && tick.get() <= maxTick ? 1 : 0,
   }));
 
   const labelProps = useAnimatedProps(() => ({
-    text: String(tick.get() / goalTicksPerUnit),
-    defaultValue: String(tick.get() / goalTicksPerUnit),
+    text: String(tick.get() / decimalRuler.ticksPerUnit),
+    defaultValue: String(tick.get() / decimalRuler.ticksPerUnit),
   }));
 
   const focusStyle = useRulerLabelStyle({
     position,
     tick,
     focusEnabled,
-    focusRadius: goalRuler.focusRadius,
+    focusRadius: decimalRuler.focusRadius,
   });
 
   return { labelStyle, labelProps, focusStyle };

@@ -14,9 +14,9 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { measurementRuler } from '@/features/onboarding/constants/measurementRuler';
-import { clampRulerTick } from '@/features/onboarding/model/ruler';
 import { colors } from '@/shared/constants/designTokens';
+import { measurementRuler } from '@/shared/constants/measurementRuler';
+import { clampRulerTick } from '@/shared/utils/ruler';
 
 type RulerLabelStyleOptions = {
   position: SharedValue<number>;
@@ -41,6 +41,7 @@ type Props = {
   fractionDigits: 0 | 1;
   active: boolean;
   reduceMotion: boolean;
+  unselected?: boolean;
   onCommit: (tick: number) => void;
 };
 
@@ -90,6 +91,7 @@ export function useRuler({
   fractionDigits,
   active,
   reduceMotion,
+  unselected = false,
   onCommit,
 }: Props) {
   const maxOffset = (max - min) * measurementRuler.tickWidth;
@@ -236,10 +238,17 @@ export function useRuler({
 
   const trackStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -offset.get() }] }));
 
+  // 未选择的预览位置不冒充已填写；手势开始后立即显示 UI 线程上的实际选择。
+  const readoutText = useDerivedValue(() =>
+    unselected && !hasGestureValue.get()
+      ? '—'
+      : (selectedTick.get() / 10 ** fractionDigits).toFixed(fractionDigits),
+  );
+
   // 滑尺只读原生文本通过 text 属性同步，两端都支持该属性。
   const readoutProps = useAnimatedProps(() => ({
-    text: (selectedTick.get() / 10 ** fractionDigits).toFixed(fractionDigits),
-    defaultValue: (selectedTick.get() / 10 ** fractionDigits).toFixed(fractionDigits),
+    text: readoutText.get(),
+    defaultValue: readoutText.get(),
   }));
 
   return {
@@ -249,6 +258,7 @@ export function useRuler({
     focusEnabled: active && !reduceMotion,
     trackStyle,
     readoutProps,
+    readoutText,
     setValue,
     stop,
   };

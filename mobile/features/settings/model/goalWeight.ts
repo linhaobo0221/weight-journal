@@ -1,11 +1,30 @@
-import { clampRulerTick } from '@/features/onboarding/model/ruler';
+import { clampRulerTick } from '@/shared/utils/ruler';
 import { formatWeight, gramsPerWeightUnit, type WeightUnit } from '@/shared/utils/weight';
+import type { UserSettings } from './userSettings';
+
+export type GoalWeightCommand = {
+  readonly goalWeightGrams: number | null;
+  readonly expectedGoalWeightGrams: number | null;
+  readonly weightUnit: WeightUnit;
+};
+
+export type GoalWeightSaveResult = { kind: 'saved'; settings: UserSettings } | { kind: 'conflict' };
 
 export const goalPreviewGrams = 58000;
 
 export const goalTicksPerUnit = 10;
 
 export const goalMinTick = 1;
+
+/** 两个克值均接受清空语义，单位必须是当前支持的明确代码。 */
+export function isGoalWeightCommandValid(command: GoalWeightCommand): boolean {
+  return (
+    ['kg', 'jin', 'lb'].includes(command.weightUnit) &&
+    [command.goalWeightGrams, command.expectedGoalWeightGrams].every(
+      (grams) => grams === null || (Number.isSafeInteger(grams) && grams > 0),
+    )
+  );
+}
 
 /** 沿用正安全整数克的技术边界，不新增医学体重范围。 */
 export function getGoalMaxTick(unit: WeightUnit): number {

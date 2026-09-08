@@ -1,8 +1,8 @@
 import { Pressable, View } from 'react-native';
-import Animated from 'react-native-reanimated';
-import { useReminderToggle } from '@/features/onboarding/hooks/useReminderToggle';
+import { useToggleMotion } from '@/shared/hooks/useToggleMotion';
 import type { AppLanguage } from '@/shared/i18n/language';
 import { AppText } from '@/shared/ui/AppText';
+import { SwitchTrack } from '@/shared/ui/SwitchTrack';
 import { styles } from './ReminderToggle.styles';
 
 type Props = {
@@ -14,7 +14,7 @@ type Props = {
 };
 
 export function ReminderToggle({ label, language, value, onToggle, testID }: Props) {
-  const motion = useReminderToggle(value);
+  const motion = useToggleMotion(value);
 
   return (
     <Pressable
@@ -33,9 +33,7 @@ export function ReminderToggle({ label, language, value, onToggle, testID }: Pro
         </AppText>
       </View>
 
-      <Animated.View style={[styles.track, motion.trackStyle]} accessible={false}>
-        <Animated.View style={[styles.thumb, motion.thumbStyle]} />
-      </Animated.View>
+      <SwitchTrack trackStyle={motion.trackStyle} thumbStyle={motion.thumbStyle} />
     </Pressable>
   );
 }

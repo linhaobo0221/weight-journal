@@ -1,15 +1,15 @@
 import { useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 import { useOnboardingDraft } from '@/features/onboarding/hooks/OnboardingDraftProvider';
-import { useRuler } from '@/features/onboarding/hooks/useRuler';
 import {
   getGoalMaxTick,
   getGoalTick,
   goalMinTick,
   goalPreviewGrams,
   goalTickToGrams,
-} from '@/features/onboarding/model/goalWeight';
+} from '@/features/settings';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
+import { useRuler } from '@/shared/hooks/useRuler';
 
 /** 只有明确的滑尺选择才修改克值草稿；单位变化仅派生预览。 */
 export function useGoalController() {

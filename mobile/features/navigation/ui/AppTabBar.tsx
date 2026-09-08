@@ -26,7 +26,7 @@ const items = [
   { key: 'settings', Icon: SettingsIcon, width: 18.624, height: 18.624 },
 ] as const;
 
-/** 底栏只有一个固定入口；尚未实现的目的页显式禁用。 */
+/** 五个一级目的页共用同一底栏，选中态由 Tab navigator 驱动。 */
 export function AppTabBar({ state, navigation }: BottomTabBarProps) {
   const { settings } = useAppSettings();
   const locales = useLocales();

@@ -1,7 +1,7 @@
 import { View } from 'react-native';
-import type { useRuler } from '@/features/onboarding/hooks/useRuler';
 import { HeightRuler } from '@/features/onboarding/ui/HeightRuler';
 import { MeasurementReadout } from '@/features/onboarding/ui/MeasurementReadout';
+import type { useRuler } from '@/shared/hooks/useRuler';
 import type { AppLanguage } from '@/shared/i18n/language';
 import type { Translations } from '@/shared/i18n/translations';
 import { AppText } from '@/shared/ui/AppText';

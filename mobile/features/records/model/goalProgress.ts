@@ -1,7 +1,7 @@
 type GoalProgressInput = {
-  firstGrams: number | null;
-  latestGrams: number | null;
-  goalGrams: number | null;
+  readonly firstGrams: number | null;
+  readonly latestGrams: number | null;
+  readonly goalGrams: number | null;
 };
 
 /** 按实际首次值、最新值与目标克值重算进度；缺失任一项时不生成百分比。 */

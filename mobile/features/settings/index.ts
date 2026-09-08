@@ -7,6 +7,13 @@ export {
 export { getSettingsDatabase as getAppDatabase } from './api/settingsDatabase';
 export { persistInitialSettings, readSettings } from './api/settingsStorage';
 export { AppSettingsProvider, useAppSettings } from './hooks/AppSettingsProvider';
+export {
+  getGoalMaxTick,
+  getGoalTick,
+  goalMinTick,
+  goalPreviewGrams,
+  goalTickToGrams,
+} from './model/goalWeight';
 export type {
   NotificationPermission,
   PermissionChoice,

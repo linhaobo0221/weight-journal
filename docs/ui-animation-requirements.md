@@ -81,17 +81,19 @@
 
 **目标体重滑尺 · 单位联动（2026-09-07）：**
 
-- 产品方要求目标页沿用身高的滑尺手势，取消输入键盘。两页现在共用 feature 内 useRuler 与 measurementRuler；身高仍每格 1 cm，目标每格 0.1 当前显示单位，kg / 斤 / lb 各自联动。
+- 产品方要求目标页沿用身高的滑尺手势，取消输入键盘。引导两页与设置目标共用 shared 的 useRuler 与 measurementRuler；身高仍每格 1 cm，目标每格 0.1 当前显示单位，kg / 斤 / lb 各自联动。
 - 目标读数、横向位移、末尾吸附以整数十分位为依据；松手后才换算整数克更新内存草稿，改单位不回写显示舍入值，最后通知页才统一保存。范围沿用正值 / 安全整数技术边界，详见 [目标滑尺数据方案](onboarding-goal-ruler.md)。
 - 目标每 1 个单位提供一个整数数字标签，间距 100 px；长线每 0.5、短线每 0.1，沿用 104:475 的 SVG 和底边 44 px。聚焦半径为 15 个最小刻度，最大 1.6 倍、上移 5 px，相对数字间距的动效强度与身高一致。没有独立循环、震感或新动画时序。
 - 可视刻度和标签使用固定数量槽位，随真实宽度调整数量；UI 线程更新 SVG 位移与只读数字属性，不逐帧创建 React 组件或更新草稿。再触摸、单位变化、跳过、离页 / 后台和卸载取消旧动画与回调；Reduce Motion 保留跟手和静态数值，取消惯性、补间与放大。
 - 保留大数字、当前单位及 adjustable 读屏增减，彻底禁止编辑、焦点、软键盘、光标、菜单和数字触摸入口。小屏 / 大字体允许卡片增高和页面滚动，整数标签保持 Inter。视觉、手感与双端帧率仍由产品方验收。
 
+设置目标编辑页于 2026-09-08 按产品方最新的信息归组要求修正：将「当前 / 初始」移到进度条下方，删除重复起始信息，并恢复与引导相同的整数标签及中央聚焦。设置直接使用完整 DecimalRuler；读数、刻度、标签、惯性、吸附、中断和 Reduce Motion 由同一 useRuler / useDecimalRulerArtwork 驱动，没有设置专用动效分支。保存按钮接在清除后方，页面仍使用共通 slide。布局与核对记录见 [设置目标](settings-goal.md)。
+
 **晨晚提醒开关 · 产品方追加（2026-09-07）：**
 
 - 必须保持 Figma 外观，同时优先采用平台原生切换体验；无法同时匹配几何时，按用户授权统一使用 iOS 风格。当前实现为此 fallback，不声称是两端原生 Switch 或 Apple 私有精确参数。
 - 参考 toggleRow/on（102:187）、toggleRow/off（102:192）：轨道 44×24，白色圆钮 20×20、内距 2、行程 20；开色 #BE572C，关色 #E4E6DF。圆角由原生 View 表达，与源 SVG 几何对应。
-- useReminderToggle 在 UI 线程以 220 ms、cubic-bezier(0.25, 0.1, 0.25, 1) 同步位置和颜色；轻按圆钮横向延展 4 px、100 ms，松开恢复。反向操作接续当前位置，Reduce Motion / 后台 / 离页立即固定最终状态。静态样式独立文件，参数在 reminderToggle.ts，不加震感。
+- 引导与设置共用的 useToggleMotion 在 UI 线程以 220 ms、cubic-bezier(0.25, 0.1, 0.25, 1) 同步位置和颜色；轻按圆钮横向延展 4 px、100 ms，松开恢复。反向操作接续当前位置，Reduce Motion / 后台 / 离页立即固定最终状态。静态样式独立文件，参数在 shared/constants/toggleSwitch.ts，不加震感。
 - ReminderToggle 整行是至少 60 px 高的可访问 switch，受控 checked 状态；两张卡共享同一实现。时间编辑按下节进入共用晨晚时间页，开关不随时间选择改变。
 - 新系统权限页使用真实操作系统弹窗；等待结果与 SQLite 提交时禁止重复操作，失败保留草稿。完成反馈仅由 COMMIT 及数据库读取成功驱动，不增加模拟进度或装饰成功动画。
 
@@ -321,7 +323,7 @@
 - 必须跟随系统 Reduce Motion，保持全部交互、真实值、错误说明与重试入口可用；不能只用“全局 duration = 0”替代各 M 项的差异规则。
 - M02 页面转场按第 2 节最新要求，在减少动态效果下立即切换；旧 80 ms 交叉淡入已替代。M05 / M06 / M07 / M09 中非页面级反馈“可”使用 80 ms 的部分允许即时切换或原文允许的 80 ms 效果，选择后需记录并在三语与双端保持一致，不能挪用到明确要求即时更新的 M01 / M03 / M04 / M08 / M10。
 - 重建统一的系统 Reduce Motion 读取入口；旧 Hook 已随代码清理移除。系统设置在运行中变化时，取消不再允许的动画并保持正确可见终态；不得禁用按键、时间选择、日期选择或导航。
-- 动效参数进入可追溯到 M 编号或明确交互要求的常量 / Hook 入口，页面只提供状态和触发事件。步骤条参数位于 shared/constants/motion.ts；身高与目标的共用滑尺参数位于 onboarding/constants/measurementRuler.ts，UI 线程手势与生命周期在 useRuler；目标可视槽位在 useGoalRulerArtwork，单位标签参数在 goalRuler.ts。欢迎 M01 参数及 Hook 已删除；强制 slide 位于 shared/constants/navigation.ts。静态样式在独立 .styles.ts，页面转场由 Native Stack 统一负责。
+- 动效参数进入可追溯到 M 编号或明确交互要求的常量 / Hook 入口，页面只提供状态和触发事件。步骤条参数位于 shared/constants/motion.ts；身高与目标的共用滑尺参数位于 shared/constants/measurementRuler.ts，UI 线程手势与生命周期在 useRuler；目标可视槽位在 shared/hooks/useDecimalRulerArtwork，单位标签参数在 shared/constants/decimalRuler.ts。欢迎 M01 参数及 Hook 已删除；强制 slide 位于 shared/constants/navigation.ts。静态样式在独立 .styles.ts，页面转场由 Native Stack 统一负责。
 - 连续动画优先使用既有 UI / native thread 能力，不逐帧更新 React state，不在动画帧中查询数据库或计算完整图表。
 - 动画需清理 timer、监听与任务；离页、卸载、后台、取消、快速重复操作后不能留下透明内容、悬空遮罩、错位 Tab 或过期状态。未被 Figma 定义的中断细节不得改变已明确的终态、触发范围与不重播要求。
 - 新页面须正确实现 iOS 返回手势、Android 系统返回、单一 Tab Bar、safe area，并按输入场景建立统一键盘处理。Figma 的短距离内容动画不能通过叠加整屏默认转场而变成两次移动。

@@ -8,8 +8,8 @@ import {
 } from 'react-native-reanimated';
 import { timeWheel } from '@/features/onboarding/constants/timeWheel';
 import { formatTimePart, wrapTimeValue } from '@/features/onboarding/model/reminderTime';
-import { getRulerSlotTick } from '@/features/onboarding/model/ruler';
 import { colors } from '@/shared/constants/designTokens';
+import { getRulerSlotTick } from '@/shared/utils/ruler';
 
 type Props = {
   position: SharedValue<number>;

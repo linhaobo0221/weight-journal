@@ -331,5 +331,50 @@
       "low": "最低",
       "comparison": "先月比"
     }
+  },
+  "settings": {
+    "title": "設定",
+    "subtitle": "記録を、自分のリズムに",
+    "goalWeight": "目標体重",
+    "edit": "編集 ›",
+    "goalRemaining": "あと {value}",
+    "height": "身長",
+    "weightUnit": "体重の単位",
+    "reminders": {
+      "morning": "朝のリマインダー",
+      "evening": "夜のリマインダー"
+    },
+    "appLanguage": "アプリの言語",
+    "dataPrivacy": "データとプライバシー",
+    "loading": "読み込み中…",
+    "loadError": "端末の設定または記録を読み込めませんでした。再試行してください。",
+    "saveError": "リマインダー設定の保存結果を確認できません。再試行してください。",
+    "unavailableHint": "この編集画面はまだ利用できません。",
+    "notifications": {
+      "permission": "通知が許可されていません。リマインダーの設定は保持されています。",
+      "unknown": "通知の許可状態を確認できません。再試行してください。",
+      "sync": "設定は保存されましたが、リマインダーを登録できませんでした。再試行してください。"
+    },
+    "openSystemSettings": "端末の設定",
+    "systemSettingsError": "端末の設定を開けませんでした。再試行してください。"
+  },
+  "settingsGoal": {
+    "title": "目標体重",
+    "subtitle": "設定 / 体重・身体情報",
+    "context": "現在 {current}     開始時 {starting}",
+    "remainingLabel": "目標まであと",
+    "noticeTitle": "自分のペースで",
+    "noticeBody": "目標は個人の目安です。いつでも変更・解除できます。",
+    "clear": "目標を解除",
+    "save": "変更を保存",
+    "rulerHint": "左右にスワイプして調整します。1目盛りは0.1 {unit}です。",
+    "unset": "未設定",
+    "unsetHint": "目盛りを動かして目標を選び、保存してください。",
+    "clearHint": "この画面の目標を解除し、変更を保存すると反映されます。",
+    "clearPending": "目標を解除します。変更を保存すると反映されます。",
+    "recordsError": "体重の記録を読み込めませんでした。もう一度お試しください。",
+    "saveError": "保存結果を確認できませんでした。今回の目標は保持しています。もう一度お試しください。",
+    "conflict": "目標または単位が変更されています。最新の設定を読み直して調整してください。",
+    "reload": "読み直す"
   }
 }

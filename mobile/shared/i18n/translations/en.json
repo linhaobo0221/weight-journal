@@ -331,5 +331,50 @@
       "low": "Low",
       "comparison": "Vs. last month"
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Make logging part of your rhythm",
+    "goalWeight": "Goal weight",
+    "edit": "Edit ›",
+    "goalRemaining": "{value} to go",
+    "height": "Height",
+    "weightUnit": "Weight unit",
+    "reminders": {
+      "morning": "Morning reminder",
+      "evening": "Evening reminder"
+    },
+    "appLanguage": "App language",
+    "dataPrivacy": "Data and privacy",
+    "loading": "Loading…",
+    "loadError": "Unable to read local settings or records. Please try again.",
+    "saveError": "Unable to confirm whether your reminder setting was saved. Please try again.",
+    "unavailableHint": "This editing screen is not available yet.",
+    "notifications": {
+      "permission": "System notifications are off. Your reminder preferences are saved.",
+      "unknown": "Unable to check notification permission. Please try again.",
+      "sync": "Your preferences are saved, but reminders could not be scheduled. Please try again."
+    },
+    "openSystemSettings": "System settings",
+    "systemSettingsError": "Unable to open system settings. Please try again."
+  },
+  "settingsGoal": {
+    "title": "Goal weight",
+    "subtitle": "Settings / Weight and body",
+    "context": "Current {current}     Starting {starting}",
+    "remainingLabel": "Distance to your goal",
+    "noticeTitle": "At your own pace",
+    "noticeBody": "Your goal is for personal reference. Change or clear it anytime.",
+    "clear": "Clear goal",
+    "save": "Save changes",
+    "rulerHint": "Swipe left or right to adjust in steps of 0.1 {unit}.",
+    "unset": "Not set",
+    "unsetHint": "Move the ruler to choose a goal, then save your changes.",
+    "clearHint": "Clears the goal on this screen. Save changes to apply it.",
+    "clearPending": "Your goal will be cleared when you save changes.",
+    "recordsError": "Weight records could not be loaded. Please try again.",
+    "saveError": "The save result could not be confirmed. Your goal is preserved. Please try again.",
+    "conflict": "Your goal or unit has changed. Reload the latest settings before editing.",
+    "reload": "Reload settings"
   }
 }

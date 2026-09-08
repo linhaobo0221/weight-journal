@@ -36,7 +36,7 @@ export function getFontRuns(text: string, language: AppLanguage): FontRun[] {
     // 空白沿用前一段字体；数字、拉丁字符和减号始终使用 Inter。
     if (/\s/u.test(character)) {
       script = previous?.script ?? base;
-    } else if (/[\p{Script=Latin}\p{Number}\u0021-\u007e\u2212]/u.test(character)) {
+    } else if (/[\p{Script=Latin}\p{Number}\u0021-\u007e\u2014\u2212]/u.test(character)) {
       script = 'latin';
     }
 

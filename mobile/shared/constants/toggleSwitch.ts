@@ -1,5 +1,5 @@
 /** 使用产品批准的 iOS 风格开关，几何尺寸保持 Figma 设计值。 */
-export const reminderToggle = {
+export const toggleSwitch = {
   width: 44,
   height: 24,
   thumb: 20,

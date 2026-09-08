@@ -46,13 +46,13 @@ export function AppSettingsProvider({
       return;
     }
 
-    const current = ++revision.current;
     let disposed = false;
 
     void refreshNotifications()
-      .then((saved) => {
-        if (!disposed && current === revision.current) {
-          setSettings(saved);
+      .then(async () => {
+        if (!disposed) {
+          // 页面可能同时读取设置；协调完成后重新回读，既不丢失权限更新也不发布旧偏好。
+          await reloadSettings();
         }
       })
       .catch(() => undefined);
@@ -60,7 +60,7 @@ export function AppSettingsProvider({
     return () => {
       disposed = true;
     };
-  }, [completed, appActive]);
+  }, [completed, appActive, reloadSettings]);
 
   return <SettingsContext value={{ settings, reloadSettings }}>{children}</SettingsContext>;
 }

@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { measurementRuler } from '@/features/onboarding/constants/measurementRuler';
 import { heightRange } from '@/features/onboarding/model/height';
 import { colors } from '@/shared/constants/designTokens';
+import { measurementRuler } from '@/shared/constants/measurementRuler';
 import { fontFamilies } from '@/shared/utils/fontRuns';
 
 const trackWidth =

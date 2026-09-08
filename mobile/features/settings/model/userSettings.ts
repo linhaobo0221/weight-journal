@@ -5,6 +5,11 @@ export type ReminderPeriod = 'morning' | 'evening';
 
 export type ReminderPreference = { enabled: boolean; minuteOfDay: number };
 
+export type ReminderEnabledCommand = {
+  readonly period: ReminderPeriod;
+  readonly enabled: boolean;
+};
+
 export type SettingsDraft = {
   language: LanguagePreference;
   weightUnit: WeightUnit;
