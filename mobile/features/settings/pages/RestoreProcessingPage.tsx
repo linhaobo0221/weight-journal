@@ -56,7 +56,6 @@ export default function RestoreProcessingPage() {
             status={getBackupStepStatus({ stepIndex: index, completedSteps: state.completedSteps })}
             active={active}
             failed={failed}
-            processingTone="muted"
           />
         ))}
       </View>

@@ -7,7 +7,16 @@ import {
   digest,
   getRandomBytesAsync,
 } from 'expo-crypto';
-import { BackupError, backupPlaintextLimitBytes } from '@/features/settings/model/backupData';
+import {
+  compressBackupData,
+  decompressBackupData,
+} from '@/features/settings/api/backupCompression';
+import { throwIfBackupCancelled } from '@/features/settings/api/backupScheduling';
+import {
+  BackupError,
+  backupEnvelopeOverheadBytes,
+  backupPayloadLimitBytes,
+} from '@/features/settings/model/backupData';
 
 const headerLengthBytes = 37;
 
@@ -42,15 +51,15 @@ async function deriveBackupKey({
 
 function createBackupHeader({
   salt,
-  plaintextLengthBytes,
-}: Readonly<{ salt: Uint8Array; plaintextLengthBytes: number }>): Uint8Array {
-  if (plaintextLengthBytes <= 0 || plaintextLengthBytes > backupPlaintextLimitBytes) {
+  payloadLengthBytes,
+}: Readonly<{ salt: Uint8Array; payloadLengthBytes: number }>): Uint8Array {
+  if (payloadLengthBytes <= 0 || payloadLengthBytes > backupPayloadLimitBytes) {
     throw new BackupError('capacity');
   }
 
   const header = new Uint8Array(headerLengthBytes);
 
-  header.set([0x57, 0x4a, 0x42, 0x49, 2, 2, 1, 0]);
+  header.set([0x57, 0x4a, 0x42, 0x49, 3, 2, 1, 1]);
   header[12] = 1;
   header[14] = saltLengthBytes;
   header[15] = nonceLengthBytes;
@@ -58,7 +67,7 @@ function createBackupHeader({
 
   new DataView(header.buffer).setUint32(
     17,
-    plaintextLengthBytes + nonceLengthBytes + tagLengthBytes,
+    payloadLengthBytes + nonceLengthBytes + tagLengthBytes,
     false,
   );
 
@@ -69,15 +78,40 @@ function createBackupHeader({
 
 export function validateBackupEnvelope(envelope: Uint8Array): void {
   if (
-    envelope.length <= headerLengthBytes + nonceLengthBytes + tagLengthBytes ||
-    envelope.length >
-      backupPlaintextLimitBytes + headerLengthBytes + nonceLengthBytes + tagLengthBytes
+    envelope.length <= backupEnvelopeOverheadBytes ||
+    envelope.length > backupPayloadLimitBytes + backupEnvelopeOverheadBytes
   ) {
     throw new BackupError('prepare');
   }
 
+  const version = envelope[4];
+  const compression = envelope[7];
+
+  if (!((version === 2 && compression === 0) || (version === 3 && compression === 1))) {
+    throw new BackupError('prepare');
+  }
+
   const view = new DataView(envelope.buffer, envelope.byteOffset, envelope.byteLength);
-  const expected = [0x57, 0x4a, 0x42, 0x49, 2, 2, 1, 0, 0, 0, 0, 0, 1, 0, 16, 12, 16];
+
+  const expected = [
+    0x57,
+    0x4a,
+    0x42,
+    0x49,
+    version,
+    2,
+    1,
+    compression,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    16,
+    12,
+    16,
+  ];
 
   if (
     !expected.every((value, index) => envelope[index] === value) ||
@@ -90,15 +124,27 @@ export function validateBackupEnvelope(envelope: Uint8Array): void {
 export async function encryptBackupData({
   plaintext,
   password,
-}: Readonly<{ plaintext: Uint8Array; password: string }>): Promise<Uint8Array> {
-  const salt = await getRandomBytesAsync(saltLengthBytes);
-  const header = createBackupHeader({ salt, plaintextLengthBytes: plaintext.length });
-  const keyBytes = await deriveBackupKey({ password, salt });
+  signal,
+}: Readonly<{
+  plaintext: Uint8Array;
+  password: string;
+  signal: AbortSignal;
+}>): Promise<Uint8Array> {
+  const payload = await compressBackupData({ plaintext, signal });
+  let salt: Uint8Array | null = null;
+  let keyBytes: Uint8Array | null = null;
 
   try {
+    throwIfBackupCancelled(signal);
+    salt = await getRandomBytesAsync(saltLengthBytes);
+    keyBytes = await deriveBackupKey({ password, salt });
+
+    const header = createBackupHeader({ salt, payloadLengthBytes: payload.length });
     const key = await AESEncryptionKey.import(keyBytes);
 
-    const sealed = await aesEncryptAsync(plaintext, key, {
+    throwIfBackupCancelled(signal);
+
+    const sealed = await aesEncryptAsync(payload, key, {
       additionalData: header,
 
       nonce: { length: nonceLengthBytes },
@@ -107,6 +153,9 @@ export async function encryptBackupData({
     });
 
     const combined = await sealed.combined();
+
+    throwIfBackupCancelled(signal);
+
     const envelope = new Uint8Array(header.length + combined.length);
 
     envelope.set(header);
@@ -115,20 +164,28 @@ export async function encryptBackupData({
 
     return envelope;
   } finally {
-    keyBytes.fill(0);
-    salt.fill(0);
+    payload.fill(0);
+    keyBytes?.fill(0);
+    salt?.fill(0);
   }
 }
 
-/** 可供后续原图恢复使用；错误口令或任一密文字节变化均不能返回明文。 */
+/** v2 原样解密，v3 认证后限量解压；生成自检与原图恢复共用此入口。 */
 export async function decryptBackupData({
   envelope,
   password,
-}: Readonly<{ envelope: Uint8Array; password: string }>): Promise<Uint8Array> {
+  signal,
+}: Readonly<{
+  envelope: Uint8Array;
+  password: string;
+  signal: AbortSignal;
+}>): Promise<Uint8Array> {
+  throwIfBackupCancelled(signal);
   validateBackupEnvelope(envelope);
 
   const header = envelope.subarray(0, headerLengthBytes);
   const keyBytes = await deriveBackupKey({ password, salt: header.subarray(21) });
+  let payload: Uint8Array | null = null;
 
   try {
     const key = await AESEncryptionKey.import(keyBytes);
@@ -138,8 +195,22 @@ export async function decryptBackupData({
       tagLength: tagLengthBytes,
     });
 
-    return await aesDecryptAsync(sealed, key, { additionalData: header, output: 'bytes' });
+    throwIfBackupCancelled(signal);
+    payload = await aesDecryptAsync(sealed, key, { additionalData: header, output: 'bytes' });
+    throwIfBackupCancelled(signal);
+
+    if (header[4] === 2) {
+      // v2 直接把缓冲区交还调用方清理，不让 finally 清零仍待解析的旧备份。
+      const plaintext = payload;
+
+      payload = null;
+
+      return plaintext;
+    }
+
+    return await decompressBackupData({ payload, signal });
   } finally {
     keyBytes.fill(0);
+    payload?.fill(0);
   }
 }

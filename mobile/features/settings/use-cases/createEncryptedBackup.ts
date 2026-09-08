@@ -10,6 +10,7 @@ import {
   type BackupSnapshot,
   type BackupSummary,
   backupPlaintextLimitBytes,
+  backupRecordLimit,
   type EncryptedBackup,
   getBackupSummary,
 } from '@/features/settings/model/backupData';
@@ -28,11 +29,20 @@ async function encodeSnapshot({
   signal,
 }: Readonly<{ snapshot: BackupSnapshot; signal: AbortSignal }>): Promise<Uint8Array> {
   const { records, ...metadata } = snapshot;
+
+  if (records.length > backupRecordLimit) {
+    throw new BackupError('capacity');
+  }
+
   const encoder = new TextEncoder();
   const pieces = [encoder.encode(`${JSON.stringify(metadata).slice(0, -1)},"records":[`)];
   let lengthBytes = pieces[0].length + 2;
 
   try {
+    if (lengthBytes > backupPlaintextLimitBytes) {
+      throw new BackupError('capacity');
+    }
+
     for (let index = 0; index < records.length; index += 64) {
       await waitForBackupIdle(signal);
 
@@ -78,7 +88,7 @@ export async function readLocalBackupData(signal: AbortSignal): Promise<BackupSn
   return readBackupSnapshot();
 }
 
-/** 第二步不绘图、不写文件，保留明文字节只供第三步核对。 */
+/** 第二步压缩后加密，保留原始明文字节只供第三步核对。 */
 export async function encryptLocalBackupData({
   snapshot,
   password,
@@ -92,7 +102,7 @@ export async function encryptLocalBackupData({
   try {
     throwIfBackupCancelled(signal);
 
-    const envelope = await encryptBackupData({ plaintext, password });
+    const envelope = await encryptBackupData({ plaintext, password, signal });
 
     return { plaintext, encrypted: { envelope, summary: getBackupSummary(snapshot) } };
   } catch (error) {
@@ -102,7 +112,7 @@ export async function encryptLocalBackupData({
   }
 }
 
-/** 第三步实际解密自检，原始字节全部一致后才承诺备份已生成。 */
+/** 第三步实际解密、解压自检，原始字节全部一致后才承诺备份已生成。 */
 export async function prepareBackupSave({
   encrypted,
   plaintext,
@@ -116,7 +126,7 @@ export async function prepareBackupSave({
 }>): Promise<void> {
   throwIfBackupCancelled(signal);
 
-  const verified = await decryptBackupData({ envelope: encrypted.envelope, password });
+  const verified = await decryptBackupData({ envelope: encrypted.envelope, password, signal });
 
   try {
     if (verified.length !== plaintext.length) {

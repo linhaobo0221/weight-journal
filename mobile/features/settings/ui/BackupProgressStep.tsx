@@ -14,7 +14,6 @@ type Props = Readonly<{
   status: BackupStepStatus;
   active: boolean;
   failed?: boolean;
-  processingTone?: 'accent' | 'muted';
 }>;
 
 const statuses: readonly BackupStepStatus[] = ['pending', 'processing', 'complete'];
@@ -27,7 +26,6 @@ export function BackupProgressStep({
   status,
   active,
   failed = false,
-  processingTone = 'accent',
 }: Props) {
   const opacityStyles = useBackupStepMotion(status, active);
 
@@ -61,10 +59,7 @@ export function BackupProgressStep({
             >
               <AppText
                 language={language}
-                style={[
-                  styles.status,
-                  item === 'processing' && processingTone === 'accent' && styles.processing,
-                ]}
+                style={[styles.status, item === 'processing' && styles.processing]}
               >
                 {messages[item]}
               </AppText>

@@ -1,7 +1,13 @@
 import type { WeightRecord } from '@/features/records';
 import type { SettingsDraft } from '@/features/settings/model/userSettings';
 
-export const backupPlaintextLimitBytes = 1_500_000;
+export const backupPlaintextLimitBytes = 8_000_000;
+
+export const backupPayloadLimitBytes = 1_500_000;
+
+export const backupEnvelopeOverheadBytes = 65;
+
+export const backupRecordLimit = 40_000;
 
 export type BackupSnapshot = Readonly<{
   format: 'daily-weight';

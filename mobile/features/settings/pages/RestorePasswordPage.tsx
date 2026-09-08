@@ -77,10 +77,7 @@ function RestorePasswordContent() {
               returnKeyType="done"
               onChange={controller.change}
               onBlur={keyboard.ensureVisible}
-              onSubmit={() => {
-                keyboard.dismiss();
-                controller.verify();
-              }}
+              onSubmit={keyboard.dismiss}
               onFocus={keyboard.focusInput}
               onFocusedLayout={keyboard.ensureVisible}
               testID="restore-password-input"

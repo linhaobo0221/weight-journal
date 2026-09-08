@@ -10,7 +10,7 @@ import {
   validateRestoreSnapshot,
 } from '@/features/settings/api/restoreSnapshot';
 import { commitRestoreBackup } from '@/features/settings/api/restoreStorage';
-import type { BackupSnapshot } from '@/features/settings/model/backupData';
+import { BackupError, type BackupSnapshot } from '@/features/settings/model/backupData';
 import { type PreparedRestore, RestoreError } from '@/features/settings/model/restoreBackup';
 
 export async function verifyRestorePassword({
@@ -25,8 +25,17 @@ export async function verifyRestorePassword({
   let plaintext: Uint8Array;
 
   try {
-    plaintext = await decryptBackupData({ envelope, password });
-  } catch {
+    plaintext = await decryptBackupData({ envelope, password, signal });
+  } catch (error) {
+    if (signal.aborted) {
+      throw error;
+    }
+
+    // 认证后才检查压缩格式；这类损坏不能让用户反复重试口令。
+    if (error instanceof BackupError) {
+      throw new RestoreError('image');
+    }
+
     // GCM 认证失败不能区分口令错误与密文破坏，不把未经认证的内容当数据解析。
     throw new RestoreError('password');
   }

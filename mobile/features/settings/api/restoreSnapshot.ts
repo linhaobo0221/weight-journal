@@ -1,7 +1,11 @@
 import { isWeightRecordValid, type WeightRecord } from '@/features/records';
 import { waitForBackupIdle } from '@/features/settings/api/backupScheduling';
-import type { BackupSnapshot } from '@/features/settings/model/backupData';
-import { RestoreError, restoreRecordLimit } from '@/features/settings/model/restoreBackup';
+import {
+  type BackupSnapshot,
+  backupPlaintextLimitBytes,
+  backupRecordLimit,
+} from '@/features/settings/model/backupData';
+import { RestoreError } from '@/features/settings/model/restoreBackup';
 import { isSettingsDraftValid, type SettingsDraft } from '@/features/settings/model/userSettings';
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -96,7 +100,7 @@ export async function validateRestoreSnapshot({
     !Number.isInteger(value.utcOffsetMinutes) ||
     Math.abs(value.utcOffsetMinutes) > 840 ||
     !Array.isArray(value.records) ||
-    value.records.length > restoreRecordLimit
+    value.records.length > backupRecordLimit
   ) {
     throw new RestoreError('image');
   }
@@ -144,6 +148,10 @@ export async function parseRestoreSnapshot({
   await waitForBackupIdle(signal);
 
   try {
+    if (plaintext.length === 0 || plaintext.length > backupPlaintextLimitBytes) {
+      throw new RestoreError('image');
+    }
+
     const value: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(plaintext));
 
     return await validateRestoreSnapshot({ value, signal });

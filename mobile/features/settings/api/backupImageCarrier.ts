@@ -4,7 +4,11 @@ import {
   throwIfBackupCancelled,
   waitForBackupIdle,
 } from '@/features/settings/api/backupScheduling';
-import { BackupError, backupPlaintextLimitBytes } from '@/features/settings/model/backupData';
+import {
+  BackupError,
+  backupEnvelopeOverheadBytes,
+  backupPayloadLimitBytes,
+} from '@/features/settings/model/backupData';
 import { backupImageMaxPixels } from '@/features/settings/model/backupImage';
 
 type CarrierPixels = Readonly<{ width: number; height: number; data: Uint8Array }>;
@@ -156,7 +160,10 @@ export async function extractBackupImage({
 
   const lengthBytes = new DataView(prefix.buffer).getUint32(0, false);
 
-  if (lengthBytes > backupPlaintextLimitBytes + 65 || (lengthBytes + 4) * 8 > carrier.data.length) {
+  if (
+    lengthBytes > backupPayloadLimitBytes + backupEnvelopeOverheadBytes ||
+    (lengthBytes + 4) * 8 > carrier.data.length
+  ) {
     throw new BackupError('prepare');
   }
 

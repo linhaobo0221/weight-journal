@@ -5,8 +5,6 @@ export const restoreSteps = ['validate', 'records', 'settings'] as const;
 
 export const restoreImageLimitBytes = 24_000_000;
 
-export const restoreRecordLimit = 40_000;
-
 export type RestoreFailure = 'image' | 'password' | 'read' | 'write' | 'refresh';
 
 export class RestoreError extends Error {
