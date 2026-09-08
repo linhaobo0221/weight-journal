@@ -1,4 +1,4 @@
-/** Completed-onboarding destinations; route pages remain thin Expo Router entries. */
+/** 引导完成后的页面入口；Expo Router 路由文件只负责接线。 */
 export const appRoutes = {
   today: '/today',
   trends: '/trends',

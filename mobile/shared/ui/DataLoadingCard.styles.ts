@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 import { colors, radii, spacing } from '@/shared/constants/designTokens';
 
 export const styles = StyleSheet.create({
-  // Preserve the approved trends/statistics layout; history supplies its weekday header.
+  // 保留趋势 / 统计获批加载布局；历史页自行组合星期标题。
   card: {
     paddingHorizontal: spacing.card,
     paddingTop: 175,

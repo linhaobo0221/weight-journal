@@ -16,7 +16,7 @@ type Props = {
   rhythm: TodayPresentation['rhythm'];
 };
 
-/** Available readings keep their own dots; the connecting line requires all three readings. */
+/** 已有记录各自保留圆点，三条真实读数齐全才显示连接线。 */
 export function TodayRhythmChart({ language, rhythm }: Props) {
   const [width, setWidth] = useState(0);
 

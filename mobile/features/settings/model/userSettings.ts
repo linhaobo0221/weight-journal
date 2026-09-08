@@ -45,11 +45,11 @@ export type UserSettings = SettingsDraft & {
   updatedAt: number;
 };
 
-function isOptionalPositiveInteger(value: number | null) {
+function isOptionalPositiveInteger(value: number | null): boolean {
   return value === null || (Number.isSafeInteger(value) && value > 0);
 }
 
-/** Only technical invariants; no medical recommendations or inferred measurements. */
+/** 只校验技术不变量，不加入医学建议或推测的测量值。 */
 export function isSettingsDraftValid(draft: SettingsDraft): boolean {
   return (
     ['system', 'zh-CN', 'ja', 'en'].includes(draft.language) &&

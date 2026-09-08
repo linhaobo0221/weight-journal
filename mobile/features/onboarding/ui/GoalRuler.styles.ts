@@ -4,10 +4,6 @@ import { measurementRuler } from '@/features/onboarding/constants/measurementRul
 import { colors } from '@/shared/constants/designTokens';
 import { fontFamilies } from '@/shared/utils/fontRuns';
 
-export function getGoalIndicatorPosition(width: number) {
-  return { left: (width - 1) / 2 - measurementRuler.indicatorWidth / 2 };
-}
-
 export const styles = StyleSheet.create({
   viewport: { height: measurementRuler.height, overflow: 'hidden', alignSelf: 'stretch' },
 
@@ -50,3 +46,7 @@ export const styles = StyleSheet.create({
     display: 'flex',
   },
 });
+
+export function getGoalIndicatorPosition(width: number) {
+  return { left: (width - 1) / 2 - measurementRuler.indicatorWidth / 2 };
+}

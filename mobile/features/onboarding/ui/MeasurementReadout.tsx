@@ -18,7 +18,7 @@ type Props = {
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
-/** A native baseline aligns the unit; equal side slots keep the number itself centered. */
+/** 单位按原生文字基线对齐；左右等宽槽位保证数值自身居中。 */
 export function MeasurementReadout({
   language,
   unit,
@@ -31,12 +31,12 @@ export function MeasurementReadout({
 
   const [width, setWidth] = useState(0);
 
-  const numberStyle = useMeasurementReadoutStyle(
-    ruler.selectedTick,
+  const numberStyle = useMeasurementReadoutStyle({
+    tick: ruler.selectedTick,
     fractionDigits,
     fontScale,
     width,
-  );
+  });
 
   return (
     <View

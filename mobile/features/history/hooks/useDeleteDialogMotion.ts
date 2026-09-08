@@ -23,7 +23,9 @@ export function useDeleteDialogMotion(open: boolean, active: boolean, onClosed: 
 
   const close = useCallback(
     (version: number) => {
-      if (generation.current !== version || !held.current) return;
+      if (generation.current !== version || !held.current) {
+        return;
+      }
 
       held.current = false;
       setVisible(false);
@@ -47,7 +49,9 @@ export function useDeleteDialogMotion(open: boolean, active: boolean, onClosed: 
       overlay.value = open ? 1 : 0;
       dialog.value = open ? 1 : 0;
 
-      if (!open) close(version);
+      if (!open) {
+        close(version);
+      }
     } else {
       const easing = open
         ? Easing.bezier(...motion.M09.easing)
@@ -62,7 +66,9 @@ export function useDeleteDialogMotion(open: boolean, active: boolean, onClosed: 
         open ? 1 : 0,
         { duration: open ? motion.M09.dialogDuration : motion.M09.exitDuration, easing },
         (finished) => {
-          if (finished && !open) scheduleOnRN(close, version);
+          if (finished && !open) {
+            scheduleOnRN(close, version);
+          }
         },
       );
     }

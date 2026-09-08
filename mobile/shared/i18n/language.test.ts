@@ -30,7 +30,9 @@ describe('app language', () => {
           Object.keys(translations['zh-CN'][group]).sort(),
         );
 
-        for (const message of Object.values(catalog[group])) expect(message.trim()).not.toBe('');
+        for (const message of Object.values(catalog[group])) {
+          expect(message.trim()).not.toBe('');
+        }
       }
     }
   });

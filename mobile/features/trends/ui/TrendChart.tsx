@@ -40,13 +40,15 @@ export function TrendChart({ view, copy, enabled, onSelect }: Props) {
 
   const [axis, setAxis] = useState({ key: axisKey, width: 30 });
 
-  if (axis.key !== axisKey) setAxis({ key: axisKey, width: 30 });
+  if (axis.key !== axisKey) {
+    setAxis({ key: axisKey, width: 30 });
+  }
 
   const axisWidth = axis.key === axisKey ? axis.width : 30;
 
   // 选日只更新呈现中的 selectedIndex，data 引用仍相同，因此可复用已算好的路径和刻度。
   const chart = useMemo(
-    () => buildTrendChart(view.data, view.weightUnit, width, axisWidth),
+    () => buildTrendChart({ data: view.data, unit: view.weightUnit, width, axisWidth }),
     [view.data, view.weightUnit, width, axisWidth],
   );
 
@@ -80,14 +82,17 @@ export function TrendChart({ view, copy, enabled, onSelect }: Props) {
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(event) => {
           // 读屏的逐日增减复用与手势相同的 onSelect，首尾做边界限制。
-          if (!enabled) return;
+          if (!enabled) {
+            return;
+          }
 
-          const offset =
-            event.nativeEvent.actionName === 'increment'
-              ? 1
-              : event.nativeEvent.actionName === 'decrement'
-                ? -1
-                : 0;
+          let offset = 0;
+
+          if (event.nativeEvent.actionName === 'increment') {
+            offset = 1;
+          } else if (event.nativeEvent.actionName === 'decrement') {
+            offset = -1;
+          }
 
           onSelect(Math.max(0, Math.min(view.data.days.length - 1, view.selectedIndex + offset)));
         }}
@@ -173,12 +178,13 @@ export function TrendChart({ view, copy, enabled, onSelect }: Props) {
 
                 // 用实际排版宽度扩展左侧留白，同一组刻度只增不减，避免测量来回抖动。
                 // key 检查会忽略上一组标签迟到的布局事件；新 key 时再恢复默认宽度。
-                if (line)
+                if (line) {
                   setAxis((current) =>
                     current.key === axisKey && line.width > current.width
                       ? { key: axisKey, width: Math.ceil(line.width) }
                       : current,
                   );
+                }
               }}
             >
               {tick.label}
@@ -193,7 +199,10 @@ export function TrendChart({ view, copy, enabled, onSelect }: Props) {
             return (
               <View
                 key={date.date}
-                style={[styles.date, datePosition(date.x, width, view.data.period, last)]}
+                style={[
+                  styles.date,
+                  datePosition({ x: date.x, width, period: view.data.period, last }),
+                ]}
               >
                 <AppText
                   language={view.language}

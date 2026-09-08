@@ -25,7 +25,7 @@ type DisplayState = {
   direction: -1 | 0 | 1;
 };
 
-/** Owns query cancellation and complete month snapshots; browsing never writes records. */
+/** 持有查询取消与完整月份快照；浏览动作只读，不写入记录。 */
 export function useCalendarController() {
   const { settings } = useAppSettings();
   const locales = useLocales();
@@ -69,66 +69,87 @@ export function useCalendarController() {
   const unit = settings?.weightUnit ?? 'kg';
 
   const presentation = useMemo(
-    () => display.current && presentCalendar(display.current, unit, language, copy),
+    () => display.current && presentCalendar({ selection: display.current, unit, language, copy }),
     [display.current, unit, language, copy],
   );
 
   const previous = useMemo(
-    () => display.previous && presentCalendar(display.previous, unit, language, copy),
+    () =>
+      display.previous && presentCalendar({ selection: display.previous, unit, language, copy }),
     [display.previous, unit, language, copy],
   );
 
   const refresh = useCallback(async () => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
 
     const id = ++requestId.current;
 
     setLoad((current) => ({ ...current, loading: true }));
 
     try {
-      if (mockEnabled && !mockScenario) throw new Error('INVALID_MOCK_WEIGHT_SCENARIO');
+      if (mockEnabled && !mockScenario) {
+        throw new Error('INVALID_MOCK_WEIGHT_SCENARIO');
+      }
 
       const rows = mockScenario
         ? createMockCalendarMonth(query.month, mockScenario)
         : await readCalendarMonth(query.month);
 
-      if (id !== requestId.current) return;
+      if (id !== requestId.current) {
+        return;
+      }
 
-      const data = buildCalendarMonth(query.month, rows);
+      const monthSnapshot = buildCalendarMonth(query.month, rows);
 
       setDisplay((current) => {
         const old = current.current;
         const period = old?.period ?? 'morning';
-        const changedMonth = old !== null && old.data.month !== data.month;
+        const changedMonth = old !== null && old.data.month !== monthSnapshot.month;
+        let direction: DisplayState['direction'] = 0;
+
+        if (old) {
+          direction = monthSnapshot.month > old.data.month ? 1 : -1;
+        }
 
         return {
           current: {
-            data,
+            data: monthSnapshot,
             period,
-            date: selectRecordedDate(data, period, changedMonth ? today : (old?.date ?? today)),
+
+            date: selectRecordedDate(
+              monthSnapshot,
+              period,
+              changedMonth ? today : (old?.date ?? today),
+            ),
           },
 
           previous: changedMonth ? old : null,
           transition: current.transition + 1,
           kind: 'month',
-          direction: old ? (data.month > old.data.month ? 1 : -1) : 0,
+          direction,
         };
       });
 
       setLoad({ loading: false, error: false });
     } catch {
-      if (id === requestId.current) setLoad({ loading: false, error: true });
+      if (id === requestId.current) {
+        setLoad({ loading: false, error: true });
+      }
     }
   }, [active, query, today, mockEnabled, mockScenario]);
 
   const moveMonth = useCallback(
     (direction: -1 | 1) => {
-      if (!active) return;
+      if (!active) {
+        return;
+      }
 
-      // Invalidate immediately so a pending result cannot win before the next effect cleanup.
+      // 立即使旧请求失效，避免下一次 Effect 清理前收到的旧结果覆盖新意图。
       requestId.current += 1;
       setLoad((current) => ({ ...current, loading: true }));
-      // A fresh intent also reloads when batched opposite presses return to the same month.
+      // 即使连续反向点击最终回到同一个月，新查询意图仍会触发刷新。
       setQuery((current) => ({ month: offsetMonth(current.month, direction) ?? current.month }));
     },
     [active],
@@ -136,12 +157,16 @@ export function useCalendarController() {
 
   const selectPeriod = useCallback(
     (period: RecordPeriod) => {
-      if (!active) return;
+      if (!active) {
+        return;
+      }
 
       setDisplay((current) => {
         const old = current.current;
 
-        if (!old || old.period === period) return current;
+        if (!old || old.period === period) {
+          return current;
+        }
 
         return {
           current: { ...old, period, date: selectRecordedDate(old.data, period, old.date) },
@@ -158,7 +183,9 @@ export function useCalendarController() {
 
   const selectDay = useCallback(
     (date: string) => {
-      if (!active || load.loading || load.error) return;
+      if (!active || load.loading || load.error) {
+        return;
+      }
 
       setDisplay((current) => {
         const selection = current.current;
@@ -167,8 +194,9 @@ export function useCalendarController() {
           !selection ||
           current.previous ||
           !selection.data.periods[selection.period].entries.some((entry) => entry.date === date)
-        )
+        ) {
           return current;
+        }
 
         return { ...current, current: { ...selection, date } };
       });
@@ -185,7 +213,9 @@ export function useCalendarController() {
   }, []);
 
   const recordToday = useCallback(() => {
-    if (active) router.navigate(appRoutes.today);
+    if (active) {
+      router.navigate(appRoutes.today);
+    }
   }, [active, router]);
 
   const acceptDeviceDate = useCallback(

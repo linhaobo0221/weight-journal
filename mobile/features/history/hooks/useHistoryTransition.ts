@@ -10,15 +10,24 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { motion } from '@/shared/constants/motion';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 
-/** The whole month snapshot moves together; switching format only crossfades. */
-export function useHistoryTransition(
-  id: number,
-  kind: 'month' | 'mode' | 'refresh',
-  direction: -1 | 0 | 1,
-  pending: boolean,
-  active: boolean,
-  finish: (id: number) => void,
-) {
+type HistoryTransitionOptions = {
+  id: number;
+  kind: 'month' | 'mode' | 'refresh';
+  direction: -1 | 0 | 1;
+  pending: boolean;
+  active: boolean;
+  finish: (id: number) => void;
+};
+
+/** 整个月份快照同步移动，切换列表 / 日历时只交叉淡入淡出。 */
+export function useHistoryTransition({
+  id,
+  kind,
+  direction,
+  pending,
+  active,
+  finish,
+}: HistoryTransitionOptions) {
   const { reduceMotion } = useMotionPreferences();
 
   const progress = useSharedValue(1);
@@ -29,7 +38,9 @@ export function useHistoryTransition(
     if (!pending || !active || reduceMotion) {
       progress.value = 1;
 
-      if (pending) finish(id);
+      if (pending) {
+        finish(id);
+      }
     } else {
       progress.value = 0;
 
@@ -40,7 +51,9 @@ export function useHistoryTransition(
           easing: Easing.bezier(...motion.M06.easing),
         },
         (finished) => {
-          if (finished) scheduleOnRN(finish, id);
+          if (finished) {
+            scheduleOnRN(finish, id);
+          }
         },
       );
     }

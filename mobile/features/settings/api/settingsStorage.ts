@@ -30,11 +30,11 @@ type SettingsRow = {
   updated_at: number;
 };
 
-function decodeNullableBoolean(value: number | null) {
+function decodeNullableBoolean(value: number | null): boolean | null {
   return value === null ? null : value === 1;
 }
 
-function isOptionalTimestamp(value: number | null) {
+function isOptionalTimestamp(value: number | null): boolean {
   return value === null || (Number.isSafeInteger(value) && value > 0);
 }
 
@@ -101,13 +101,15 @@ export async function readSettings(): Promise<UserSettings | null> {
   return row ? decodeSettings(row) : null;
 }
 
-/** COMMIT is the completion boundary. Retrying never overwrites an already completed setup. */
+/** COMMIT 是引导完成边界；重试不覆盖已经完成的设置。 */
 export async function persistInitialSettings(
   draft: SettingsDraft,
   permission: NotificationPermission,
   choice: PermissionChoice,
 ): Promise<UserSettings> {
-  if (!isSettingsDraftValid(draft)) throw new Error('INVALID_SETTINGS_DRAFT');
+  if (!isSettingsDraftValid(draft)) {
+    throw new Error('INVALID_SETTINGS_DRAFT');
+  }
 
   const db = await getSettingsDatabase();
 
@@ -151,12 +153,14 @@ export async function persistInitialSettings(
 
   const saved = await readSettings();
 
-  if (!saved) throw new Error('MISSING_COMMITTED_SETTINGS');
+  if (!saved) {
+    throw new Error('MISSING_COMMITTED_SETTINGS');
+  }
 
   return saved;
 }
 
-/** UPDATE only: foreground permission observation cannot create an onboarding row. */
+/** 只允许 UPDATE；前台权限核对不能创建引导完成行。 */
 export async function updateNotificationObservation(
   permission: NotificationPermission,
   syncState: NotificationSyncState,

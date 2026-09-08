@@ -23,14 +23,14 @@ type Props = {
   onAdjust: (direction: 1 | -1) => void;
 };
 
-/** The visible window is bounded by layout width, independent of the selectable mass range. */
+/** 可见窗口由实际布局宽度决定，与可选体重范围无关。 */
 export function GoalRuler({ ruler, language, label, hint, unit, value, maxTick, onAdjust }: Props) {
   const [width, setWidth] = useState(0);
 
   const tileCount = Math.ceil(width / measurementRuler.tileWidth) + 2;
-  // Keep extra labels beyond both edges so a growing glyph never recycles inside the viewport.
+  // 两端额外保留标签槽位，避免放大中的字形在视窗内被回收。
   const labelCount = Math.ceil(width / (goalRuler.labelStep * measurementRuler.tickWidth)) + 4;
-  // Identity belongs to a reusable physical slot, rather than its changing displayed value.
+  // 槽位身份保持稳定，不以不断变化的显示值作为组件身份。
   const tileSlots = Array.from({ length: tileCount }, (_, slot) => slot);
   const labelSlots = Array.from({ length: labelCount }, (_, slot) => slot);
 
@@ -50,9 +50,13 @@ export function GoalRuler({ ruler, language, label, hint, unit, value, maxTick, 
         }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={({ nativeEvent }) => {
-          if (nativeEvent.actionName === 'increment') onAdjust(1);
+          if (nativeEvent.actionName === 'increment') {
+            onAdjust(1);
+          }
 
-          if (nativeEvent.actionName === 'decrement') onAdjust(-1);
+          if (nativeEvent.actionName === 'decrement') {
+            onAdjust(-1);
+          }
         }}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
         style={styles.viewport}

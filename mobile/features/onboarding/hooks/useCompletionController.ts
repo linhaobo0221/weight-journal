@@ -16,20 +16,14 @@ export function useCompletionController() {
   const lastChoice = useRef<PermissionChoice>('requested');
 
   usePreventRemove(status === 'submitting', () => {
-    /* Keep the transaction's draft stable. */
+    /* 提交期间阻止返回，保持事务使用的草稿稳定。 */
   });
-
-  useEffect(() => {
-    mounted.current = true;
-
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
 
   const submit = useCallback(
     async (choice: PermissionChoice) => {
-      if (locked.current) return;
+      if (locked.current) {
+        return;
+      }
 
       locked.current = true;
       lastChoice.current = choice;
@@ -37,15 +31,17 @@ export function useCompletionController() {
       setError(null);
 
       try {
-        const result = await completeOnboarding(draft, choice, copy.reminder.title);
+        const submitResult = await completeOnboarding(draft, choice, copy.reminder.title);
 
-        if (!mounted.current) return;
+        if (!mounted.current) {
+          return;
+        }
 
-        if (result.kind !== 'saved') {
+        if (submitResult.kind !== 'saved') {
           setStatus('error');
 
           setError(
-            result.kind === 'invalid'
+            submitResult.kind === 'invalid'
               ? copy.notification.invalidDraft
               : copy.notification.saveError,
           );
@@ -53,7 +49,7 @@ export function useCompletionController() {
           return;
         }
 
-        // Release the navigation removal guard before publishing committed settings.
+        // 先解除页面移除保护，再发布已提交设置。
         setStatus('saved');
         await reloadSettings();
       } catch {
@@ -69,6 +65,14 @@ export function useCompletionController() {
   );
 
   const retry = useCallback(() => submit(lastChoice.current), [submit]);
+
+  useEffect(() => {
+    mounted.current = true;
+
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   return {
     language,

@@ -22,7 +22,7 @@ export const fontFamilies: Record<FontScript, Record<FontWeight, string>> = {
 
 type FontRun = { start: number; text: string; script: FontScript };
 
-/** Keep CJK language semantics while explicitly assigning Latin/numeric runs to Inter. */
+/** 保留中日文字的语言语义，并将拉丁字符和数字明确分配给 Inter。 */
 export function getFontRuns(text: string, language: AppLanguage): FontRun[] {
   const base = language === 'en' ? 'latin' : language;
   const runs: FontRun[] = [];
@@ -31,11 +31,14 @@ export function getFontRuns(text: string, language: AppLanguage): FontRun[] {
   for (const character of text) {
     const previous = runs[runs.length - 1];
 
-    const script = /\s/u.test(character)
-      ? (previous?.script ?? base)
-      : /[\p{Script=Latin}\p{Number}\u0021-\u007e\u2212]/u.test(character)
-        ? 'latin'
-        : base;
+    let script: FontScript = base;
+
+    // 空白沿用前一段字体；数字、拉丁字符和减号始终使用 Inter。
+    if (/\s/u.test(character)) {
+      script = previous?.script ?? base;
+    } else if (/[\p{Script=Latin}\p{Number}\u0021-\u007e\u2212]/u.test(character)) {
+      script = 'latin';
+    }
 
     if (previous?.script === script) {
       previous.text += character;

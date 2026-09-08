@@ -25,7 +25,7 @@ type Display = {
   direction: -1 | 0 | 1;
 };
 
-/** History always reads SQLite. View changes are temporary and never enable preview fixtures. */
+/** 历史始终读取 SQLite；切换视图仅改变临时状态，不启用预览样例。 */
 export function useHistoryController() {
   const { settings } = useAppSettings();
   const locales = useLocales();
@@ -62,12 +62,16 @@ export function useHistoryController() {
   const unit = settings?.weightUnit ?? 'kg';
 
   const presentation = useMemo(
-    () => display.current && presentHistory(display.current, unit, language, copy, today),
+    () =>
+      display.current &&
+      presentHistory({ selection: display.current, unit, language, copy, today }),
     [display.current, unit, language, copy, today],
   );
 
   const previous = useMemo(
-    () => display.previous && presentHistory(display.previous, unit, language, copy, today),
+    () =>
+      display.previous &&
+      presentHistory({ selection: display.previous, unit, language, copy, today }),
     [display.previous, unit, language, copy, today],
   );
 
@@ -79,7 +83,9 @@ export function useHistoryController() {
     display.current?.data.month === query.month;
 
   const refresh = useCallback(async () => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
 
     const wallDay = localDateKey(new Date());
     const currentDay = today < wallDay ? today : wallDay;
@@ -103,33 +109,49 @@ export function useHistoryController() {
         range.end > currentDay ? currentDay : range.end,
       );
 
-      if (id !== request.current) return;
+      if (id !== request.current) {
+        return;
+      }
 
-      const data = buildHistoryMonth(query.month, rows);
+      const monthSnapshot = buildHistoryMonth(query.month, rows);
 
       setDisplay((current) => {
         const old = current.current;
-        const changed = old !== null && old.data.month !== data.month;
+        const changedMonth = old !== null && old.data.month !== monthSnapshot.month;
+        let direction: Display['direction'] = 0;
+
+        if (changedMonth) {
+          direction = monthSnapshot.month > old.data.month ? 1 : -1;
+        }
 
         return {
           current: {
-            data,
+            data: monthSnapshot,
             mode: old?.mode ?? 'list',
-            date: selectHistoryDate(data, changed ? null : (old?.date ?? null), currentDay),
+
+            date: selectHistoryDate(
+              monthSnapshot,
+              changedMonth ? null : (old?.date ?? null),
+              currentDay,
+            ),
           },
 
-          previous: changed ? old : null,
+          previous: changedMonth ? old : null,
           transition: current.transition + 1,
-          kind: changed ? 'month' : 'refresh',
-          direction: changed ? (data.month > old.data.month ? 1 : -1) : 0,
+          kind: changedMonth ? 'month' : 'refresh',
+          direction,
         };
       });
 
       setLoad({ loading: false, error: false });
     } catch {
-      if (id === request.current) setLoad({ loading: false, error: true });
+      if (id === request.current) {
+        setLoad({ loading: false, error: true });
+      }
     } finally {
-      if (id === request.current) reading.current = false;
+      if (id === request.current) {
+        reading.current = false;
+      }
     }
   }, [active, query, today]);
 
@@ -138,7 +160,9 @@ export function useHistoryController() {
       const latestMonth = localDateKey(new Date()).slice(0, 7);
       const next = offsetMonth(query.month, direction);
 
-      if (!active || !next || next > latestMonth) return;
+      if (!active || !next || next > latestMonth) {
+        return;
+      }
 
       request.current += 1;
       reading.current = true;
@@ -154,12 +178,16 @@ export function useHistoryController() {
   );
 
   const switchMode = useCallback(() => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
 
     setDisplay((current) => {
       const old = current.current;
 
-      if (!old) return current;
+      if (!old) {
+        return current;
+      }
 
       return {
         current: { ...old, mode: old.mode === 'list' ? 'calendar' : 'list' },
@@ -174,7 +202,9 @@ export function useHistoryController() {
 
   const selectDay = useCallback(
     (date: string) => {
-      if (!enabled || reading.current) return;
+      if (!enabled || reading.current) {
+        return;
+      }
 
       setDisplay((current) => {
         const old = current.current;
@@ -183,8 +213,9 @@ export function useHistoryController() {
           !old?.data.weeks.some((week) => week.includes(date)) ||
           !date.startsWith(`${old.data.month}-`) ||
           date > localDateKey(new Date())
-        )
+        ) {
           return current;
+        }
 
         return { ...current, current: { ...old, date } };
       });
@@ -201,8 +232,9 @@ export function useHistoryController() {
         !isLocalDateKey(date) ||
         !date.startsWith(`${display.current?.data.month}-`) ||
         date > localDateKey(new Date())
-      )
+      ) {
         return;
+      }
 
       navigating.current = true;
 
@@ -221,10 +253,6 @@ export function useHistoryController() {
     );
   }, []);
 
-  useEffect(() => {
-    if (focused) navigating.current = false;
-  }, [focused]);
-
   const acceptDeviceDate = useCallback((nextToday: string) => {
     const oldMonth = lastToday.current.slice(0, 7);
 
@@ -239,6 +267,12 @@ export function useHistoryController() {
         : current,
     );
   }, []);
+
+  useEffect(() => {
+    if (focused) {
+      navigating.current = false;
+    }
+  }, [focused]);
 
   useLocalDateRefresh(active, acceptDeviceDate);
 

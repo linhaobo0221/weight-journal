@@ -10,7 +10,7 @@ import { AppText } from '@/shared/ui/AppText';
 import { InlineErrorNotice } from '@/shared/ui/InlineErrorNotice';
 import { getScrollContentStyle, styles } from './TodayPage.styles';
 
-/** SQLite owns all four today states; the same card survives refreshes and save returns. */
+/** 四态均由 SQLite 派生，刷新和保存返回继续复用同一张卡片。 */
 export default function TodayPage() {
   const scroll = useRef<ScrollView>(null);
 
@@ -39,7 +39,9 @@ export default function TodayPage() {
     retry,
   } = useTodayViewModel();
 
-  if (!ready) return null;
+  if (!ready) {
+    return null;
+  }
 
   return (
     <View style={styles.screen} testID={presentation?.screenId ?? 'today-loading'}>

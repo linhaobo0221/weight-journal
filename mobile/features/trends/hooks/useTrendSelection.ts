@@ -2,29 +2,39 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
 import { Gesture } from 'react-native-gesture-handler';
 import { type SharedValue, useAnimatedProps, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import type { chartGeometry } from '../model/trendChart';
+import type { TrendChartGeometry } from '../model/trendChart';
+
+type ChooseTrendDateOptions = {
+  count: number;
+  left: number;
+  right: number;
+  selected: SharedValue<number>;
+  generation: SharedValue<number>;
+  publish: (next: number, version: number) => void;
+  x: number;
+};
 
 type Props = {
   index: number;
   // 完整日期数（周为 7，月为 28–31），不是当前有记录的日期数。
   count: number;
   width: number;
-  geometry: ReturnType<typeof chartGeometry>;
+  geometry: TrendChartGeometry;
   enabled: boolean;
   onSelect: (index: number) => void;
   // 周期类型 + 范围起点，用来区分“本月第 3 天”和“本周第 3 天”等不同索引空间。
   scope: string;
 };
 
-function chooseTrendDate(
-  count: number,
-  left: number,
-  right: number,
-  selected: SharedValue<number>,
-  generation: SharedValue<number>,
-  publish: (next: number, version: number) => void,
-  x: number,
-) {
+function chooseTrendDate({
+  count,
+  left,
+  right,
+  selected,
+  generation,
+  publish,
+  x,
+}: ChooseTrendDateOptions): void {
   'worklet';
 
   // 将绘图区横坐标归一化，再乘以日期间隔数并四舍五入，最后限制在首尾日期内。
@@ -63,6 +73,15 @@ export function useTrendSelection({
 
   const { left, right, bandWidth } = geometry;
 
+  const publish = useCallback(
+    (next: number, version: number) => {
+      if (session.current.enabled && version === session.current.generation) {
+        onSelect(next);
+      }
+    },
+    [onSelect],
+  );
+
   // 跨线程投递不是即时执行：周月切换或控件禁用后，已排队的旧手势消息需要失效。
   // UI 线程捕获 generation，React 侧 publish 再核对会话，避免旧索引影响新范围。
   useLayoutEffect(() => {
@@ -74,19 +93,16 @@ export function useTrendSelection({
     };
   }, [scope, enabled, generation]);
 
-  const publish = useCallback(
-    (next: number, version: number) => {
-      if (session.current.enabled && version === session.current.generation) onSelect(next);
-    },
-    [onSelect],
-  );
-
   // 非拖动时接受 Controller 的选中索引（例如周月切换或读屏操作）。
   // 拖动中由 UI 线程保持即时位置，避免稍后到达的 React 索引把选中带拉回去。
   useLayoutEffect(() => {
-    if (!enabled) dragging.value = false;
+    if (!enabled) {
+      dragging.value = false;
+    }
 
-    if (!dragging.value) selected.value = index;
+    if (!dragging.value) {
+      selected.value = index;
+    }
   }, [index, enabled, dragging, selected]);
 
   // 横移超过 4 才激活拖动；激活前纵移超过 10 则失败，让页面纵向滚动接管。
@@ -96,10 +112,10 @@ export function useTrendSelection({
     .failOffsetY([-10, 10])
     .onStart((event) => {
       dragging.value = true;
-      chooseTrendDate(count, left, right, selected, generation, publish, event.x);
+      chooseTrendDate({ count, left, right, selected, generation, publish, x: event.x });
     })
     .onUpdate((event) =>
-      chooseTrendDate(count, left, right, selected, generation, publish, event.x),
+      chooseTrendDate({ count, left, right, selected, generation, publish, x: event.x }),
     )
     .onFinalize(() => {
       dragging.value = false;
@@ -108,7 +124,9 @@ export function useTrendSelection({
   const tap = Gesture.Tap()
     .enabled(enabled)
     .onEnd((event, success) => {
-      if (success) chooseTrendDate(count, left, right, selected, generation, publish, event.x);
+      if (success) {
+        chooseTrendDate({ count, left, right, selected, generation, publish, x: event.x });
+      }
     });
 
   // 选中带以日期点为中心；靠近右边缘时限制矩形位置，避免带子越出容器。

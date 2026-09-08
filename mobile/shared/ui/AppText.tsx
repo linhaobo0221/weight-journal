@@ -9,7 +9,7 @@ type Props = Omit<TextProps, 'children'> & {
   weight?: FontWeight;
 };
 
-/** App text primitive: actual language and glyph runs determine the font, including numbers. */
+/** 共用文字原语按实际语言和字符片段选择字体，数字也独立处理。 */
 export function AppText({ children, language, weight = 'regular', style, ...props }: Props) {
   const base = language === 'en' ? 'latin' : language;
 

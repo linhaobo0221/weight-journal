@@ -12,16 +12,6 @@ import { AppText } from '@/shared/ui/AppText';
 import { PrimaryButton } from '@/shared/ui/PrimaryButton';
 import { styles } from './ReminderTimePage.styles';
 
-export default function ReminderTimePage() {
-  const { period } = useLocalSearchParams<{ period?: string | string[] }>();
-
-  if (period !== 'morning' && period !== 'evening')
-    return <Redirect href={onboardingRoutes.reminder} />;
-
-  // Changing the period creates a fresh editor; pending selections never cross periods.
-  return <ReminderTimeEditor key={period} period={period} />;
-}
-
 function ReminderTimeEditor({ period }: { period: ReminderPeriod }) {
   const controller = useReminderTimeController(period);
 
@@ -84,4 +74,15 @@ function ReminderTimeEditor({ period }: { period: ReminderPeriod }) {
       </ScrollView>
     </GestureDetector>
   );
+}
+
+export default function ReminderTimePage() {
+  const { period } = useLocalSearchParams<{ period?: string | string[] }>();
+
+  if (period !== 'morning' && period !== 'evening') {
+    return <Redirect href={onboardingRoutes.reminder} />;
+  }
+
+  // 时段变化时创建新编辑会话，未保存的选择不能跨时段复用。
+  return <ReminderTimeEditor key={period} period={period} />;
 }

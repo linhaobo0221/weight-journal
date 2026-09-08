@@ -2,10 +2,10 @@ import { StyleSheet } from 'react-native';
 import { colors } from '@/shared/constants/designTokens';
 
 export const styles = StyleSheet.create({
-  // Product revision: date / delta / weight at y=3/24/38, with natural rows totaling 56 pt.
+  // 按产品修订：日期 / 差额 / 体重起点为 y=3/24/38，自然行高合计 56 pt。
   cell: { flex: 1, paddingTop: 3, borderRadius: 10 },
 
-  // The date-only Figma cell has a 20 pt date at y=3 and 33 pt bottom padding.
+  // 仅日期的 Figma 单元格：20 pt 日期从 y=3 开始，底部留白 33 pt。
   empty: { paddingBottom: 33 },
 
   unrecorded: { opacity: 0.7 },

@@ -77,8 +77,9 @@ describe('mandatory font segmentation', () => {
     expect(runs.map((run) => [run.text, run.script])).toEqual(expected);
     expect(runs.map((run) => run.text).join('')).toBe(text);
 
-    for (const run of runs)
+    for (const run of runs) {
       expect(text.slice(run.start, run.start + run.text.length)).toBe(run.text);
+    }
   });
 
   it('keeps line breaks and Unicode characters intact', () => {

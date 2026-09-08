@@ -10,7 +10,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { motion } from '@/shared/constants/motion';
 import { useMotionPreferences } from './MotionPreferences';
 
-/** Retain error copy through its exit; a late animation callback cannot dismiss a newer error. */
+/** 退出动效完成前保留错误文案，迟到的动画回调不能关闭更新的错误。 */
 export function useErrorMessageMotion(message: string | null, active: boolean) {
   const { reduceMotion, appActive } = useMotionPreferences();
 
@@ -21,7 +21,9 @@ export function useErrorMessageMotion(message: string | null, active: boolean) {
   const generation = useRef(0);
 
   const clear = useCallback((version: number) => {
-    if (generation.current === version) setDisplayMessage(null);
+    if (generation.current === version) {
+      setDisplayMessage(null);
+    }
   }, []);
 
   useLayoutEffect(() => {
@@ -29,12 +31,16 @@ export function useErrorMessageMotion(message: string | null, active: boolean) {
 
     cancelAnimation(opacity);
 
-    if (message) setDisplayMessage(message);
+    if (message) {
+      setDisplayMessage(message);
+    }
 
     if (!active || !appActive || reduceMotion) {
       opacity.value = message ? 1 : 0;
 
-      if (!message) setDisplayMessage(null);
+      if (!message) {
+        setDisplayMessage(null);
+      }
     } else {
       opacity.value = withTiming(
         message ? 1 : 0,
@@ -43,7 +49,9 @@ export function useErrorMessageMotion(message: string | null, active: boolean) {
           easing: Easing.bezier(...motion.M08.easing),
         },
         (finished) => {
-          if (finished && !message) scheduleOnRN(clear, version);
+          if (finished && !message) {
+            scheduleOnRN(clear, version);
+          }
         },
       );
     }

@@ -22,7 +22,9 @@ function HistoryDayScreen({ date }: { date: string }) {
 
   const { endSpace, onViewportLayout, onBodyLayout } = useScrollEndSpace(20, 8);
 
-  if (!controller.ready) return null;
+  if (!controller.ready) {
+    return null;
+  }
 
   const labels = presentation ?? historyDateParts(date, language);
 
@@ -143,8 +145,9 @@ function HistoryDayScreen({ date }: { date: string }) {
 export default function HistoryDayPage() {
   const { date } = useLocalSearchParams<{ date?: string | string[] }>();
 
-  if (typeof date !== 'string' || !isLocalDateKey(date) || date > localDateKey(new Date()))
+  if (typeof date !== 'string' || !isLocalDateKey(date) || date > localDateKey(new Date())) {
     return <Redirect href={appRoutes.history} />;
+  }
 
   return <HistoryDayScreen key={date} date={date} />;
 }

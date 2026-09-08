@@ -26,7 +26,7 @@ const items = [
   { key: 'settings', Icon: SettingsIcon, width: 18.624, height: 18.624 },
 ] as const;
 
-/** Single fixed navigation surface; unimplemented destinations are explicitly disabled. */
+/** 底栏只有一个固定入口；尚未实现的目的页显式禁用。 */
 export function AppTabBar({ state, navigation }: BottomTabBarProps) {
   const { settings } = useAppSettings();
   const locales = useLocales();
@@ -46,13 +46,13 @@ export function AppTabBar({ state, navigation }: BottomTabBarProps) {
   const gap = Math.max(0, (width - 8 - itemWidth * items.length) / (items.length - 1));
   const selectedIndex = items.findIndex((item) => item.key === state.routes[state.index].name);
 
-  const indicator = useSelectionIndicator(
-    Math.max(0, selectedIndex) * (itemWidth + gap),
-    itemWidth,
-    appActive,
-    motion.M07.indicatorDuration,
-    motion.M07.easing,
-  );
+  const indicator = useSelectionIndicator({
+    x: Math.max(0, selectedIndex) * (itemWidth + gap),
+    width: itemWidth,
+    active: appActive,
+    durationMs: motion.M07.indicatorDuration,
+    easing: motion.M07.easing,
+  });
 
   return (
     <SafeAreaView
@@ -84,7 +84,9 @@ export function AppTabBar({ state, navigation }: BottomTabBarProps) {
               accessibilityState={{ selected, disabled }}
               disabled={disabled}
               onPress={() => {
-                if (!route) return;
+                if (!route) {
+                  return;
+                }
 
                 const event = navigation.emit({
                   type: 'tabPress',
@@ -92,11 +94,14 @@ export function AppTabBar({ state, navigation }: BottomTabBarProps) {
                   canPreventDefault: true,
                 });
 
-                if (!selected && !event.defaultPrevented)
+                if (!selected && !event.defaultPrevented) {
                   navigation.navigate(route.name, route.params);
+                }
               }}
               onLongPress={() => {
-                if (route) navigation.emit({ type: 'tabLongPress', target: route.key });
+                if (route) {
+                  navigation.emit({ type: 'tabLongPress', target: route.key });
+                }
               }}
               style={({ pressed }) => [styles.item, pressed && styles.pressed]}
               testID={`navigation-${key}`}

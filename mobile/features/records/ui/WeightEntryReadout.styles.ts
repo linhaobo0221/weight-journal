@@ -42,7 +42,7 @@ export const styles = StyleSheet.create({
   // Reuse the Figma five-character variant for every long value, including valid lb / 斤 readings.
   longValue: { fontSize: 64 },
 
-  // The 31 pt line and scaled glyphs must fit inside their native layout bounds.
+  // 31 pt 行高和缩放后的字形都必须落在原生布局边界内。
   unitSlot: { minWidth: 35, minHeight: 31, justifyContent: 'center' },
 
   unit: { fontSize: 22, lineHeight: 31, color: colors.muted, textAlign: 'left' },

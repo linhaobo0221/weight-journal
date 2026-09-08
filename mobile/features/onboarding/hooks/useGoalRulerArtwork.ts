@@ -18,10 +18,15 @@ type Slot = {
   maxTick: number;
 };
 
-/** Render only the visible portion of an exported tile, including the positive lower boundary. */
+/** 仅呈现导出图块的可见部分，并保留正数下界。 */
 export function useGoalRulerTile({ position, slot, count, width, maxTick }: Slot) {
   const start = useDerivedValue(() =>
-    getRulerSlotTick(position.get(), slot, count, measurementRuler.tileSteps),
+    getRulerSlotTick({
+      position: position.get(),
+      slot,
+      count,
+      interval: measurementRuler.tileSteps,
+    }),
   );
 
   const inset = useDerivedValue(() =>
@@ -56,7 +61,7 @@ export function useGoalRulerTile({ position, slot, count, width, maxTick }: Slot
   return { tileStyle, artworkStyle };
 }
 
-/** Label slots update text, position and focus together on the UI thread. */
+/** 标签槽位的文字、位置和聚焦同时在 UI 线程更新。 */
 export function useGoalRulerLabel({
   position,
   slot,
@@ -68,7 +73,7 @@ export function useGoalRulerLabel({
   focusEnabled: boolean;
 }) {
   const tick = useDerivedValue(() =>
-    getRulerSlotTick(position.get(), slot, count, goalRuler.labelStep),
+    getRulerSlotTick({ position: position.get(), slot, count, interval: goalRuler.labelStep }),
   );
 
   const labelStyle = useAnimatedStyle(() => ({
@@ -89,7 +94,12 @@ export function useGoalRulerLabel({
     defaultValue: String(tick.get() / goalTicksPerUnit),
   }));
 
-  const focusStyle = useRulerLabelStyle(position, tick, focusEnabled, goalRuler.focusRadius);
+  const focusStyle = useRulerLabelStyle({
+    position,
+    tick,
+    focusEnabled,
+    focusRadius: goalRuler.focusRadius,
+  });
 
   return { labelStyle, labelProps, focusStyle };
 }

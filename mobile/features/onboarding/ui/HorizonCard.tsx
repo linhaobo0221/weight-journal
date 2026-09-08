@@ -10,7 +10,7 @@ import { styles } from './HorizonCard.styles';
 
 type Props = { language: AppLanguage; copy: Translations['welcome'] };
 
-/** Original Figma art and labels, fully visible from the first frame. */
+/** 使用原始 Figma 插画和标签，首帧即完整显示。 */
 export function HorizonCard({ language, copy }: Props) {
   return (
     <View style={styles.card} testID="welcome-horizon">

@@ -1,4 +1,4 @@
-/** Cyclic wheels keep the hour and minute independent, including when crossing zero. */
+/** 小时和分钟分别循环，跨过零点也不向另一列进位。 */
 export function wrapTimeValue(value: number, count: number): number {
   'worklet';
 

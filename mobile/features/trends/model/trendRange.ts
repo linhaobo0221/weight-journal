@@ -1,5 +1,13 @@
 import { isLocalDateKey, offsetDate } from '@/shared/utils/localDate';
 
+export type TrendRanges = {
+  week: DateRange;
+  month: DateRange;
+  previousWeek: DateRange;
+  previousMonth: DateRange;
+  query: DateRange;
+};
+
 export type TrendPeriod = 'week' | 'month';
 
 // start / end 均为包含端点的当地日历日标签 YYYY-MM-DD，不是测量时间戳。
@@ -9,7 +17,9 @@ export type DateRange = { start: string; end: string };
 export function listDates(range: DateRange): string[] {
   const dates: string[] = [];
 
-  for (let day = range.start; day <= range.end; day = offsetDate(day, 1)) dates.push(day);
+  for (let day = range.start; day <= range.end; day = offsetDate(day, 1)) {
+    dates.push(day);
+  }
 
   return dates;
 }
@@ -21,7 +31,9 @@ export function listDates(range: DateRange): string[] {
  * 返回合法日期也不代表当天有记录，记录缺失由 trendSnapshot 独立判断。
  */
 export function trendComparisonDate(date: string, period: TrendPeriod): string | null {
-  if (period === 'week') return offsetDate(date, -7);
+  if (period === 'week') {
+    return offsetDate(date, -7);
+  }
 
   const previousMonthEnd = offsetDate(`${date.slice(0, 7)}-01`, -1);
   const comparison = `${previousMonthEnd.slice(0, 7)}-${date.slice(8)}`;
@@ -34,8 +46,10 @@ export function trendComparisonDate(date: string, period: TrendPeriod): string |
  * today 在真实模式来自设备当地日期，在 mock 模式来自场景固定预览日期。
  * UTC 中午仅用来安全地做日历运算，避免夏令时影响天数，不改变记录的当地日期归属。
  */
-export function trendRanges(today: string) {
-  if (!isLocalDateKey(today)) throw new Error('INVALID_TREND_DATE');
+export function trendRanges(today: string): TrendRanges {
+  if (!isLocalDateKey(today)) {
+    throw new Error('INVALID_TREND_DATE');
+  }
 
   const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
   // JS 的周日是 0；换算成周一为 0 后向前偏移，周起点可能落在上个月或上一年。

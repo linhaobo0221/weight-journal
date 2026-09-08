@@ -5,7 +5,7 @@ import { styles } from './GoalRuler.styles';
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
-/** Decorative, display-only Inter labels; the parent owns the accessible adjustable value. */
+/** 标签只作装饰并使用 Inter；父组件统一提供可调整的无障碍值。 */
 export function GoalRulerLabel(props: Parameters<typeof useGoalRulerLabel>[0]) {
   const { labelStyle, labelProps, focusStyle } = useGoalRulerLabel(props);
 

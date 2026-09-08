@@ -30,9 +30,11 @@ const nativeMethods = [
   'closeAsync',
 ] as const;
 
-/** Allowlisted diagnostics only: never log SQL, paths, saved values or the raw exception. */
+/** 仅输出固定诊断码，不记录 SQL、路径、已保存值或原始异常。 */
 export function reportStartupFailure(stage: 'fonts' | 'settings', error: unknown): void {
-  if (!__DEV__) return;
+  if (!__DEV__) {
+    return;
+  }
 
   const message = error instanceof Error ? error.message : '';
 

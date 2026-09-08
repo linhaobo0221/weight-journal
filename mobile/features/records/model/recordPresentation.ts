@@ -4,6 +4,13 @@ import { formatRecordedTime } from '@/shared/utils/localTime';
 import { formatWeight } from '@/shared/utils/weight';
 import type { RecordPeriod, WeightRecord } from './weightRecord';
 
+type PresentWeightPeriodInput = {
+  record: WeightRecord | null;
+  period: RecordPeriod;
+  settings: UserSettings;
+  copy: Translations;
+};
+
 export type WeightPeriodReadout = {
   recorded: boolean;
   label: string;
@@ -12,13 +19,13 @@ export type WeightPeriodReadout = {
   action: string;
 };
 
-/** Shared period readout uses the saved wall clock and saved height, without health categories. */
-export function presentWeightPeriod(
-  record: WeightRecord | null,
-  period: RecordPeriod,
-  settings: UserSettings,
-  copy: Translations,
-): WeightPeriodReadout {
+/** 共用晨晚读数使用已保存的当地时刻和身高，不附加健康类别。 */
+export function presentWeightPeriod({
+  record,
+  period,
+  settings,
+  copy,
+}: PresentWeightPeriodInput): WeightPeriodReadout {
   const body = copy.today[period];
   const label = period === 'morning' ? copy.today.morningRecorded : copy.today.eveningRecorded;
 

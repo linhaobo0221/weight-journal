@@ -10,15 +10,24 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { motion } from '@/shared/constants/motion';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 
-/** M06 moves only the grid, while the month label and every metric share its crossfade. */
-export function useCalendarTransition(
-  id: number,
-  kind: 'month' | 'period',
-  direction: -1 | 0 | 1,
-  pending: boolean,
-  active: boolean,
-  finish: (id: number) => void,
-) {
+type CalendarTransitionOptions = {
+  id: number;
+  kind: 'month' | 'period';
+  direction: -1 | 0 | 1;
+  pending: boolean;
+  active: boolean;
+  finish: (id: number) => void;
+};
+
+/** M06 仅移动网格，月份标题和统计值与它同步交叉淡入淡出。 */
+export function useCalendarTransition({
+  id,
+  kind,
+  direction,
+  pending,
+  active,
+  finish,
+}: CalendarTransitionOptions) {
   const { reduceMotion } = useMotionPreferences();
 
   const progress = useSharedValue(1);
@@ -29,7 +38,9 @@ export function useCalendarTransition(
     if (!pending || !active || reduceMotion) {
       progress.value = 1;
 
-      if (pending) finish(id);
+      if (pending) {
+        finish(id);
+      }
     } else {
       progress.value = 0;
 
@@ -40,7 +51,9 @@ export function useCalendarTransition(
           easing: Easing.bezier(...motion.M06.easing),
         },
         (finished) => {
-          if (finished) scheduleOnRN(finish, id);
+          if (finished) {
+            scheduleOnRN(finish, id);
+          }
         },
       );
     }

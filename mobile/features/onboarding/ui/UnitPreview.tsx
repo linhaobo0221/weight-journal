@@ -7,7 +7,7 @@ import { styles } from './UnitPreview.styles';
 
 type Props = { language: AppLanguage; label: string; unit: WeightUnit; symbol: string };
 
-/** Convert one Figma example while keeping its numeric baseline and unit together. */
+/** 对同一个 Figma 示例进行单位换算，数字与单位保持基线对齐。 */
 export function UnitPreview({ language, label, unit, symbol }: Props) {
   return (
     <View style={styles.card} testID="unit-preview">

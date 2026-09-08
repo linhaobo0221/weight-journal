@@ -5,34 +5,64 @@ import type { Translations } from '@/shared/i18n/translations';
 import { formatWeightDifference } from '@/shared/utils/weight';
 import { historyDateParts } from './historyPresentation';
 
-function presentHistoryPeriod(
-  records: DayRecords,
-  settings: UserSettings,
-  copy: Translations,
-  key: RecordPeriod,
-) {
-  const value = presentWeightPeriod(records[key], key, settings, copy);
+export type HistoryDayPresentation = ReturnType<typeof historyDateParts> & {
+  date: string;
+  unit: string;
+  empty: boolean;
+  periods: Record<RecordPeriod, ReturnType<typeof presentWeightPeriod>>;
+  dailyDifference: string;
+  overnightChange: string;
+};
+
+type PresentHistoryDayInput = {
+  records: DayRecords;
+  settings: UserSettings;
+  language: AppLanguage;
+  copy: Translations;
+};
+
+type FormatHistoryDayDifferenceInput = {
+  settings: UserSettings;
+  unit: string;
+  laterGrams: number | undefined;
+  earlierGrams: number | undefined;
+};
+
+type PresentHistoryPeriodInput = {
+  records: DayRecords;
+  settings: UserSettings;
+  copy: Translations;
+  key: RecordPeriod;
+};
+
+function presentHistoryPeriod({
+  records,
+  settings,
+  copy,
+  key,
+}: PresentHistoryPeriodInput): ReturnType<typeof presentWeightPeriod> {
+  const value = presentWeightPeriod({ record: records[key], period: key, settings, copy });
 
   return records[key] ? value : { ...value, hint: copy.history.notRecorded };
 }
 
-function formatHistoryDayDifference(
-  settings: UserSettings,
-  unit: string,
-  later: number | undefined,
-  earlier: number | undefined,
-) {
-  return later === undefined || earlier === undefined
+function formatHistoryDayDifference({
+  settings,
+  unit,
+  laterGrams,
+  earlierGrams,
+}: FormatHistoryDayDifferenceInput): string {
+  return laterGrams === undefined || earlierGrams === undefined
     ? '—'
-    : `${formatWeightDifference(later - earlier, settings.weightUnit)} ${unit}`;
+    : `${formatWeightDifference(laterGrams - earlierGrams, settings.weightUnit)} ${unit}`;
 }
 
-export function presentHistoryDay(
-  records: DayRecords,
-  settings: UserSettings,
-  language: AppLanguage,
-  copy: Translations,
-) {
+export function presentHistoryDay({
+  records,
+  settings,
+  language,
+  copy,
+}: PresentHistoryDayInput): HistoryDayPresentation {
   const unit = copy.unit.symbols[settings.weightUnit];
 
   return {
@@ -42,22 +72,22 @@ export function presentHistoryDay(
     empty: !records.morning && !records.evening,
 
     periods: {
-      morning: presentHistoryPeriod(records, settings, copy, 'morning'),
-      evening: presentHistoryPeriod(records, settings, copy, 'evening'),
+      morning: presentHistoryPeriod({ records, settings, copy, key: 'morning' }),
+      evening: presentHistoryPeriod({ records, settings, copy, key: 'evening' }),
     },
 
-    dailyDifference: formatHistoryDayDifference(
+    dailyDifference: formatHistoryDayDifference({
       settings,
       unit,
-      records.evening?.grams,
-      records.morning?.grams,
-    ),
+      laterGrams: records.evening?.grams,
+      earlierGrams: records.morning?.grams,
+    }),
 
-    overnightChange: formatHistoryDayDifference(
+    overnightChange: formatHistoryDayDifference({
       settings,
       unit,
-      records.morning?.grams,
-      records.lastNight?.grams,
-    ),
+      laterGrams: records.morning?.grams,
+      earlierGrams: records.lastNight?.grams,
+    }),
   };
 }

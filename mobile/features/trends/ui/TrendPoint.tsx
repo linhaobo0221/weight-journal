@@ -31,7 +31,7 @@ export function TrendPoint({
   selectedRadius,
   strokeWidth,
 }: Props) {
-  const props = useTrendPoint(selected, index, radius, selectedRadius);
+  const props = useTrendPoint({ selected, index, radius, selectedRadius });
 
   return (
     <AnimatedCircle

@@ -1,11 +1,13 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { clearAppReminders } from '@/features/settings/api/localNotifications';
 
-/** Opt-in startup reset only; normal reads and onboarding submissions retain their data. */
+/** 仅显式启用的开发启动执行重置；普通读取与引导提交保留数据。 */
 export async function resetDevelopmentDatabase(db: SQLiteDatabase): Promise<void> {
-  if (!__DEV__ || process.env.EXPO_PUBLIC_DEV_RESET_DATABASE !== '1') return;
+  if (!__DEV__ || process.env.EXPO_PUBLIC_DEV_RESET_DATABASE !== '1') {
+    return;
+  }
 
-  // Survive Fast Refresh without retaining settings; a full Reload creates a fresh runtime.
+  // Fast Refresh 保留的是重置完成状态，不是用户设置；完整 Reload 创建新运行周期。
   const runtime: typeof globalThis & {
     __dailyWeightDevelopmentDatabaseReset?: Promise<void>;
   } = globalThis;

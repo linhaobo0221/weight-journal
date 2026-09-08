@@ -9,7 +9,9 @@ type DateRefreshSession = {
 
 /** 每次根据当地的下一个午夜重新排程，避免夏令时下固定 24 小时的误差。 */
 function refreshLocalDate(session: DateRefreshSession): void {
-  if (!session.active) return;
+  if (!session.active) {
+    return;
+  }
 
   const now = new Date();
 
@@ -27,7 +29,9 @@ function refreshLocalDate(session: DateRefreshSession): void {
 /** 页面决定何时启用及收到日期后如何更新；此 Hook 只拥有当前订阅的计时器。 */
 export function useLocalDateRefresh(active: boolean, onDate: (date: string) => void): void {
   useEffect(() => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
 
     const session: DateRefreshSession = { timer: null, active: true, onDate };
 
@@ -36,7 +40,9 @@ export function useLocalDateRefresh(active: boolean, onDate: (date: string) => v
     return () => {
       session.active = false;
 
-      if (session.timer !== null) clearTimeout(session.timer);
+      if (session.timer !== null) {
+        clearTimeout(session.timer);
+      }
     };
   }, [active, onDate]);
 }

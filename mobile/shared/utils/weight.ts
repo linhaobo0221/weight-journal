@@ -12,11 +12,17 @@ export function formatWeight(grams: number, unit: WeightUnit): string {
   return (grams / gramsPerWeightUnit[unit]).toFixed(1);
 }
 
-/** Round once in the display unit; a rounded zero has no sign. */
+/** 只在显示单位上舍入一次，舍入为零时不显示正负号。 */
 export function formatWeightDifference(grams: number | null, unit: WeightUnit): string {
-  if (grams === null) return '—';
+  if (grams === null) {
+    return '—';
+  }
 
   const absolute = formatWeight(Math.abs(grams), unit);
 
-  return `${Number(absolute) === 0 ? '' : grams < 0 ? '−' : '+'}${absolute}`;
+  if (Number(absolute) === 0) {
+    return absolute;
+  }
+
+  return `${grams < 0 ? '−' : '+'}${absolute}`;
 }

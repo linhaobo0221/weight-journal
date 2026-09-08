@@ -8,7 +8,7 @@ import { NotoSansSC_400Regular } from '@expo-google-fonts/noto-sans-sc/400Regula
 import { NotoSansSC_500Medium } from '@expo-google-fonts/noto-sans-sc/500Medium';
 import { NotoSansSC_700Bold } from '@expo-google-fonts/noto-sans-sc/700Bold';
 
-/** Existing packages contain these local font files; runtime needs no font network. */
+/** 字体文件来自已安装包，运行时不需要网络加载字体。 */
 export const fontResources = {
   Inter_400Regular,
   Inter_500Medium,

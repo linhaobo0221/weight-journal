@@ -8,7 +8,7 @@ import { styles } from './NumericKey.styles';
 
 type Props = { value: NumericKeyValue; label: string; disabled: boolean; onPress: () => void };
 
-/** Same touch target, feedback and font contract for decimal, digits and backspace. */
+/** 小数点、数字和删除键使用相同触摸区域、反馈与字体合同。 */
 export function NumericKey({ value, label, disabled, onPress }: Props) {
   const feedback = useNumericKeyMotion(disabled);
 

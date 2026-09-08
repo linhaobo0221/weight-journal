@@ -3,6 +3,13 @@ import { colors } from '@/shared/constants/designTokens';
 import { chartFrame } from '../model/trendChart';
 import type { TrendPeriod } from '../model/trendRange';
 
+type DatePositionInput = {
+  x: number;
+  width: number;
+  period: TrendPeriod;
+  last: boolean;
+};
+
 // SVG 与原生文字共享同一容器坐标系。模型给出绘图坐标，这里只负责文字的布局偏移。
 export const styles = StyleSheet.create({
   chart: { height: chartFrame.height },
@@ -33,12 +40,7 @@ export function axisPosition(y: number): TextStyle {
  * 日期文字通常围绕数据点 x 居中；月末标签贴容器右侧摆放，避免文字越过右边界。
  * 该偏移仅影响标签槽位，月末记录的横坐标仍由完整月份的日期索引决定。
  */
-export function datePosition(
-  x: number,
-  width: number,
-  period: TrendPeriod,
-  last: boolean,
-): ViewStyle {
+export function datePosition({ x, width, period, last }: DatePositionInput): ViewStyle {
   const labelWidth = period === 'week' ? 26 : 42;
 
   return {

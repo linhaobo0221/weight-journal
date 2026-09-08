@@ -13,7 +13,7 @@ type Props = {
   children?: ReactNode;
 };
 
-/** App-wide Figma numeric keyboard. Input validation, persistence and navigation belong to consumers. */
+/** 全 App 共用 Figma 数字键盘；输入校验、持久化与导航由调用方负责。 */
 export function NumericKeypad({
   onKey,
   deleteLabel,
@@ -26,15 +26,25 @@ export function NumericKeypad({
       <View style={styles.keys}>
         {numericKeypad.rows.map((row) => (
           <View key={row[0]} style={styles.row}>
-            {row.map((value) => (
-              <NumericKey
-                key={value}
-                value={value}
-                disabled={disabled}
-                label={value === 'delete' ? deleteLabel : value === '.' ? decimalLabel : value}
-                onPress={() => onKey(value)}
-              />
-            ))}
+            {row.map((value) => {
+              let label: string = value;
+
+              if (value === 'delete') {
+                label = deleteLabel;
+              } else if (value === '.') {
+                label = decimalLabel;
+              }
+
+              return (
+                <NumericKey
+                  key={value}
+                  value={value}
+                  disabled={disabled}
+                  label={label}
+                  onPress={() => onKey(value)}
+                />
+              );
+            })}
           </View>
         ))}
       </View>

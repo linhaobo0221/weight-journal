@@ -14,11 +14,13 @@ type Props = {
   testID?: string;
 };
 
-/** Persistent, recoverable local-task feedback using Figma 106:1991 and M08. */
+/** 沿用 Figma 106:1991 与 M08，呈现可保留并重试的本地操作失败反馈。 */
 export function InlineErrorNotice({ message, detail, language, active, retry, testID }: Props) {
   const feedback = useErrorMessageMotion(message, active);
 
-  if (!feedback.displayMessage) return null;
+  if (!feedback.displayMessage) {
+    return null;
+  }
 
   return (
     <Animated.View style={[styles.notice, feedback.style]} testID={testID}>

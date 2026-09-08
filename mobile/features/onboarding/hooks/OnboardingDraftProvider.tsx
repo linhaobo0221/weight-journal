@@ -24,7 +24,7 @@ type OnboardingDraftContextValue = {
 
 const OnboardingDraftContext = createContext<OnboardingDraftContextValue | null>(null);
 
-/** Uncommitted wizard state, persisted together only by the final permission screen. */
+/** 引导草稿未提交；只有最终通知页才统一持久化。 */
 export function OnboardingDraftProvider({ children }: PropsWithChildren) {
   const [draftLanguage, setDraftLanguage] = useState<LanguagePreference>('system');
   const [selectedWeightUnit, setDraftWeightUnit] = useState<WeightUnit>('kg');
@@ -53,7 +53,7 @@ export function OnboardingDraftProvider({ children }: PropsWithChildren) {
 
   const availableWeightUnits = weightUnits.filter((unit) => language === 'zh-CN' || unit !== 'jin');
 
-  // Preview and final draft share the visible selection, including live system-language changes.
+  // 语言预览与最终草稿使用同一选择，并跟随系统语言的实时变化。
   const draftWeightUnit = availableWeightUnits.includes(selectedWeightUnit)
     ? selectedWeightUnit
     : 'kg';
@@ -93,7 +93,9 @@ export function OnboardingDraftProvider({ children }: PropsWithChildren) {
 export function useOnboardingDraft() {
   const context = use(OnboardingDraftContext);
 
-  if (!context) throw new Error('OnboardingDraftProvider is required');
+  if (!context) {
+    throw new Error('OnboardingDraftProvider is required');
+  }
 
   return context;
 }

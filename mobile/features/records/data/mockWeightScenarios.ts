@@ -87,61 +87,6 @@ const previousMonthOffsetsGrams = [
 // 选择周日作为大部分样例的预览今天，保证 7 / 14 天场景能看到完整的本周。
 const previewSunday = '2026-05-17';
 
-/**
- * 生成截至 today 的连续 count 天；index 从最早一天的 0 开始。
- * 默认使用基础样例，特殊形态通过 weightsAt 提供；每个日期仍保留独立位置。
- */
-function daysEndingAt(
-  today: string,
-  count: number,
-  weightsAt: (index: number) => WeightPair = (index) => dailyWeightsGrams[index],
-): MockWeightDay[] {
-  return Array.from({ length: count }, (_, index) => ({
-    date: offsetDate(today, index - count + 1),
-    weights: weightsAt(index),
-  }));
-}
-
-/** 按真实月末生成 28–31 天，comparison 仅控制是否加上固定的上一月偏移。 */
-function completeMonth(month: string, comparison = false): MockWeightDay[] {
-  const { end } = localMonthRange(`${month}-01`);
-
-  return daysEndingAt(end, Number(end.slice(8)), (index) => {
-    const [morning, evening] = dailyWeightsGrams[index];
-    const offsets = previousMonthOffsetsGrams[index % previousMonthOffsetsGrams.length];
-
-    return [
-      morning === null ? null : morning + (comparison ? offsets[0] : 0),
-      evening === null ? null : evening + (comparison ? offsets[1] : 0),
-    ];
-  });
-}
-
-/**
- * 合并当前完整月份与上一月比较数据，供查询入口按范围筛选。
- * 调用此构造器的场景将 today 设为月末，确保完整月的数据不晚于预览今天。
- */
-function monthWithComparison(today: string): MockWeightDay[] {
-  const { start } = localMonthRange(today);
-
-  return [
-    ...completeMonth(offsetDate(start, -1).slice(0, 7), true),
-    ...completeMonth(today.slice(0, 7)),
-  ];
-}
-
-/** 构造补录前后共用的数据；新增记录限制在原有极值内，用来观察密度变化是否影响纵轴。 */
-function backfilledDays(): MockWeightDay[] {
-  return daysEndingAt(previewSunday, 14, (index) => {
-    // 两个原始记录日都留在当前周内，补录后周图和月图的极值都仍是 61.0–62.4 kg。
-    if (index === 7) return [61000, 62400];
-
-    if (index === 13) return [61900, 62300];
-
-    return [61200 + (index % 5) * 200, 61600 + (index % 5) * 100];
-  });
-}
-
 // 场景注册表只描述预览输入，不包含任何图表算法分支。
 // 稀疏程度、晨晚交叉、缺测、数值边界和日历边界均经由应用原有模型处理。
 const scenarios: readonly MockWeightScenario[] = [
@@ -272,7 +217,9 @@ const scenarios: readonly MockWeightScenario[] = [
     createDays: () =>
       daysEndingAt(previewSunday, crossingWeightsGrams.length, (index) => {
         // 同时覆盖整日缺测和单时段缺测；模型应只中断相应线段，不跨断档制造交叉。
-        if (index === 4 || index === 10) return [null, null];
+        if (index === 4 || index === 10) {
+          return [null, null];
+        }
 
         const [morning, evening] = crossingWeightsGrams[index];
 
@@ -447,6 +394,65 @@ const scenarios: readonly MockWeightScenario[] = [
       daysEndingAt(previewSunday, 2, (index) => (index === 0 ? [20000, 20100] : [299900, 300000])),
   },
 ];
+
+/**
+ * 生成截至 today 的连续 count 天；index 从最早一天的 0 开始。
+ * 默认使用基础样例，特殊形态通过 weightsAt 提供；每个日期仍保留独立位置。
+ */
+function daysEndingAt(
+  today: string,
+  count: number,
+  weightsAt: (index: number) => WeightPair = (index) => dailyWeightsGrams[index],
+): MockWeightDay[] {
+  return Array.from({ length: count }, (_, index) => ({
+    date: offsetDate(today, index - count + 1),
+    weights: weightsAt(index),
+  }));
+}
+
+/** 按真实月末生成 28–31 天，comparison 仅控制是否加上固定的上一月偏移。 */
+function completeMonth(month: string, comparison = false): MockWeightDay[] {
+  const { end } = localMonthRange(`${month}-01`);
+
+  return daysEndingAt(end, Number(end.slice(8)), (index) => {
+    const [morning, evening] = dailyWeightsGrams[index];
+    const offsets = previousMonthOffsetsGrams[index % previousMonthOffsetsGrams.length];
+
+    return [
+      morning === null ? null : morning + (comparison ? offsets[0] : 0),
+      evening === null ? null : evening + (comparison ? offsets[1] : 0),
+    ];
+  });
+}
+
+/**
+ * 合并当前完整月份与上一月比较数据，供查询入口按范围筛选。
+ * 调用此构造器的场景将 today 设为月末，确保完整月的数据不晚于预览今天。
+ */
+function monthWithComparison(today: string): MockWeightDay[] {
+  const { start } = localMonthRange(today);
+
+  return [
+    ...completeMonth(offsetDate(start, -1).slice(0, 7), true),
+    ...completeMonth(today.slice(0, 7)),
+  ];
+}
+
+/** 构造补录前后共用的数据；新增记录限制在原有极值内，用来观察密度变化是否影响纵轴。 */
+function backfilledDays(): MockWeightDay[] {
+  return daysEndingAt(previewSunday, 14, (index) => {
+    // 两个原始记录日都留在当前周内，补录后周图和月图的极值都仍是 61.0–62.4 kg。
+    if (index === 7) {
+      return [61000, 62400];
+    }
+
+    if (index === 13) {
+      return [61900, 62300];
+    }
+
+    return [61200 + (index % 5) * 200, 61600 + (index % 5) * 100];
+  });
+}
 
 /**
  * 按 env 中的完整场景名查找，允许首尾空白，未设置或空白时默认使用 screenshot。

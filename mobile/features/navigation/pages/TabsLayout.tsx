@@ -3,7 +3,7 @@ import { appScreens } from '@/shared/constants/routes';
 import { useTabSlide } from '../hooks/useTabSlide';
 import { AppTabBar } from '../ui/AppTabBar';
 
-/** One persistent bottom bar; the entry editor remains in the parent Native Stack. */
+/** 底栏保持挂载；录入编辑页由父级 Native Stack 管理。 */
 export default function TabsLayout() {
   const screenOptions = useTabSlide();
 

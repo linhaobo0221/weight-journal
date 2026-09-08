@@ -27,7 +27,7 @@ type Props = {
   hasSaveError: boolean;
 };
 
-/** Read-only text controlled exclusively by NumericKeypad, with no input, focus or caret. */
+/** 只读文字完全由 NumericKeypad 控制，没有原生输入、焦点或光标。 */
 export function WeightEntryReadout({
   language,
   period,

@@ -15,6 +15,8 @@
 
 ## 仓库边界
 
+- **代码风格为交付硬门槛**：除禁止局部命名辅助函数、按职责分组空行外，必须遵守语义及单位命名、控制块大括号与提前返回、禁止嵌套三元、易混参数使用对象、显式核心函数契约与输入只读、统一文件阅读顺序、中文说明业务原因这七项要求。存量与新增代码同样适用，完整规则与自动 / 人工检查边界见 [App 可读性规约](docs/app-development-workflow.md#app-readable-code)。不得修改已安装规约包或以存量白名单绕过。
+
 - 根目录只放 workspace 管理、仓库级工具链、lockfile、文档和配置；使用 npm workspaces。
 - React Native / Expo 代码、运行时依赖、资源和测试只放在 `mobile/`。
 - Biome、Vitest 等仓库级工具声明在根目录 `devDependencies`；业务代码不得依赖根目录工具包。

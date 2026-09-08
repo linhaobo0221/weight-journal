@@ -4,7 +4,7 @@ import { colors, radii } from '@/shared/constants/designTokens';
 export const styles = StyleSheet.create({
   content: { gap: 16 },
 
-  // Shared history/statistics empty month, Figma 106:1669.
+  // 统计空月份插画来自 Figma 106:1669；历史空月份继续保留日期列表。
   card: {
     paddingTop: 20,
     paddingHorizontal: 20,

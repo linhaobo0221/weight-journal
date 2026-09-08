@@ -12,7 +12,7 @@ type Props = {
   presentation: TodayPresentation;
 };
 
-/** Missing records remain missing in metrics, chart points and goal progress. */
+/** 指标、图点和目标进度均保留缺测含义，不用零值补齐。 */
 export function TodaySummary({ language, copy, presentation }: Props) {
   const { goal, metrics, rhythm } = presentation;
 

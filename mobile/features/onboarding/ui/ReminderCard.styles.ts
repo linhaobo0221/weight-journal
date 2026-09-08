@@ -4,7 +4,7 @@ import { colors, radii, spacing, typography } from '@/shared/constants/designTok
 export const styles = StyleSheet.create({
   card: { borderRadius: radii.card, overflow: 'hidden', backgroundColor: colors.white },
 
-  // The Figma body begins at y=60, overlapping the 64-high toggle row by 4.
+  // Figma 正文从 y=60 开始，与 64 高的开关行重叠 4。
   body: { marginTop: -4, paddingHorizontal: spacing.card, paddingTop: 12, paddingBottom: 17 },
 
   morning: { backgroundColor: colors.peach },

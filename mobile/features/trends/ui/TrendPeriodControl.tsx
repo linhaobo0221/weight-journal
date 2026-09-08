@@ -29,13 +29,13 @@ export function TrendPeriodControl({ period, language, copy, active, enabled, on
   // 指示器已有 left: 4，月选项只需再向右移动一项宽度加间隔。
   const itemWidth = Math.max(0, (width - 12) / 2);
 
-  const indicator = useSelectionIndicator(
-    period === 'week' ? 0 : itemWidth + 4,
-    itemWidth,
+  const indicator = useSelectionIndicator({
+    x: period === 'week' ? 0 : itemWidth + 4,
+    width: itemWidth,
     active,
-    motion.M05.indicatorDuration,
-    motion.M05.easing,
-  );
+    durationMs: motion.M05.indicatorDuration,
+    easing: motion.M05.easing,
+  });
 
   return (
     <View

@@ -4,7 +4,7 @@ import HorizonNight from '@/assets/shared/horizon-night.svg';
 import HorizonSun from '@/assets/shared/horizon-sun.svg';
 import { styles } from './HorizonArtwork.styles';
 
-/** Figma 108:3124, always static: original boundary and complete sun/moon decorations. */
+/** Figma 108:3124 始终静态呈现，保留原始分界及完整日月装饰。 */
 export function HorizonArtwork() {
   return (
     <View

@@ -5,7 +5,7 @@ import { useGoalRulerTile } from '@/features/onboarding/hooks/useGoalRulerArtwor
 import { colors } from '@/shared/constants/designTokens';
 import { styles } from './GoalRuler.styles';
 
-/** A clipped source SVG tile; adjacent tiles never double the translucent boundary stroke. */
+/** 裁剪原始 SVG 图块；相邻图块不重复绘制半透明边界线。 */
 export function GoalRulerTile(props: Parameters<typeof useGoalRulerTile>[0]) {
   const { tileStyle, artworkStyle } = useGoalRulerTile(props);
 

@@ -9,7 +9,7 @@ import {
 import { motion } from '@/shared/constants/motion';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 
-/** A date's background fades in without shifting its number or changing any measurement. */
+/** 日期背景渐显不移动日号，也不改变任何测量值。 */
 export function useSelectionOpacity(selected: boolean, active: boolean) {
   const { reduceMotion } = useMotionPreferences();
 
@@ -24,14 +24,14 @@ export function useSelectionOpacity(selected: boolean, active: boolean) {
 
     previous.current = selected;
 
+    const destination = selected ? 1 : 0;
+
     opacity.value = animate
       ? withTiming(1, {
           duration: motion.M06.selectionDuration,
           easing: Easing.bezier(...motion.M06.easing),
         })
-      : selected
-        ? 1
-        : 0;
+      : destination;
 
     return () => cancelAnimation(opacity);
   }, [selected, active, reduceMotion, opacity]);

@@ -12,14 +12,18 @@ function refreshReducedMotion(session: MotionSubscription, onChange: (value: boo
 
   void AccessibilityInfo.isReduceMotionEnabled()
     .then((value) => {
-      if (session.active && revision === session.revision) onChange(value);
+      if (session.active && revision === session.revision) {
+        onChange(value);
+      }
     })
     .catch(() => {
-      if (session.active && revision === session.revision) onChange(true);
+      if (session.active && revision === session.revision) {
+        onChange(true);
+      }
     });
 }
 
-/** One subscription boundary for live system accessibility and foreground changes. */
+/** 系统无障碍偏好和前后台变化通过同一订阅入口持续更新。 */
 export function MotionPreferencesProvider({ children }: PropsWithChildren) {
   const initialReducedMotion = useReducedMotion();
 
@@ -37,7 +41,9 @@ export function MotionPreferencesProvider({ children }: PropsWithChildren) {
     const appState = AppState.addEventListener('change', (value) => {
       setAppActive(value === 'active');
 
-      if (value === 'active') refreshReducedMotion(session, setReduceMotion);
+      if (value === 'active') {
+        refreshReducedMotion(session, setReduceMotion);
+      }
     });
 
     refreshReducedMotion(session, setReduceMotion);

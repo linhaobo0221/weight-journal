@@ -35,6 +35,10 @@ export type DayRecords = {
   latest: WeightRecord | null;
 };
 
+function isPositiveInteger(value: number): boolean {
+  return Number.isSafeInteger(value) && value > 0;
+}
+
 export function isRecordPeriod(value: unknown): value is RecordPeriod {
   return value === 'morning' || value === 'evening';
 }
@@ -44,10 +48,6 @@ export function isRecordMutationId(value: unknown): value is string {
     typeof value === 'string' &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
   );
-}
-
-function isPositiveInteger(value: number) {
-  return Number.isSafeInteger(value) && value > 0;
 }
 
 export function isWeightRecordValid(record: WeightRecord): boolean {

@@ -17,11 +17,15 @@ async function submit(
   choice: PermissionChoice,
   channelName: string,
 ): Promise<CompletionResult> {
-  if (!isSettingsDraftValid(draft)) return { kind: 'invalid' };
+  if (!isSettingsDraftValid(draft)) {
+    return { kind: 'invalid' };
+  }
 
   try {
-    // An uncertain prior COMMIT must not repeat a system prompt or overwrite settings.
-    if (await readSettings()) return { kind: 'saved' };
+    // 前次 COMMIT 结果不确定时先回读，不能重复弹系统权限或覆盖已有设置。
+    if (await readSettings()) {
+      return { kind: 'saved' };
+    }
 
     const permission =
       choice === 'requested'
@@ -36,16 +40,17 @@ async function submit(
   }
 }
 
-/** Permission choice and the whole wizard have exactly one authoritative submit path. */
+/** 权限选择与整套引导设置只有一个权威提交入口。 */
 export function completeOnboarding(
   draft: SettingsDraft,
   choice: PermissionChoice,
   channelName: string,
 ): Promise<CompletionResult> {
-  if (!completion)
+  if (!completion) {
     completion = submit(draft, choice, channelName).finally(() => {
       completion = null;
     });
+  }
 
   return completion;
 }

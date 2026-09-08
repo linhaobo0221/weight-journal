@@ -15,7 +15,7 @@ type Props = {
   onAdjust: (direction: 1 | -1) => void;
 };
 
-/** A display-only native readout keeps numbers in sync with the ruler on the UI thread. */
+/** 只读原生文字在 UI 线程随滑尺同步，避免数字晚于位置更新。 */
 export function HeightPicker({ language, copy, value, ruler, onAdjust }: Props) {
   return (
     <View style={styles.card} testID="height-picker">

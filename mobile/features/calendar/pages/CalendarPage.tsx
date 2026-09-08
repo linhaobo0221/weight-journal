@@ -18,14 +18,14 @@ export default function CalendarPage() {
 
   const { presentation, previous, display, language, copy, active, loading, error } = controller;
 
-  const transition = useCalendarTransition(
-    display.transition,
-    display.kind,
-    display.direction,
-    previous !== null,
+  const transition = useCalendarTransition({
+    id: display.transition,
+    kind: display.kind,
+    direction: display.direction,
+    pending: previous !== null,
     active,
-    controller.finishTransition,
-  );
+    finish: controller.finishTransition,
+  });
 
   const scroll = useRef<ScrollView>(null);
 
@@ -39,7 +39,9 @@ export default function CalendarPage() {
 
   const enabled = active && !loading && !error;
 
-  if (!controller.ready) return null;
+  if (!controller.ready) {
+    return null;
+  }
 
   return (
     <View style={styles.screen} testID={`calendar-${presentation?.period ?? 'morning'}-screen`}>

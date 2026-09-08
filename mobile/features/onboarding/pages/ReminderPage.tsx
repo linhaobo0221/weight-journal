@@ -34,8 +34,11 @@ export default function ReminderPage() {
           label: copy.common.back,
 
           onPress: () => {
-            if (router.canGoBack()) router.back();
-            else router.replace(onboardingRoutes.goal);
+            if (router.canGoBack()) {
+              router.back();
+            } else {
+              router.replace(onboardingRoutes.goal);
+            }
           },
         }}
       />

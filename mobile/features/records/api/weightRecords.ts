@@ -15,6 +15,9 @@ import {
   type WeightRecord,
 } from '../model/weightRecord';
 
+/** 当前所选日与之前最近一条同一时段记录；缺失时分别为 null。 */
+export type EntryRecords = { current: WeightRecord | null; previous: WeightRecord | null };
+
 type RecordRow = {
   record_date: string;
   period: RecordPeriod;
@@ -25,6 +28,8 @@ type RecordRow = {
   revision: number;
   mutation_id: string;
 };
+
+export type SaveWeightResult = { kind: 'saved'; record: WeightRecord } | { kind: 'conflict' };
 
 function decodeRecord(row: RecordRow): WeightRecord {
   const record: WeightRecord = {
@@ -38,13 +43,17 @@ function decodeRecord(row: RecordRow): WeightRecord {
     mutationId: row.mutation_id,
   };
 
-  if (!isWeightRecordValid(record)) throw new Error('INVALID_SAVED_WEIGHT');
+  if (!isWeightRecordValid(record)) {
+    throw new Error('INVALID_SAVED_WEIGHT');
+  }
 
   return record;
 }
 
-export async function readEntryRecords(date: string, period: RecordPeriod) {
-  if (!isLocalDateKey(date) || !isRecordPeriod(period)) throw new Error('INVALID_RECORD_QUERY');
+export async function readEntryRecords(date: string, period: RecordPeriod): Promise<EntryRecords> {
+  if (!isLocalDateKey(date) || !isRecordPeriod(period)) {
+    throw new Error('INVALID_RECORD_QUERY');
+  }
 
   const db = await getAppDatabase();
 
@@ -65,9 +74,11 @@ export async function readEntryRecords(date: string, period: RecordPeriod) {
   };
 }
 
-/** Backfilled entries follow their record date, with morning before evening, not insertion time. */
+/** 补录按记录日期排序，同一天晨重在晚重之前，不按插入时间排列。 */
 export async function readDayRecords(date: string): Promise<DayRecords> {
-  if (!isLocalDateKey(date)) throw new Error('INVALID_RECORD_QUERY');
+  if (!isLocalDateKey(date)) {
+    throw new Error('INVALID_RECORD_QUERY');
+  }
 
   const db = await getAppDatabase();
   const yesterday = previousLocalDate(date);
@@ -109,9 +120,9 @@ export async function readDayRecords(date: string): Promise<DayRecords> {
 export async function readWeightRange(start: string, end: string): Promise<WeightRecord[]> {
   // BETWEEN 包含首尾日，70 个日历日对应 69 天的时间差；限制查询规模并拒绝倒置范围。
   // 日期仅作为当地记录标签比较，UTC 中午用于算日差，不按测量时间戳重新分组。
-  const span = Date.parse(`${end}T12:00:00Z`) - Date.parse(`${start}T12:00:00Z`);
+  const spanMs = Date.parse(`${end}T12:00:00Z`) - Date.parse(`${start}T12:00:00Z`);
 
-  if (!isLocalDateKey(start) || !isLocalDateKey(end) || span < 0 || span >= 70 * 86_400_000) {
+  if (!isLocalDateKey(start) || !isLocalDateKey(end) || spanMs < 0 || spanMs >= 70 * 86_400_000) {
     throw new Error('INVALID_RECORD_RANGE');
   }
 
@@ -128,7 +139,7 @@ export async function readWeightRange(start: string, end: string): Promise<Weigh
   return rows.map(decodeRecord);
 }
 
-/** At most 62 month records + two predecessors, all from one SQLite snapshot. */
+/** 单次 SQLite 快照最多包含 62 条月内记录和晨晚各一条前序记录。 */
 export async function readCalendarMonth(month: string): Promise<WeightRecord[]> {
   if (!isLocalDateKey(`${month}-01`) || month < '0001-01') {
     throw new Error('INVALID_CALENDAR_MONTH');
@@ -153,9 +164,7 @@ export async function readCalendarMonth(month: string): Promise<WeightRecord[]> 
   return rows.map(decodeRecord);
 }
 
-export type SaveWeightResult = { kind: 'saved'; record: WeightRecord } | { kind: 'conflict' };
-
-/** COMMIT + readback is success; mutation IDs make uncertain retries idempotent. */
+/** COMMIT 后成功回读才发布保存成功；mutation ID 保证未知结果下重试幂等。 */
 export async function saveWeightRecord(command: SaveWeightCommand): Promise<SaveWeightResult> {
   const revision = (command.expectedRevision ?? 0) + 1;
 
@@ -179,7 +188,9 @@ export async function saveWeightRecord(command: SaveWeightCommand): Promise<Save
       'SELECT id FROM app_settings WHERE id = 1',
     );
 
-    if (!settings) throw new Error('MISSING_SAVED_SETTINGS');
+    if (!settings) {
+      throw new Error('MISSING_SAVED_SETTINGS');
+    }
 
     const row = await txn.getFirstAsync<RecordRow>(
       'SELECT * FROM weight_records WHERE record_date = ? AND period = ?',
@@ -189,7 +200,9 @@ export async function saveWeightRecord(command: SaveWeightCommand): Promise<Save
 
     const existing = row ? decodeRecord(row) : null;
 
-    if (existing?.mutationId === command.mutationId) return;
+    if (existing?.mutationId === command.mutationId) {
+      return;
+    }
 
     if (
       (existing?.revision ?? null) !== command.expectedRevision ||
@@ -227,7 +240,9 @@ export async function saveWeightRecord(command: SaveWeightCommand): Promise<Save
     }
   });
 
-  if (conflict) return { kind: 'conflict' };
+  if (conflict) {
+    return { kind: 'conflict' };
+  }
 
   const row = await db.getFirstAsync<RecordRow>(
     'SELECT * FROM weight_records WHERE record_date = ? AND period = ?',
@@ -235,7 +250,9 @@ export async function saveWeightRecord(command: SaveWeightCommand): Promise<Save
     command.period,
   );
 
-  if (!row) throw new Error('MISSING_COMMITTED_WEIGHT');
+  if (!row) {
+    throw new Error('MISSING_COMMITTED_WEIGHT');
+  }
 
   const saved = decodeRecord(row);
 

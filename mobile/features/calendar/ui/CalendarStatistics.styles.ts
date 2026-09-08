@@ -6,7 +6,7 @@ export const styles = StyleSheet.create({
 
   row: { flexDirection: 'row', gap: 10 },
 
-  // Source label y=9 h=20; value y=31 h=30; bottom=7, producing 68 without a height cap.
+  // 设计标签从 y=9 开始、高 20；数值从 y=31 开始、高 30；底部留白 7，自然总高 68。
   card: {
     flex: 1,
     paddingHorizontal: 14,

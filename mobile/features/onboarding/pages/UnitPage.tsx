@@ -10,7 +10,7 @@ import { AppText } from '@/shared/ui/AppText';
 import { PrimaryButton } from '@/shared/ui/PrimaryButton';
 import { styles } from './UnitPage.styles';
 
-/** The unit choice changes an uncommitted preference and its display preview. */
+/** 单位选择只修改尚未提交的偏好及显示预览。 */
 export default function UnitPage() {
   const router = useRouter();
 
@@ -36,8 +36,11 @@ export default function UnitPage() {
           label: copy.common.back,
 
           onPress: () => {
-            if (router.canGoBack()) router.back();
-            else router.replace(onboardingRoutes.language);
+            if (router.canGoBack()) {
+              router.back();
+            } else {
+              router.replace(onboardingRoutes.language);
+            }
           },
         }}
       />

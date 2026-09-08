@@ -1,11 +1,19 @@
 import { rhythmChart } from '@/features/today/constants/rhythmChart';
 import type { RhythmValues } from './todayPresentation';
 
-/** One linear scale preserves ratios. Equal readings stay level; no missing values are interpolated. */
-export function rhythmGeometry(values: RhythmValues, width: number) {
+/** 点坐标使用逻辑像素；line 为 null 表示三条真实记录尚未齐全。 */
+export type RhythmGeometry = {
+  points: { index: number; x: number; y: number }[];
+  line: string | null;
+};
+
+/** 共用线性比例保持差值关系；相等读数同高，缺测不插值补点。 */
+export function rhythmGeometry(values: RhythmValues, width: number): RhythmGeometry | null {
   const available = values.filter((value): value is number => value !== null);
 
-  if (available.length === 0 || width <= rhythmChart.labelWidth) return null;
+  if (available.length === 0 || width <= rhythmChart.labelWidth) {
+    return null;
+  }
 
   const complete = available.length === values.length;
   const inset = rhythmChart.labelWidth / 2;

@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { colors, radii, spacing, typography } from '@/shared/constants/designTokens';
 
-// Today and history detail override the morning readout leaves to black (105:532 / 137:5888).
+// 今天和历史详情按 105:532 / 137:5888 将晨重读数叶子节点覆盖为黑色。
 const morningForeground = '#000000';
 
 export const styles = StyleSheet.create({
@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
   period: {
     paddingHorizontal: spacing.card,
     paddingTop: 14,
-    // Figma leaves 24 pt below the BMI line (14 pt padding plus 10 pt unused frame space).
+    // Figma 在 BMI 行下方保留 24 pt：14 pt 内距与 10 pt 框内剩余空间。
     paddingBottom: 24,
     gap: spacing.micro,
   },
@@ -48,7 +48,7 @@ export const styles = StyleSheet.create({
 
   valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.small },
 
-  // Preserve the design's unit position for short readings; longer numbers use their real glyph width.
+  // 短读数保留设计中的单位位置，较长数字按实际字形宽度自然排版。
   valueSlot: { minWidth: 124, flexShrink: 1, justifyContent: 'center' },
 
   value: { fontSize: 52, lineHeight: 60, color: morningForeground },

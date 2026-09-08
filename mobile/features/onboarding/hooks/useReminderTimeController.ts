@@ -19,7 +19,7 @@ function readReminderTime(stopHour: () => number, stopMinute: () => number): num
   return stopHour() * 60 + stopMinute();
 }
 
-/** Save is the only action that merges this editor's time into the onboarding draft. */
+/** 只有保存动作才将本页临时时间合并到引导草稿。 */
 export function useReminderTimeController(period: ReminderPeriod) {
   const router = useRouter();
   const focused = useIsFocused();
@@ -30,7 +30,7 @@ export function useReminderTimeController(period: ReminderPeriod) {
 
   const closing = useRef(false);
 
-  // The parent scroll handler needs a stable identity for both columns' failure relation.
+  // 父级滚动手势需保持稳定引用，供两列共同建立手势失败关系。
   const scrollGesture = useMemo(() => Gesture.Native(), []);
 
   const scale = Math.max(1, Math.min(fontScale, 1.5));
@@ -61,18 +61,25 @@ export function useReminderTimeController(period: ReminderPeriod) {
   });
 
   const back = useCallback(() => {
-    if (closing.current) return;
+    if (closing.current) {
+      return;
+    }
 
     closing.current = true;
 
-    if (router.canGoBack()) router.back();
-    else router.replace(onboardingRoutes.reminder);
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace(onboardingRoutes.reminder);
+    }
   }, [router]);
 
   const save = useCallback(() => {
-    if (closing.current || !focused || !appActive) return;
+    if (closing.current || !focused || !appActive) {
+      return;
+    }
 
-    // Both native wheels are stopped/read in the same UI task, even during momentum.
+    // 两列滚轮在同一个 UI 任务内停止并读取，惯性滚动期间保存也保持一致。
     const minuteOfDay =
       Platform.OS === 'web'
         ? readReminderTime(stopHour, stopMinute)

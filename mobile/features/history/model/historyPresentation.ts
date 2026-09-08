@@ -4,60 +4,94 @@ import { formatLocalDate } from '@/shared/utils/localDate';
 import { formatWeight, formatWeightDifference, type WeightUnit } from '@/shared/utils/weight';
 import type { HistoryDay, HistorySelection } from './historyMonth';
 
+export type HistoryDateParts = {
+  title: string;
+  month: string;
+  subtitle: string;
+  selected: string;
+  row: string;
+};
+
+export type HistoryRow = {
+  date: string;
+  dateLabel: string;
+  morning: string;
+  evening: string;
+  delta: string;
+  label: string;
+};
+
+export type HistoryCell = {
+  date: string;
+  day: string;
+  outside: boolean;
+  morning: boolean;
+  evening: boolean;
+  selected: boolean;
+  selectable: boolean;
+  label: string;
+};
+
+export type HistoryPresentation = {
+  month: string;
+  monthLabel: string;
+  mode: HistorySelection['mode'];
+  language: AppLanguage;
+  copy: Translations['history'];
+  unit: string;
+  weekdays: string[];
+  rows: HistoryRow[];
+  weeks: HistoryCell[][];
+  selected: { date: string; label: string; morning: string; evening: string; delta: string } | null;
+  statistics: { key: string; label: string; value: string }[];
+};
+
+type PresentHistoryInput = {
+  selection: HistorySelection;
+  unit: WeightUnit;
+  language: AppLanguage;
+  copy: Translations;
+  today: string;
+};
+
+type PresentHistoryRowInput = {
+  unit: WeightUnit;
+  language: AppLanguage;
+  symbol: string;
+  labels: Translations['history'];
+  day: HistoryDay;
+};
+
 function formatHistoryDate(
   value: Date,
   language: AppLanguage,
   options: Intl.DateTimeFormatOptions,
-) {
+): string {
   return new Intl.DateTimeFormat(language, { ...options, timeZone: 'UTC' }).format(value);
 }
 
-export function historyDateParts(date: string, language: AppLanguage) {
-  const value = new Date(`${date}T12:00:00Z`);
-
-  const title = formatHistoryDate(value, language, { month: 'long', day: 'numeric' });
-  const weekday = formatHistoryDate(value, language, { weekday: 'short' });
-
-  return {
-    title,
-    month: formatHistoryDate(value, language, { year: 'numeric', month: 'long' }),
-
-    subtitle:
-      (language === 'en' ? date.slice(0, 4) : `${date.slice(0, 4)}年`) +
-      ' · ' +
-      formatHistoryDate(value, language, { weekday: 'long' }),
-
-    selected: language === 'ja' ? `${title}（${weekday}）` : `${title} · ${weekday}`,
-
-    row:
-      date.slice(5).replace('-', '/') +
-      '\n' +
-      formatHistoryDate(value, language, { weekday: language === 'ja' ? 'long' : 'short' }),
-  };
-}
-
-function formatHistoryWeight(unit: WeightUnit, grams: number | null) {
+function formatHistoryWeight(unit: WeightUnit, grams: number | null): string {
   return grams === null ? '—' : formatWeight(grams, unit);
 }
 
-function historyWeightWithUnit(symbol: string, value: string) {
+function historyWeightWithUnit(symbol: string, value: string): string {
   return value === '—' ? value : `${value} ${symbol}`;
 }
 
-function historyDayDelta(unit: WeightUnit, day?: HistoryDay) {
+function historyDayDelta(unit: WeightUnit, day?: HistoryDay): string {
   return formatWeightDifference(
     day?.morning && day.evening ? day.evening.grams - day.morning.grams : null,
     unit,
   );
 }
 
-function presentHistoryRow(
-  unit: WeightUnit,
-  language: AppLanguage,
-  symbol: string,
-  labels: Translations['history'],
-  day: HistoryDay,
-) {
+function presentHistoryRow({
+  unit,
+  language,
+  symbol,
+  labels,
+  day,
+}: PresentHistoryRowInput): HistoryRow {
   return {
     date: day.date,
     dateLabel: historyDateParts(day.date, language).row,
@@ -83,13 +117,37 @@ function presentHistoryRow(
   };
 }
 
-export function presentHistory(
-  selection: HistorySelection,
-  unit: WeightUnit,
-  language: AppLanguage,
-  copy: Translations,
-  today: string,
-) {
+export function historyDateParts(date: string, language: AppLanguage): HistoryDateParts {
+  const value = new Date(`${date}T12:00:00Z`);
+
+  const title = formatHistoryDate(value, language, { month: 'long', day: 'numeric' });
+  const weekday = formatHistoryDate(value, language, { weekday: 'short' });
+
+  return {
+    title,
+    month: formatHistoryDate(value, language, { year: 'numeric', month: 'long' }),
+
+    subtitle:
+      (language === 'en' ? date.slice(0, 4) : `${date.slice(0, 4)}年`) +
+      ' · ' +
+      formatHistoryDate(value, language, { weekday: 'long' }),
+
+    selected: language === 'ja' ? `${title}（${weekday}）` : `${title} · ${weekday}`,
+
+    row:
+      date.slice(5).replace('-', '/') +
+      '\n' +
+      formatHistoryDate(value, language, { weekday: language === 'ja' ? 'long' : 'short' }),
+  };
+}
+
+export function presentHistory({
+  selection,
+  unit,
+  language,
+  copy,
+  today,
+}: PresentHistoryInput): HistoryPresentation {
   const { data, mode, date } = selection;
   const symbol = copy.unit.symbols[unit];
   const labels = copy.history;
@@ -106,18 +164,18 @@ export function presentHistory(
     unit: symbol,
     weekdays: copy.calendar.weekdays,
 
-    // Calendar placeholders stay out of the measurement snapshot and recorded-day count.
+    // 补齐日期仅供展示与补录，不计入测量快照或已记录天数。
     rows: data.weeks
       .flat()
       .filter((key) => key.startsWith(`${data.month}-`) && key <= today)
       .map((key) =>
-        presentHistoryRow(
+        presentHistoryRow({
           unit,
           language,
           symbol,
           labels,
-          dayMap.get(key) ?? { date: key, morning: null, evening: null },
-        ),
+          day: dayMap.get(key) ?? { date: key, morning: null, evening: null },
+        }),
       ),
 
     weeks: data.weeks.map((week) =>
@@ -208,7 +266,3 @@ export function presentHistory(
     ],
   };
 }
-
-export type HistoryPresentation = ReturnType<typeof presentHistory>;
-
-export type HistoryCell = HistoryPresentation['weeks'][number][number];

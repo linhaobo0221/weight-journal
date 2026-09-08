@@ -1,4 +1,4 @@
-/** Approved Figma foundations and product refinements; all locales share these values. */
+/** 沿用获批 Figma 基础参数及产品修订，所有语言共用同一套值。 */
 export const colors = {
   paper: '#FCFAF7',
   ink: '#252C30',

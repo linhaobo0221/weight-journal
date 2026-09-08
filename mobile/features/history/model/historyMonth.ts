@@ -1,6 +1,16 @@
 import type { WeightRecord } from '@/features/records';
 import { localMonthRange, monthWeeks } from '@/shared/utils/localDate';
 
+/** 月快照仅包含实际记录；晨重变化为本月最后一条减第一条晨重，单位为克。 */
+export type HistoryMonth = {
+  month: string;
+  days: HistoryDay[];
+  weeks: string[][];
+  high: WeightRecord | null;
+  low: WeightRecord | null;
+  morningChange: number | null;
+};
+
 export type HistoryDay = {
   date: string;
   morning: WeightRecord | null;
@@ -10,13 +20,13 @@ export type HistoryDay = {
 export type HistoryMode = 'list' | 'calendar';
 
 export type HistorySelection = {
-  data: ReturnType<typeof buildHistoryMonth>;
+  data: HistoryMonth;
   mode: HistoryMode;
   date: string | null;
 };
 
-/** One month snapshot supplies both viewing modes and all four summary values. */
-export function buildHistoryMonth(month: string, records: WeightRecord[]) {
+/** 同一份月快照同时提供列表、日历及四项统计，避免读取口径不同。 */
+export function buildHistoryMonth(month: string, records: readonly WeightRecord[]): HistoryMonth {
   const ordered = records
     .filter((record) => record.date.startsWith(`${month}-`))
     .sort((a, b) => a.date.localeCompare(b.date) || a.period.localeCompare(b.period));
@@ -31,9 +41,13 @@ export function buildHistoryMonth(month: string, records: WeightRecord[]) {
     day[record.period] = record;
     days.set(record.date, day);
 
-    if (!high || record.grams > high.grams) high = record;
+    if (!high || record.grams > high.grams) {
+      high = record;
+    }
 
-    if (!low || record.grams < low.grams) low = record;
+    if (!low || record.grams < low.grams) {
+      low = record;
+    }
   }
 
   const morning = ordered.filter((record) => record.period === 'morning');
@@ -51,15 +65,21 @@ export function buildHistoryMonth(month: string, records: WeightRecord[]) {
 }
 
 export function selectHistoryDate(
-  data: ReturnType<typeof buildHistoryMonth>,
+  data: HistoryMonth,
   preferred: string | null,
   today: string,
 ): string | null {
-  if (data.month > today.slice(0, 7)) return null;
+  if (data.month > today.slice(0, 7)) {
+    return null;
+  }
 
-  if (preferred?.startsWith(`${data.month}-`) && preferred <= today) return preferred;
+  if (preferred?.startsWith(`${data.month}-`) && preferred <= today) {
+    return preferred;
+  }
 
-  if (data.month === today.slice(0, 7)) return today;
+  if (data.month === today.slice(0, 7)) {
+    return today;
+  }
 
   return data.days.at(-1)?.date ?? localMonthRange(`${data.month}-01`).end;
 }

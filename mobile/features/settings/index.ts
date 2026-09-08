@@ -1,4 +1,4 @@
-/** Public contracts; getAppDatabase is for SQLite adapters only, never for UI consumers. */
+/** 公开模块合同；getAppDatabase 仅供 SQLite Adapter 使用，UI 不得直接调用。 */
 
 export {
   readNotificationPermission,

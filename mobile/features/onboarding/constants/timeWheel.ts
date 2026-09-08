@@ -1,4 +1,4 @@
-/** Geometry from 104:666 / 104:708; motion implements the approved iOS-style wheel interaction. */
+/** 几何来自 104:666 / 104:708，交互沿用已批准的 iOS 风格时间滚轮。 */
 export const timeWheel = {
   rowHeight: 38,
   visibleRows: 5,

@@ -14,6 +14,7 @@ export default function NotificationPermissionPage() {
   const controller = useCompletionController();
 
   const { language, copy, busy, error } = controller;
+  const actionLabel = error ? copy.common.retry : copy.notification.allow;
 
   return (
     <OnboardingScreen
@@ -21,7 +22,7 @@ export default function NotificationPermissionPage() {
         <>
           <PrimaryButton
             language={language}
-            label={busy ? copy.common.saving : error ? copy.common.retry : copy.notification.allow}
+            label={busy ? copy.common.saving : actionLabel}
             disabled={busy}
             onPress={() => {
               void (error ? controller.retry() : controller.submit('requested'));

@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 import { colors, radii } from '@/shared/constants/designTokens';
 
 export const styles = StyleSheet.create({
-  // Source grid: weekdays y=10, days y=38; five rows end at y=318, then 16 pt inset.
+  // 设计网格：星期从 y=10 开始，日期从 y=38 开始；五行结束于 y=318，底部留白 16 pt。
   card: {
     paddingTop: 10,
     paddingHorizontal: 16,

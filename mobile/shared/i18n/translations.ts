@@ -5,7 +5,7 @@ import zhCN from './translations/zh-CN.json';
 
 export type Translations = typeof zhCN;
 
-/** Copy follows the matching Figma nodes and explicit product wording overrides. */
+/** 文案来自对应 Figma 节点及产品明确批准的覆盖内容。 */
 export const translations: Record<AppLanguage, Translations> = {
   'zh-CN': zhCN,
   ja,

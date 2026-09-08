@@ -21,18 +21,29 @@ export function useReminderToggle(value: boolean) {
   const progress = useSharedValue(value ? 1 : 0);
   const pressed = useSharedValue(0);
 
+  const setPressed = useCallback(
+    (down: boolean) => {
+      const destination = down ? 1 : 0;
+
+      pressed.set(
+        animated ? withTiming(destination, { duration: reminderToggle.pressDuration }) : 0,
+      );
+    },
+    [pressed, animated],
+  );
+
   useEffect(() => {
     cancelAnimation(progress);
 
+    const destination = value ? 1 : 0;
+
     progress.set(
       animated
-        ? withTiming(value ? 1 : 0, {
+        ? withTiming(destination, {
             duration: reminderToggle.duration,
             easing: Easing.bezier(...reminderToggle.easing),
           })
-        : value
-          ? 1
-          : 0,
+        : destination,
     );
 
     if (!animated) {
@@ -61,15 +72,6 @@ export function useReminderToggle(value: boolean) {
       ],
     };
   });
-
-  const setPressed = useCallback(
-    (down: boolean) => {
-      pressed.set(
-        animated ? withTiming(down ? 1 : 0, { duration: reminderToggle.pressDuration }) : 0,
-      );
-    },
-    [pressed, animated],
-  );
 
   return { trackStyle, thumbStyle, setPressed };
 }

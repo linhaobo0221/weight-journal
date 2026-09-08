@@ -16,7 +16,7 @@ type Props = {
   reduceMotion: boolean;
 };
 
-/** One shared two-column picker for both reminder periods. */
+/** 晨晚提醒复用同一个双列时间选择器。 */
 export function TimeWheel({ hour, minute, tone, language, copy, scale, reduceMotion }: Props) {
   const layout = getWheelLayout(scale);
 

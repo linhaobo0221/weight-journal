@@ -10,7 +10,7 @@ type StoredVersion = { period: string; revision: number; mutation_id: string };
 
 type DeleteResult = { kind: 'deleted' | 'conflict' };
 
-/** Delete only the exact day snapshot the user confirmed; COMMIT + absence is success. */
+/** 仅删除用户确认的单日版本集合；COMMIT 后回读确认为空才算成功。 */
 export async function deleteWeightDay(command: DeleteWeightDayCommand): Promise<DeleteResult> {
   const { date, expected } = command;
 
@@ -38,15 +38,19 @@ export async function deleteWeightDay(command: DeleteWeightDayCommand): Promise<
       'SELECT id FROM app_settings WHERE id = 1',
     );
 
-    if (!settings) throw new Error('MISSING_SAVED_SETTINGS');
+    if (!settings) {
+      throw new Error('MISSING_SAVED_SETTINGS');
+    }
 
     const current = await txn.getAllAsync<StoredVersion>(
       'SELECT period, revision, mutation_id FROM weight_records WHERE record_date = ?',
       date,
     );
 
-    // An uncertain previous COMMIT may already have removed this exact day.
-    if (current.length === 0) return;
+    // 前次结果不确定的 COMMIT 可能已删除该版本的记录，重试先核对现状。
+    if (current.length === 0) {
+      return;
+    }
 
     if (
       current.length !== expected.length ||
@@ -68,14 +72,18 @@ export async function deleteWeightDay(command: DeleteWeightDayCommand): Promise<
     await txn.runAsync('DELETE FROM weight_records WHERE record_date = ?', date);
   });
 
-  if (conflict) return { kind: 'conflict' };
+  if (conflict) {
+    return { kind: 'conflict' };
+  }
 
   const remaining = await db.getFirstAsync<{ count: number }>(
     'SELECT COUNT(*) AS count FROM weight_records WHERE record_date = ?',
     date,
   );
 
-  if (!remaining) throw new Error('MISSING_DELETE_READBACK');
+  if (!remaining) {
+    throw new Error('MISSING_DELETE_READBACK');
+  }
 
   return { kind: remaining.count === 0 ? 'deleted' : 'conflict' };
 }

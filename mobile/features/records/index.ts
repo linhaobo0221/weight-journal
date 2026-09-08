@@ -1,4 +1,4 @@
-/** Record snapshots and opt-in preview fixtures; SQL and editor details remain private. */
+/** 公开记录快照及显式启用的预览样例，SQL 和编辑实现保留为模块私有。 */
 export { deleteWeightDay } from './api/deleteWeightDay';
 export { readCalendarMonth, readDayRecords, readWeightRange } from './api/weightRecords';
 export { createMockCalendarMonth, createMockWeightRecords } from './data/mockWeightRecords';

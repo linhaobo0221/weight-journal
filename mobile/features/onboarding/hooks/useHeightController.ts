@@ -5,7 +5,7 @@ import { useRuler } from '@/features/onboarding/hooks/useRuler';
 import { clampHeight, heightRange } from '@/features/onboarding/model/height';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 
-/** Keeps the ruler preview separate from an explicitly selected height in the draft. */
+/** 滑尺预览与用户明确选择的身高草稿分开，预览不能自动算作填写。 */
 export function useHeightController() {
   const { language, copy, draftHeightCm, setDraftHeightCm } = useOnboardingDraft();
   const focused = useIsFocused();

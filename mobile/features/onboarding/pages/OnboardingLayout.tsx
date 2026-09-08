@@ -7,7 +7,7 @@ import { appRoutes, appScreens } from '@/shared/constants/routes';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 import { styles } from './OnboardingLayout.styles';
 
-/** Native Stack owns the full-page slide, back gesture and Android system back. */
+/** Native Stack 统一管理整页 slide、返回手势和 Android 系统返回。 */
 export default function OnboardingLayout() {
   const { reduceMotion, appActive } = useMotionPreferences();
   const { settings } = useAppSettings();

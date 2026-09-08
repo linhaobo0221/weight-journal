@@ -12,7 +12,7 @@ type Props = {
   testID: string;
 };
 
-/** Shared onboarding radio row; labels keep their own language for font selection. */
+/** 引导单选行共用同一组件；标签按文字本身的语言选择字体。 */
 export function SetupOption({ label, textLanguage, language, selected, onPress, testID }: Props) {
   return (
     <Pressable

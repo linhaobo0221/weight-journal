@@ -3,27 +3,9 @@ import { useCallback, useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { tabNavigationTransition } from '@/shared/constants/navigation';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
-import { styles } from '../pages/TabsLayout.styles';
+import { interpolateTabScene, type SceneInterpolator, styles } from '../pages/TabsLayout.styles';
 
-type SceneInterpolator = NonNullable<BottomTabNavigationOptions['sceneStyleInterpolator']>;
-
-/** 导航动画的插值计算显式接收当前进度和屏宽，不捕获 Hook 内部变量。 */
-function interpolateTabScene(width: number, { current }: Parameters<SceneInterpolator>[0]) {
-  return {
-    sceneStyle: {
-      transform: [
-        {
-          translateX: current.progress.interpolate({
-            inputRange: [-1, 0, 1],
-            outputRange: [-width, 0, width],
-          }),
-        },
-      ],
-    },
-  };
-}
-
-/** The Tab navigator owns focus/history; its native-driven scenes slide by the full viewport. */
+/** Tab 导航持有焦点和历史；按完整屏宽滑动，样式构造留在对应的样式文件。 */
 export function useTabSlide(): BottomTabNavigationOptions {
   const { width } = useWindowDimensions();
   const { reduceMotion, appActive } = useMotionPreferences();

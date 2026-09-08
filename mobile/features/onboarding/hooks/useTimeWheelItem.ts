@@ -19,16 +19,18 @@ type Props = {
   reduceMotion: boolean;
 };
 
-/** Fixed slots carry text, translation and focus together; no per-frame React rendering. */
+/** 固定槽位同时承载文字、位移和聚焦，不逐帧触发 React 渲染。 */
 export function useTimeWheelItem({ position, count, slot, scale, reduceMotion }: Props) {
   const tick = useDerivedValue(() =>
-    getRulerSlotTick(position.get(), slot, timeWheel.slotCount, 1),
+    getRulerSlotTick({ position: position.get(), slot, count: timeWheel.slotCount, interval: 1 }),
   );
 
   const distance = useDerivedValue(() => Math.abs(tick.get() - position.get()));
 
   const focus = useDerivedValue(() => {
-    if (reduceMotion) return tick.get() === Math.round(position.get()) ? 1 : 0;
+    if (reduceMotion) {
+      return tick.get() === Math.round(position.get()) ? 1 : 0;
+    }
 
     const proximity = Math.max(0, 1 - distance.get());
 
@@ -66,7 +68,7 @@ export function useTimeWheelItem({ position, count, slot, scale, reduceMotion }:
     ],
   }));
 
-  // Blend real font weights instead of synthesizing a changing font weight mid-gesture.
+  // 混合两种真实字重的透明度，不在手势过程中合成字体字重。
   const regularStyle = useAnimatedStyle(() => ({ opacity: 1 - focus.get() }));
   const mediumStyle = useAnimatedStyle(() => ({ opacity: focus.get() }));
 

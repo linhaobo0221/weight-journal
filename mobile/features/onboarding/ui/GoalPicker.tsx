@@ -17,7 +17,7 @@ type Props = {
   onAdjust: (direction: 1 | -1) => void;
 };
 
-/** Preserve the Figma goal card while replacing manual input with a unit-aware ruler. */
+/** 目标卡片沿用 Figma 布局，使用支持当前单位的滑尺完成选择。 */
 export function GoalPicker({ language, copy, unit, value, maxTick, ruler, onAdjust }: Props) {
   return (
     <View style={styles.card} testID="goal-picker">

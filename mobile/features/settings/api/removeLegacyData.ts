@@ -6,10 +6,10 @@ const legacyDatabaseNames = ['weight-journal.db', 'daily-weight.sqlite'] as cons
 
 const sidecarSuffixes = ['-wal', '-shm', '-journal'] as const;
 
-/** Called only before the rebuilt database commits its first schema; never deletes the new file. */
+/** 仅在重建库首次提交 schema 前调用；不会删除新数据库文件。 */
 export async function removeLegacyData(): Promise<void> {
   try {
-    // Expo SQLite returns an absolute path; FileSystem expects an encoded file URI.
+    // Expo SQLite 返回绝对路径，FileSystem 需要编码后的 file URI。
     const directory = new URL('file:///');
 
     directory.pathname = defaultDatabaseDirectory;
@@ -18,18 +18,26 @@ export async function removeLegacyData(): Promise<void> {
     for (const name of legacyDatabaseNames) {
       const database = new File(directory.href, name);
 
-      // The SQLite API rejects deletion while a native connection still owns the old file.
-      if (database.info().exists) await deleteDatabaseAsync(name);
+      // 旧库仍被原生连接占用时由 SQLite API 拒绝删除，不绕过该保护。
+      if (database.info().exists) {
+        await deleteDatabaseAsync(name);
+      }
 
       for (const suffix of sidecarSuffixes) {
         const sidecar = new File(directory.href, `${name}${suffix}`);
 
-        if (sidecar.info().exists) sidecar.delete();
+        if (sidecar.info().exists) {
+          sidecar.delete();
+        }
 
-        if (sidecar.info().exists) throw new Error('LEGACY_DATA_CLEANUP_FAILED');
+        if (sidecar.info().exists) {
+          throw new Error('LEGACY_DATA_CLEANUP_FAILED');
+        }
       }
 
-      if (database.info().exists) throw new Error('LEGACY_DATA_CLEANUP_FAILED');
+      if (database.info().exists) {
+        throw new Error('LEGACY_DATA_CLEANUP_FAILED');
+      }
     }
   } catch (error) {
     throw new Error('LEGACY_DATA_CLEANUP_FAILED', { cause: error });

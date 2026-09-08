@@ -9,7 +9,9 @@ export function localDateKey(date: Date): string {
 }
 
 export function isLocalDateKey(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
 
   const date = new Date(`${value}T12:00:00Z`);
 
@@ -20,7 +22,7 @@ export function previousLocalDate(key: string): string {
   return offsetDate(key, -1);
 }
 
-/** Stored local dates are calendar labels; UTC arithmetic avoids DST changing a day. */
+/** 保存的日期是当地日历标签；使用 UTC 做日历运算，避免夏令时改变日数。 */
 export function offsetDate(key: string, days: number): string {
   const date = new Date(`${key}T12:00:00Z`);
 
@@ -38,18 +40,20 @@ export function localMonthRange(key: string): { start: string; end: string } {
   return { start, end: end.toISOString().slice(0, 10) };
 }
 
-/** Bounds come from the four-digit stored date contract. */
+/** 上下界来自四位年份的日期存储合同。 */
 export function offsetMonth(month: string, direction: -1 | 1): string | null {
   const date = new Date(`${month}-01T12:00:00Z`);
 
   date.setUTCMonth(date.getUTCMonth() + direction);
 
-  if (date.getUTCFullYear() < 1 || date.getUTCFullYear() > 9999) return null;
+  if (date.getUTCFullYear() < 1 || date.getUTCFullYear() > 9999) {
+    return null;
+  }
 
   return date.toISOString().slice(0, 7);
 }
 
-/** Monday-first weeks; no measurements are created for padding dates. */
+/** 每周从周一开始；补齐网格的日期不创建测量记录。 */
 export function monthWeeks(month: string): string[][] {
   const { start, end } = localMonthRange(`${month}-01`);
   const leading = (new Date(`${start}T12:00:00Z`).getUTCDay() + 6) % 7;

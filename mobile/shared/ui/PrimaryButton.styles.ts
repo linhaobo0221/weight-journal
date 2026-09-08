@@ -23,7 +23,7 @@ export const styles = StyleSheet.create({
 
   disabledText: { color: colors.muted },
 
-  // The 22 pt line plus padding forms the 24 pt Figma slot without capping native text height.
+  // 22 pt 行高加内距形成 24 pt 的 Figma 槽位，不锁死原生文字高度。
   label: { width: '100%', paddingVertical: 1, justifyContent: 'center' },
 
   text: { ...typography.label, color: colors.white, textAlign: 'center' },

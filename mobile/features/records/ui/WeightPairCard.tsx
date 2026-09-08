@@ -17,7 +17,7 @@ type Props = {
   testID: string;
 };
 
-/** All four states use the same static horizon; committed readouts update immediately. */
+/** 四态复用同一静态晨昏背景；已提交读数立即更新。 */
 export function WeightPairCard({ language, unit, periods, disabled, onRecord, testID }: Props) {
   return (
     <View style={styles.card} testID={`${testID}-weight-card`}>

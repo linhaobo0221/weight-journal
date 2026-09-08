@@ -28,18 +28,23 @@ export default function HistoryPage() {
 
   const { endSpace, onViewportLayout, onBodyLayout } = useScrollEndSpace(20, 8);
 
-  const transition = useHistoryTransition(
-    display.transition,
-    display.kind,
-    display.direction,
-    previous !== null,
+  const transition = useHistoryTransition({
+    id: display.transition,
+    kind: display.kind,
+    direction: display.direction,
+    pending: previous !== null,
     active,
-    controller.finishTransition,
-  );
+    finish: controller.finishTransition,
+  });
 
-  if (!controller.ready) return null;
+  if (!controller.ready) {
+    return null;
+  }
 
   const initialLoading = !presentation && controller.loading && !controller.error;
+
+  const modeSubtitle =
+    presentation?.mode === 'calendar' ? copy.history.calendarSubtitle : copy.history.listSubtitle;
 
   const navigation = {
     previousLabel: copy.calendar.previousMonth,
@@ -69,13 +74,7 @@ export default function HistoryPage() {
           <HistoryHeader
             language={language}
             title={initialLoading ? copy.history.loadingTitle : copy.history.title}
-            subtitle={
-              initialLoading
-                ? copy.history.loadingSubtitle
-                : presentation?.mode === 'calendar'
-                  ? copy.history.calendarSubtitle
-                  : copy.history.listSubtitle
-            }
+            subtitle={initialLoading ? copy.history.loadingSubtitle : modeSubtitle}
             toggle={
               presentation
                 ? {

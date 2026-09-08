@@ -12,7 +12,7 @@ import {
 import { motion } from '@/shared/constants/motion';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 
-/** M02 reveals only the active setup segment and settles it when motion is interrupted. */
+/** M02 只渐显当前引导步骤；动效中断时立即呈现终态。 */
 export function useSetupProgress() {
   const { reduceMotion, appActive } = useMotionPreferences();
   const focused = useIsFocused();

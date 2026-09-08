@@ -5,7 +5,7 @@ import { getItemSize, getNumberSize, styles } from './TimeWheelItem.styles';
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
-/** Decorative numeric slot; the column supplies the single accessible adjustable control. */
+/** 数字槽位只作装饰，由列容器提供唯一的可调整无障碍控件。 */
 export function TimeWheelItem(props: Parameters<typeof useTimeWheelItem>[0]) {
   const motion = useTimeWheelItem(props);
 

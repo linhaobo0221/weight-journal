@@ -16,30 +16,44 @@ async function openSettingsDatabase(): Promise<SQLiteDatabase> {
 
     const state = await inspectSchema(db);
 
-    // A v1 → v2 migration never enters the destructive, first-generation cleanup.
-    if (state.kind === 'create') await removeLegacyData();
+    // v1 升级 v2 不进入首次重建的删除旧库流程。
+    if (state.kind === 'create') {
+      await removeLegacyData();
+    }
 
     if (state.kind !== 'ready') {
       await db.withExclusiveTransactionAsync(async (txn) => {
         const current = await inspectSchema(txn);
 
-        if (current.kind === 'ready') return;
+        if (current.kind === 'ready') {
+          return;
+        }
 
-        if (current.kind === 'create') await txn.execAsync(settingsSchema);
+        if (current.kind === 'create') {
+          await txn.execAsync(settingsSchema);
+        }
 
-        if (current.createRecords) await txn.execAsync(weightRecordsSchema);
+        if (current.createRecords) {
+          await txn.execAsync(weightRecordsSchema);
+        }
 
-        for (const name of current.missingIndexes) await txn.execAsync(recordIndexes[name].sql);
+        for (const name of current.missingIndexes) {
+          await txn.execAsync(recordIndexes[name].sql);
+        }
 
         await txn.execAsync(`PRAGMA user_version = ${schemaVersion}`);
       });
     }
 
-    if ((await inspectSchema(db)).kind !== 'ready') throw new Error('INCOMPLETE_SETTINGS_SCHEMA');
+    if ((await inspectSchema(db)).kind !== 'ready') {
+      throw new Error('INCOMPLETE_SETTINGS_SCHEMA');
+    }
 
     const integrity = await db.getFirstAsync<{ quick_check: string }>('PRAGMA quick_check(1)');
 
-    if (integrity?.quick_check !== 'ok') throw new Error('SETTINGS_INTEGRITY_CHECK_FAILED');
+    if (integrity?.quick_check !== 'ok') {
+      throw new Error('SETTINGS_INTEGRITY_CHECK_FAILED');
+    }
 
     await resetDevelopmentDatabase(db);
 

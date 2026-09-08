@@ -4,8 +4,8 @@ import { colors, typography } from '@/shared/constants/designTokens';
 export const styles = StyleSheet.create({
   header: { gap: 2 },
 
-  // The 190 pt month control stays at x=155 on the 345 pt content width.
-  // Natural title widths also accommodate the Japanese/English 144 pt text boxes.
+  // 在 345 pt 内容宽度下，190 pt 月份控件从 x=155 开始。
+  // 标题保留自然宽度，同时容纳日文 / 英文的 144 pt 文本框。
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',

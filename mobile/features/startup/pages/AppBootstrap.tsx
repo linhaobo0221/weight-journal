@@ -43,15 +43,18 @@ async function loadStartupSettings(): Promise<UserSettings | null> {
   return settings;
 }
 
-/** Formal UI waits for fonts and the authoritative SQLite completion state. */
+/** 正式 UI 等待字体就绪及 SQLite 的权威引导完成状态。 */
 export default function AppBootstrap({ children }: PropsWithChildren) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<StartupState>({ status: 'loading' });
 
   const splashHidden = useRef(false);
+  const activeAttempt = useRef(0);
 
   const revealContent = useCallback(() => {
-    if (splashHidden.current) return;
+    if (splashHidden.current) {
+      return;
+    }
 
     splashHidden.current = true;
 
@@ -60,17 +63,27 @@ export default function AppBootstrap({ children }: PropsWithChildren) {
     });
   }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt deliberately reopens failed startup resources when the user retries.
+  const retry = useCallback(() => {
+    activeAttempt.current += 1;
+    setState({ status: 'loading' });
+    setAttempt(activeAttempt.current);
+  }, []);
+
+  // 重试代次既触发重新加载，也拒绝旧代次的迟到结果；卸载仍由 disposed 取消发布。
   useEffect(() => {
     let disposed = false;
 
     void loadStartupSettings()
       .then((settings) => {
         // 先挂载就绪内容，再由其原生布局回调隐藏 Splash。
-        if (!disposed) setState({ status: 'ready', settings });
+        if (!disposed && attempt === activeAttempt.current) {
+          setState({ status: 'ready', settings });
+        }
       })
       .catch(() => {
-        if (!disposed) setState({ status: 'error' });
+        if (!disposed && attempt === activeAttempt.current) {
+          setState({ status: 'error' });
+        }
       });
 
     return () => {
@@ -78,7 +91,9 @@ export default function AppBootstrap({ children }: PropsWithChildren) {
     };
   }, [attempt]);
 
-  if (state.status === 'loading') return null;
+  if (state.status === 'loading') {
+    return null;
+  }
 
   if (state.status === 'error') {
     const language = resolveLanguage(
@@ -88,7 +103,7 @@ export default function AppBootstrap({ children }: PropsWithChildren) {
 
     const copy = translations[language].common;
 
-    // Resource failure UI intentionally uses a system font; it is not the formal app UI.
+    // 资源失败页有意使用系统字体，不将其当作正式 App 字体回退。
     return (
       <View onLayout={revealContent} style={[styles.background, styles.error]}>
         <Text accessibilityRole="header" style={styles.errorTitle}>
@@ -100,10 +115,7 @@ export default function AppBootstrap({ children }: PropsWithChildren) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={copy.retry}
-          onPress={() => {
-            setState({ status: 'loading' });
-            setAttempt((value) => value + 1);
-          }}
+          onPress={retry}
           style={({ pressed }) => [styles.retry, pressed && styles.retryPressed]}
         >
           <Text style={styles.retryLabel}>{copy.retry}</Text>

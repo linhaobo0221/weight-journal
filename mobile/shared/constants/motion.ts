@@ -1,4 +1,4 @@
-/** Timings are milliseconds; see docs/ui-animation-requirements.md. */
+/** 时长统一为毫秒，具体合同见 docs/ui-animation-requirements.md。 */
 export const motion = {
   M05: { indicatorDuration: 180, contentDuration: 160, easing: [0.2, 0, 0, 1] },
 

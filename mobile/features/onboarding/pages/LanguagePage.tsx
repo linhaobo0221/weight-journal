@@ -52,8 +52,11 @@ export default function LanguagePage() {
           label: copy.common.back,
 
           onPress: () => {
-            if (router.canGoBack()) router.back();
-            else router.replace(onboardingRoutes.welcome);
+            if (router.canGoBack()) {
+              router.back();
+            } else {
+              router.replace(onboardingRoutes.welcome);
+            }
           },
         }}
       />

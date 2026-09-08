@@ -7,7 +7,7 @@ import { styles } from './SetupProgress.styles';
 
 const steps = [1, 2, 3, 4, 5, 6, 7] as const;
 
-/** Completed segments stay visible; only the current segment receives the M02 reveal. */
+/** 已完成步骤保持可见，仅当前步骤执行 M02 渐显。 */
 export function SetupProgress({
   language,
   label,

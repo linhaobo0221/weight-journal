@@ -1,12 +1,25 @@
-/** Approved start-to-goal progress, recomputed from actual first/latest records in canonical grams. */
-export function goalProgress(
-  first: number | null,
-  latest: number | null,
-  goal: number | null,
-): number | null {
-  if (first === null || latest === null || goal === null) return null;
+type GoalProgressInput = {
+  firstGrams: number | null;
+  latestGrams: number | null;
+  goalGrams: number | null;
+};
 
-  if (first === goal) return latest === goal ? 100 : 0;
+/** 按实际首次值、最新值与目标克值重算进度；缺失任一项时不生成百分比。 */
+export function goalProgress({
+  firstGrams,
+  latestGrams,
+  goalGrams,
+}: GoalProgressInput): number | null {
+  if (firstGrams === null || latestGrams === null || goalGrams === null) {
+    return null;
+  }
 
-  return Math.min(100, Math.max(0, Math.round(((latest - first) / (goal - first)) * 100)));
+  if (firstGrams === goalGrams) {
+    return latestGrams === goalGrams ? 100 : 0;
+  }
+
+  return Math.min(
+    100,
+    Math.max(0, Math.round(((latestGrams - firstGrams) / (goalGrams - firstGrams)) * 100)),
+  );
 }

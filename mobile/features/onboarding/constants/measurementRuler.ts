@@ -1,4 +1,4 @@
-/** 104:475 SVG geometry; product refinements retain numeric labels and align all tick bottoms. */
+/** 沿用 104:475 SVG 几何，并按产品修订保留数字标签、统一刻度底端。 */
 export const measurementRuler = {
   tickWidth: 10,
   tileSteps: 30,

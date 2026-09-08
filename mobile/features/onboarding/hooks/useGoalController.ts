@@ -11,7 +11,7 @@ import {
 } from '@/features/onboarding/model/goalWeight';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 
-/** Only explicit ruler selections change the gram draft; unit changes derive a new preview. */
+/** 只有明确的滑尺选择才修改克值草稿；单位变化仅派生预览。 */
 export function useGoalController() {
   const { language, copy, draftWeightUnit, draftGoalWeightGrams, setDraftGoalWeightGrams } =
     useOnboardingDraft();
@@ -56,9 +56,11 @@ export function useGoalController() {
     [ruler, setValue, commitRuler],
   );
 
-  // Reposition only for unit changes. A completed drag must never reset a newer active gesture.
+  // 仅在单位改变时重定位；前次拖动的结束回调不能重置更新的手势。
   useEffect(() => {
-    if (previousUnit.current === draftWeightUnit) return;
+    if (previousUnit.current === draftWeightUnit) {
+      return;
+    }
 
     previousUnit.current = draftWeightUnit;
     setValue(value);

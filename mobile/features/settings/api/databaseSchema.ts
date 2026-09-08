@@ -1,4 +1,4 @@
-/** Known DDL for the rebuilt database; v1 settings are preserved during v2 migration. */
+/** 重建库的已知 DDL；v1 升级 v2 时保留原有设置。 */
 export const settingsSchema = `
 CREATE TABLE app_settings (
   id INTEGER PRIMARY KEY CHECK (id = 1),

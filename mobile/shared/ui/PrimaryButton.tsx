@@ -12,7 +12,7 @@ type Props = {
   tone?: 'accent' | 'danger';
 };
 
-/** Figma Default, Pressed and Disabled variants keep the same touch target. */
+/** Figma 默认、按下、禁用三态保持相同触摸区域。 */
 export function PrimaryButton({
   label,
   language,

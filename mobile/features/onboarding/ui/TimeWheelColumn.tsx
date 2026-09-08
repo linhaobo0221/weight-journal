@@ -43,9 +43,13 @@ export function TimeWheelColumn({
         }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={({ nativeEvent }) => {
-          if (nativeEvent.actionName === 'increment') wheel.adjust(1);
+          if (nativeEvent.actionName === 'increment') {
+            wheel.adjust(1);
+          }
 
-          if (nativeEvent.actionName === 'decrement') wheel.adjust(-1);
+          if (nativeEvent.actionName === 'decrement') {
+            wheel.adjust(-1);
+          }
         }}
         testID={testID}
       >

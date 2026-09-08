@@ -14,6 +14,23 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import { timeWheel } from '@/features/onboarding/constants/timeWheel';
 import { wrapTimeValue } from '@/features/onboarding/model/reminderTime';
 
+type SettleTimeWheelOptions = {
+  revision: SharedValue<number>;
+  position: SharedValue<number>;
+  count: number;
+  publish: (next: number, version: number) => void;
+  animate: boolean;
+};
+
+type FinishTimeWheelOptions = {
+  version: number;
+  revision: SharedValue<number>;
+  destination: number;
+  count: number;
+  position: SharedValue<number>;
+  publish: (next: number, version: number) => void;
+};
+
 type Props = {
   initialValue: number;
   count: 24 | 60;
@@ -23,39 +40,41 @@ type Props = {
   scrollGesture: ReturnType<typeof Gesture.Native>;
 };
 
-function finishTimeWheel(
-  version: number,
-  revision: SharedValue<number>,
-  destination: number,
-  count: number,
-  position: SharedValue<number>,
-  publish: (next: number, version: number) => void,
-) {
+function finishTimeWheel({
+  version,
+  revision,
+  destination,
+  count,
+  position,
+  publish,
+}: FinishTimeWheelOptions): void {
   'worklet';
 
-  if (version !== revision.get()) return;
+  if (version !== revision.get()) {
+    return;
+  }
 
   const next = wrapTimeValue(destination, count);
 
-  // Rebase only after settling. Visible slots repeat identically across the seam.
+  // 吸附结束后才归一化循环位置，首尾接缝的可见槽位保持一致。
   position.set(next);
   scheduleOnRN(publish, next, version);
 }
 
-function settleTimeWheel(
-  revision: SharedValue<number>,
-  position: SharedValue<number>,
-  count: number,
-  publish: (next: number, version: number) => void,
-  animate: boolean,
-) {
+function settleTimeWheel({
+  revision,
+  position,
+  count,
+  publish,
+  animate,
+}: SettleTimeWheelOptions): void {
   'worklet';
 
   const version = revision.get();
   const destination = Math.round(position.get());
 
   if (!animate) {
-    finishTimeWheel(version, revision, destination, count, position, publish);
+    finishTimeWheel({ version, revision, destination, count, position, publish });
 
     return;
   }
@@ -69,13 +88,15 @@ function settleTimeWheel(
         reduceMotion: ReduceMotion.Never,
       },
       (finished) => {
-        if (finished) finishTimeWheel(version, revision, destination, count, position, publish);
+        if (finished) {
+          finishTimeWheel({ version, revision, destination, count, position, publish });
+        }
       },
     ),
   );
 }
 
-/** Each column owns a transient, cyclic selection. It never publishes to the wizard draft. */
+/** 每列只持有临时循环选择，不直接更新引导草稿。 */
 export function useTimeWheel({
   initialValue,
   count,
@@ -97,12 +118,14 @@ export function useTimeWheel({
 
   const publish = useCallback(
     (next: number, version: number) => {
-      if (mounted.current && version === revision.get()) setValue(next);
+      if (mounted.current && version === revision.get()) {
+        setValue(next);
+      }
     },
     [revision],
   );
 
-  // A small synchronous UI operation lets the page freeze and read both columns together.
+  // 用一次小型同步 UI 操作同时冻结并读取两列，避免读到不同时间的值。
   const stopOnUI = useCallback(() => {
     'worklet';
     revision.set(revision.get() + 1);
@@ -117,7 +140,9 @@ export function useTimeWheel({
 
   const adjust = useCallback(
     (direction: 1 | -1) => {
-      if (!active) return;
+      if (!active) {
+        return;
+      }
 
       scheduleOnUI(() => {
         'worklet';
@@ -142,22 +167,26 @@ export function useTimeWheel({
       gestureRevision.set(revision.get());
       cancelAnimation(position);
 
-      // Preserve the fractional position when catching an in-flight wheel.
+      // 接住仍在滚动的滚轮时保留小数位置，避免突然跳到整数格。
       const current = position.get();
 
       position.set(current - Math.floor(current / count) * count);
       start.set(position.get());
     })
     .onUpdate((event) => {
-      if (gestureRevision.get() !== revision.get()) return;
+      if (gestureRevision.get() !== revision.get()) {
+        return;
+      }
 
       position.set(start.get() - event.translationY / rowHeight);
     })
     .onEnd((event, success) => {
-      if (!success || gestureRevision.get() !== revision.get()) return;
+      if (!success || gestureRevision.get() !== revision.get()) {
+        return;
+      }
 
       if (reduceMotion) {
-        settleTimeWheel(revision, position, count, publish, false);
+        settleTimeWheel({ revision, position, count, publish, animate: false });
 
         return;
       }
@@ -178,15 +207,17 @@ export function useTimeWheel({
             reduceMotion: ReduceMotion.Never,
           },
           (finished) => {
-            if (finished && version === revision.get())
-              settleTimeWheel(revision, position, count, publish, true);
+            if (finished && version === revision.get()) {
+              settleTimeWheel({ revision, position, count, publish, animate: true });
+            }
           },
         ),
       );
     })
     .onFinalize((_event, success) => {
-      if (!success && gestureRevision.get() === revision.get())
-        settleTimeWheel(revision, position, count, publish, false);
+      if (!success && gestureRevision.get() === revision.get()) {
+        settleTimeWheel({ revision, position, count, publish, animate: false });
+      }
     });
 
   useEffect(() => {

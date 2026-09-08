@@ -46,7 +46,7 @@ function WeightEntryScreen({ period, date }: { period: RecordPeriod; date?: stri
         alwaysBounceVertical={false}
       >
         <View style={styles.content} onLayout={onBodyLayout}>
-          {editor.load.kind === 'ready' ? (
+          {editor.load.kind === 'ready' && (
             <WeightEntryReadout
               language={language}
               period={period}
@@ -77,11 +77,13 @@ function WeightEntryScreen({ period, date }: { period: RecordPeriod; date?: stri
                 />
               }
             />
-          ) : editor.load.kind === 'loading' && !editor.load.failed ? (
+          )}
+
+          {editor.load.kind === 'loading' && !editor.load.failed && (
             <AppText language={language} style={styles.loading}>
               {copy.entry.loading}
             </AppText>
-          ) : null}
+          )}
 
           <InlineErrorNotice
             language={language}
@@ -129,7 +131,9 @@ export default function WeightEntryPage() {
     date?: string | string[];
   }>();
 
-  if (!isRecordPeriod(period)) return <Redirect href={appRoutes.today} />;
+  if (!isRecordPeriod(period)) {
+    return <Redirect href={appRoutes.today} />;
+  }
 
   if (
     date !== undefined &&

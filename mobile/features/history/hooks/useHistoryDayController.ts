@@ -19,7 +19,7 @@ import { presentHistoryDay } from '../model/historyDayPresentation';
 
 type DeleteState = 'idle' | 'deleting' | 'error' | 'conflict' | 'deleted';
 
-/** Freeze the previewed versions at confirmation; never delete a newer day snapshot. */
+/** 确认时冻结预览的记录版本，避免删除随后被更新的单日快照。 */
 export function useHistoryDayController(date: string) {
   const router = useRouter();
   const focused = useIsFocused();
@@ -61,7 +61,9 @@ export function useHistoryDayController(date: string) {
   const deleted = useRef(false);
 
   const presentation =
-    snapshot.data && settings ? presentHistoryDay(snapshot.data, settings, language, copy) : null;
+    snapshot.data && settings
+      ? presentHistoryDay({ records: snapshot.data, settings, language, copy })
+      : null;
 
   const busy = deletion === 'deleting' || deletion === 'deleted';
 
@@ -74,39 +76,50 @@ export function useHistoryDayController(date: string) {
     !dialogHeld.current;
 
   usePreventRemove(deletion === 'deleting', () => {
-    /* Keep the transaction owner mounted. */
+    /* 事务进行时保持持有该事务的页面挂载。 */
   });
 
   const refresh = useCallback(async () => {
-    if (!active || dialogHeld.current || deleted.current) return;
+    if (!active || dialogHeld.current || deleted.current) {
+      return;
+    }
 
     const id = ++request.current;
 
     setSnapshot((current) => ({ ...current, loading: true }));
 
     try {
-      const data = await readDayRecords(date);
+      const dayRecords = await readDayRecords(date);
 
-      if (id === request.current) setSnapshot({ data, loading: false, error: false });
+      if (id === request.current) {
+        setSnapshot({ data: dayRecords, loading: false, error: false });
+      }
     } catch {
-      if (id === request.current)
+      if (id === request.current) {
         setSnapshot((current) => ({ ...current, loading: false, error: true }));
+      }
     }
   }, [date, active]);
 
   const back = useCallback(() => {
-    if (locked.current || navigating.current || dialogHeld.current) return;
+    if (locked.current || navigating.current || dialogHeld.current) {
+      return;
+    }
 
     navigating.current = true;
 
-    if (router.canGoBack()) router.back();
-    else router.replace(appRoutes.history);
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace(appRoutes.history);
+    }
   }, [router]);
 
   const edit = useCallback(
     (period: RecordPeriod) => {
-      if (!enabled || navigating.current || !snapshot.data || date > localDateKey(new Date()))
+      if (!enabled || navigating.current || !snapshot.data || date > localDateKey(new Date())) {
         return;
+      }
 
       navigating.current = true;
       router.push({ pathname: appRoutes.weightEntry, params: { period, date } });
@@ -117,8 +130,9 @@ export function useHistoryDayController(date: string) {
   const openDelete = useCallback(() => {
     const records = snapshot.data;
 
-    if (!enabled || navigating.current || !records || (!records.morning && !records.evening))
+    if (!enabled || navigating.current || !records || (!records.morning && !records.evening)) {
       return;
+    }
 
     command.current = {
       date,
@@ -138,7 +152,9 @@ export function useHistoryDayController(date: string) {
   }, [snapshot, enabled, date]);
 
   const closeDelete = useCallback(() => {
-    if (locked.current || deleted.current) return;
+    if (locked.current || deleted.current) {
+      return;
+    }
 
     setDialogOpen(false);
   }, []);
@@ -151,32 +167,40 @@ export function useHistoryDayController(date: string) {
       !command.current ||
       deletion === 'conflict' ||
       deleted.current
-    )
+    ) {
       return;
+    }
 
     locked.current = true;
     setDeletion('deleting');
 
     try {
-      const result = await deleteWeightDay(command.current);
+      const deleteResult = await deleteWeightDay(command.current);
 
-      if (!mounted.current) return;
+      if (!mounted.current) {
+        return;
+      }
 
-      if (result.kind === 'conflict') setDeletion('conflict');
-      else {
+      if (deleteResult.kind === 'conflict') {
+        setDeletion('conflict');
+      } else {
         deleted.current = true;
         setDeletion('deleted');
         setDialogOpen(false);
       }
     } catch {
-      if (mounted.current) setDeletion('error');
+      if (mounted.current) {
+        setDeletion('error');
+      }
     } finally {
       locked.current = false;
     }
   }, [active, dialogOpen, deletion]);
 
   const onDialogClosed = useCallback(() => {
-    if (!mounted.current) return;
+    if (!mounted.current) {
+      return;
+    }
 
     dialogHeld.current = false;
     command.current = null;
@@ -198,7 +222,9 @@ export function useHistoryDayController(date: string) {
   }, []);
 
   useEffect(() => {
-    if (focused) navigating.current = false;
+    if (focused) {
+      navigating.current = false;
+    }
   }, [focused]);
 
   useEffect(() => {
@@ -210,8 +236,18 @@ export function useHistoryDayController(date: string) {
   }, [refresh]);
 
   useEffect(() => {
-    if (deletion === 'deleted' && dialogGone && active) back();
+    if (deletion === 'deleted' && dialogGone && active) {
+      back();
+    }
   }, [deletion, dialogGone, active, back]);
+
+  let deleteError: string | null = null;
+
+  if (deletion === 'error') {
+    deleteError = copy.history.deleteError;
+  } else if (deletion === 'conflict') {
+    deleteError = copy.history.deleteConflict;
+  }
 
   return {
     ready: settings !== null,
@@ -228,12 +264,7 @@ export function useHistoryDayController(date: string) {
     dialogGone,
     onDialogClosed,
 
-    deleteError:
-      deletion === 'error'
-        ? copy.history.deleteError
-        : deletion === 'conflict'
-          ? copy.history.deleteConflict
-          : null,
+    deleteError,
 
     canDelete: active && !busy && deletion !== 'conflict',
     back,

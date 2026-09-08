@@ -10,7 +10,7 @@ import { AppText } from '@/shared/ui/AppText';
 import { PrimaryButton } from '@/shared/ui/PrimaryButton';
 import { styles } from './HeightPage.styles';
 
-/** Optional height remains an in-memory draft until the final setup transaction. */
+/** 可选身高始终保存在内存草稿，最终引导事务才落库。 */
 export default function HeightPage() {
   const router = useRouter();
   const controller = useHeightController();
@@ -57,8 +57,11 @@ export default function HeightPage() {
           label: copy.common.back,
 
           onPress: () => {
-            if (router.canGoBack()) router.back();
-            else router.replace(onboardingRoutes.unit);
+            if (router.canGoBack()) {
+              router.back();
+            } else {
+              router.replace(onboardingRoutes.unit);
+            }
           },
         }}
       />

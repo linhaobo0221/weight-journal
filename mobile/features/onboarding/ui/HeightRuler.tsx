@@ -36,7 +36,7 @@ const labels = Array.from(
   (_, i) => heightRange.min + i * measurementRuler.labelStep,
 );
 
-/** An actual-width viewport keeps the selected line fixed while bottom-aligned ticks move. */
+/** 视窗采用实际宽度，选中线固定，刻度底端对齐并随手势移动。 */
 export function HeightRuler({ ruler, language, label, hint, value, onAdjust }: Props) {
   const [width, setWidth] = useState(0);
 
@@ -56,9 +56,13 @@ export function HeightRuler({ ruler, language, label, hint, value, onAdjust }: P
         }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={({ nativeEvent }) => {
-          if (nativeEvent.actionName === 'increment') onAdjust(1);
+          if (nativeEvent.actionName === 'increment') {
+            onAdjust(1);
+          }
 
-          if (nativeEvent.actionName === 'decrement') onAdjust(-1);
+          if (nativeEvent.actionName === 'decrement') {
+            onAdjust(-1);
+          }
         }}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
         style={styles.viewport}

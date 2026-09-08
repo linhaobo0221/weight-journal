@@ -8,27 +8,6 @@ const trackWidth =
   (heightRange.max - heightRange.min) * measurementRuler.tickWidth +
   measurementRuler.strokeInset * 2;
 
-export function getTrackPosition(width: number) {
-  return { left: (width - 1) / 2 - measurementRuler.strokeInset };
-}
-
-export function getTilePosition(index: number) {
-  return { left: index * measurementRuler.tileWidth };
-}
-
-export function getLabelPosition(cm: number) {
-  return {
-    left:
-      (cm - heightRange.min) * measurementRuler.tickWidth +
-      measurementRuler.strokeInset -
-      measurementRuler.labelWidth / 2,
-  };
-}
-
-export function getIndicatorPosition(width: number) {
-  return { left: (width - 1) / 2 - measurementRuler.indicatorWidth / 2 };
-}
-
 export const styles = StyleSheet.create({
   viewport: { height: measurementRuler.height, overflow: 'hidden' },
 
@@ -38,7 +17,7 @@ export const styles = StyleSheet.create({
 
   ticks: { width: trackWidth, height: measurementRuler.baseline, overflow: 'hidden' },
 
-  // A boundary tick belongs only to the next tile, preserving its 35% opacity.
+  // 边界刻度仅由下一图块绘制一次，保持 35% 透明度。
   tile: {
     position: 'absolute',
     bottom: 0,
@@ -70,3 +49,24 @@ export const styles = StyleSheet.create({
     display: 'flex',
   },
 });
+
+export function getTrackPosition(width: number) {
+  return { left: (width - 1) / 2 - measurementRuler.strokeInset };
+}
+
+export function getTilePosition(index: number) {
+  return { left: index * measurementRuler.tileWidth };
+}
+
+export function getLabelPosition(cm: number) {
+  return {
+    left:
+      (cm - heightRange.min) * measurementRuler.tickWidth +
+      measurementRuler.strokeInset -
+      measurementRuler.labelWidth / 2,
+  };
+}
+
+export function getIndicatorPosition(width: number) {
+  return { left: (width - 1) / 2 - measurementRuler.indicatorWidth / 2 };
+}

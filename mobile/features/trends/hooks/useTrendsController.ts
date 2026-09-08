@@ -75,25 +75,26 @@ export function useTrendsController() {
   );
 
   const copy = translations[language];
-  const data = load.data?.[selection.period];
+  const trendData = load.data?.[selection.period];
 
   // 新日期的数据尚未读回时继续使用旧快照的日期，避免“新日期 + 旧记录”的组合。
-  const date = data?.days.some((day) => day.date === selection.date)
+  const date = trendData?.days.some((day) => day.date === selection.date)
     ? selection.date
     : (load.data?.today ?? today);
 
   const presentation = useMemo(
-    () => (data && settings ? presentTrend(data, date, settings, language, copy) : null),
-    [data, date, settings, language, copy],
+    () =>
+      trendData && settings
+        ? presentTrend({ data: trendData, selectedDate: date, settings, language, copy })
+        : null,
+    [trendData, date, settings, language, copy],
   );
-
-  // 聚焦 / 回前台时核对日期，并预约下一个当地午夜；使用实际午夜而非固定 24 小时。
-  // mock 的 today 固定，但真实模式跨日后会更新 refresh 依赖并重新查询。
-  useLocalDateRefresh(active, setDeviceToday);
 
   // 首次加载、重新聚焦、回到前台、日期变化及手动重试共用此读取入口。
   const refresh = useCallback(async () => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
 
     const id = ++requestId.current;
 
@@ -102,7 +103,9 @@ export function useTrendsController() {
 
     try {
       // 拼错场景名属于配置错误，走现有重试界面；不能悄悄回退真数据造成混淆。
-      if (mockEnabled && !mockScenario) throw new Error('INVALID_MOCK_WEIGHT_SCENARIO');
+      if (mockEnabled && !mockScenario) {
+        throw new Error('INVALID_MOCK_WEIGHT_SCENARIO');
+      }
 
       const query = trendRanges(today).query;
 
@@ -111,7 +114,9 @@ export function useTrendsController() {
         : await readWeightRange(query.start, query.end);
 
       // 新请求、离页或后台会使代次失效。旧查询即使完成，也不能覆盖当前页面状态。
-      if (id !== requestId.current) return;
+      if (id !== requestId.current) {
+        return;
+      }
 
       const snapshot = buildTrendSnapshot(records, today);
 
@@ -120,25 +125,19 @@ export function useTrendsController() {
       setSelection((current) => ({ ...current, previous: null }));
     } catch {
       // 同样过滤旧请求的错误；当前请求失败则保留上一次 data，单独显示错误与重试。
-      if (id === requestId.current)
+      if (id === requestId.current) {
         setLoad((current) => ({ ...current, loading: false, error: true }));
+      }
     }
   }, [active, today, mockEnabled, mockScenario]);
-
-  useEffect(() => {
-    void refresh();
-
-    return () => {
-      // 使结果失效，不是取消已经交给 SQLite 的底层读取。
-      requestId.current += 1;
-    };
-  }, [refresh]);
 
   // 周月数据已在同一次 refresh 中准备好，切换只选择视图，不重新读库。
   // 若当前日期不在新范围内则回到快照的今天；旧呈现交给 M05 做完整内容交叉淡入。
   const selectPeriod = useCallback(
     (period: TrendPeriod) => {
-      if (!active || !presentation || !load.data || period === selection.period) return;
+      if (!active || !presentation || !load.data || period === selection.period) {
+        return;
+      }
 
       const next = load.data[period];
 
@@ -156,14 +155,15 @@ export function useTrendsController() {
   // 这里只更新日期，不修改记录、极值或纵轴；周月过渡期间暂停选择，避免索引错位。
   const selectDay = useCallback(
     (index: number) => {
-      const day = data?.days[index];
+      const day = trendData?.days[index];
 
-      if (active && !selection.previous && day)
+      if (active && !selection.previous && day) {
         setSelection((current) =>
-          current.period === data.period ? { ...current, date: day.date } : current,
+          current.period === trendData.period ? { ...current, date: day.date } : current,
         );
+      }
     },
-    [data, active, selection],
+    [trendData, active, selection],
   );
 
   // 动画回调只能结束对应代次的过渡，避免快速连续切换时旧回调移除新画面。
@@ -172,6 +172,19 @@ export function useTrendsController() {
       current.transition === transition ? { ...current, previous: null } : current,
     );
   }, []);
+
+  // 聚焦 / 回前台时核对日期，并预约下一个当地午夜；使用实际午夜而非固定 24 小时。
+  // mock 的 today 固定，但真实模式跨日后会更新 refresh 依赖并重新查询。
+  useLocalDateRefresh(active, setDeviceToday);
+
+  useEffect(() => {
+    void refresh();
+
+    return () => {
+      // 使结果失效，不是取消已经交给 SQLite 的底层读取。
+      requestId.current += 1;
+    };
+  }, [refresh]);
 
   return {
     ready: settings !== null,

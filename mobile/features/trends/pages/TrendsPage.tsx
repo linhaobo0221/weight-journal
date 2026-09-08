@@ -27,12 +27,12 @@ export default function TrendsPage() {
   // 首份完整呈现使用 M10；周月切换使用 M05，两者分别处理加载和周期变化。
   const loadedStyle = useTrendLoadMotion(presentation !== null, active);
 
-  const transition = useTrendTransition(
-    selection.transition,
-    selection.previous !== null,
+  const transition = useTrendTransition({
+    transition: selection.transition,
+    pending: selection.previous !== null,
     active,
-    controller.finishTransition,
-  );
+    finish: controller.finishTransition,
+  });
 
   const scroll = useRef<ScrollView>(null);
 
@@ -49,7 +49,9 @@ export default function TrendsPage() {
     spacing.small,
   );
 
-  if (!controller.ready) return null;
+  if (!controller.ready) {
+    return null;
+  }
 
   return (
     <View style={styles.screen} testID={`trends-${selection.period}-screen`}>

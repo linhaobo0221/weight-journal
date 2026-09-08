@@ -32,13 +32,13 @@ export function CalendarPeriodControl({
 
   const itemWidth = Math.max(0, (width - 8) / 2);
 
-  const indicator = useSelectionIndicator(
-    period === 'morning' ? 0 : itemWidth,
-    itemWidth,
+  const indicator = useSelectionIndicator({
+    x: period === 'morning' ? 0 : itemWidth,
+    width: itemWidth,
     active,
-    motion.M06.periodDuration,
-    motion.M06.easing,
-  );
+    durationMs: motion.M06.periodDuration,
+    easing: motion.M06.easing,
+  });
 
   return (
     <View

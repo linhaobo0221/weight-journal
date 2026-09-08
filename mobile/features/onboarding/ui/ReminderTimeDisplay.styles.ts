@@ -2,13 +2,6 @@ import { StyleSheet } from 'react-native';
 import { colors, radii, spacing, typography } from '@/shared/constants/designTokens';
 import { fontFamilies } from '@/shared/utils/fontRuns';
 
-export function getTimeReadoutSize(scale: number, width: number) {
-  // Five tabular characters at the Figma size; fit the real width at large system sizes.
-  const fitScale = width > 0 ? Math.min(scale, width / 200) : scale;
-
-  return { fontSize: 62 * fitScale, height: 87 * fitScale };
-}
-
 export const styles = StyleSheet.create({
   card: {
     minHeight: 142,
@@ -45,3 +38,10 @@ export const styles = StyleSheet.create({
 
   eveningTime: { color: colors.white },
 });
+
+export function getTimeReadoutSize(scale: number, width: number) {
+  // 时间由五个等宽字符组成；大字号时按实际可用宽度适配。
+  const fitScale = width > 0 ? Math.min(scale, width / 200) : scale;
+
+  return { fontSize: 62 * fitScale, height: 87 * fitScale };
+}

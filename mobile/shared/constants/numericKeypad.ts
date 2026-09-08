@@ -1,4 +1,4 @@
-/** Figma 105:971 / key 88:66; mandatory numeric-input primitive. */
+/** 沿用 Figma 105:971 / 按键 88:66，作为强制共用数字输入原语。 */
 export const numericKeypad = {
   keyHeight: 56,
   keyRadius: 16,

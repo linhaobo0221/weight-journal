@@ -11,7 +11,7 @@ type Props = {
   testID?: string;
 };
 
-/** The Figma loading state is static and lasts only for the actual read. */
+/** Figma 加载状态保持静态，仅在实际读取期间呈现。 */
 export function DataLoadingMessage({ language, title, caption, testID }: Props) {
   return (
     <View

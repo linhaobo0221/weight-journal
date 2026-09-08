@@ -38,7 +38,9 @@ function functionOwner(node) {
   let parent = node.parent;
 
   while (parent) {
-    if (ts.isFunctionLike(parent) && parent.body) return parent;
+    if (ts.isFunctionLike(parent) && parent.body) {
+      return parent;
+    }
 
     parent = parent.parent;
   }
@@ -50,7 +52,9 @@ function isInsideLoop(node) {
   let parent = node.parent;
 
   while (parent) {
-    if (ts.isIterationStatement(parent, false)) return true;
+    if (ts.isIterationStatement(parent, false)) {
+      return true;
+    }
 
     parent = parent.parent;
   }
@@ -61,7 +65,9 @@ function isInsideLoop(node) {
 function expressionParent(node) {
   let parent = node.parent;
 
-  while (parent && unwrap(parent) !== parent) parent = parent.parent;
+  while (parent && unwrap(parent) !== parent) {
+    parent = parent.parent;
+  }
 
   return parent;
 }
@@ -70,7 +76,9 @@ function isEffectCleanup(node) {
   const owner = functionOwner(node);
   const registration = owner && expressionParent(owner);
 
-  if (!registration || !ts.isCallExpression(registration)) return false;
+  if (!registration || !ts.isCallExpression(registration)) {
+    return false;
+  }
 
   const name = registration.expression.getText().split('.').at(-1);
 
@@ -78,7 +86,9 @@ function isEffectCleanup(node) {
 }
 
 function isLocalNamedFunction(node) {
-  if (!functionOwner(node) && !isInsideLoop(node)) return false;
+  if (!functionOwner(node) && !isInsideLoop(node)) {
+    return false;
+  }
 
   if (
     ts.isFunctionDeclaration(node) ||
@@ -89,15 +99,23 @@ function isLocalNamedFunction(node) {
     return !!node.body;
   }
 
-  if (!ts.isArrowFunction(node) && !ts.isFunctionExpression(node)) return false;
+  if (!ts.isArrowFunction(node) && !ts.isFunctionExpression(node)) {
+    return false;
+  }
 
-  if (ts.isFunctionExpression(node) && node.name) return true;
+  if (ts.isFunctionExpression(node) && node.name) {
+    return true;
+  }
 
   const parent = expressionParent(node);
 
-  if (!parent) return false;
+  if (!parent) {
+    return false;
+  }
 
-  if (ts.isVariableDeclaration(parent)) return true;
+  if (ts.isVariableDeclaration(parent)) {
+    return true;
+  }
 
   if (
     ts.isBinaryExpression(parent) &&
@@ -142,17 +160,25 @@ function isExit(node) {
 }
 
 function declarationGroup(node) {
-  if (!ts.isVariableStatement(node)) return null;
+  if (!ts.isVariableStatement(node)) {
+    return null;
+  }
 
   const initializer = unwrap(node.declarationList.declarations[0]?.initializer);
 
-  if (!initializer || !ts.isCallExpression(initializer)) return 'value';
+  if (!initializer || !ts.isCallExpression(initializer)) {
+    return 'value';
+  }
 
   const name = initializer.expression.getText();
 
-  if (['useState', 'useReducer', 'useRef', 'useSharedValue'].includes(name)) return name;
+  if (['useState', 'useReducer', 'useRef', 'useSharedValue'].includes(name)) {
+    return name;
+  }
 
-  if (/^use[A-Z]/.test(name)) return 'hook';
+  if (/^use[A-Z]/.test(name)) {
+    return 'hook';
+  }
 
   return 'value';
 }
@@ -165,9 +191,13 @@ function needsStatementGap(source, previous, current, topLevel) {
     return !imports && !exports;
   }
 
-  if (isControlFlow(previous) || isControlFlow(current) || isExit(current)) return true;
+  if (isControlFlow(previous) || isControlFlow(current) || isExit(current)) {
+    return true;
+  }
 
-  if (isMultiline(source, previous) || isMultiline(source, current)) return true;
+  if (isMultiline(source, previous) || isMultiline(source, current)) {
+    return true;
+  }
 
   return declarationGroup(previous) !== declarationGroup(current);
 }
@@ -183,7 +213,9 @@ function requireGap(source, previous, current, issues) {
   const lines = source.text.split('\n');
   const between = lines.slice(previousLine + 1, currentLine);
 
-  if (between.some((line) => line.trim() === '')) return;
+  if (between.some((line) => line.trim() === '')) {
+    return;
+  }
 
   issues.push({
     line: currentLine + 1,
@@ -203,7 +235,9 @@ function inspectStatements(source, statements, topLevel, issues) {
     if (previous) {
       const separated = /\n\s*\n/.test(source.text.slice(previous.end, current.getStart(source)));
 
-      if (separated || !short || !ts.isVariableStatement(previous)) shortDeclarations = 0;
+      if (separated || !short || !ts.isVariableStatement(previous)) {
+        shortDeclarations = 0;
+      }
 
       if (
         needsStatementGap(source, previous, current, topLevel) ||
@@ -240,7 +274,9 @@ function inspectJsxChildren(source, children, issues) {
   let lastComment = null;
 
   for (const child of children) {
-    if (ts.isJsxText(child) && child.text.trim() === '') continue;
+    if (ts.isJsxText(child) && child.text.trim() === '') {
+      continue;
+    }
 
     if (ts.isJsxExpression(child) && !child.expression) {
       firstComment ??= child;
@@ -266,7 +302,38 @@ function inspectJsxChildren(source, children, issues) {
   }
 }
 
+function requiresReturnType(node) {
+  if (ts.isFunctionDeclaration(node)) {
+    return !!node.body && !node.type;
+  }
+
+  if (!ts.isArrowFunction(node) && !ts.isFunctionExpression(node)) {
+    return false;
+  }
+
+  if (node.type) {
+    return false;
+  }
+
+  const parent = expressionParent(node);
+
+  if (parent && ts.isVariableDeclaration(parent)) {
+    // const fn: FunctionContract = … 已在变量上显式声明完整契约。
+    return !parent.type;
+  }
+
+  return ts.isFunctionExpression(node) && !!node.name;
+}
+
 function inspectNode(source, node, issues) {
+  // 核心逻辑入口应直接说明输出契约；组件、Hook 和 API 匿名回调保留上下文推导。
+  if (/\/(?:model|utils|api|use-cases)\//.test(source.fileName) && requiresReturnType(node)) {
+    issues.push({
+      line: lineOf(source, node.getStart(source)) + 1,
+      message: '核心函数必须显式声明返回类型，说明正常结果与缺失 / 失败结果的契约。',
+    });
+  }
+
   if (isLocalNamedFunction(node)) {
     issues.push({
       line: lineOf(source, node.getStart(source)) + 1,
@@ -283,9 +350,13 @@ function inspectNode(source, node, issues) {
     inspectStatements(source, node.statements, ts.isSourceFile(node), issues);
   }
 
-  if (ts.isObjectLiteralExpression(node)) inspectMembers(source, node.properties, issues);
+  if (ts.isObjectLiteralExpression(node)) {
+    inspectMembers(source, node.properties, issues);
+  }
 
-  if (ts.isArrayLiteralExpression(node)) inspectMembers(source, node.elements, issues);
+  if (ts.isArrayLiteralExpression(node)) {
+    inspectMembers(source, node.elements, issues);
+  }
 
   if (ts.isJsxElement(node) || ts.isJsxFragment(node)) {
     const tag = ts.isJsxElement(node) ? node.openingElement.tagName.getText(source) : '';
@@ -320,7 +391,9 @@ function inspectFile(file) {
       formatted = `${formatted.slice(0, position)}\n${formatted.slice(position)}`;
     }
 
-    if (formatted !== text) writeFileSync(path, formatted);
+    if (formatted !== text) {
+      writeFileSync(path, formatted);
+    }
 
     return issues.filter((issue) => issue.insertAt == null);
   }

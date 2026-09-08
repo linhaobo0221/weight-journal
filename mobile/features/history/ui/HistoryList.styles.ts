@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 13,
   },
 
-  // At the 345 pt source width the column origins are 16 / 84 / 162 / 240 / 320.
+  // 设计宽度 345 pt 下，五列起点分别为 16 / 84 / 162 / 240 / 320。
   dateColumn: { flexGrow: 68, flexBasis: 0 },
 
   weightColumn: { flexGrow: 78, flexBasis: 0 },

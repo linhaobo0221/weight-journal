@@ -18,6 +18,22 @@ import { measurementRuler } from '@/features/onboarding/constants/measurementRul
 import { clampRulerTick } from '@/features/onboarding/model/ruler';
 import { colors } from '@/shared/constants/designTokens';
 
+type RulerLabelStyleOptions = {
+  position: SharedValue<number>;
+  tick: number | SharedValue<number>;
+  focusEnabled: boolean;
+  focusRadius?: number;
+};
+
+type SettleRulerOptions = {
+  interactionId: SharedValue<number>;
+  selectedTick: SharedValue<number>;
+  offset: SharedValue<number>;
+  min: number;
+  commitIfCurrent: (tick: number, revision: number) => void;
+  animate: boolean;
+};
+
 type Props = {
   initialValue: number;
   min: number;
@@ -28,22 +44,22 @@ type Props = {
   onCommit: (tick: number) => void;
 };
 
-function settleRuler(
-  interactionId: SharedValue<number>,
-  selectedTick: SharedValue<number>,
-  offset: SharedValue<number>,
-  min: number,
-  commitIfCurrent: (tick: number, revision: number) => void,
-  animate: boolean,
-) {
+function settleRuler({
+  interactionId,
+  selectedTick,
+  offset,
+  min,
+  commitIfCurrent,
+  animate,
+}: SettleRulerOptions): void {
   'worklet';
 
   const revision = interactionId.get();
   const tick = selectedTick.get();
-  const destination = (tick - min) * measurementRuler.tickWidth;
+  const destinationOffset = (tick - min) * measurementRuler.tickWidth;
 
   if (!animate) {
-    offset.set(destination);
+    offset.set(destinationOffset);
     scheduleOnRN(commitIfCurrent, tick, revision);
 
     return;
@@ -51,7 +67,7 @@ function settleRuler(
 
   offset.set(
     withTiming(
-      destination,
+      destinationOffset,
       {
         duration: measurementRuler.snapDuration,
         easing: Easing.bezier(...measurementRuler.snapEasing),
@@ -66,7 +82,7 @@ function settleRuler(
   );
 }
 
-/** Motion stays on the UI thread; only gesture boundaries publish to React. */
+/** 连续动画留在 UI 线程，仅在手势边界向 React 发布最终选择。 */
 export function useRuler({
   initialValue,
   min,
@@ -79,11 +95,11 @@ export function useRuler({
   const maxOffset = (max - min) * measurementRuler.tickWidth;
 
   const offset = useSharedValue(
-    (clampRulerTick(initialValue, min, max) - min) * measurementRuler.tickWidth,
+    (clampRulerTick({ tick: initialValue, min, max }) - min) * measurementRuler.tickWidth,
   );
 
   const startOffset = useSharedValue(0);
-  // Keep a gesture value flushable even when its final RN callback is still queued.
+  // 即使最终 RN 回调尚在队列中，仍能同步取得待提交的手势值。
   const hasGestureValue = useSharedValue(false);
   const interactionId = useSharedValue(0);
   const gestureId = useSharedValue(0);
@@ -91,16 +107,18 @@ export function useRuler({
   const mounted = useRef(true);
 
   const selectedTick = useDerivedValue(() =>
-    clampRulerTick(min + offset.get() / measurementRuler.tickWidth, min, max),
+    clampRulerTick({ tick: min + offset.get() / measurementRuler.tickWidth, min, max }),
   );
 
-  // The label focus follows sub-tick movement; committed values stay integer ticks.
+  // 标签聚焦跟随格内连续位移，提交值仍为整数刻度。
   const position = useDerivedValue(() => min + offset.get() / measurementRuler.tickWidth);
 
-  // A queued UI callback must not overwrite a later drag or explicit value reset.
+  // 排队中的 UI 回调不能覆盖后续拖动或明确重置的值。
   const commitIfCurrent = useCallback(
     (tick: number, revision: number) => {
-      if (mounted.current && interactionId.get() === revision) onCommit(tick);
+      if (mounted.current && interactionId.get() === revision) {
+        onCommit(tick);
+      }
     },
     [interactionId, onCommit],
   );
@@ -110,7 +128,7 @@ export function useRuler({
       interactionId.set(interactionId.get() + 1);
       cancelAnimation(offset);
       hasGestureValue.set(false);
-      offset.set((clampRulerTick(tick, min, max) - min) * measurementRuler.tickWidth);
+      offset.set((clampRulerTick({ tick, min, max }) - min) * measurementRuler.tickWidth);
     },
     [interactionId, hasGestureValue, offset, min, max],
   );
@@ -121,7 +139,9 @@ export function useRuler({
 
     setValue(tick);
 
-    if (needsCommit) onCommit(tick);
+    if (needsCommit) {
+      onCommit(tick);
+    }
 
     return tick;
   }, [hasGestureValue, onCommit, selectedTick, setValue]);
@@ -138,20 +158,26 @@ export function useRuler({
       startOffset.set(offset.get());
     })
     .onStart(() => {
-      if (gestureId.get() !== interactionId.get()) return;
+      if (gestureId.get() !== interactionId.get()) {
+        return;
+      }
 
       hasGestureValue.set(true);
     })
     .onUpdate((event) => {
-      if (gestureId.get() !== interactionId.get()) return;
+      if (gestureId.get() !== interactionId.get()) {
+        return;
+      }
 
       offset.set(Math.min(maxOffset, Math.max(0, startOffset.get() - event.translationX)));
     })
     .onEnd((event, success) => {
-      if (!success || gestureId.get() !== interactionId.get()) return;
+      if (!success || gestureId.get() !== interactionId.get()) {
+        return;
+      }
 
       if (reduceMotion) {
-        settleRuler(interactionId, selectedTick, offset, min, commitIfCurrent, false);
+        settleRuler({ interactionId, selectedTick, offset, min, commitIfCurrent, animate: false });
 
         return;
       }
@@ -173,19 +199,30 @@ export function useRuler({
             reduceMotion: ReduceMotion.Never,
           },
           (finished) => {
-            if (finished && interactionId.get() === revision)
-              settleRuler(interactionId, selectedTick, offset, min, commitIfCurrent, true);
+            if (finished && interactionId.get() === revision) {
+              settleRuler({
+                interactionId,
+                selectedTick,
+                offset,
+                min,
+                commitIfCurrent,
+                animate: true,
+              });
+            }
           },
         ),
       );
     })
     .onFinalize((_event, success) => {
-      if (!success && gestureId.get() === interactionId.get() && hasGestureValue.get())
-        settleRuler(interactionId, selectedTick, offset, min, commitIfCurrent, false);
+      if (!success && gestureId.get() === interactionId.get() && hasGestureValue.get()) {
+        settleRuler({ interactionId, selectedTick, offset, min, commitIfCurrent, animate: false });
+      }
     });
 
   useEffect(() => {
-    if (!active || reduceMotion) stop();
+    if (!active || reduceMotion) {
+      stop();
+    }
   }, [active, reduceMotion, stop]);
 
   useEffect(() => {
@@ -199,7 +236,7 @@ export function useRuler({
 
   const trackStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -offset.get() }] }));
 
-  // TextInput exposes the native text prop on both iOS and Android.
+  // 滑尺只读原生文本通过 text 属性同步，两端都支持该属性。
   const readoutProps = useAnimatedProps(() => ({
     text: (selectedTick.get() / 10 ** fractionDigits).toFixed(fractionDigits),
     defaultValue: (selectedTick.get() / 10 ** fractionDigits).toFixed(fractionDigits),
@@ -217,26 +254,26 @@ export function useRuler({
   };
 }
 
-export function useRulerLabelStyle(
-  position: SharedValue<number>,
-  tick: number | SharedValue<number>,
-  focusEnabled: boolean,
-  focusRadius: number = measurementRuler.focusRadius,
-) {
+export function useRulerLabelStyle({
+  position,
+  tick,
+  focusEnabled,
+  focusRadius = measurementRuler.focusRadius,
+}: RulerLabelStyleOptions) {
   return useAnimatedStyle(() => {
     const center = position.get();
     const labelTick = typeof tick === 'number' ? tick : tick.get();
     const proximity = Math.max(0, 1 - Math.abs(center - labelTick) / focusRadius);
     const focus = proximity * proximity * (3 - 2 * proximity);
 
+    const staticColor = Math.round(center) === labelTick ? colors.rulerTick : colors.rulerLabel;
+
     return {
       color: focusEnabled
         ? interpolateColor(focus, [0, 1], [colors.rulerLabel, colors.rulerTick])
-        : Math.round(center) === labelTick
-          ? colors.rulerTick
-          : colors.rulerLabel,
+        : staticColor,
 
-      // Lift the growing label into the existing viewport instead of clipping its lower edge.
+      // 放大时向上移动标签，保持在现有视窗内，避免底部被裁切。
       transform: [
         { translateY: focusEnabled ? -measurementRuler.focusLift * focus : 0 },
         { scale: focusEnabled ? 1 + (measurementRuler.focusScale - 1) * focus : 1 },

@@ -1,6 +1,13 @@
 import type { RecordPeriod, WeightRecord } from '@/features/records';
 import { localMonthRange, monthWeeks } from '@/shared/utils/localDate';
 
+type BuildCalendarPeriodInput = {
+  records: readonly WeightRecord[];
+  start: string;
+  end: string;
+  period: RecordPeriod;
+};
+
 export type CalendarEntry = { date: string; grams: number; difference: number | null };
 
 export type CalendarPeriod = {
@@ -16,12 +23,12 @@ export type CalendarMonth = {
   periods: Record<RecordPeriod, CalendarPeriod>;
 };
 
-function buildCalendarPeriod(
-  records: WeightRecord[],
-  start: string,
-  end: string,
-  period: RecordPeriod,
-): CalendarPeriod {
+function buildCalendarPeriod({
+  records,
+  start,
+  end,
+  period,
+}: BuildCalendarPeriodInput): CalendarPeriod {
   const ordered = records
     .filter((record) => record.period === period && record.date <= end)
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -41,9 +48,13 @@ function buildCalendarPeriod(
 
       entries.push(entry);
 
-      if (!high || entry.grams > high.grams) high = entry;
+      if (!high || entry.grams > high.grams) {
+        high = entry;
+      }
 
-      if (!low || entry.grams < low.grams) low = entry;
+      if (!low || entry.grams < low.grams) {
+        low = entry;
+      }
     }
 
     previous = record;
@@ -55,7 +66,7 @@ function buildCalendarPeriod(
   return { entries, high, low, change: first && last ? last.grams - first.grams : null };
 }
 
-export function buildCalendarMonth(month: string, records: WeightRecord[]): CalendarMonth {
+export function buildCalendarMonth(month: string, records: readonly WeightRecord[]): CalendarMonth {
   const { start, end } = localMonthRange(`${month}-01`);
   const weeks = monthWeeks(month);
 
@@ -64,8 +75,8 @@ export function buildCalendarMonth(month: string, records: WeightRecord[]): Cale
     weeks,
 
     periods: {
-      morning: buildCalendarPeriod(records, start, end, 'morning'),
-      evening: buildCalendarPeriod(records, start, end, 'evening'),
+      morning: buildCalendarPeriod({ records, start, end, period: 'morning' }),
+      evening: buildCalendarPeriod({ records, start, end, period: 'evening' }),
     },
   };
 }

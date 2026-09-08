@@ -8,7 +8,9 @@ import type { MockWeightScenario } from './mockWeightScenarios';
  * 场景错误直接抛出，交给页面显示读取错误，不用跳过非法行掩盖样例问题。
  */
 function scenarioRecords(scenario: MockWeightScenario): WeightRecord[] {
-  if (!isLocalDateKey(scenario.today)) throw new Error('INVALID_MOCK_WEIGHT_DATE');
+  if (!isLocalDateKey(scenario.today)) {
+    throw new Error('INVALID_MOCK_WEIGHT_DATE');
+  }
 
   const dates = new Set<string>();
   const records: WeightRecord[] = [];
@@ -25,7 +27,9 @@ function scenarioRecords(scenario: MockWeightScenario): WeightRecord[] {
       // 元组顺序固定为晨、晚，不按体重大小排序；null 只表示该时段缺测，不生成记录。
       const grams = day.weights[index];
 
-      if (grams === null) continue;
+      if (grams === null) {
+        continue;
+      }
 
       // 固定的 UTC 时刻与 mutationId 只用于满足记录结构并让样例可重复。
       // 它们不是用户的实际测量时刻或保存命令，也不会进入数据库。
@@ -43,7 +47,9 @@ function scenarioRecords(scenario: MockWeightScenario): WeightRecord[] {
       };
 
       // 复用真实记录的合法性校验，包括整数克范围、日期、时段和标识格式。
-      if (!isWeightRecordValid(record)) throw new Error('INVALID_MOCK_WEIGHT_RECORD');
+      if (!isWeightRecordValid(record)) {
+        throw new Error('INVALID_MOCK_WEIGHT_RECORD');
+      }
 
       records.push(record);
     }
@@ -85,7 +91,9 @@ export function createMockCalendarMonth(
   month: string,
   scenario: MockWeightScenario,
 ): WeightRecord[] {
-  if (!isLocalDateKey(`${month}-01`)) throw new Error('INVALID_MOCK_WEIGHT_MONTH');
+  if (!isLocalDateKey(`${month}-01`)) {
+    throw new Error('INVALID_MOCK_WEIGHT_MONTH');
+  }
 
   const { start, end } = localMonthRange(`${month}-01`);
   const records = scenarioRecords(scenario);
@@ -93,7 +101,9 @@ export function createMockCalendarMonth(
 
   // records 已按日期升序排列，持续覆盖同一时段，最后留下的就是月前最近记录。
   for (const record of records) {
-    if (record.date < start) predecessors.set(record.period, record);
+    if (record.date < start) {
+      predecessors.set(record.period, record);
+    }
   }
 
   return records.filter(

@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { colors, radii, spacing, typography } from '@/shared/constants/designTokens';
 
-/** Figma optionRow/default and optionRow/selected. */
+/** 沿用 Figma optionRow/default 与 optionRow/selected 两种状态。 */
 export const styles = StyleSheet.create({
   option: {
     height: 68,

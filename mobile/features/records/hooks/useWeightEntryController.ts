@@ -3,17 +3,17 @@ import { useLocales } from 'expo-localization';
 import { useIsFocused, useRouter } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { readEntryRecords, saveWeightRecord } from '@/features/records/api/weightRecords';
+import {
+  type EntryRecords,
+  readEntryRecords,
+  saveWeightRecord,
+} from '@/features/records/api/weightRecords';
 import {
   appendWeightKey,
   inputWeightRange,
   parseWeightInput,
 } from '@/features/records/model/weightInput';
-import type {
-  RecordPeriod,
-  SaveWeightCommand,
-  WeightRecord,
-} from '@/features/records/model/weightRecord';
+import type { RecordPeriod, SaveWeightCommand } from '@/features/records/model/weightRecord';
 import { useAppSettings } from '@/features/settings';
 import type { NumericKeyValue } from '@/shared/constants/numericKeypad';
 import { appRoutes } from '@/shared/constants/routes';
@@ -24,15 +24,13 @@ import { formatLocalDate, localDateKey } from '@/shared/utils/localDate';
 import { formatRecordedTime } from '@/shared/utils/localTime';
 import { formatWeight } from '@/shared/utils/weight';
 
-type EntrySource = { current: WeightRecord | null; previous: WeightRecord | null };
-
 type LoadState =
   | { kind: 'loading' | 'error'; failed: boolean }
-  | { kind: 'ready'; source: EntrySource };
+  | { kind: 'ready'; source: EntryRecords };
 
 type SaveState = { kind: 'idle' | 'saving' | 'error' | 'conflict' | 'saved'; error: string | null };
 
-/** Sole editor action boundary: validate → locked transaction/readback → navigate on real success. */
+/** 编辑动作的唯一入口：校验、加锁、事务及回读，确认成功后才导航返回。 */
 export function useWeightEntryController(period: RecordPeriod, recordDate?: string) {
   const router = useRouter();
   const focused = useIsFocused();
@@ -66,7 +64,7 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
 
   const source = load.kind === 'ready' ? load.source : null;
   const initialGrams = source?.current?.grams ?? source?.previous?.grams ?? null;
-  const grams = parseWeightInput(value, weightUnit, initialGrams);
+  const weightGrams = parseWeightInput(value, weightUnit, initialGrams);
   const active = focused && appActive;
 
   const busy = saveState.kind === 'saving' || saveState.kind === 'saved';
@@ -74,13 +72,13 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
   const canSave =
     !!settings &&
     source !== null &&
-    grams !== null &&
+    weightGrams !== null &&
     !busy &&
     active &&
     dateKey <= localDateKey(new Date()) &&
     saveState.kind !== 'conflict';
 
-  const invalid = source !== null && value.length > 0 && grams === null;
+  const invalid = source !== null && value.length > 0 && weightGrams === null;
   const range = inputWeightRange(weightUnit);
 
   const errorRange = copy.entry.invalidRange
@@ -100,17 +98,26 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
   );
 
   usePreventRemove(saveState.kind === 'saving', () => {
-    /* Preserve this in-flight transaction. */
+    /* 保存进行时阻止返回，避免中途移除事务所属页面。 */
   });
 
   const key = useCallback(
     (keyValue: NumericKeyValue) => {
-      if (locked.current || closing.current || !source || !active || saveState.kind === 'conflict')
+      if (
+        locked.current ||
+        closing.current ||
+        !source ||
+        !active ||
+        saveState.kind === 'conflict'
+      ) {
         return;
+      }
 
       const normalized = appendWeightKey(draft.current, keyValue);
 
-      if (normalized !== draft.current) attempt.current = null;
+      if (normalized !== draft.current) {
+        attempt.current = null;
+      }
 
       draft.current = normalized;
       setValue(normalized);
@@ -119,12 +126,17 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
   );
 
   const back = useCallback(() => {
-    if (locked.current || closing.current) return;
+    if (locked.current || closing.current) {
+      return;
+    }
 
     closing.current = true;
 
-    if (router.canGoBack()) router.back();
-    else router.replace(recordDate ? appRoutes.history : appRoutes.today);
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace(recordDate ? appRoutes.history : appRoutes.today);
+    }
   }, [router, recordDate]);
 
   const save = useCallback(async () => {
@@ -134,12 +146,15 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
       !canSave ||
       !source ||
       dateKey > localDateKey(new Date())
-    )
+    ) {
       return;
+    }
 
-    const parsed = parseWeightInput(draft.current, weightUnit, initialGrams);
+    const parsedGrams = parseWeightInput(draft.current, weightUnit, initialGrams);
 
-    if (parsed === null) return;
+    if (parsedGrams === null) {
+      return;
+    }
 
     locked.current = true;
     setSaveState((current) => ({ kind: 'saving', error: current.error }));
@@ -148,7 +163,7 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
       const command: SaveWeightCommand = attempt.current ?? {
         date: dateKey,
         period,
-        grams: parsed,
+        grams: parsedGrams,
         recordedAt: source.current?.recordedAt ?? openedAt.getTime(),
         utcOffsetMinutes: source.current?.utcOffsetMinutes ?? -openedAt.getTimezoneOffset(),
         updatedAt: Date.now(),
@@ -159,27 +174,25 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
 
       attempt.current = command;
 
-      const result = await saveWeightRecord(command);
+      const saveResult = await saveWeightRecord(command);
 
-      if (!mounted.current) return;
+      if (!mounted.current) {
+        return;
+      }
 
-      if (result.kind === 'conflict')
+      if (saveResult.kind === 'conflict') {
         setSaveState({ kind: 'conflict', error: copy.entry.conflict });
-      else setSaveState({ kind: 'saved', error: null });
+      } else {
+        setSaveState({ kind: 'saved', error: null });
+      }
     } catch {
-      if (mounted.current) setSaveState({ kind: 'error', error: copy.entry.saveError });
+      if (mounted.current) {
+        setSaveState({ kind: 'error', error: copy.entry.saveError });
+      }
     } finally {
       locked.current = false;
     }
   }, [canSave, source, dateKey, weightUnit, initialGrams, openedAt, copy, period]);
-
-  useEffect(() => {
-    mounted.current = true;
-
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
 
   const reload = useCallback(async () => {
     const request = ++loadRequest.current;
@@ -189,18 +202,30 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
     try {
       const loaded = await readEntryRecords(dateKey, period);
 
-      if (request !== loadRequest.current) return;
+      if (request !== loadRequest.current) {
+        return;
+      }
 
-      const initial = loaded.current?.grams ?? loaded.previous?.grams;
-      const text = initial == null ? '' : formatWeight(initial, weightUnit);
+      const initialGrams = loaded.current?.grams ?? loaded.previous?.grams;
+      const text = initialGrams == null ? '' : formatWeight(initialGrams, weightUnit);
 
       draft.current = text;
       setValue(text);
       setLoad({ kind: 'ready', source: loaded });
     } catch {
-      if (request === loadRequest.current) setLoad({ kind: 'error', failed: true });
+      if (request === loadRequest.current) {
+        setLoad({ kind: 'error', failed: true });
+      }
     }
   }, [dateKey, period, weightUnit]);
+
+  useEffect(() => {
+    mounted.current = true;
+
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     void reload();
@@ -211,14 +236,21 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
   }, [reload]);
 
   useEffect(() => {
-    // Render the saved state first so the native removal guard has been released.
-    if (saveState.kind !== 'saved' || !active || closing.current) return;
+    // 先呈现已保存状态，让原生页面移除保护解除后再返回。
+    if (saveState.kind !== 'saved' || !active || closing.current) {
+      return;
+    }
 
     closing.current = true;
 
-    if (router.canGoBack()) router.back();
-    else router.replace(recordDate ? appRoutes.history : appRoutes.today);
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace(recordDate ? appRoutes.history : appRoutes.today);
+    }
   }, [saveState.kind, active, router, recordDate]);
+
+  const entrySaveLabel = source?.current ? copy.entry.saveChanges : copy.entry.save;
 
   return {
     language,
@@ -236,11 +268,7 @@ export function useWeightEntryController(period: RecordPeriod, recordDate?: stri
     periodLabel: `${copy.entry[period].period} · ${time}`,
     date: formatLocalDate(dateKey, language),
 
-    saveLabel: busy
-      ? copy.common.saving
-      : source?.current
-        ? copy.entry.saveChanges
-        : copy.entry.save,
+    saveLabel: busy ? copy.common.saving : entrySaveLabel,
 
     saveError: saveState.error,
     conflict: saveState.kind === 'conflict',

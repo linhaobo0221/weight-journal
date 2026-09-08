@@ -27,24 +27,7 @@ const identifiers: Record<ReminderPeriod, string> = {
   evening: 'daily-weight-evening',
 };
 
-/** Cancel only known app reminders when their source settings are explicitly discarded. */
-export async function clearAppReminders(): Promise<void> {
-  const reminderIdentifiers = [
-    ...Object.values(identifiers),
-    'weight-journal.reminder.morning',
-    'weight-journal.reminder.evening',
-  ];
-
-  const scheduled = await getAllScheduledNotificationsAsync();
-
-  for (const identifier of reminderIdentifiers) {
-    if (scheduled.some((request) => request.identifier === identifier)) {
-      await cancelScheduledNotificationAsync(identifier);
-    }
-  }
-}
-
-// Only local reminders are presented; no remote token registration is requested.
+// 这里只展示本地提醒，不注册远程通知 token。
 setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -86,11 +69,13 @@ function decodePermission(raw: NotificationPermissionsStatus): NotificationPermi
 
       break;
     default:
-      authorization = raw.granted
-        ? 'authorized'
-        : raw.status === 'denied'
-          ? 'denied'
-          : 'not_determined';
+      if (raw.granted) {
+        authorization = 'authorized';
+      } else if (raw.status === 'denied') {
+        authorization = 'denied';
+      } else {
+        authorization = 'not_determined';
+      }
   }
 
   return {
@@ -101,28 +86,16 @@ function decodePermission(raw: NotificationPermissionsStatus): NotificationPermi
   };
 }
 
-export async function readNotificationPermission(): Promise<NotificationPermission> {
-  try {
-    const permission = decodePermission(await getPermissionsAsync());
-
-    if (Platform.OS === 'android' && permission.allowed) {
-      const channel = await getNotificationChannelAsync(channelId);
-
-      if (channel?.importance === AndroidImportance.NONE) return { ...permission, allowed: false };
-    }
-
-    return permission;
-  } catch {
-    return { ...unknownPermission };
-  }
-}
-
 async function ensureReminderChannel(name: string): Promise<void> {
-  if (Platform.OS !== 'android') return;
+  if (Platform.OS !== 'android') {
+    return;
+  }
 
   const existing = await getNotificationChannelAsync(channelId);
 
-  if (existing) return;
+  if (existing) {
+    return;
+  }
 
   await setNotificationChannelAsync(channelId, {
     name,
@@ -133,7 +106,42 @@ async function ensureReminderChannel(name: string): Promise<void> {
   });
 }
 
-/** Called only from the final screen's explicit allow action, never from startup. */
+/** 仅在源设置获准清理时撤销已知 App 提醒，不清空其他通知安排。 */
+export async function clearAppReminders(): Promise<void> {
+  const reminderIdentifiers = [
+    ...Object.values(identifiers),
+    'weight-journal.reminder.morning',
+    'weight-journal.reminder.evening',
+  ];
+
+  const scheduled = await getAllScheduledNotificationsAsync();
+
+  for (const identifier of reminderIdentifiers) {
+    if (scheduled.some((request) => request.identifier === identifier)) {
+      await cancelScheduledNotificationAsync(identifier);
+    }
+  }
+}
+
+export async function readNotificationPermission(): Promise<NotificationPermission> {
+  try {
+    const permission = decodePermission(await getPermissionsAsync());
+
+    if (Platform.OS === 'android' && permission.allowed) {
+      const channel = await getNotificationChannelAsync(channelId);
+
+      if (channel?.importance === AndroidImportance.NONE) {
+        return { ...permission, allowed: false };
+      }
+    }
+
+    return permission;
+  } catch {
+    return { ...unknownPermission };
+  }
+}
+
+/** 仅由最后通知页的明确允许动作调用，启动时不请求权限。 */
 export async function requestNotificationPermission(
   channelName: string,
 ): Promise<NotificationPermission> {
@@ -142,28 +150,34 @@ export async function requestNotificationPermission(
 
     const current = await readNotificationPermission();
 
-    if (current.authorization === 'authorized' || current.canAskAgain === false) return current;
+    if (current.authorization === 'authorized' || current.canAskAgain === false) {
+      return current;
+    }
 
     await requestPermissionsAsync({
       ios: { allowAlert: true, allowSound: false, allowBadge: false },
     });
   } catch {
-    // A native request error must not block saving the wizard or be recorded as a denial.
+    // 原生权限请求失败不能阻止保存引导，也不能记录成用户拒绝。
   }
 
   return readNotificationPermission();
 }
 
-/** Stable identifiers make interrupted reconciliation replaceable without duplicate reminders. */
+/** 稳定标识使中断后的协调可重试替换，避免重复安排提醒。 */
 export async function applyLocalReminders(
   settings: UserSettings,
   permission: NotificationPermission,
   copy: Translations,
 ): Promise<void> {
-  // An unknown observation must not erase working schedules as though permission was denied.
-  if (permission.allowed === null) throw new Error('NOTIFICATION_PERMISSION_UNAVAILABLE');
+  // 未知权限不能当成拒绝，不能据此清除仍有效的提醒安排。
+  if (permission.allowed === null) {
+    throw new Error('NOTIFICATION_PERMISSION_UNAVAILABLE');
+  }
 
-  if (permission.allowed) await ensureReminderChannel(copy.reminder.title);
+  if (permission.allowed) {
+    await ensureReminderChannel(copy.reminder.title);
+  }
 
   const scheduled = await getAllScheduledNotificationsAsync();
 
@@ -173,7 +187,9 @@ export async function applyLocalReminders(
     const existing = scheduled.find((request) => request.identifier === identifier);
 
     if (!permission.allowed || !preference.enabled) {
-      if (existing) await cancelScheduledNotificationAsync(identifier);
+      if (existing) {
+        await cancelScheduledNotificationAsync(identifier);
+      }
 
       continue;
     }
@@ -186,10 +202,13 @@ export async function applyLocalReminders(
       existing.content.data.timeZoneOffset === timeZoneOffset &&
       existing.content.title === content.title &&
       existing.content.body === content.body
-    )
+    ) {
       continue;
+    }
 
-    if (existing) await cancelScheduledNotificationAsync(identifier);
+    if (existing) {
+      await cancelScheduledNotificationAsync(identifier);
+    }
 
     await scheduleNotificationAsync({
       identifier,

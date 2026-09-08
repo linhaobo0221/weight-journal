@@ -19,7 +19,7 @@ type SettingsContextValue = {
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
-/** Read-through snapshot only; editable wizard state lives outside this provider. */
+/** 这里只持有数据库读回快照；可编辑引导草稿由独立 Provider 管理。 */
 export function AppSettingsProvider({
   children,
   initialSettings,
@@ -36,18 +36,24 @@ export function AppSettingsProvider({
     const current = ++revision.current;
     const saved = await readSettings();
 
-    if (current === revision.current) setSettings(saved);
+    if (current === revision.current) {
+      setSettings(saved);
+    }
   }, []);
 
   useEffect(() => {
-    if (!completed || !appActive) return;
+    if (!completed || !appActive) {
+      return;
+    }
 
     const current = ++revision.current;
     let disposed = false;
 
     void refreshNotifications()
       .then((saved) => {
-        if (!disposed && current === revision.current) setSettings(saved);
+        if (!disposed && current === revision.current) {
+          setSettings(saved);
+        }
       })
       .catch(() => undefined);
 
@@ -62,7 +68,9 @@ export function AppSettingsProvider({
 export function useAppSettings(): SettingsContextValue {
   const context = use(SettingsContext);
 
-  if (!context) throw new Error('AppSettingsProvider is required');
+  if (!context) {
+    throw new Error('AppSettingsProvider is required');
+  }
 
   return context;
 }

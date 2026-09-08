@@ -4,9 +4,9 @@ import { getLabelPosition, styles } from './HeightRuler.styles';
 
 type Props = { cm: number; position: SharedValue<number>; focusEnabled: boolean };
 
-/** Decorative numeric ticks use Inter; the parent exposes the accessible adjustable value. */
+/** 装饰数字使用 Inter，由父组件提供统一的可调整无障碍值。 */
 export function HeightRulerLabel({ cm, position, focusEnabled }: Props) {
-  const selectedStyle = useRulerLabelStyle(position, cm, focusEnabled);
+  const selectedStyle = useRulerLabelStyle({ position, tick: cm, focusEnabled });
 
   return (
     <Animated.Text

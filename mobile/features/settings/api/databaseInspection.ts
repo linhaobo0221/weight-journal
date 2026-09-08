@@ -20,7 +20,7 @@ type Column = {
   hidden: number;
 };
 
-// Column name, declared type, NOT NULL, primary-key ordinal, optional default expression.
+// 列合同依次为列名、声明类型、NOT NULL、主键序号和可选默认表达式。
 type ColumnContract = readonly [string, 'INTEGER' | 'TEXT', 0 | 1, number, string?];
 
 const settingsColumns: readonly ColumnContract[] = [
@@ -62,7 +62,9 @@ type IndexColumn = { name: string | null; desc: number; coll: string };
 const indexNames = Object.keys(recordIndexes) as RecordIndex[];
 
 function normalizeDefault(value: string | null): string | null {
-  if (value === null) return null;
+  if (value === null) {
+    return null;
+  }
 
   let expression = value.trim();
 
@@ -100,7 +102,7 @@ async function inspectTable(
     throw new Error(errorCode);
   }
 
-  // These adapters rely on rowid ordering and have no foreign-key or extra uniqueness contract.
+  // 这些 Adapter 依赖 rowid 排序；当前合同没有外键或额外唯一约束。
   await db.getAllAsync(`SELECT rowid FROM ${table} LIMIT 0`);
 
   const foreignKeys = await db.getAllAsync('SELECT * FROM pragma_foreign_key_list(?)', table);
@@ -113,7 +115,7 @@ async function inspectTable(
   return indexes;
 }
 
-/** Read actual structure; SQL formatting and harmless ordinary indexes are not schema versions. */
+/** 读取真实结构，SQL 排版或无害普通索引不作为 schema 版本差异。 */
 export async function inspectSchema(db: SQLiteDatabase): Promise<SchemaPlan> {
   const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
 
@@ -152,7 +154,7 @@ export async function inspectSchema(db: SQLiteDatabase): Promise<SchemaPlan> {
     const index = indexes.find((candidate) => candidate.name.toLowerCase() === name);
 
     if (!index) {
-      // Index names are database-wide; never overwrite a same-name object on another table.
+      // 索引名在数据库内全局唯一，不能覆盖其他表上的同名对象。
       if (objects.some((object) => object.name.toLowerCase() === name)) {
         throw new Error('RECORDS_INDEX_CONTRACT');
       }

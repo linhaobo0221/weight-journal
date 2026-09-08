@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { styles } from './OnboardingScreen.styles';
 
-/** Keep the footer at the bottom when it fits, and reachable on small screens / large text. */
+/** 内容足够时页脚贴底；小屏或大字号时仍可滚动到达。 */
 export function OnboardingScreen({ children, footer }: PropsWithChildren<{ footer: ReactNode }>) {
   return (
     <ScrollView
