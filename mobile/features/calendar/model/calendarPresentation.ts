@@ -21,7 +21,6 @@ export type CalendarPresentation = {
   period: RecordPeriod;
   copy: Translations['calendar'];
   selectedDate: string | null;
-  empty: boolean;
   comparison: string;
   weeks: CalendarCell[][];
   statistics: { key: string; label: string; value: string }[];
@@ -82,7 +81,6 @@ export function presentCalendar({
     period,
     copy: labels,
     selectedDate: date,
-    empty: records.entries.length === 0,
     comparison: labels.comparison[period].replace('{unit}', symbol),
 
     weeks: data.weeks.map((week) =>

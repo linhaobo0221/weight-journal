@@ -46,7 +46,10 @@ export function CalendarHeader({
             style={({ pressed }) => [styles.arrow, pressed && styles.pressed]}
             testID="calendar-previous-month"
           >
-            <AppText language={language} style={styles.arrowText}>
+            <AppText
+              language={language}
+              style={[styles.arrowText, !canPrevious && styles.disabledArrow]}
+            >
               {'‹'}
             </AppText>
           </Pressable>
@@ -86,7 +89,10 @@ export function CalendarHeader({
             style={({ pressed }) => [styles.arrow, pressed && styles.pressed]}
             testID="calendar-next-month"
           >
-            <AppText language={language} style={[styles.arrowText, styles.nextArrow]}>
+            <AppText
+              language={language}
+              style={[styles.arrowText, !canNext && styles.disabledArrow]}
+            >
               {'›'}
             </AppText>
           </Pressable>

@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
 
   arrowText: { fontSize: 24, lineHeight: 34, color: colors.ink, textAlign: 'center' },
 
-  nextArrow: { color: colors.muted },
+  disabledArrow: { color: colors.muted },
 
   pressed: { backgroundColor: colors.line },
 

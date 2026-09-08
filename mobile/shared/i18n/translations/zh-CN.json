@@ -261,9 +261,6 @@
     "change": "本月变化",
     "dayCount": "{count} 天",
     "dayCountOne": "{count} 天",
-    "emptyTitle": "本月没有记录",
-    "emptyDescription": "选择其他月份，\n或从今天的第一条记录开始。",
-    "recordToday": "记录今天",
     "previousMonth": "上个月",
     "nextMonth": "下个月",
     "cellChange": "较上一次变化 {value}"

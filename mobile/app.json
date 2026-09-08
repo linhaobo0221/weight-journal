@@ -23,7 +23,7 @@
       "package": "com.weight.journal",
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
-        "backgroundColor": "#5F7D6F",
+        "backgroundColor": "#FCE8D0",
         "foregroundImage": "./assets/images/android-brand-foreground.png",
         "monochromeImage": "./assets/images/android-brand-monochrome.png"
       },
@@ -68,7 +68,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#5F7D6F",
+          "color": "#29344B",
           "defaultChannel": "weight-record-reminders"
         }
       ],

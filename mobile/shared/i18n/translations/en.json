@@ -261,9 +261,6 @@
     "change": "Monthly change",
     "dayCount": "{count} days",
     "dayCountOne": "{count} day",
-    "emptyTitle": "No entries this month",
-    "emptyDescription": "Choose another month,\nor start with your first entry today.",
-    "recordToday": "Log today's weight",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "cellChange": "Change since previous entry {value}"

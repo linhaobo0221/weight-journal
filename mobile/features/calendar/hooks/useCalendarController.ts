@@ -1,5 +1,5 @@
 import { useLocales } from 'expo-localization';
-import { useIsFocused, useRouter } from 'expo-router';
+import { useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   createMockCalendarMonth,
@@ -8,7 +8,6 @@ import {
   readCalendarMonth,
 } from '@/features/records';
 import { useAppSettings } from '@/features/settings';
-import { appRoutes } from '@/shared/constants/routes';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 import { useLocalDateRefresh } from '@/shared/hooks/useLocalDateRefresh';
 import { resolveLanguage } from '@/shared/i18n/language';
@@ -29,7 +28,6 @@ type DisplayState = {
 export function useCalendarController() {
   const { settings } = useAppSettings();
   const locales = useLocales();
-  const router = useRouter();
   const focused = useIsFocused();
 
   const { appActive } = useMotionPreferences();
@@ -93,15 +91,18 @@ export function useCalendarController() {
         throw new Error('INVALID_MOCK_WEIGHT_SCENARIO');
       }
 
+      const latestMonth = (mockScenario?.today ?? localDateKey(new Date())).slice(0, 7);
+      const month = query.month > latestMonth ? latestMonth : query.month;
+
       const rows = mockScenario
-        ? createMockCalendarMonth(query.month, mockScenario)
-        : await readCalendarMonth(query.month);
+        ? createMockCalendarMonth(month, mockScenario)
+        : await readCalendarMonth(month);
 
       if (id !== requestId.current) {
         return;
       }
 
-      const monthSnapshot = buildCalendarMonth(query.month, rows);
+      const monthSnapshot = buildCalendarMonth(month, rows);
 
       setDisplay((current) => {
         const old = current.current;
@@ -142,17 +143,26 @@ export function useCalendarController() {
 
   const moveMonth = useCallback(
     (direction: -1 | 1) => {
-      if (!active) {
+      const latestMonth = (mockScenario?.today ?? localDateKey(new Date())).slice(0, 7);
+      const nextMonth = offsetMonth(query.month, direction);
+
+      if (!active || !nextMonth || nextMonth > latestMonth) {
         return;
       }
 
       // 立即使旧请求失效，避免下一次 Effect 清理前收到的旧结果覆盖新意图。
       requestId.current += 1;
       setLoad((current) => ({ ...current, loading: true }));
-      // 即使连续反向点击最终回到同一个月，新查询意图仍会触发刷新。
-      setQuery((current) => ({ month: offsetMonth(current.month, direction) ?? current.month }));
+
+      // 同一轮渲染内的连续点击必须按最新月份再校验，不能越过当前月。
+      // 保留新查询对象，确保已经失效的请求会被刷新，不停留在 loading。
+      setQuery((current) => {
+        const month = offsetMonth(current.month, direction);
+
+        return { month: month && month <= latestMonth ? month : current.month };
+      });
     },
-    [active],
+    [active, mockScenario, query],
   );
 
   const selectPeriod = useCallback(
@@ -212,12 +222,6 @@ export function useCalendarController() {
     );
   }, []);
 
-  const recordToday = useCallback(() => {
-    if (active) {
-      router.navigate(appRoutes.today);
-    }
-  }, [active, router]);
-
   const acceptDeviceDate = useCallback(
     (nextDeviceToday: string) => {
       const nextToday = mockScenario?.today ?? nextDeviceToday;
@@ -227,9 +231,11 @@ export function useCalendarController() {
       lastToday.current = nextToday;
       setDeviceToday(nextDeviceToday);
 
-      if (oldMonth !== newMonth) {
-        setQuery((current) => (current.month === oldMonth ? { month: newMonth } : current));
-      }
+      setQuery((current) =>
+        current.month > newMonth || (oldMonth !== newMonth && current.month === oldMonth)
+          ? { month: newMonth }
+          : current,
+      );
     },
     [mockScenario],
   );
@@ -255,12 +261,11 @@ export function useCalendarController() {
     loading: load.loading,
     error: load.error,
     canPrevious: active && offsetMonth(query.month, -1) !== null,
-    canNext: active && offsetMonth(query.month, 1) !== null,
+    canNext: active && query.month < today.slice(0, 7),
     monthLabel: presentation?.monthLabel ?? query.month.replace('-', '/'),
     moveMonth,
     selectPeriod,
     selectDay,
-    recordToday,
     finishTransition,
     retry: refresh,
   };

@@ -104,7 +104,6 @@ export default function CalendarPage() {
                     active={active && previous === null}
                     enabled={enabled}
                     onSelect={controller.selectDay}
-                    onRecordToday={controller.recordToday}
                   />
                 </Animated.View>
 
@@ -121,7 +120,6 @@ export default function CalendarPage() {
                       active={false}
                       enabled
                       onSelect={controller.selectDay}
-                      onRecordToday={controller.recordToday}
                     />
                   </Animated.View>
                 )}

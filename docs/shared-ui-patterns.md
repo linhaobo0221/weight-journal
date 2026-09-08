@@ -12,9 +12,9 @@
 
 加载时机由各自 Controller 的真实读取状态决定：loading 且尚无完整 presentation 时显示；刷新期间已有完整快照则继续显示该快照，成功后切换为真实内容或空状态，失败由现有错误提示与重试负责。组件无计时器、循环动画或人为延时。
 
-## 空月份与晨晚读数
+## 晨晚读数与空月份
 
-- 统计空月份使用 shared/ui/EmptyMonthState.tsx 及独立样式，正式插画位于 assets/shared/empty-month.svg。中立参数为标题、说明、动作文字、disabled 与 onAction，不依赖记录数据或导航；旧 CalendarEmptyState 已移除。标题 22 / 31、正文 14 / 24、插画 265×204、真实 padding 保持获批设计。历史按产品方最新要求始终显示当月截至今天的日期，空日期保留补录入口，不再显示空月份卡片。
+- 统计空月份按产品方 2026-09-08 最新要求继续显示完整日期网格，直接复用 feature 内 CalendarGrid / CalendarDay / CalendarStatistics；未记录格只显示日号。历史始终显示当月截至今天的日期，空日期保留补录入口。两处都不再使用整页空月份卡片，原 EmptyMonthState、独立样式与未使用的插画已移除。
 - 今天与历史详情共用 records/ui/WeightPairCard.tsx，公开入口为 records/index.ts。这是记录业务组件，接收晨晚读数、标签、操作文字和禁用状态；展示值由 records/model/recordPresentation.ts 用已保存时刻、体重和身高派生，页面 Controller 持有编辑动作。旧 TodayWeightCard 已迁移，TodaySummary 继续留在今天 feature。
 - 静态品牌背景提升为 shared/ui/HorizonArtwork.tsx，三份原始 SVG 迁移至 assets/shared/horizon-*.svg，资源字节不变，无循环或入场动画。控件和字体使用原 Token / AppText，体重文字按真实字宽排版，不以单行截断掩盖大字号内容。
 - PrimaryButton 增加封闭的 danger 色调：背景 colors.error，横向内距 8，其他基准仍为 16 / 22 文字、56 高自然内容和 20 圆角；用于历史删除确认。原 accent 默认样式及消费者不变。

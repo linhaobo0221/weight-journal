@@ -261,9 +261,6 @@
     "change": "今月の変化",
     "dayCount": "{count} 日",
     "dayCountOne": "{count} 日",
-    "emptyTitle": "今月の記録はありません",
-    "emptyDescription": "ほかの月を選ぶか、\n今日の最初の記録から始めましょう。",
-    "recordToday": "今日を記録",
     "previousMonth": "前の月",
     "nextMonth": "次の月",
     "cellChange": "前回からの変化 {value}"
