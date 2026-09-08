@@ -164,7 +164,7 @@ function BackupPasswordContent() {
             keyboard.dismiss();
             controller.generate();
           }}
-          accessibilityHint={validation.ready ? copy.backupCreation.mockNotice : text.requirements}
+          accessibilityHint={validation.ready ? undefined : text.requirements}
           testID="backup-password-generate"
         />
       </KeyboardAwareScrollView>

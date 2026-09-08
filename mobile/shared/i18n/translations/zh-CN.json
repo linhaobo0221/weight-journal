@@ -470,7 +470,7 @@
         "processing": "正在读取本机记录…"
       },
       "encrypt": {
-        "label": "生成加密备份图片",
+        "label": "加密备份数据",
         "pending": "等待读取完成",
         "processing": "正在本机处理…"
       },
@@ -494,11 +494,47 @@
       "warningTitle": "请务必保存原图",
       "warningMessage": "将备份原图保存在安全的位置。请勿截图、压缩或转换格式，以免破坏图片内的数据，导致无法恢复。",
       "localNote": "这份备份由你保存，不会自动上传。",
-      "save": "保存至系统相册"
+      "save": "保存至系统相册",
+      "saving": "正在保存…"
     },
-    "mockTitle": "演示预览",
-    "mockNotice": "演示预览，不含真实备份数据。",
-    "mockSaveMessage": "当前仅演示生成流程，还没有可保存的备份图片。"
+    "errors": {
+      "createTitle": "备份未能生成",
+      "saveTitle": "无法保存到相册",
+      "read": "无法读取本机记录，请返回后重新生成。",
+      "encrypt": "本次加密未完成，请返回后重新生成。",
+      "prepare": "备份完整性校验未通过，请返回后重新生成。",
+      "capacity": "记录数据超过单张备份图片的容量，未保存任何不完整的备份。",
+      "permission": "请在系统设置中允许相册访问，\n然后重新保存加密备份图片。",
+      "save": "图片未能保存，请确认设备有足够存储空间后重试。",
+      "settings": "无法打开系统设置，请手动打开设置允许添加照片，再返回重试。",
+      "restart": "返回重新生成  →",
+      "retry": "重新保存  →",
+      "openSettings": "前往系统设置  →",
+      "stopped": "未完成"
+    },
+    "success": {
+      "title": "已保存至系统相册",
+      "subtitle": "03 / 备份完成",
+      "statement": "妥善留存，\n安心记录。",
+      "caption": "加密备份图片已存入本地媒体库。",
+      "howTitle": "需要在新设备恢复时",
+      "steps": [
+        {
+          "label": "安装朝夕体重",
+          "detail": "在新设备上打开应用"
+        },
+        {
+          "label": "选择「从加密备份恢复」",
+          "detail": "导入这张备份原图"
+        },
+        {
+          "label": "输入备份口令",
+          "detail": "查看摘要，再确认恢复"
+        }
+      ],
+      "reminder": "请一起保管好备份原图和口令。",
+      "home": "返回首页"
+    }
   },
   "settingsPrivacy": {
     "title": "数据与隐私",
@@ -530,5 +566,129 @@
     "signature": "朝夕体重 · 守护你的健康数据",
     "backupUnavailable": "备份与恢复功能暂未开放。",
     "linkError": "暂时无法打开页面，请稍后重试。"
+  },
+  "restoreBackup": {
+    "title": "恢复加密备份",
+    "select": {
+      "subtitle": "01 / 选择备份图片",
+      "heroTitle": "从一张原图，\n接回这段记录。",
+      "heroCaption": "选择朝夕体重生成的加密备份图片。",
+      "warningTitle": "恢复将覆盖当前记录",
+      "warning": "这不是数据合并。恢复后，当前手机上的全部记录将被清空，并替换为备份中的数据。\n\n如果想保留当前数据，请先创建一份备份。",
+      "backup": "先创建当前数据的备份  →",
+      "original": "请使用原始图片，勿裁剪或压缩。",
+      "choose": "选择备份图片"
+    },
+    "password": {
+      "subtitle": "02 / 验证备份口令",
+      "label": "输入备份口令",
+      "errorTitle": "口令错误，请重试",
+      "errorMessage": "请输入创建这份备份时设置的口令。验证通过后，将进入恢复确认。",
+      "next": "下一步：查看摘要，确认是否覆盖本机数据。",
+      "retry": "重新验证口令"
+    },
+    "confirm": {
+      "title": "确认恢复",
+      "subtitle": "03 / 请核对备份与覆盖范围",
+      "summaryLabel": "即将恢复",
+      "unit": "条体重记录",
+      "period": "记录周期",
+      "password": "备份口令",
+      "verified": "已验证通过",
+      "warningTitle": "此操作无法撤销",
+      "warning": "确认后，本机的全部记录将被删除，并替换为备份中的记录。\n\n同时恢复目标体重 {goal}、身高及历史设置。请确认已保留需要的当前数据。",
+      "backup": "先备份当前数据  →",
+      "restore": "确认覆盖并恢复",
+      "cancel": "取消"
+    },
+    "success": {
+      "title": "备份恢复成功",
+      "subtitle": "所有记录，已回到本机",
+      "heroLabel": "恢复完成",
+      "unit": "条体重记录",
+      "morning": "晨重记录",
+      "evening": "晚重记录",
+      "countUnit": "条",
+      "settings": "已恢复的个人设置",
+      "height": "身高",
+      "goal": "目标体重",
+      "home": "进入首页"
+    },
+    "processing": {
+      "title": "恢复数据",
+      "subtitle": "04 / 正在恢复",
+      "heroTitle": "让每一天，\n重新连起来。",
+      "waitTitle": "请保持应用开启",
+      "waitMessage": "恢复完成前，请不要关闭应用或锁屏。",
+      "complete": "已完成",
+      "steps": {
+        "validate": {
+          "label": "验证备份文件",
+          "pending": "等待文件验证",
+          "processing": "正在验证备份文件…"
+        },
+        "records": {
+          "label": "还原体重记录",
+          "pending": "等待文件验证",
+          "processing": "正在从备份文件中恢复…"
+        },
+        "settings": {
+          "label": "恢复个人设置",
+          "pending": "等待记录还原",
+          "processing": "正在恢复个人设置…"
+        }
+      }
+    },
+    "invalid": {
+      "subtitle": "01 / 检查备份图片",
+      "heroTitle": "这张图片，\n无法用于恢复。",
+      "title": "无效的备份文件",
+      "message": "所选图片不是有效的加密备份，或文件已经损坏。请重新选择备份原图。",
+      "choose": "重新选择备份图片",
+      "first": {
+        "label": "确认图片来自朝夕体重",
+        "message": "使用应用生成的加密备份原图"
+      },
+      "second": {
+        "label": "保持图片完整",
+        "message": "不要裁剪、压缩或转换格式"
+      }
+    },
+    "invalidPreview": {
+      "subtitle": "01 / 已选图片无法读取",
+      "title": "无效的备份文件",
+      "message": "所选图片不是有效的加密备份，或已损坏。请使用应用生成的原始图片，不要裁剪或压缩。",
+      "heading": "重新选择时，请确认",
+      "choose": "重新选择备份图片",
+      "first": {
+        "label": "来自朝夕体重的原始备份",
+        "message": "不是截图或另存后的压缩图片"
+      },
+      "second": {
+        "label": "图片未被编辑",
+        "message": "保留原始尺寸与文件格式"
+      }
+    },
+    "runtime": {
+      "verify": "验证口令",
+      "verifying": "正在验证…",
+      "selecting": "正在读取图片…",
+      "passwordPlaceholder": "输入备份口令",
+      "selectedImage": "已选择的备份原图",
+      "empty": "无体重记录",
+      "unset": "未设置",
+      "errorTitle": "暂时无法完成恢复",
+      "read": "无法读取所选图片，请确认原图已保存在本机后重试。",
+      "write": "恢复未完成，当前数据已保留。请返回确认页后重试。",
+      "refresh": "暂时无法确认恢复结果。请重新检查，系统不会重复覆盖数据。",
+      "retry": "重新检查",
+      "backToConfirm": "返回确认",
+      "stopped": "已停止，请查看下方提示",
+      "validateActive": "正在验证备份文件…",
+      "validatePending": "等待文件验证",
+      "recordsPending": "等待文件验证",
+      "settingsActive": "正在恢复个人设置…",
+      "recordPrepared": "已准备就绪"
+    }
   }
 }

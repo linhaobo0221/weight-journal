@@ -8,43 +8,30 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import {
-  type BackupMockProgress,
+  type BackupProgress,
   backupCreationSteps,
-  backupMockStepDurationMs,
 } from '@/features/settings/model/backupCreationPreview';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
 
-/** 连续填充属于本次获批演示；切换动态偏好时仍按同一个阶段时钟接续。 */
-export function useBackupProgressMotion(progress: BackupMockProgress) {
-  const { reduceMotion } = useMotionPreferences();
+/** 只呈现实际完成比例，等待较长任务时不能越过对应阶段。 */
+export function useBackupProgressMotion(progress: BackupProgress) {
+  const { reduceMotion, appActive } = useMotionPreferences();
 
   const ratio = useSharedValue(0);
 
   useLayoutEffect(() => {
     cancelAnimation(ratio);
 
-    const running = progress.startedAtMs !== null;
-    const elapsedMs = progress.startedAtMs === null ? 0 : performance.now() - progress.startedAtMs;
-    const remainingMs = Math.max(0, progress.remainingMs - elapsedMs);
     const completedRatio = progress.completedSteps / backupCreationSteps.length;
 
-    if (reduceMotion || progress.completedSteps === backupCreationSteps.length) {
+    if (reduceMotion || !appActive) {
       ratio.value = completedRatio;
     } else {
-      const stageRatio = (1 - remainingMs / backupMockStepDurationMs) / backupCreationSteps.length;
-
-      ratio.value = completedRatio + stageRatio;
-
-      if (running) {
-        ratio.value = withTiming((progress.completedSteps + 1) / backupCreationSteps.length, {
-          duration: remainingMs,
-          easing: Easing.linear,
-        });
-      }
+      ratio.value = withTiming(completedRatio, { duration: 140, easing: Easing.linear });
     }
 
     return () => cancelAnimation(ratio);
-  }, [progress, reduceMotion, ratio]);
+  }, [progress.completedSteps, reduceMotion, appActive, ratio]);
 
   return useAnimatedStyle<ViewStyle>(() => ({ width: `${ratio.value * 100}%` }));
 }

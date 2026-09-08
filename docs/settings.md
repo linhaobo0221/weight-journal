@@ -1,6 +1,6 @@
 # 设置主画面
 
-本次按产品方提供的设置主画面实现。目标体重、身高、体重单位、晨晚提醒、语言和数据与隐私按三语 Figma 展示；设置加入已有五项 Tab 导航。目标卡片的编辑进入独立的 [目标体重编辑页](settings-goal.md)，身高行进入 [身高编辑页](settings-height.md)，单位行进入 [体重单位页](settings-unit.md)，晨晚时间进入 [提醒时间页](settings-reminder-time.md)，App 语言进入 [语言设置页](settings-language.md)，数据与隐私进入 [完整隐私说明页](settings-privacy.md)。创建备份进入 [备份口令页](backup-password.md)，完成口令校验后接通 [三步生成演示与预览](backup-creation-preview.md)；真实加密、保存和恢复流程尚未接入，不跳转到首次引导或修改引导草稿。
+本次按产品方提供的设置主画面实现。目标体重、身高、体重单位、晨晚提醒、语言和数据与隐私按三语 Figma 展示；设置加入已有五项 Tab 导航。目标卡片的编辑进入独立的 [目标体重编辑页](settings-goal.md)，身高行进入 [身高编辑页](settings-height.md)，单位行进入 [体重单位页](settings-unit.md)，晨晚时间进入 [提醒时间页](settings-reminder-time.md)，App 语言进入 [语言设置页](settings-language.md)，数据与隐私进入 [完整隐私说明页](settings-privacy.md)。创建备份进入 [备份口令页](backup-password.md)，完成口令校验后接通 [三步真实备份与预览](backup-creation-preview.md)，点击保存才生成加密 PNG 并存入相册；恢复流程尚未接入，不跳转到首次引导或修改引导草稿。
 
 ## 数据与提交合同
 

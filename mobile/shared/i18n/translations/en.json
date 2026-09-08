@@ -470,7 +470,7 @@
         "processing": "Reading entries from this device…"
       },
       "encrypt": {
-        "label": "Generate encrypted backup image",
+        "label": "Encrypt backup data",
         "pending": "Waiting for entries to load",
         "processing": "Processing on this device…"
       },
@@ -494,11 +494,47 @@
       "warningTitle": "Keep the original image",
       "warningMessage": "Save the original backup image somewhere safe. Don't take a screenshot, compress it, or change its format. This can damage the data inside the image and prevent you from restoring it.",
       "localNote": "You keep this backup. It won't be uploaded automatically.",
-      "save": "Save to Photos"
+      "save": "Save to Photos",
+      "saving": "Saving…"
     },
-    "mockTitle": "Demo preview",
-    "mockNotice": "Demo preview. No real backup data is included.",
-    "mockSaveMessage": "This demonstrates the creation flow. There is no backup image to save yet."
+    "errors": {
+      "createTitle": "Could not create backup",
+      "saveTitle": "Couldn't save to Photos",
+      "read": "Could not read your entries. Go back and create the backup again.",
+      "encrypt": "Encryption did not finish. Go back and create the backup again.",
+      "prepare": "The backup did not pass its integrity check. Go back and create it again.",
+      "capacity": "Your entries exceed the capacity of one backup image. No incomplete backup has been saved.",
+      "permission": "Allow photo access in your device's Settings,\nthen try saving the encrypted backup image again.",
+      "save": "Could not save the image. Check available device storage and try again.",
+      "settings": "Could not open Settings. Please allow adding photos manually in Settings, then try again.",
+      "restart": "Go back and try again  →",
+      "retry": "Try saving again  →",
+      "openSettings": "Open device settings  →",
+      "stopped": "Not complete"
+    },
+    "success": {
+      "title": "Saved to Photos",
+      "subtitle": "03 / Backup complete",
+      "statement": "Keep it safe.\nKeep logging.",
+      "caption": "The encrypted backup image is saved in your device's photo library.",
+      "howTitle": "To restore on a new device",
+      "steps": [
+        {
+          "label": "Install Daily Weight",
+          "detail": "Open the app on your new device"
+        },
+        {
+          "label": "Choose “Restore from an encrypted backup”",
+          "detail": "Import this original backup image"
+        },
+        {
+          "label": "Enter backup password",
+          "detail": "Review the summary, then confirm the restore"
+        }
+      ],
+      "reminder": "Keep both the original backup image and your password safe.",
+      "home": "Back to Today"
+    }
   },
   "settingsPrivacy": {
     "title": "Data and privacy",
@@ -530,5 +566,129 @@
     "signature": "Daily Weight · Protecting your health data",
     "backupUnavailable": "Backup and restore are not available yet.",
     "linkError": "The page could not be opened. Please try again."
+  },
+  "restoreBackup": {
+    "title": "Restore encrypted backup",
+    "select": {
+      "subtitle": "01 / Choose a backup image",
+      "heroTitle": "One original image.\nYour entries, brought back.",
+      "heroCaption": "Choose an encrypted backup image created by Daily Weight.",
+      "warningTitle": "Restoring replaces your current entries",
+      "warning": "Your data will not be merged. Restoring clears all entries on this phone and replaces them with the data in the backup.\n\nTo keep your current data, create a backup first.",
+      "backup": "Back up current data first  →",
+      "original": "Use the original image. Don't crop or compress it.",
+      "choose": "Choose backup image"
+    },
+    "password": {
+      "subtitle": "02 / Verify backup password",
+      "label": "Enter backup password",
+      "errorTitle": "Incorrect password. Try again.",
+      "errorMessage": "Enter the password you used to create this backup. Once verified, you'll be able to review and confirm the restore.",
+      "next": "Next: Review the summary and decide whether to replace the data on this device.",
+      "retry": "Verify password again"
+    },
+    "confirm": {
+      "title": "Confirm restore",
+      "subtitle": "03 / Review the backup and what it replaces",
+      "summaryLabel": "Ready to restore",
+      "unit": "weight entries",
+      "period": "Entry date range",
+      "password": "Backup password",
+      "verified": "Verified",
+      "warningTitle": "This can't be undone",
+      "warning": "Confirming deletes all entries on this device and replaces them with the entries in the backup.\n\nYour goal weight of {goal}, height, and previous settings will also be restored. Make sure you've saved any current data you want to keep.",
+      "backup": "Back up current data first  →",
+      "restore": "Replace data and restore",
+      "cancel": "Cancel"
+    },
+    "success": {
+      "title": "Backup restored",
+      "subtitle": "All your entries are back on this device",
+      "heroLabel": "Restore complete",
+      "unit": "weight entries",
+      "morning": "Morning entries",
+      "evening": "Evening entries",
+      "countUnit": "entries",
+      "settings": "Restored personal settings",
+      "height": "Height",
+      "goal": "Goal weight",
+      "home": "Go to Today"
+    },
+    "processing": {
+      "title": "Restore data",
+      "subtitle": "04 / Restoring",
+      "heroTitle": "Bringing your daily\nentries back together.",
+      "waitTitle": "Keep the app open",
+      "waitMessage": "Don't close the app or lock your screen until the restore is complete.",
+      "complete": "Complete",
+      "steps": {
+        "validate": {
+          "label": "Verify backup file",
+          "pending": "Waiting to verify the file",
+          "processing": "Verifying backup file…"
+        },
+        "records": {
+          "label": "Restore weight entries",
+          "pending": "Waiting for file verification",
+          "processing": "Restoring from the backup file…"
+        },
+        "settings": {
+          "label": "Restore personal settings",
+          "pending": "Waiting for entries to be restored",
+          "processing": "Restoring personal settings…"
+        }
+      }
+    },
+    "invalid": {
+      "subtitle": "01 / Check backup image",
+      "heroTitle": "This image can't\nrestore your data.",
+      "title": "Invalid backup file",
+      "message": "The selected image isn't a valid encrypted backup, or the file is damaged. Choose the original backup image and try again.",
+      "choose": "Choose another backup image",
+      "first": {
+        "label": "Check that it's from Daily Weight",
+        "message": "Use the original encrypted backup image created by the app"
+      },
+      "second": {
+        "label": "Keep the image intact",
+        "message": "Don't crop, compress, or change its format"
+      }
+    },
+    "invalidPreview": {
+      "subtitle": "01 / Couldn't read the selected image",
+      "title": "Invalid backup file",
+      "message": "The selected image isn't a valid encrypted backup, or it's damaged. Use the original image created by the app. Don't crop or compress it.",
+      "heading": "Before choosing another image, check:",
+      "choose": "Choose another backup image",
+      "first": {
+        "label": "An original backup from Daily Weight",
+        "message": "Not a screenshot or a compressed copy"
+      },
+      "second": {
+        "label": "The image hasn't been edited",
+        "message": "The original dimensions and file format are unchanged"
+      }
+    },
+    "runtime": {
+      "verify": "Verify password",
+      "verifying": "Verifying…",
+      "selecting": "Reading image…",
+      "passwordPlaceholder": "Enter backup password",
+      "selectedImage": "Selected original backup image",
+      "empty": "No weight entries",
+      "unset": "Not set",
+      "errorTitle": "Restore could not be completed",
+      "read": "Unable to read this image. Make sure the original is stored on this device, then try again.",
+      "write": "Restore did not complete. Your current data is unchanged. Return to the confirmation screen to try again.",
+      "refresh": "The restore result could not be confirmed. Check again; your data will not be overwritten again.",
+      "retry": "Check again",
+      "backToConfirm": "Back to confirmation",
+      "stopped": "Stopped. See the message below.",
+      "validateActive": "Verifying backup file…",
+      "validatePending": "Waiting to verify the file",
+      "recordsPending": "Waiting for file verification",
+      "settingsActive": "Restoring personal settings…",
+      "recordPrepared": "Ready to restore"
+    }
   }
 }

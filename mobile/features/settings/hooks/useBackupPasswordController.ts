@@ -2,6 +2,7 @@ import { useLocales } from 'expo-localization';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppSettings } from '@/features/settings/hooks/AppSettingsProvider';
+import { useBackupFlow } from '@/features/settings/hooks/BackupFlowProvider';
 import { getBackupPasswordValidation } from '@/features/settings/model/backupPassword';
 import { appRoutes } from '@/shared/constants/routes';
 import { useMotionPreferences } from '@/shared/hooks/MotionPreferences';
@@ -10,6 +11,7 @@ import { translations } from '@/shared/i18n/translations';
 
 /** 口令仅属于当前页面会话；页面卸载后释放，不进入数据库、导航参数或全局状态。 */
 export function useBackupPasswordController() {
+  const { queue, cancel, state } = useBackupFlow();
   const router = useRouter();
   const focused = useIsFocused();
 
@@ -82,28 +84,44 @@ export function useBackupPasswordController() {
     }
 
     closing.current = true;
+    cancel();
 
     if (router.canGoBack()) {
       router.back();
     } else {
       router.replace(appRoutes.dataPrivacy);
     }
-  }, [active, router]);
+  }, [active, router, cancel]);
 
   const generate = useCallback(() => {
     if (!active || closing.current || navigating.current || !validation.ready) {
       return;
     }
 
+    if (!queue(password)) {
+      return;
+    }
+
     navigating.current = true;
     router.push(appRoutes.backupCreating);
-  }, [active, validation.ready, router]);
+  }, [active, validation.ready, password, queue, router]);
 
   useEffect(() => {
     if (focused) {
+      closing.current = false;
       navigating.current = false;
+      cancel();
     }
-  }, [focused]);
+  }, [focused, cancel]);
+
+  useEffect(() => {
+    if (!focused && state.phase === 'ready') {
+      setPassword('');
+      setConfirmation('');
+      setPasswordTouched(false);
+      setConfirmationTouched(false);
+    }
+  }, [focused, state.phase]);
 
   return {
     language,

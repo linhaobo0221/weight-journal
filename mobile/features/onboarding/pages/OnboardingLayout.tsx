@@ -47,9 +47,8 @@ export default function OnboardingLayout() {
           <Stack.Screen name={appScreens.weightEntry} />
           <Stack.Screen name={appScreens.historyDay} />
           <Stack.Screen name={appScreens.dataPrivacy} />
-          <Stack.Screen name={appScreens.backupPassword} />
-          <Stack.Screen name={appScreens.backupCreating} />
-          <Stack.Screen name={appScreens.backupPreview} />
+          <Stack.Screen name={appScreens.backup} />
+          <Stack.Screen name={appScreens.restore} />
         </Stack.Protected>
       </Stack>
     </SafeAreaView>

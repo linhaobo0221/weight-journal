@@ -1,3 +1,4 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
 import { getSettingsDatabase } from '@/features/settings/api/settingsDatabase';
 import {
   type GoalWeightCommand,
@@ -122,7 +123,15 @@ function decodeSettings(row: SettingsRow): UserSettings {
 
 export async function readSettings(): Promise<UserSettings | null> {
   const db = await getSettingsDatabase();
-  const row = await db.getFirstAsync<SettingsRow>('SELECT * FROM app_settings WHERE id = 1');
+
+  return readSettingsFromDatabase(db);
+}
+
+/** 备份读取复用已有解码合同，并由调用方提供同一事务连接。 */
+export async function readSettingsFromDatabase(
+  database: SQLiteDatabase,
+): Promise<UserSettings | null> {
+  const row = await database.getFirstAsync<SettingsRow>('SELECT * FROM app_settings WHERE id = 1');
 
   return row ? decodeSettings(row) : null;
 }

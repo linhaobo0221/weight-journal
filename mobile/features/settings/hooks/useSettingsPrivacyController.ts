@@ -91,6 +91,15 @@ export function useSettingsPrivacyController() {
     router.push(appRoutes.backupPassword);
   }, [active, router]);
 
+  const openRestore = useCallback(() => {
+    if (!active || locked.current || closing.current || navigating.current) {
+      return;
+    }
+
+    navigating.current = true;
+    router.push(appRoutes.restoreSelect);
+  }, [active, router]);
+
   useEffect(() => {
     if (focused) {
       navigating.current = false;
@@ -114,6 +123,7 @@ export function useSettingsPrivacyController() {
     openDocument,
     retryDocument,
     openBackupPassword,
+    openRestore,
     back,
   };
 }

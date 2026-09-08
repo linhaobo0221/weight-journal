@@ -13,11 +13,22 @@ type Props = Readonly<{
   messages: Readonly<Record<BackupStepStatus, string>>;
   status: BackupStepStatus;
   active: boolean;
+  failed?: boolean;
+  processingTone?: 'accent' | 'muted';
 }>;
 
 const statuses: readonly BackupStepStatus[] = ['pending', 'processing', 'complete'];
 
-export function BackupProgressStep({ language, index, label, messages, status, active }: Props) {
+export function BackupProgressStep({
+  language,
+  index,
+  label,
+  messages,
+  status,
+  active,
+  failed = false,
+  processingTone = 'accent',
+}: Props) {
   const opacityStyles = useBackupStepMotion(status, active);
 
   return (
@@ -26,7 +37,7 @@ export function BackupProgressStep({ language, index, label, messages, status, a
       accessible
       accessibilityLabel={`${index} ${label} ${messages[status]}`}
       accessibilityLiveRegion="polite"
-      accessibilityState={{ busy: status === 'processing' }}
+      accessibilityState={{ busy: status === 'processing' && !failed }}
       testID={`backup-creation-step-${index}`}
     >
       <View style={styles.indexSlot}>
@@ -50,7 +61,10 @@ export function BackupProgressStep({ language, index, label, messages, status, a
             >
               <AppText
                 language={language}
-                style={[styles.status, item === 'processing' && styles.processing]}
+                style={[
+                  styles.status,
+                  item === 'processing' && processingTone === 'accent' && styles.processing,
+                ]}
               >
                 {messages[item]}
               </AppText>

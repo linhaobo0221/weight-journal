@@ -3,7 +3,7 @@ import Animated from 'react-native-reanimated';
 import BackupMark from '@/assets/settings/backup-preview-mark.svg';
 import { useBackupProgressMotion } from '@/features/settings/hooks/useBackupProgressMotion';
 import {
-  type BackupMockProgress,
+  type BackupProgress,
   backupCreationSteps,
 } from '@/features/settings/model/backupCreationPreview';
 import type { AppLanguage } from '@/shared/i18n/language';
@@ -13,7 +13,7 @@ import { styles } from './BackupProcessingCard.styles';
 type Props = Readonly<{
   language: AppLanguage;
   title: string;
-  progress: BackupMockProgress;
+  progress: BackupProgress;
   progressLabel: string;
 }>;
 

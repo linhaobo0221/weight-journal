@@ -1,3 +1,4 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
 import { getAppDatabase } from '@/features/settings';
 import {
   isLocalDateKey,
@@ -48,6 +49,18 @@ function decodeRecord(row: RecordRow): WeightRecord {
   }
 
   return record;
+}
+
+/** 只供备份适配器在自己的只读事务中使用，不接入任何预览开关。 */
+export async function readAllWeightRecordsFromDatabase(
+  database: SQLiteDatabase,
+): Promise<readonly WeightRecord[]> {
+  const rows = await database.getAllAsync<RecordRow>(
+    `SELECT * FROM weight_records ORDER BY record_date,
+      CASE period WHEN 'morning' THEN 0 ELSE 1 END`,
+  );
+
+  return rows.map(decodeRecord);
 }
 
 export async function readEntryRecords(date: string, period: RecordPeriod): Promise<EntryRecords> {
