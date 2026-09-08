@@ -5,7 +5,6 @@ import { useOnboardingDraft } from '@/features/onboarding/hooks/OnboardingDraftP
 import { LanguageGreeting } from '@/features/onboarding/ui/LanguageGreeting';
 import { OnboardingScreen } from '@/features/onboarding/ui/OnboardingScreen';
 import { SetupHeader } from '@/features/onboarding/ui/SetupHeader';
-import { SetupOption } from '@/features/onboarding/ui/SetupOption';
 import {
   type AppLanguage,
   type LanguagePreference,
@@ -13,6 +12,7 @@ import {
 } from '@/shared/i18n/language';
 import { AppText } from '@/shared/ui/AppText';
 import { PrimaryButton } from '@/shared/ui/PrimaryButton';
+import { RadioOption } from '@/shared/ui/RadioOption';
 import { styles } from './LanguagePage.styles';
 
 export default function LanguagePage() {
@@ -71,7 +71,7 @@ export default function LanguagePage() {
         accessibilityLabel={copy.language.title}
       >
         {languagePreferences.map((option) => (
-          <SetupOption
+          <RadioOption
             key={option}
             label={labels[option]}
             textLanguage={labelLanguages[option]}

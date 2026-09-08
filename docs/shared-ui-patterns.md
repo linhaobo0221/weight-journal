@@ -55,6 +55,12 @@
 
 SwitchTrack 仅呈现视觉，外层 Pressable 负责点击区域、switch 角色、checked / disabled / busy 和文本。引导 ReminderToggle 仍以整行切换内存草稿；设置 SettingsReminderRow 的时间入口与开关分开，开关提交 SQLite 并回读后才更新。两者业务提交合同不同，不把持久化或路由加入共通组件。
 
+## 单选行
+
+引导语言、引导单位与设置单位共用 shared/ui/RadioOption.tsx 及 RadioOption.styles.ts，旧 feature 内 SetupOption 已迁移删除。基础来自 Figma 102:172 / 102:175：白色 / 蜜桃底，圆角 20、内描边 1，左右内距 16、指标宽 25、标签与指标间隔 20；中文 16/22 medium，指标 18/25。外内距 16、对齐留白 5 和自然文字槽 26 形成默认 68 高，多行或大字继续按内容增长，不能固定文字高度或缩字。
+
+选中以 action 勾号和描边表示；按压使用既有蜜桃色反馈，disabled / busy 只阻止操作，不改变字号或抹掉已选状态。RadioOption 不读取数据库、不选择语言或可选项、不负责导航。引导点击更新草稿；设置单位点击提交明确命令，事务 / 回读成功后更新，数据合同见 [设置单位](settings-unit.md)。
+
 ## 时间滚轮
 
 晨间和晚间的时间选择使用同一个双列滚轮，遵守 [提醒时间页合同](onboarding-reminder-time.md)。它是循环的小时 / 分钟选择，与有范围、不同单位的横向滑尺语义不同；复用已有字体、颜色、手势库和位置驱动原则，保持独立的时间交互 Hook，不给横向滑尺增加页面特判。

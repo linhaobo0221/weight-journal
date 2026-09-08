@@ -168,6 +168,12 @@ export function useSettingsController() {
     }
   }, [active, settings, router]);
 
+  const editUnit = useCallback(() => {
+    if (active && settings && !submitting.current && !pendingCommand.current) {
+      router.push(appRoutes.settingsUnit);
+    }
+  }, [active, settings, router]);
+
   const retryNotifications = useCallback(async () => {
     if (!active || submitting.current) {
       return;
@@ -254,6 +260,7 @@ export function useSettingsController() {
     canToggle: active && !busy && !saveError,
     editGoal,
     editHeight,
+    editUnit,
     toggleReminder,
     retrySave,
     retryNotifications,

@@ -395,5 +395,26 @@
     "conflict": "Your height has changed. Reload it before editing again.",
     "reload": "Reload",
     "rulerHint": "Swipe left or right to choose your height."
+  },
+  "settingsUnit": {
+    "title": "Weight unit",
+    "subtitle": "Choose your preferred weight unit",
+    "preview": "Current display",
+    "options": {
+      "kg": "Kilograms (kg) · Standard metric unit",
+      "jin": "Jin (jin) · Traditional Chinese weight unit",
+      "lb": "Pounds (lb) · Imperial weight unit"
+    },
+    "descriptors": {
+      "kg": "Kilograms",
+      "jin": "Jin",
+      "lb": "Pounds"
+    },
+    "conversion": "1 kg = 2 jin",
+    "noticeTitle": "Every entry converts automatically",
+    "noticeBody": "Changing units automatically converts the values in all past entries, your goal weight, and trend charts.",
+    "saveError": "Could not confirm that your weight unit was saved. Please retry.",
+    "conflict": "Your weight unit has changed. Reload before choosing again.",
+    "reload": "Reload"
   }
 }

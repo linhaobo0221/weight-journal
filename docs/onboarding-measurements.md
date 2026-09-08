@@ -41,7 +41,7 @@ Figma 原稿显示每格 1 cm、默认 170；产品方后续明确将 App 首次
 
 - app/unit.tsx、app/height.tsx 只做路由入口，页面位于 features/onboarding/pages/UnitPage.tsx 与 HeightPage.tsx。
 - 复用 AppText、PrimaryButton、OnboardingHeader、OnboardingScreen；SetupProgress 扩展为当前步骤参数。
-- LanguageOption 与单位选项同属 Figma optionRow、单选语义及字体合同，迁移为 feature 内的 SetupOption；不提升为跨业务万能组件。
+- LanguageOption 与单位选项同属 Figma optionRow、单选语义及字体合同，最初共用 SetupOption；2026-09-08 设置单位成为第三个消费者，整体提升为 shared/ui/RadioOption 并删除旧入口。该组件只处理外观与单选可访问性，不接收业务草稿或数据库。
 - UnitPreview 只展示示例；HeightPicker 组合只读数字与滑尺，HeightAbout 展示独立说明卡。连续动效已在目标滑尺任务中提取为 useRuler，草稿和页面生命周期仍在 useHeightController，纯数值规则在 model/。静态及动态样式构造在各自 .styles.ts。
 - 动作路径：选项 → Provider 草稿 setter；手势 / 读屏增减 → Controller → Provider 草稿 setter；前进 / 返回由页面调用 Router。无 API、持久化、副作用编排需求，不增加 Use Case、Repository 或状态机库。
 

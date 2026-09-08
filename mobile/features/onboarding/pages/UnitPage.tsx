@@ -4,10 +4,10 @@ import { onboardingRoutes } from '@/features/onboarding/constants/routes';
 import { useOnboardingDraft } from '@/features/onboarding/hooks/OnboardingDraftProvider';
 import { OnboardingScreen } from '@/features/onboarding/ui/OnboardingScreen';
 import { SetupHeader } from '@/features/onboarding/ui/SetupHeader';
-import { SetupOption } from '@/features/onboarding/ui/SetupOption';
 import { UnitPreview } from '@/features/onboarding/ui/UnitPreview';
 import { AppText } from '@/shared/ui/AppText';
 import { PrimaryButton } from '@/shared/ui/PrimaryButton';
+import { RadioOption } from '@/shared/ui/RadioOption';
 import { styles } from './UnitPage.styles';
 
 /** 单位选择只修改尚未提交的偏好及显示预览。 */
@@ -60,7 +60,7 @@ export default function UnitPage() {
         accessibilityLabel={copy.unit.title}
       >
         {availableWeightUnits.map((unit) => (
-          <SetupOption
+          <RadioOption
             key={unit}
             label={copy.unit.options[unit]}
             language={language}

@@ -19,6 +19,11 @@ import {
   type SettingsDraft,
   type UserSettings,
 } from '@/features/settings/model/userSettings';
+import {
+  isWeightUnitCommandValid,
+  type WeightUnitCommand,
+  type WeightUnitSaveResult,
+} from '@/features/settings/model/weightUnit';
 
 type SettingsRow = {
   id: number;
@@ -110,6 +115,55 @@ export async function readSettings(): Promise<UserSettings | null> {
   const row = await db.getFirstAsync<SettingsRow>('SELECT * FROM app_settings WHERE id = 1');
 
   return row ? decodeSettings(row) : null;
+}
+
+/** 只更新显示单位，历史和目标的整数克不能被显示舍入反复改写。 */
+export async function persistWeightUnit(command: WeightUnitCommand): Promise<WeightUnitSaveResult> {
+  if (!isWeightUnitCommandValid(command)) {
+    throw new Error('INVALID_WEIGHT_UNIT_COMMAND');
+  }
+
+  const db = await getSettingsDatabase();
+  let conflict = false;
+
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const row = await txn.getFirstAsync<SettingsRow>('SELECT * FROM app_settings WHERE id = 1');
+
+    if (!row) {
+      throw new Error('MISSING_SAVED_SETTINGS');
+    }
+
+    const saved = decodeSettings(row);
+
+    // 上次 COMMIT 后确认失败时，重试同一单位不重复改写。
+    if (saved.weightUnit === command.weightUnit) {
+      return;
+    }
+
+    if (saved.weightUnit !== command.expectedWeightUnit) {
+      conflict = true;
+
+      return;
+    }
+
+    await txn.runAsync(
+      'UPDATE app_settings SET weight_unit = ?, updated_at = ? WHERE id = 1',
+      command.weightUnit,
+      Date.now(),
+    );
+  });
+
+  if (conflict) {
+    return { kind: 'conflict' };
+  }
+
+  const saved = await readSettings();
+
+  if (!saved || saved.weightUnit !== command.weightUnit) {
+    throw new Error('UNCONFIRMED_WEIGHT_UNIT_SAVE');
+  }
+
+  return { kind: 'saved', settings: saved };
 }
 
 /** 仅核对和更新身高，独立的目标、提醒及权限刷新不能被整行覆盖。 */

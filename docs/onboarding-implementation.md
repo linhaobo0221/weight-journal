@@ -37,7 +37,7 @@
 
 - 开始前已搜索 feature、shared、Token 和翻译目录；空白基线未发现语义匹配实现。
 - 颜色、字体、间距、圆角及动效参数进入 mobile/shared/constants/。AppText 与 PrimaryButton 属于明确的设计系统 primitive。
-- 引导标题、滚动布局、选项、步骤条和晨昏图形保留在 onboarding feature；欢迎、语言页面共用结构与资源。新增单位页后，LanguageOption 按相同单选合同迁移为 SetupOption，语言与单位两处共用；步骤条显式接收当前步骤。
+- 引导标题、滚动布局、步骤条和晨昏图形保留在 onboarding feature；欢迎、语言页面共用结构与资源。单选行最初由 LanguageOption 迁移为 SetupOption，2026-09-08 又随设置单位接入提升为 shared/ui/RadioOption，三个消费者同步迁移；步骤条显式接收当前步骤。
 - 页面和组件分别使用同目录 .styles.ts；路由只接线，动画生命周期由专用 Hook 负责。
 - 语言动作路径：选项点击 → 引导 Provider 更新草稿 → 根据草稿及系统 locale 派生语言 → 读取三语翻译与字体片段 → 页面即时预览。没有异步提交或持久化副作用，不创建空转 Use Case / Repository。
 

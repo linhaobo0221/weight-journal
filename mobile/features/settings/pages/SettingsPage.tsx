@@ -75,6 +75,8 @@ export default function SettingsPage() {
             label={copy.settings.weightUnit}
             value={presentation.unit}
             unavailableHint={copy.settings.unavailableHint}
+            onPress={controller.editUnit}
+            disabled={!active || busy || controller.saveError}
             testID="settings-unit"
           />
         </View>

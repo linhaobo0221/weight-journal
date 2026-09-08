@@ -395,5 +395,26 @@
     "conflict": "身高已发生变化，请重新读取后再编辑。",
     "reload": "重新读取",
     "rulerHint": "左右滑动选择身高。"
+  },
+  "settingsUnit": {
+    "title": "体重单位",
+    "subtitle": "选择你习惯的读数方式",
+    "preview": "当前显示",
+    "options": {
+      "kg": "公斤 (kg) · 标准千克单位",
+      "jin": "市斤 · 中国传统体重习惯",
+      "lb": "磅 (lb) · 英制磅单位"
+    },
+    "descriptors": {
+      "kg": "公斤 / 千克",
+      "jin": "市斤",
+      "lb": "磅"
+    },
+    "conversion": "1 kg = 2 斤",
+    "noticeTitle": "所有记录，自动换算",
+    "noticeBody": "切换单位后，所有历史记录、目标体重和趋势图表中的数值均会自动进行换算。",
+    "saveError": "尚未确认体重单位保存成功，请重试。",
+    "conflict": "体重单位已发生变化，请重新读取后再选择。",
+    "reload": "重新读取"
   }
 }

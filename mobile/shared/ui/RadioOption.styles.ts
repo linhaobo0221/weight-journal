@@ -5,16 +5,22 @@ import { colors, radii, spacing, typography } from '@/shared/constants/designTok
 /** 沿用 Figma optionRow/default 与 optionRow/selected 两种状态。 */
 export const styles = StyleSheet.create({
   option: {
-    height: 68,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.card,
     padding: spacing.regular,
     borderRadius: radii.button,
     backgroundColor: colors.white,
   },
 
   selected: { backgroundColor: colors.peach },
+
+  pressed: { backgroundColor: colors.peach },
+
+  // 外内距 16 + 对齐留白 5 + 文本槽 26 形成默认 68，长标签按行高自然撑开。
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.card,
+    paddingVertical: 5,
+  },
 
   outline: {
     ...StyleSheet.absoluteFill,
@@ -25,11 +31,11 @@ export const styles = StyleSheet.create({
 
   selectedOutline: { borderColor: colors.action },
 
-  labelBox: { flex: 1, height: 26, justifyContent: 'center' },
+  labelBox: { flex: 1, paddingVertical: 2 },
 
   label: { ...typography.label, color: colors.ink },
 
-  indicatorBox: { width: 25, height: 26, justifyContent: 'center' },
+  indicatorBox: { width: 25, paddingVertical: 0.5 },
 
   indicator: { fontSize: 18, lineHeight: 25, color: colors.muted, textAlign: 'center' },
 
