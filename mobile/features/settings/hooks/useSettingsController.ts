@@ -183,6 +183,18 @@ export function useSettingsController() {
     [active, settings, router],
   );
 
+  const editLanguage = useCallback(() => {
+    if (active && settings && !submitting.current && !pendingCommand.current) {
+      router.push(appRoutes.settingsLanguage);
+    }
+  }, [active, settings, router]);
+
+  const openPrivacy = useCallback(() => {
+    if (active && settings && !submitting.current && !pendingCommand.current) {
+      router.push(appRoutes.dataPrivacy);
+    }
+  }, [active, settings, router]);
+
   const retryNotifications = useCallback(async () => {
     if (!active || submitting.current) {
       return;
@@ -271,6 +283,8 @@ export function useSettingsController() {
     editHeight,
     editUnit,
     editReminderTime,
+    editLanguage,
+    openPrivacy,
     toggleReminder,
     retrySave,
     retryNotifications,

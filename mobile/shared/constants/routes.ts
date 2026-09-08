@@ -9,6 +9,8 @@ export const appRoutes = {
   settingsHeight: '/settings/height',
   settingsUnit: '/settings/weight-unit',
   settingsReminderTime: '/settings/reminder-time',
+  settingsLanguage: '/settings/language',
+  dataPrivacy: '/data-privacy',
   historyDay: '/history-day',
   weightEntry: '/weight-entry',
 } as const;
@@ -20,6 +22,7 @@ export const appScreens = {
   calendar: 'calendar',
   history: 'history',
   settings: 'settings',
+  dataPrivacy: 'data-privacy',
   historyDay: 'history-day',
   weightEntry: 'weight-entry',
 } as const;

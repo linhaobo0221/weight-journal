@@ -10,7 +10,7 @@ type Props = Readonly<{
   body: string;
 }>;
 
-/** 晨晚说明共用自然排版；按实际文字高度实现设计稿中的垂直居中。 */
+/** 信息说明共用自然排版；按实际文字高度实现设计稿中的垂直居中。 */
 export function InfoNotice({ language, title, body }: Props) {
   const [bodyTextHeight, setBodyTextHeight] = useState<number | null>(null);
 

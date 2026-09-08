@@ -422,5 +422,70 @@
     "conflict": "The reminder time has changed elsewhere. Reload it before making another change.",
     "reload": "Reload",
     "syncError": "The time was saved, but reminders could not be updated. Please try again."
+  },
+  "settingsLanguage": {
+    "title": "App language",
+    "subtitle": "Log each day in a familiar language",
+    "current": "Current language",
+    "currentName": "English",
+    "noticeTitle": "Applies immediately",
+    "noticeBody": "Select a language to switch the app's text immediately.",
+    "saveError": "We could not confirm whether your language was saved. Your selection is still here. Please try again.",
+    "conflict": "Your language setting has changed elsewhere. Reload before choosing again.",
+    "reload": "Reload",
+    "syncError": "The language was applied, but reminder text could not be updated. Please try again."
+  },
+  "backupPassword": {
+    "title": "Create encrypted backup",
+    "subtitle": "01 / Set a backup password",
+    "introTitle": "One image. Your entries, kept safe.",
+    "introCaption": "All encryption happens on this device.",
+    "passwordLabel": "Enter backup password",
+    "passwordPlaceholder": "At least 6 letters or numbers",
+    "confirmationLabel": "Confirm password",
+    "confirmationPlaceholder": "Enter the same password again",
+    "requirements": "At least 6 characters · Both entries must match",
+    "noticeTitle": "Keep your backup password safe",
+    "noticeMessage": "If you lose your password, this backup can't be decrypted. Keep both your password and the original backup image safe.",
+    "generate": "Generate encrypted backup",
+    "mismatch": {
+      "introTitle": "A private key to your entries.",
+      "introCaption": "Only you have the password. It can't be recovered if lost.",
+      "title": "Passwords don't match",
+      "message": "Enter your confirmation password again. Both entries must match to generate the encrypted backup.",
+      "requirements": "Your password must have at least 6 characters."
+    },
+    "generationUnavailable": "Backup generation is not available yet."
+  },
+  "settingsPrivacy": {
+    "title": "Data and privacy",
+    "subtitle": "Every day's entries belong to you",
+    "heroTitle": "On your device.\nIn your hands.",
+    "heroCaption": "No account · No automatic uploads",
+    "principles": {
+      "local": {
+        "title": "Your data stays on this device",
+        "message": "Weight entries and goal settings are stored only on this phone."
+      },
+      "account": {
+        "title": "No account required",
+        "message": "We don't collect identifying information such as your name or phone number."
+      },
+      "uploads": {
+        "title": "No automatic uploads",
+        "message": "No syncing to third parties or the cloud. You create your own backups manually."
+      }
+    },
+    "actions": {
+      "create": "Create an encrypted local backup",
+      "restore": "Restore from an encrypted backup"
+    },
+    "legal": {
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Use"
+    },
+    "signature": "Daily Weight · Protecting your health data",
+    "backupUnavailable": "Backup and restore are not available yet.",
+    "linkError": "The page could not be opened. Please try again."
   }
 }

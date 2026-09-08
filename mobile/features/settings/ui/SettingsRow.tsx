@@ -12,6 +12,7 @@ type Props = Readonly<{
   testID: string;
   onPress?: () => void;
   disabled?: boolean;
+  navigationIndicator?: 'chevron' | 'arrow';
 }>;
 
 /** 已接入的设置行提供真实编辑入口；其余行仍向读屏明确不可操作。 */
@@ -24,6 +25,7 @@ export function SettingsRow({
   testID,
   onPress,
   disabled = false,
+  navigationIndicator = 'chevron',
 }: Props) {
   const unavailable = onPress === undefined;
   const interactionDisabled = unavailable || disabled;
@@ -45,11 +47,28 @@ export function SettingsRow({
         </AppText>
       </View>
 
-      <View style={styles.valueSlot}>
+      <View
+        style={styles.valueSlot}
+        accessibilityElementsHidden={navigationIndicator === 'arrow'}
+        importantForAccessibility={navigationIndicator === 'arrow' ? 'no-hide-descendants' : 'auto'}
+      >
         <AppText language={valueLanguage ?? language} style={styles.value}>
-          {value}
+          {navigationIndicator === 'arrow' ? '→' : value}
         </AppText>
       </View>
+
+      {!unavailable && navigationIndicator === 'chevron' && (
+        <View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={styles.chevronSlot}
+        >
+          <AppText language={language} style={styles.chevron}>
+            ›
+          </AppText>
+        </View>
+      )}
     </Pressable>
   );
 }

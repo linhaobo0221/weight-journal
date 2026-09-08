@@ -10,6 +10,11 @@ import {
   isHeightCommandValid,
 } from '@/features/settings/model/height';
 import {
+  isLanguagePreferenceCommandValid,
+  type LanguagePreferenceCommand,
+  type LanguagePreferenceSaveResult,
+} from '@/features/settings/model/languagePreference';
+import {
   isReminderTimeCommandValid,
   type ReminderTimeCommand,
   type ReminderTimeSaveResult,
@@ -120,6 +125,58 @@ export async function readSettings(): Promise<UserSettings | null> {
   const row = await db.getFirstAsync<SettingsRow>('SELECT * FROM app_settings WHERE id = 1');
 
   return row ? decodeSettings(row) : null;
+}
+
+/** 语言和提醒待更新状态一起提交，其他设置与原始记录保持各自的事实。 */
+export async function persistLanguagePreference(
+  command: LanguagePreferenceCommand,
+): Promise<LanguagePreferenceSaveResult> {
+  if (!isLanguagePreferenceCommandValid(command)) {
+    throw new Error('INVALID_LANGUAGE_PREFERENCE_COMMAND');
+  }
+
+  const db = await getSettingsDatabase();
+  let conflict = false;
+
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    const row = await txn.getFirstAsync<SettingsRow>('SELECT * FROM app_settings WHERE id = 1');
+
+    if (!row) {
+      throw new Error('MISSING_SAVED_SETTINGS');
+    }
+
+    const saved = decodeSettings(row);
+
+    // 同次保存的回读失败后，重试不重新改写已提交偏好。
+    if (saved.language === command.languagePreference) {
+      return;
+    }
+
+    if (saved.language !== command.expectedLanguagePreference) {
+      conflict = true;
+
+      return;
+    }
+
+    await txn.runAsync(
+      `UPDATE app_settings SET language_preference = ?, notification_sync_state = 'pending',
+        notification_synced_at = NULL, updated_at = ? WHERE id = 1`,
+      command.languagePreference,
+      Date.now(),
+    );
+  });
+
+  if (conflict) {
+    return { kind: 'conflict' };
+  }
+
+  const saved = await readSettings();
+
+  if (!saved || saved.language !== command.languagePreference) {
+    throw new Error('UNCONFIRMED_LANGUAGE_PREFERENCE_SAVE');
+  }
+
+  return { kind: 'saved', settings: saved };
 }
 
 /** 只更新显示单位，历史和目标的整数克不能被显示舍入反复改写。 */

@@ -5,33 +5,14 @@ import { useOnboardingDraft } from '@/features/onboarding/hooks/OnboardingDraftP
 import { LanguageGreeting } from '@/features/onboarding/ui/LanguageGreeting';
 import { OnboardingScreen } from '@/features/onboarding/ui/OnboardingScreen';
 import { SetupHeader } from '@/features/onboarding/ui/SetupHeader';
-import {
-  type AppLanguage,
-  type LanguagePreference,
-  languagePreferences,
-} from '@/shared/i18n/language';
 import { AppText } from '@/shared/ui/AppText';
+import { LanguageOptions } from '@/shared/ui/LanguageOptions';
 import { PrimaryButton } from '@/shared/ui/PrimaryButton';
-import { RadioOption } from '@/shared/ui/RadioOption';
 import { styles } from './LanguagePage.styles';
 
 export default function LanguagePage() {
   const router = useRouter();
   const { language, draftLanguage, copy, setDraftLanguage } = useOnboardingDraft();
-
-  const labels = {
-    system: copy.language.system,
-    'zh-CN': copy.language.chinese,
-    ja: copy.language.japanese,
-    en: copy.language.english,
-  };
-
-  const labelLanguages: Record<LanguagePreference, AppLanguage> = {
-    system: language,
-    'zh-CN': language === 'en' ? 'en' : 'zh-CN',
-    ja: language === 'en' ? 'en' : 'ja',
-    en: 'en',
-  };
 
   return (
     <OnboardingScreen
@@ -65,22 +46,16 @@ export default function LanguagePage() {
         <LanguageGreeting language={language} copy={copy.language} />
       </View>
 
-      <View
-        style={styles.options}
-        accessibilityRole="radiogroup"
-        accessibilityLabel={copy.language.title}
-      >
-        {languagePreferences.map((option) => (
-          <RadioOption
-            key={option}
-            label={labels[option]}
-            textLanguage={labelLanguages[option]}
-            language={language}
-            selected={draftLanguage === option}
-            onPress={() => setDraftLanguage(option)}
-            testID={`language-option-${option}`}
-          />
-        ))}
+      <View style={styles.options}>
+        <LanguageOptions
+          language={language}
+          selectedLanguage={draftLanguage}
+          labels={copy.language}
+          accessibilityLabel={copy.language.title}
+          onSelect={setDraftLanguage}
+          testIDPrefix="language-option"
+          style={styles.optionGroup}
+        />
       </View>
 
       <View style={styles.noteBox}>

@@ -422,5 +422,70 @@
     "conflict": "通知時刻が別の操作で変更されました。読み直してから調整してください。",
     "reload": "読み直す",
     "syncError": "時刻は保存されましたが、通知の更新が完了していません。もう一度お試しください。"
+  },
+  "settingsLanguage": {
+    "title": "アプリの言語",
+    "subtitle": "使い慣れた言語で、毎日を記録",
+    "current": "現在の言語",
+    "currentName": "日本語",
+    "noticeTitle": "すぐに反映",
+    "noticeBody": "選択した言語に自動で切り替わり、画面の表示もすぐに更新されます。",
+    "saveError": "言語を保存できたか確認できません。選択は保持されています。もう一度お試しください。",
+    "conflict": "言語設定が別の操作で変更されました。読み直してから選択してください。",
+    "reload": "読み直す",
+    "syncError": "言語は反映されましたが、通知文の更新が完了していません。もう一度お試しください。"
+  },
+  "backupPassword": {
+    "title": "暗号化バックアップを作成",
+    "subtitle": "01 / パスワードを設定",
+    "introTitle": "1枚の画像に、\n記録を保存。",
+    "introCaption": "暗号化はすべて端末内で行います。",
+    "passwordLabel": "バックアップのパスワード",
+    "passwordPlaceholder": "6 文字以上の英数字",
+    "confirmationLabel": "パスワードの確認",
+    "confirmationPlaceholder": "同じパスワードを再入力",
+    "requirements": "6 文字以上  ·  2つの入力が一致",
+    "noticeTitle": "パスワードを忘れないでください",
+    "noticeMessage": "パスワードを紛失すると、このバックアップは復号できません。パスワードと元のバックアップ画像を大切に保管してください。",
+    "generate": "暗号化バックアップを作成",
+    "mismatch": {
+      "introTitle": "記録を守る、自分だけの鍵。",
+      "introCaption": "パスワードは自分で管理。紛失すると取り戻せません。",
+      "title": "パスワードが一致しません",
+      "message": "確認用のパスワードを入力し直してください。2つの入力が一致すると、暗号化バックアップを作成できます。",
+      "requirements": "パスワードは 6 文字以上で設定してください。"
+    },
+    "generationUnavailable": "バックアップの作成機能はまだ利用できません。"
+  },
+  "settingsPrivacy": {
+    "title": "データとプライバシー",
+    "subtitle": "毎日の記録は、自分だけのもの",
+    "heroTitle": "端末に保存。\n自分で管理。",
+    "heroCaption": "アカウント不要  ·  自動送信なし",
+    "principles": {
+      "local": {
+        "title": "データは端末内に保存",
+        "message": "体重記録と目標設定は、この端末にのみ保存されます。"
+      },
+      "account": {
+        "title": "アカウント登録不要",
+        "message": "氏名や電話番号など、個人を特定する情報は収集しません。"
+      },
+      "uploads": {
+        "title": "自動アップロードなし",
+        "message": "第三者やクラウドとは同期しません。バックアップは手動で作成します。"
+      }
+    },
+    "actions": {
+      "create": "暗号化バックアップを作成",
+      "restore": "暗号化バックアップから復元"
+    },
+    "legal": {
+      "privacy": "プライバシーポリシー",
+      "terms": "利用規約"
+    },
+    "signature": "朝晩体重 · 健康データを守ります",
+    "backupUnavailable": "バックアップと復元は、まだ利用できません。",
+    "linkError": "ページを開けませんでした。もう一度お試しください。"
   }
 }

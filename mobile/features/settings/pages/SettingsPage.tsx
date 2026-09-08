@@ -106,6 +106,8 @@ export default function SettingsPage() {
             label={copy.settings.appLanguage}
             value={presentation.languageName}
             unavailableHint={copy.settings.unavailableHint}
+            onPress={controller.editLanguage}
+            disabled={!active || busy || controller.saveError}
             testID="settings-language"
           />
 
@@ -114,6 +116,8 @@ export default function SettingsPage() {
             label={copy.settings.dataPrivacy}
             value=""
             unavailableHint={copy.settings.unavailableHint}
+            onPress={controller.openPrivacy}
+            disabled={!active || busy || controller.saveError}
             testID="settings-privacy"
           />
         </View>
