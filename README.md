@@ -6,7 +6,7 @@ React Native + Expo + Expo Router 的 npm workspace。已接通欢迎、语言�
 
 **所有用户数据只保存在设备本地，SQLite 是唯一业务数据事实源。** 最终提交使用单事务，系统权限观察与晨晚提醒偏好分开记录；只有已保存、对应提醒开启且系统允许时才安排本地通知。重启恢复已完成状态。当前接通今天四态及晨晚录入 / 编辑，晨晚显示区域全部静态。详情见 [晨晚记录与共通键盘](docs/weight-recording.md)。详见 [最终提交与数据库方案](docs/onboarding-completion.md)、[单位与身高记录](docs/onboarding-measurements.md) 和 [欢迎与语言记录](docs/onboarding-implementation.md)。
 
-本次重建的数据库以 v1 为起点，当前为 daily-weight-v1.sqlite / schema 2；启动按实际结构迁移与补齐必要索引，保留已保存的设置和体重。首次初始化按授权清理已知旧库和旧提醒，普通启动保留新数据；原生 Splash 等待九份字体及 SQLite 检查成功，在首屏布局完成后收起。执行时点与重试规则见 [新数据库 v1 与 Splash](docs/startup-and-database-v1.md)。
+本次重建的数据库以 v1 为起点，当前为 daily-weight-v1.sqlite / schema 2；启动按实际结构迁移与补齐必要索引，保留已保存的设置和体重。首次初始化按授权清理已知旧库和旧提醒，普通启动保留新数据；原生 Splash 至少展示 1.5 秒，同时等待九份字体及 SQLite 检查成功，在首屏布局完成后收起。启动及整个引导流程不显示后台模糊，完成引导后才启用隐私遮罩。执行时点与重试规则见 [新数据库 v1 与 Splash](docs/startup-and-database-v1.md)。
 
 ```bash
 npm ci

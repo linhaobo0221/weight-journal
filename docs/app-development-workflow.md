@@ -155,6 +155,8 @@ npm exec -- expo export --platform ios --platform android --output-dir /tmp/weig
 
 2026-09-07 产品方明确要求：启动原生 Splash 期间并行检查本地字体与数据库，两项均成功后才能显示正式首屏。先挂载就绪内容，收到原生布局回调后再隐藏 Splash；不能先隐藏再加载页面，不能用固定延迟冒充准备完成。失败时显示现有可重试错误界面，不把空设置或系统字体 fallback 当作正常就绪。
 
+2026-09-09 追加批准 Splash 最短展示 1.5 秒：计时与字体、数据库准备并行；必须同时满足最短时长和内容布局门槛才收起，资源较慢时继续等待。启动与全部引导页不显示后台模糊，完成引导后才启用共通隐私遮罩；详见 [启动门槛](startup-and-database-v1.md#splash-就绪门槛) 与 [后台遮罩](app-background-privacy.md)。
+
 本次重建数据库从 v1 开始，使用 daily-weight-v1.sqlite；只在新库首次初始化时清理已知旧数据库与旧提醒，后续普通启动保留新数据。schema 创建与版本标记原子提交，逐步引导不落库，最后通知页任一选项统一保存的要求继续有效。字段、清理名单、时点、失败与并发合同见 [新数据库 v1 与 Splash](startup-and-database-v1.md)。后续升级继续沿用新文件并设计保留数据的迁移，不得再次归零。
 
 产品方另行授权的 npm run start:reset 是开发例外：必须同时满足 __DEV__ 和显式开发开关，每次完整启动 / Reload 在 Splash 内撤销已知提醒、事务清空 app_settings，再读取空设置进入欢迎页；不改变 schema、不在 Fast Refresh 或同一轮引导中重复删除。普通启动和正式版本保留数据，迁移不能借用此例外。实现或扩展该命令前必读 [开发专用重置合同](startup-and-database-v1.md#开发专用重置命令)；Codex 不实际启动 App 验收。

@@ -18,7 +18,7 @@
 
 ## 后台玻璃遮罩
 
-全 App 共用 shared/ui/AppPrivacyBoundary.tsx 与相邻样式，通过根层唯一的 MotionPreferencesProvider 读取生命周期。inactive / background 时原页面保持挂载，叠加 light、强度 40、10% 纸色的真实原生模糊；active 立即移除。遮罩不显示加载信息、不计时、不导航、不修改输入草稿或数据库。iOS 使用现有 FullWindowOverlay 覆盖 App 窗口，Android 根页面与独立原生 Modal 分别复用同一 BlurTargetView / BlurView 边界。完整覆盖范围、已批准依赖及平台边界见 [后台玻璃遮罩](app-background-privacy.md)。
+引导完成后的页面共用 shared/ui/AppPrivacyBoundary.tsx 与相邻样式，通过根层唯一的 MotionPreferencesProvider 读取生命周期。窗口边界的 enabled 由已提交设置快照决定；启动、欢迎与全部引导流程不遮挡或屏蔽内容。启用后，inactive / background 时原页面保持挂载，叠加 light、强度 40、10% 纸色的真实原生模糊；active 立即移除。遮罩不显示加载信息、不计时、不导航、不修改输入草稿或数据库。iOS 使用现有 FullWindowOverlay 覆盖 App 窗口，Android 根页面与独立原生 Modal 分别复用同一 BlurTargetView / BlurView 边界。完整覆盖范围、已批准依赖及平台边界见 [后台玻璃遮罩](app-background-privacy.md)。
 
 ## 晨晚读数与空月份
 

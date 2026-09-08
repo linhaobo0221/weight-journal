@@ -107,11 +107,13 @@ Codex 仅做格式/lint、TypeScript、重置条件与事务的静态审查、iO
 
 ## Splash 就绪门槛
 
+- 2026-09-09 产品方追加批准：原生 Splash **至少展示 1.5 秒**，替代此前不添加最短停留时间的要求。AppBootstrap 挂载后启动一次 1500 ms 计时，与字体和数据库准备并行；不是资源就绪后再等 1.5 秒。卸载清理计时，错误重试和前后台切换不重新计时或重新显示 Splash。
 - 模块加载时立即调用 preventAutoHideAsync，复用当前发布配置中的原生 Splash 图片与背景。
-- 并行加载已有九份本地字体和初始化/检查 SQLite。字体包括 Inter、Noto Sans SC、Noto Sans JP 各 400/500/700，加载完成后逐个核对 isLoaded。不添加人工等待、模拟进度或网络字体。
+- 并行加载已有九份本地字体和初始化/检查 SQLite。字体包括 Inter、Noto Sans SC、Noto Sans JP 各 400/500/700，加载完成后逐个核对 isLoaded；最短展示计时不能替代真实就绪检查，不添加模拟进度或网络字体。
 - 字体与数据库任一尚未成功时，不挂载正式页面；两项都成功后才发布 ready、挂载设置 Provider 和现有导航。
-- **就绪内容的根 View 收到 onLayout 后才隐藏原生 Splash**，避免在首屏挂载前收起启动遮罩。新库进入欢迎页；新 v1 引导已完成则恢复现有保存结果入口，正式首页后续接入。
-- 字体/数据库实际失败时，挂载现有可重试错误界面，其布局完成后再收起 Splash，避免永远停留。错误界面允许系统字体；不能以字体 fallback 或空设置冒充正常启动成功。
+- **最短展示时间已满，且就绪内容的根 View 收到 onLayout 后，才隐藏原生 Splash**，避免在首屏挂载前收起启动遮罩。资源超过 1.5 秒才就绪时继续等待；新库进入欢迎页，已完成引导则恢复今天页。
+- 字体/数据库实际失败时，挂载现有可重试错误界面，最短展示时间已满且其布局完成后再收起 Splash，避免永远停留。错误界面允许系统字体；不能以字体 fallback 或空设置冒充正常启动成功。
+- 启动、启动错误页与整个引导流程不启用后台模糊；完成引导后才按同一份已提交设置快照启用 [后台隐私遮罩](app-background-privacy.md)。不改变引导草稿、最终事务或导航完成依据。
 - Splash 是原生启动遮罩；业务页面继续由既有 Native Stack 统一执行 slide。当前组件及样式继续分文件，发布配置与资源保持。
 
 ## 目标文件、复用与控制流
@@ -125,7 +127,7 @@ Codex 仅做格式/lint、TypeScript、重置条件与事务的静态审查、iO
 
 已搜索 startup、settings、onboarding、shared、公共入口及直接消费者。复用现有 Adapter、初始化 Promise 和显式状态联合类型；没有多数据源需求，不新增 Repository、通用迁移框架、状态机依赖或 EventBus。
 
-动作路径：启动/重试 → AppBootstrap 并行字体检查与 readSettings → settingsDatabase 首次清理/建表或已有库检查 → 读回设置 → ready 内容布局 → 收起 Splash。引导提交仍为最终按钮 → useCompletionController → completeOnboarding → 系统权限 → settingsStorage 单事务 → 已提交快照 → 完成入口。
+动作路径：启动/重试 → AppBootstrap 并行字体检查与 readSettings（首次挂载同时开始 1.5 秒计时）→ settingsDatabase 首次清理/建表或已有库检查 → 读回设置 → ready 内容布局且最短时间已满 → 收起 Splash。引导提交仍为最终按钮 → useCompletionController → completeOnboarding → 系统权限 → settingsStorage 单事务 → 已提交快照 → 完成入口。
 
 ## 验证计划与边界
 

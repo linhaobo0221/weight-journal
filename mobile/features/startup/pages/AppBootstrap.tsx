@@ -12,6 +12,8 @@ import { styles } from './AppBootstrap.styles';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
+const splashMinimumDurationMs = 1500;
+
 type StartupState =
   | { status: 'loading' }
   | { status: 'error' }
@@ -46,12 +48,41 @@ async function loadStartupSettings(): Promise<UserSettings | null> {
 export default function AppBootstrap({ children }: PropsWithChildren) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<StartupState>({ status: 'loading' });
+  const [minimumDurationElapsed, setMinimumDurationElapsed] = useState(false);
+  const [contentLaidOut, setContentLaidOut] = useState(false);
 
   const splashHidden = useRef(false);
   const activeAttempt = useRef(0);
 
-  const revealContent = useCallback(() => {
-    if (splashHidden.current) {
+  const onContentLayout = useCallback((): void => {
+    setContentLaidOut(true);
+  }, []);
+
+  const retry = useCallback((): void => {
+    activeAttempt.current += 1;
+    setContentLaidOut(false);
+    setState({ status: 'loading' });
+    setAttempt(activeAttempt.current);
+  }, []);
+
+  // 最短展示时间与资源加载并行，只在首次挂载计时；重试和回前台不追加等待。
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setMinimumDurationElapsed(true);
+    }, splashMinimumDurationMs);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (
+      !minimumDurationElapsed ||
+      !contentLaidOut ||
+      state.status === 'loading' ||
+      splashHidden.current
+    ) {
       return;
     }
 
@@ -60,13 +91,7 @@ export default function AppBootstrap({ children }: PropsWithChildren) {
     void SplashScreen.hideAsync().catch(() => {
       splashHidden.current = false;
     });
-  }, []);
-
-  const retry = useCallback(() => {
-    activeAttempt.current += 1;
-    setState({ status: 'loading' });
-    setAttempt(activeAttempt.current);
-  }, []);
+  }, [minimumDurationElapsed, contentLaidOut, state.status]);
 
   // 重试代次既触发重新加载，也拒绝旧代次的迟到结果；卸载仍由 disposed 取消发布。
   useEffect(() => {
@@ -74,7 +99,7 @@ export default function AppBootstrap({ children }: PropsWithChildren) {
 
     void loadStartupSettings()
       .then((settings) => {
-        // 先挂载就绪内容，再由其原生布局回调隐藏 Splash。
+        // 先挂载就绪内容，布局与最短展示时间均完成后才隐藏 Splash。
         if (!disposed && attempt === activeAttempt.current) {
           setState({ status: 'ready', settings });
         }
@@ -104,7 +129,7 @@ export default function AppBootstrap({ children }: PropsWithChildren) {
 
     // 资源失败页有意使用系统字体，但仍固定字号；不将其当作正式 App 字体回退。
     return (
-      <View onLayout={revealContent} style={[styles.background, styles.error]}>
+      <View onLayout={onContentLayout} style={[styles.background, styles.error]}>
         <Text allowFontScaling={false} accessibilityRole="header" style={styles.errorTitle}>
           {copy.startupErrorTitle}
         </Text>
@@ -128,7 +153,7 @@ export default function AppBootstrap({ children }: PropsWithChildren) {
   }
 
   return (
-    <View onLayout={revealContent} style={styles.background}>
+    <View onLayout={onContentLayout} style={styles.background}>
       <AppSettingsProvider initialSettings={state.settings}>{children}</AppSettingsProvider>
     </View>
   );
