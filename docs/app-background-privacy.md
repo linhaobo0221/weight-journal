@@ -1,4 +1,4 @@
-# 引导完成后的后台玻璃遮罩
+# 后台遮罩与 Android 最近任务预览
 
 2026-09-09 产品要求：App 进入非活动状态时保留当前页面，在页面上覆盖半透明的模糊玻璃层；回到 active 后移除遮罩，继续显示原页面。后台遮罩与真实记录加载是不同状态，加载提示继续复用 [共通加载组件](shared-ui-patterns.md#数据加载卡片)。
 
@@ -15,8 +15,19 @@
 - 历史删除确认使用独立的原生 Modal 窗口，接入同一共通边界；Android 在该窗口内覆盖，iOS 由根窗口遮罩统一覆盖，避免弹窗漏出或重复模糊。
 - 启用保护且 App 非活动时屏蔽下层触控和读屏内容；引导期间 enabled 为 false 时不遮挡、不屏蔽。底栏、安全区、滚动位置、已输入草稿及导航历史继续由原页面持有，生命周期变化不清空记录，不执行保存或恢复。
 
+## Android 最近任务预览
+
+2026-09-09 真机反馈：Android 最近任务卡片仍显示清晰体重。该卡片是系统保存的任务快照；仅在 AppState 的后台事件到达 JS 后绘制 BlurView，不能保证赶上系统截图。产品方授权选择体验更稳定的方案，并明确要求不影响 iOS。因此 Android 13 / API 33 起采用系统隐藏页面预览，卡片由系统按主题等信息生成背景；不承诺保留模糊的页面轮廓或在所有系统上显示相同的品牌图。依据见 [Android 任务快照](https://source.android.com/docs/core/perf/task-snapshots) 与 [setRecentsScreenshotEnabled](https://developer.android.com/reference/android/app/Activity#setRecentsScreenshotEnabled(boolean))。
+
+- `mobile/modules/recents-privacy/` 是 App 自有、仅 Android 的本地 Expo 模块。复用当前 Expo 的默认 `./modules` 自动发现及 Activity 生命周期接口；不新增第三方依赖、JS 桥接调用或额外业务状态，不修改三份发布配置。接入依据见 [Expo 自动链接](https://docs.expo.dev/modules/autolinking/) 与 [Android 生命周期监听](https://docs.expo.dev/modules/android-lifecycle-listeners/)。
+- 唯一路径是 Activity 创建 → RecentsPrivacyActivityLifecycleListener.onCreate → 校验系统版本 → setRecentsScreenshotEnabled(false)。设置在页面显示前完成，并随 Activity 重建重新应用，不等待后台事件、React 重绘或动画。
+- 此策略作用于整个 Android Activity 的系统预览，包括启动与引导期间；它不会在前台 Splash、引导页或通知授权弹窗下添加模糊。现有 AppPrivacyBoundary 仍只在引导完成后启用，iOS 的 FullWindowOverlay、强度和触发逻辑保持原样。
+- 保留用户主动的前台截图、录屏和分享，不设置 FLAG_SECURE。Android 12 / API 32 及以下没有此接口，继续使用现有 JS 遮罩；这些版本的最近任务预览仍不保证遮挡，不能将此次修复描述为覆盖所有 Android 版本。
+- 模块不包含 iOS 源码、Pod 或 Apple 自动链接注册。没有计时器、持久状态或持有 Activity 的全局引用；回到前台继续原页面及草稿。
+- 必须重新构建 Android 安装包并覆盖安装后生效；已有原生包、Expo Go 或单独 JS Reload 不会包含这个本地模块。覆盖更新无需删除 App 或清理数据。
+
 ## 数据与验证边界
 
 本次不改变 SQLite 表结构、查询、事务或写入时机，不新增持久化状态。前台刷新继续沿用各 Controller 的请求代次和已有完整快照；真正首次读取记录时，今天复用 DataLoadingCard，晨晚录入在键盘上方复用 DataLoadingMessage，三语沿用已有 common 文案。
 
-Codex 执行静态检查和 iOS / Android bundle 检查；实际背景模糊、快速前后台切换、原生弹窗覆盖及系统任务切换缩略图由产品方真机验收。JS 生命周期驱动的遮罩不作为系统截图绝不泄露内容的安全保证。
+Codex 执行静态检查、Android / Apple 自动链接配置核对及 iOS / Android bundle 检查；不执行原生编译或设备运行。产品方在新 Android 包上验收最近任务卡片、快速前后台切换、删除确认弹窗、正常截图 / 录屏及草稿保留，并回归 iOS 原有玻璃效果。系统最终背景外观由设备决定；JS 生命周期驱动的遮罩不作为系统截图绝不泄露内容的安全保证，双端 bundle 通过也不代表原生编译或任务预览验收通过。

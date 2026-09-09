@@ -1,0 +1,15 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.weight.journal'
+version = '1.0.0'
+
+android {
+  namespace 'com.weight.journal.recentsprivacy'
+}
+
+expoModule {
+  canBePublished = false
+}

@@ -1,0 +1,6 @@
+{
+  "name": "daily-weight-recents-privacy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android 最近任务预览保护，仅使用系统接口。"
+}

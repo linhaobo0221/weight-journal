@@ -44,6 +44,8 @@
 
 2026-09-09 产品方批准后台玻璃遮罩及新增 Expo 官方 expo-blur ~57.0.2；同日最新要求排除启动、启动错误页和整个引导流程。OnboardingLayout 按已提交设置快照启用共通 AppPrivacyBoundary，保留当前页面与草稿，在 inactive / background 叠加真实模糊，active 移除；窗口层与 Android 原生 Modal 复用同一组件。加载提示仅用于真实读取，今天与趋势共用 DataLoadingCard，晨晚录入复用 DataLoadingMessage。生命周期 Provider 保持在根 layout；Splash 最短展示 1.5 秒，与字体及 SQLite 准备并行，仍须首屏布局完成才收起。完整合同见 [后台玻璃遮罩](../docs/app-background-privacy.md) 与 [启动门槛](../docs/startup-and-database-v1.md#splash-就绪门槛)。
 
+同日 Android 最近任务真机修正：产品方授权采用体验更稳定的预览保护且不影响 iOS。App 自有 `modules/recents-privacy/` 仅注册 Android，由现有 Expo 自动发现；Activity 创建时在 Android 13 / API 33 起调用 setRecentsScreenshotEnabled(false)，系统按主题生成任务背景，保留前台正常截图，不设置 FLAG_SECURE。系统预览策略覆盖整个 Activity，启动与引导前台仍无模糊；Android 12 及以下保持原 JS 遮罩，不能保证任务预览遮挡。无第三方依赖、JS 桥接、数据库变更或发布配置变更，iOS 代码与 Apple 原生注册保持原样。需要新 Android 包覆盖安装，完整边界见 [Android 最近任务预览](../docs/app-background-privacy.md#android-最近任务预览)。
+
 2026-09-06 起从获批空白基线重建；2026-09-07 接通完整三语引导、最终系统通知权限与 SQLite 单事务保存，随后接入晨晚体重录入 / 编辑及今天四态。本表记录当前实现；后续需求逐项建立，不恢复旧文档中的业务与架构假设。视觉与实际运行由产品方验收。
 
 趋势与日历可按产品方授权预览共用的内存假数据：mobile/.env 中 EXPO_PUBLIC_TRENDS_MOCK、EXPO_PUBLIC_CALENDAR_MOCK 各自为 1 时启用，0 或未设置回到 SQLite；不得改用源码布尔常量控制。样例由 records/data/mockWeightScenarios.ts 定义、mockWeightRecords.ts 转换，EXPO_PUBLIC_WEIGHT_MOCK_SCENARIO 选择固定场景与预览日期，仅两个 Controller 显式选择，不写库、不混合真数据；真实数据规则仍适用于关闭 mock 后的两页以及今天、录入和设置。完整边界见 [mock 合同](../docs/weight-recording.md#趋势与日历的-mock-开关及数据边界)。

@@ -20,6 +20,8 @@
 
 引导完成后的页面共用 shared/ui/AppPrivacyBoundary.tsx 与相邻样式，通过根层唯一的 MotionPreferencesProvider 读取生命周期。窗口边界的 enabled 由已提交设置快照决定；启动、欢迎与全部引导流程不遮挡或屏蔽内容。启用后，inactive / background 时原页面保持挂载，叠加 light、强度 40、10% 纸色的真实原生模糊；active 立即移除。遮罩不显示加载信息、不计时、不导航、不修改输入草稿或数据库。iOS 使用现有 FullWindowOverlay 覆盖 App 窗口，Android 根页面与独立原生 Modal 分别复用同一 BlurTargetView / BlurView 边界。完整覆盖范围、已批准依赖及平台边界见 [后台玻璃遮罩](app-background-privacy.md)。
 
+2026-09-09 Android 真机修正：Android 13 起另由本地原生模块在 Activity 创建时关闭最近任务截图，系统任务卡片显示背景预览，保留前台正常截图。该系统预览策略覆盖整个 Activity，但不在引导页绘制模糊；iOS 共通组件保持原样。Android 12 及以下继续现有遮罩，最近任务遮挡仍待支持。具体 API 边界与原生重新打包要求见 [Android 最近任务预览](app-background-privacy.md#android-最近任务预览)。
+
 ## 晨晚读数与空月份
 
 - 统计空月份按产品方 2026-09-08 最新要求继续显示完整日期网格，直接复用 feature 内 CalendarGrid / CalendarDay / CalendarStatistics；未记录格只显示日号。历史始终显示当月截至今天的日期，空日期保留补录入口。两处都不再使用整页空月份卡片，原 EmptyMonthState、独立样式与未使用的插画已移除。
