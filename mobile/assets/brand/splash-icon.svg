@@ -1,4 +1,5 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="512" height="512" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="64" height="64" fill="#FAFAF7"/>
 <g id="backup/2-2074/processing-brand" clip-path="url(#clip0_0_4)">
 <path id="Vector" d="M43 0H21C9.40202 0 0 9.40202 0 21V43C0 54.598 9.40202 64 21 64H43C54.598 64 64 54.598 64 43V21C64 9.40202 54.598 0 43 0Z" fill="#FCE8D0"/>
 <path id="Vector_2" d="M14 28C16.2091 28 18 26.2091 18 24C18 21.7909 16.2091 20 14 20C11.7909 20 10 21.7909 10 24C10 26.2091 11.7909 28 14 28Z" fill="#29344B"/>
