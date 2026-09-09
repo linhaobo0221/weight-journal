@@ -17,10 +17,11 @@
 
 ## Android 最近任务预览
 
-2026-09-09 真机反馈：Android 最近任务卡片仍显示清晰体重。该卡片是系统保存的任务快照；仅在 AppState 的后台事件到达 JS 后绘制 BlurView，不能保证赶上系统截图。产品方授权选择体验更稳定的方案，并明确要求不影响 iOS。因此 Android 13 / API 33 起采用系统隐藏页面预览，卡片由系统按主题等信息生成背景；不承诺保留模糊的页面轮廓或在所有系统上显示相同的品牌图。依据见 [Android 任务快照](https://source.android.com/docs/core/perf/task-snapshots) 与 [setRecentsScreenshotEnabled](https://developer.android.com/reference/android/app/Activity#setRecentsScreenshotEnabled(boolean))。
+2026-09-09 真机反馈：Android 最近任务卡片仍显示清晰体重。该卡片是系统保存的任务快照；仅在 AppState 的后台事件到达 JS 后绘制 BlurView，不能保证赶上系统截图。产品方授权选择体验更稳定的方案，并明确要求不影响 iOS。因此 Android 13 / API 33 起采用系统隐藏页面预览。产品方随后确认 Android 16 的保护已生效，但系统生成的黑色背景不符合 App 外观；现将系统任务背景显式设为现有纸色 #FCFAF7。此方案不保留模糊的页面轮廓，也不承诺系统在卡片中央绘制品牌图。依据见 [Android 任务快照](https://source.android.com/docs/core/perf/task-snapshots) 与 [setRecentsScreenshotEnabled](https://developer.android.com/reference/android/app/Activity#setRecentsScreenshotEnabled(boolean))。
 
 - `mobile/modules/recents-privacy/` 是 App 自有、仅 Android 的本地 Expo 模块。复用当前 Expo 的默认 `./modules` 自动发现及 Activity 生命周期接口；不新增第三方依赖、JS 桥接调用或额外业务状态，不修改三份发布配置。接入依据见 [Expo 自动链接](https://docs.expo.dev/modules/autolinking/) 与 [Android 生命周期监听](https://docs.expo.dev/modules/android-lifecycle-listeners/)。
-- 唯一路径是 Activity 创建 → RecentsPrivacyActivityLifecycleListener.onCreate → 校验系统版本 → setRecentsScreenshotEnabled(false)。设置在页面显示前完成，并随 Activity 重建重新应用，不等待后台事件、React 重绘或动画。
+- 唯一编排入口是 RecentsPrivacyActivityLifecycleListener 的 applyRecentsPrivacy：Activity 创建 / 恢复前台 → 校验系统版本 → setRecentsScreenshotEnabled(false) → 设置纸色 TaskDescription。创建时先开启保护；onResume 再次应用，避免 Expo 创建阶段的系统主题适配覆盖任务颜色，不等待后台事件、React 重绘或动画。
+- 使用 API 33 起的公开 TaskDescription.Builder.setBackgroundColor，将系统保护预览底色设为 #FCFAF7；任务主色使用同一纸色，名称与图标取安装包原生资源。颜色放在模块的 android/src/main/res/values/colors.xml，对应 shared/constants/designTokens.ts 的 colors.paper，后续修改纸色时需同步维护。该设置只更新系统任务描述，不给 App 页面、Splash 或弹窗增加视图。接口依据见 [TaskDescription 背景色](https://developer.android.com/reference/android/app/ActivityManager.TaskDescription.Builder#setBackgroundColor(int))；Android 16 的主题快照使用任务背景色绘制，见 [Android 16 快照实现](https://github.com/aosp-mirror/platform_frameworks_base/blob/android16-release/services/core/java/com/android/server/wm/AbsAppSnapshotController.java)。
 - 此策略作用于整个 Android Activity 的系统预览，包括启动与引导期间；它不会在前台 Splash、引导页或通知授权弹窗下添加模糊。现有 AppPrivacyBoundary 仍只在引导完成后启用，iOS 的 FullWindowOverlay、强度和触发逻辑保持原样。
 - 保留用户主动的前台截图、录屏和分享，不设置 FLAG_SECURE。Android 12 / API 32 及以下没有此接口，继续使用现有 JS 遮罩；这些版本的最近任务预览仍不保证遮挡，不能将此次修复描述为覆盖所有 Android 版本。
 - 模块不包含 iOS 源码、Pod 或 Apple 自动链接注册。没有计时器、持久状态或持有 Activity 的全局引用；回到前台继续原页面及草稿。
@@ -30,4 +31,4 @@
 
 本次不改变 SQLite 表结构、查询、事务或写入时机，不新增持久化状态。前台刷新继续沿用各 Controller 的请求代次和已有完整快照；真正首次读取记录时，今天复用 DataLoadingCard，晨晚录入在键盘上方复用 DataLoadingMessage，三语沿用已有 common 文案。
 
-Codex 执行静态检查、Android / Apple 自动链接配置核对及 iOS / Android bundle 检查；不执行原生编译或设备运行。产品方在新 Android 包上验收最近任务卡片、快速前后台切换、删除确认弹窗、正常截图 / 录屏及草稿保留，并回归 iOS 原有玻璃效果。系统最终背景外观由设备决定；JS 生命周期驱动的遮罩不作为系统截图绝不泄露内容的安全保证，双端 bundle 通过也不代表原生编译或任务预览验收通过。
+Codex 执行静态检查、Android / Apple 自动链接配置核对及 iOS / Android bundle 检查；不执行原生编译或设备运行。产品方在新 Android 包上验收纸色最近任务卡片、系统深浅色切换、快速前后台切换、删除确认弹窗、正常截图 / 录屏及草稿保留，并回归 iOS 原有玻璃效果。系统可能另加卡片暗化、圆角及系统栏，最终外观仍由设备验收；JS 生命周期驱动的遮罩不作为系统截图绝不泄露内容的安全保证，双端 bundle 通过也不代表原生编译或任务预览验收通过。

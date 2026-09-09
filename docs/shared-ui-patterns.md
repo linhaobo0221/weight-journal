@@ -20,7 +20,7 @@
 
 引导完成后的页面共用 shared/ui/AppPrivacyBoundary.tsx 与相邻样式，通过根层唯一的 MotionPreferencesProvider 读取生命周期。窗口边界的 enabled 由已提交设置快照决定；启动、欢迎与全部引导流程不遮挡或屏蔽内容。启用后，inactive / background 时原页面保持挂载，叠加 light、强度 40、10% 纸色的真实原生模糊；active 立即移除。遮罩不显示加载信息、不计时、不导航、不修改输入草稿或数据库。iOS 使用现有 FullWindowOverlay 覆盖 App 窗口，Android 根页面与独立原生 Modal 分别复用同一 BlurTargetView / BlurView 边界。完整覆盖范围、已批准依赖及平台边界见 [后台玻璃遮罩](app-background-privacy.md)。
 
-2026-09-09 Android 真机修正：Android 13 起另由本地原生模块在 Activity 创建时关闭最近任务截图，系统任务卡片显示背景预览，保留前台正常截图。该系统预览策略覆盖整个 Activity，但不在引导页绘制模糊；iOS 共通组件保持原样。Android 12 及以下继续现有遮罩，最近任务遮挡仍待支持。具体 API 边界与原生重新打包要求见 [Android 最近任务预览](app-background-privacy.md#android-最近任务预览)。
+2026-09-09 Android 真机修正：Android 13 起另由本地原生模块在 Activity 创建时关闭最近任务截图，并通过 TaskDescription 将系统任务背景与主色设为现有 colors.paper（#FCFAF7），恢复前台时再次应用；系统任务名称与图标沿用安装包资源，保留前台正常截图。纸色替代产品方在 Android 16 确认的黑底，不承诺卡片中央显示品牌图。该系统预览策略覆盖整个 Activity，但不在引导页绘制模糊；iOS 共通组件保持原样。Android 12 及以下继续现有遮罩，最近任务遮挡仍待支持。具体 API 边界与原生重新打包要求见 [Android 最近任务预览](app-background-privacy.md#android-最近任务预览)。
 
 ## 晨晚读数与空月份
 
