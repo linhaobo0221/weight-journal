@@ -54,6 +54,17 @@ function isOptionalPositiveInteger(value: number | null): boolean {
   return value === null || (Number.isSafeInteger(value) && value > 0);
 }
 
+/** 跳过引导尚未申请系统权限；Android 通知渠道关闭则必须去设置，不能再次申请。 */
+export function canRequestNotificationPermission(
+  permission: Readonly<NotificationPermission>,
+): boolean {
+  return (
+    permission.allowed === false &&
+    permission.canAskAgain === true &&
+    ['not_determined', 'denied'].includes(permission.authorization)
+  );
+}
+
 /** 只校验技术不变量，不加入医学建议或推测的测量值。 */
 export function isSettingsDraftValid(draft: SettingsDraft): boolean {
   return (

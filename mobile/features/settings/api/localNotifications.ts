@@ -141,7 +141,7 @@ export async function readNotificationPermission(): Promise<NotificationPermissi
   }
 }
 
-/** 仅由最后通知页的明确允许动作调用，启动时不请求权限。 */
+/** 仅由引导页允许或设置页开启通知的明确动作调用，启动时不请求权限。 */
 export async function requestNotificationPermission(
   channelName: string,
 ): Promise<NotificationPermission> {

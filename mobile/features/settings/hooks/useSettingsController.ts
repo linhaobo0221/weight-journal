@@ -3,15 +3,20 @@ import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking } from 'react-native';
 import { type DayRecords, readDayRecords } from '@/features/records';
+import {
+  readNotificationPermission,
+  requestNotificationPermission,
+} from '@/features/settings/api/localNotifications';
 import { persistReminderEnabled } from '@/features/settings/api/settingsStorage';
 import { useAppSettings } from '@/features/settings/hooks/AppSettingsProvider';
 import {
   presentSettings,
   settingsNotificationNotice,
 } from '@/features/settings/model/settingsPresentation';
-import type {
-  ReminderEnabledCommand,
-  ReminderPeriod,
+import {
+  canRequestNotificationPermission,
+  type ReminderEnabledCommand,
+  type ReminderPeriod,
 } from '@/features/settings/model/userSettings';
 import { refreshNotifications } from '@/features/settings/use-cases/refreshNotifications';
 import { appRoutes } from '@/shared/constants/routes';
@@ -48,6 +53,8 @@ export function useSettingsController() {
   const readRequest = useRef(0);
   const submitting = useRef(false);
   const mounted = useRef(true);
+  const interactionAllowed = useRef(false);
+
   const pendingCommand = useRef<ReminderEnabledCommand | null>(null);
 
   const active = focused && appActive;
@@ -68,6 +75,16 @@ export function useSettingsController() {
   const notificationMessage = notificationNotice
     ? copy.settings.notifications[notificationNotice]
     : null;
+
+  const canRequestPermission =
+    settings !== null && canRequestNotificationPermission(settings.notification);
+
+  const permissionActionLabel = canRequestPermission
+    ? copy.settings.enableNotifications
+    : copy.settings.openSystemSettings;
+
+  const notificationActionLabel =
+    notificationNotice === 'permission' ? permissionActionLabel : copy.common.retry;
 
   const refresh = useCallback(async () => {
     if (!active) {
@@ -223,25 +240,64 @@ export function useSettingsController() {
     }
   }, [active, reloadSettings]);
 
-  const openSystemSettings = useCallback(async () => {
-    if (!active) {
+  const recoverNotificationPermission = useCallback(async () => {
+    if (!active || submitting.current || pendingCommand.current) {
       return;
     }
 
+    submitting.current = true;
+    setBusy(true);
+    setSystemSettingsError(false);
+
     try {
-      await Linking.openSettings();
+      // 缓存只决定按钮文案；真正动作必须依据本次读取，避免把未申请误当成已拒绝。
+      const permission = await readNotificationPermission();
+
+      if (!interactionAllowed.current) {
+        return;
+      }
+
+      if (canRequestNotificationPermission(permission)) {
+        await requestNotificationPermission(copy.reminder.title);
+      } else if (permission.allowed === false) {
+        try {
+          await Linking.openSettings();
+        } catch {
+          if (mounted.current) {
+            setSystemSettingsError(true);
+          }
+        }
+      }
+
+      // 权限和提醒偏好分别保存；授权后立即协调，设置返回时仍由 Provider 再核对。
+      await refreshNotifications();
+      await reloadSettings();
 
       if (mounted.current) {
-        setSystemSettingsError(false);
+        setNotificationError(false);
       }
     } catch {
       if (mounted.current) {
-        setSystemSettingsError(true);
+        setNotificationError(true);
+      }
+    } finally {
+      submitting.current = false;
+
+      if (mounted.current) {
+        setBusy(false);
       }
     }
-  }, [active]);
+  }, [active, copy.reminder.title, reloadSettings]);
 
   useLocalDateRefresh(active, setDateKey);
+
+  useEffect(() => {
+    interactionAllowed.current = active;
+
+    return () => {
+      interactionAllowed.current = false;
+    };
+  }, [active]);
 
   useEffect(() => {
     mounted.current = true;
@@ -275,6 +331,7 @@ export function useSettingsController() {
     systemSettingsError,
     notificationNotice,
     notificationMessage,
+    notificationActionLabel,
     loading: snapshot.loading,
     loadError: snapshot.error,
     hasRecordsSnapshot: snapshot.records !== null,
@@ -288,7 +345,7 @@ export function useSettingsController() {
     toggleReminder,
     retrySave,
     retryNotifications,
-    openSystemSettings,
+    recoverNotificationPermission,
     refresh,
   };
 }

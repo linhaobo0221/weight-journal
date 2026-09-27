@@ -147,17 +147,14 @@ export default function SettingsPage() {
           message={controller.notificationMessage}
           active={active}
           retry={{
-            label:
-              controller.notificationNotice === 'permission'
-                ? copy.settings.openSystemSettings
-                : copy.common.retry,
+            label: controller.notificationActionLabel,
 
             onPress:
               controller.notificationNotice === 'permission'
-                ? controller.openSystemSettings
+                ? controller.recoverNotificationPermission
                 : controller.retryNotifications,
 
-            disabled: busy,
+            disabled: busy || controller.saveError,
           }}
           testID="settings-notification-notice"
         />
@@ -180,8 +177,8 @@ export default function SettingsPage() {
           active={active}
           retry={{
             label: copy.common.retry,
-            onPress: controller.openSystemSettings,
-            disabled: busy,
+            onPress: controller.recoverNotificationPermission,
+            disabled: busy || controller.saveError,
           }}
           testID="settings-system-settings-error"
         />

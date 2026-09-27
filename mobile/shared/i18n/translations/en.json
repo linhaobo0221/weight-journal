@@ -155,7 +155,7 @@
       "body": "A quiet moment to see how your weight changes."
     },
     "promise": "A quiet reminder to keep your daily routine.",
-    "explanation": "One reminder per time slot. No other messages.\nYou can keep logging without notifications\nand enable them later in your device's Settings.",
+    "explanation": "One reminder per time slot. No other messages.\nYou can keep logging without notifications\nand enable them later in the app's Settings.",
     "allow": "Allow notifications",
     "skip": "Not now",
     "disabled": "This reminder is off",
@@ -352,6 +352,7 @@
       "unknown": "Unable to check notification permission. Please try again.",
       "sync": "Your preferences are saved, but reminders could not be scheduled. Please try again."
     },
+    "enableNotifications": "Enable notifications",
     "openSystemSettings": "System settings",
     "systemSettingsError": "Unable to open system settings. Please try again."
   },
