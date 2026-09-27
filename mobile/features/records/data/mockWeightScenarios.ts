@@ -216,7 +216,7 @@ const scenarios: readonly MockWeightScenario[] = [
 
     createDays: () =>
       daysEndingAt(previewSunday, crossingWeightsGrams.length, (index) => {
-        // 同时覆盖整日缺测和单时段缺测；模型应只中断相应线段，不跨断档制造交叉。
+        // 同时覆盖整日缺测和单时段缺测；晨晚曲线各自连接已有记录，缺测日期不补点。
         if (index === 4 || index === 10) {
           return [null, null];
         }

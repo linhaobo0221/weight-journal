@@ -144,7 +144,7 @@ export function TrendChart({ view, copy, enabled, onSelect }: Props) {
               );
             })}
 
-          {/* 圆点独立于路径绘制：只有一天或存在断档时，孤立的真实记录也保留圆点。 */}
+          {/* 圆点只表示真实记录：跨缺测的连线不补点，只有一条记录时仍保留圆点。 */}
           {chart.series.flatMap((series) =>
             series.points.map((point) => (
               <TrendPoint

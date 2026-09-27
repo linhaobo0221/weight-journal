@@ -97,16 +97,13 @@ function buildTrendSeries({
   period,
 }: BuildTrendSeriesInput): TrendSeries {
   let path = '';
-  let connected = false;
   const points: TrendPointGeometry[] = [];
 
   for (const [index, day] of trendData.days.entries()) {
     const weightGrams = day[period];
 
     if (weightGrams === null) {
-      // 当前时段缺测就断开连接；另一时段是否有值不影响这条线。
-      connected = false;
-
+      // 缺测日期保留横轴位置，但不生成记录点，也不打断同一时段的连线。
       continue;
     }
 
@@ -118,11 +115,10 @@ function buildTrendSeries({
       weightGrams,
     });
 
-    // M 移动到新片段起点，L 连接前一天的实际记录；缺测后的首点重新用 M。
-    // 单独保存 points，使孤立点即使没有可见线段也能显示和被选中。
-    path += `${connected ? 'L' : 'M'} ${x} ${y} `;
+    // 首条记录用 M，后续用 L 连接上一条同一时段的实际记录，跨过任意天数的缺测。
+    // 单独保存 points：仅真实记录显示圆点，只有一条记录时也能显示和被选中。
+    path += `${points.length === 0 ? 'M' : 'L'} ${x} ${y} `;
     points.push({ date: day.date, index, x, y });
-    connected = true;
   }
 
   return { period, path, points };
